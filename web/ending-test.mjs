@@ -59,12 +59,20 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   let s = await inspect();
   async function eat() {
     await input();
+    await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0,
+      null, {timeout:20000});
+    const before = await inspect();
     await tap(9);
     await tap(13);
     await tap(13);
     await tap(1);
     await tap(9);
-    return inspect();
+    const after = await inspect();
+    check("a preparation meal is consumed and restores health",
+      after.game.campaign.meals > before.game.campaign.meals
+        && after.game.player.health > before.game.player.health,
+      {before:summary(before),after:summary(after)});
+    return after;
   }
   if (s.chapter === 16) {
     s = await follow(16, state => state.interaction === "X  选择分时共饮", () => ({x:-10,z:-46}));
@@ -77,10 +85,7 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     s = await inspect();
   }
   let meals = 0;
-  while (s.chapter === 18 && s.game.player.health < 86 && s.game.pride.stores > 4 && meals < 3) {
-    if (s.game.wild.meal_cooldown > 0) {
-      await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0, null, {timeout:20000});
-    }
+  while (s.chapter === 18 && s.game.player.health < 86 && s.game.pride.stores > 4 && meals < 12) {
     s = await eat();
     meals++;
   }
@@ -113,10 +118,7 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     check("a growth point can prepare the lion for the king", s.game.player.skills[2] > prep.game.player.skills[2], summary(s));
   }
   let meetingMeals = 0;
-  while (s.game.player.health < 64 && s.game.pride.stores > 4 && meetingMeals < 3) {
-    if (s.game.wild.meal_cooldown > 0) {
-      await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0, null, {timeout:20000});
-    }
+  while (s.game.player.health < 64 && s.game.pride.stores > 4 && meetingMeals < 12) {
     s = await eat();
     meals++;
     meetingMeals++;

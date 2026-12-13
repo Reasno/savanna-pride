@@ -85,7 +85,12 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   const { end, prey: hunted, seconds } = await hunt(prey.id);
   s = end;
   check("sprint, pursue and attack a live gazelle", hunted.health === 0 && s.game.stats.hunts > hunts, { seconds, health: hunted.health, stamina: s.game.player.stamina, distance: distance(hunted.pos, s) });
-  if (distance(hunted.pos, s) >= 3.8) await walkTo(hunted.pos, 2.5);
+  // A completed hunt can still be in the return phase of the last pounce.
+  // Approach the current carcass only after that animation has settled.
+  await frame.waitForFunction(() => savannaInspection.game.player.attack === 0);
+  s = await inspect();
+  const carcass = s.game.animals.find(a => a.id === hunted.id);
+  if (distance(carcass.pos, s) > 2.5) await walkTo(carcass.pos, 2.5);
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-hunt.png") });
   await tap(3);
   s = await inspect();

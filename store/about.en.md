@@ -26,6 +26,10 @@ world stays open for exploration and family growth.
 Prey flee when they notice you. Stalking keeps you quiet, while sprinting
 spends stamina. Dangerous animals telegraph their attacks; the ridge king
 locks onto a direction before charging. Move aside and counterattack.
+After the east bank opens, rare giraffes and elephants can appear in open
+ground. They retaliate when injured, with heavy strikes that resist bites
+and roars. Bring hunters and dodge the warning before countering together.
+A giraffe yields six meals and an elephant eight, as storage space permits.
 Roaring can interrupt enemies and claims a cleared territory stone.
 
 Use Select to open your map and objective hints. X performs the action

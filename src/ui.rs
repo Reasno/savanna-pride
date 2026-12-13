@@ -874,8 +874,23 @@ impl Ui {
             if p.x < 10. || p.x > self.width - 10. || p.y < 90. || p.y > 382. {
                 continue;
             }
-            if a.health < a.species.health() || g.target == Some(a.id) || a.windup > 0. {
-                self.center(a.species.name().get(self.zh), p.x, p.y - 19., 15., INK);
+            if a.health < a.species.health()
+                || g.target == Some(a.id)
+                || a.windup > 0.
+                || a.species.large()
+            {
+                let label = match a.species {
+                    Species::Giraffe => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
+                    Species::Elephant => Text("Elephant · Group hunt", "大象 · 群猎"),
+                    _ => a.species.name(),
+                };
+                self.center(
+                    label.get(self.zh),
+                    p.x,
+                    p.y - 19.,
+                    15.,
+                    if a.species.large() { 0xb44424 } else { INK },
+                );
                 bar(
                     p.x - 27.,
                     p.y,

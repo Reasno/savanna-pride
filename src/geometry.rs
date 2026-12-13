@@ -185,6 +185,21 @@ impl Geometry {
         }
     }
     pub fn ellipsoid(&mut self, p: P, scale: P, color: u32, rings: usize, slices: usize) {
+        self.ellipsoid_surface(p, scale, color, rings, slices, false);
+    }
+    /// 连续法线让远山和动物曲面保持平滑的明暗。
+    pub fn smooth_ellipsoid(&mut self, p: P, scale: P, color: u32, rings: usize, slices: usize) {
+        self.ellipsoid_surface(p, scale, color, rings, slices, true);
+    }
+    fn ellipsoid_surface(
+        &mut self,
+        p: P,
+        scale: P,
+        color: u32,
+        rings: usize,
+        slices: usize,
+        smooth: bool,
+    ) {
         // Reuse the angular samples across adjacent faces. Primitive sizes
         // are small; all current models fit these stack arrays.
         assert!((1..=16).contains(&rings) && (3..=24).contains(&slices));
@@ -214,7 +229,14 @@ impl Geometry {
             for &lon in &longitudes[1..=slices] {
                 let c = point(upper, lon);
                 let d = point(lower, lon);
-                self.quad(a, d, c, b, color);
+                if smooth {
+                    let normal =
+                        |v: P| std::array::from_fn(|i| (v[i] - p[i]) / (scale[i] * scale[i]));
+                    self.smooth_tri([a, d, c], [normal(a), normal(d), normal(c)], color);
+                    self.smooth_tri([a, c, b], [normal(a), normal(c), normal(b)], color);
+                } else {
+                    self.quad(a, d, c, b, color);
+                }
                 a = d;
                 b = c;
             }

@@ -13,6 +13,7 @@ No artwork, model, animation, music, level or source code from Tiger Simulator
 | Eight chapter illustrations | Original TRAE GenerateImage artwork in `assets/art/cg-*.jpg`; the four panels in `cg-story-quartet.jpg` and the individual paintings are exported as 1024×576 PNGs | Project LICENSE; generation record below |
 | Art exports | PNG runtime textures; cover lettering, resized icon and cartridge pattern from `scripts/store-art.py` | Project LICENSE |
 | Animals and scenery | Original procedural meshes, articulated poses and animations in `src/lion.rs`, `src/animals.rs`, `src/geometry.rs` and `src/scene.rs` | Project LICENSE |
+| Giraffe and elephant | Original articulated procedural meshes; giraffe patches are vertex colors on the skin. Side-resting carcasses and species-specific bones use the same geometry system. | Project LICENSE |
 | Lion model previews | Captures of the actual game geometry through `web/model-test.mjs`; presentation sheets combine these captures without repainting the model | Project LICENSE |
 | Music and sound effects | Original stereo loop “Dawn over Sungrass” from `scripts/compose.py`; synthesized action cues in `src/audio.rs` | Project LICENSE |
 | Screenshots | Captured directly from the current WebAssembly game renderer using `web/playtest.mjs` | Project LICENSE |

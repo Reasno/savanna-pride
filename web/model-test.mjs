@@ -13,12 +13,19 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const jump = Array.from({length:30},(_,i)=>`jump-${i}`);
-const scenes = process.argv.includes("--jump") ? jump
+const stability = process.argv.includes("--stability");
+const scenes = process.argv.includes("--wildlife") ? [
+  "animal-giraffe", "animal-elephant", "corpse-giraffe", "corpse-elephant", "bones-giraffe", "bones-elephant",
+] : stability ? [
+  "three-quarter", "rear", "lioness", "rival",
+  ...["gazelle", "zebra", "warthog", "buffalo", "hyena"].map(s=>`animal-${s}`),
+  ...["walk", "run"].flatMap(s=>Array.from({length:24},(_,i)=>`stride-${s}-${i}`)),
+] : process.argv.includes("--jump") ? jump
   : process.argv.includes("--quick") ? ["three-quarter","front","side","rear","face","lioness",jump[12]]
   : ["three-quarter","front","side","rear","face","roar","pounce","stalk","lioness","cub","rival","lod",
     ...Array.from({length:8},(_,i)=>`walk-${i}`),...Array.from({length:8},(_,i)=>`run-${i}`), ...jump];
 try {
-  const page = await browser.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1});
+  const page = await browser.newPage({viewport:stability ? {width:640,height:480} : {width:1024,height:768},deviceScaleFactor:1});
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => {
     if (m.type() === "error" || /Failed to compile|SHADER:.*fail|Cannot initialize/.test(m.text())) errors.push(m.text());
@@ -27,6 +34,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/host.html?scene=model-${scene}`);
     const frame = await page.locator("iframe").contentFrame().locator("canvas").elementHandle().then(h=>h.ownerFrame());
     await frame.waitForFunction(()=>globalThis.savannaState?.frame>12,null,{timeout:60000});
+    assert.equal(await frame.evaluate(()=>globalThis.savannaState.page), 1, `model capture is playing: ${scene}`);
     await frame.locator("canvas").screenshot({path:resolve(output,`${scene}.png`)});
   }
   await page.setViewportSize({width:640,height:480});

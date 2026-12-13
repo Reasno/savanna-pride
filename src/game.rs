@@ -14,12 +14,24 @@ pub enum Species {
     Zebra,
     Warthog,
     Buffalo,
+    Giraffe,
+    Elephant,
     Hyena,
     Rival,
     Nomad,
 }
 impl Species {
+    pub fn large(self) -> bool {
+        matches!(self, Self::Giraffe | Self::Elephant)
+    }
     pub fn body(self) -> Body {
+        if self.large() {
+            return Body {
+                back: 1.65,
+                front: 1.9,
+                radius: if self == Self::Elephant { 1.05 } else { 0.72 },
+            };
+        }
         if matches!(self, Self::Rival | Self::Nomad) {
             Body::LION.scaled(if self == Self::Rival { 1.28 } else { 1. })
         } else {
@@ -36,6 +48,8 @@ impl Species {
             Self::Zebra => Text("Zebra", "斑马"),
             Self::Warthog => Text("Warthog", "疣猪"),
             Self::Buffalo => Text("Buffalo", "水牛"),
+            Self::Giraffe => Text("Giraffe", "长颈鹿"),
+            Self::Elephant => Text("Elephant", "大象"),
             Self::Hyena => Text("Hyena", "鬣狗"),
             Self::Rival => Text("Ridge king", "赤岩之王"),
             Self::Nomad => Text("Rival pride", "敌对狮群"),
@@ -47,6 +61,8 @@ impl Species {
             Self::Zebra => 64.,
             Self::Warthog => 86.,
             Self::Buffalo => 180.,
+            Self::Giraffe => 520.,
+            Self::Elephant => 780.,
             Self::Hyena => 96.,
             Self::Rival => 360.,
             Self::Nomad => 155.,
@@ -58,6 +74,8 @@ impl Species {
             Self::Zebra => 2,
             Self::Warthog => 2,
             Self::Buffalo => 4,
+            Self::Giraffe => 6,
+            Self::Elephant => 8,
             Self::Hyena | Self::Rival | Self::Nomad => 0,
         }
     }
@@ -67,6 +85,8 @@ impl Species {
             Self::Zebra => 6.3,
             Self::Warthog => 3.8,
             Self::Buffalo => 3.6,
+            Self::Giraffe => 5.2,
+            Self::Elephant => 4.1,
             Self::Hyena => 4.9,
             Self::Rival => 5.,
             Self::Nomad => 5.7,
@@ -78,13 +98,21 @@ impl Species {
     pub fn dangerous(self) -> bool {
         matches!(
             self,
-            Self::Warthog | Self::Buffalo | Self::Hyena | Self::Rival | Self::Nomad
+            Self::Warthog
+                | Self::Buffalo
+                | Self::Giraffe
+                | Self::Elephant
+                | Self::Hyena
+                | Self::Rival
+                | Self::Nomad
         )
     }
     pub fn damage(self) -> f32 {
         match self {
             Self::Warthog => 14.,
             Self::Buffalo => 25.,
+            Self::Giraffe => 42.,
+            Self::Elephant => 48.,
             Self::Hyena => 17.,
             Self::Rival => 34.,
             Self::Nomad => 24.,
@@ -97,6 +125,8 @@ impl Species {
             Self::Zebra => 25,
             Self::Warthog => 32,
             Self::Buffalo => 58,
+            Self::Giraffe => 95,
+            Self::Elephant => 135,
             Self::Hyena => 30,
             Self::Rival => 150,
             Self::Nomad => 45,
@@ -175,7 +205,9 @@ impl Animal {
         !self.alive() && self.species.food() > 0 && self.food == 0
     }
     fn recovery(&self) -> f32 {
-        if self.species == Species::Rival {
+        if self.species.large() {
+            1.65
+        } else if self.species == Species::Rival {
             2.05
         } else {
             1.35
@@ -205,14 +237,17 @@ impl Animal {
                 * match self.species {
                     Species::Rival => 2.75,
                     Species::Nomad => 2.2,
+                    Species::Giraffe | Species::Elephant => 2.9,
                     _ => 1.72,
                 };
         MeleeStrike {
             from,
             nose,
             forward,
-            radius: 0.66,
-            limit: if self.species == Species::Rival {
+            radius: if self.species.large() { 1.05 } else { 0.66 },
+            limit: if self.species.large() {
+                5.8
+            } else if self.species == Species::Rival {
                 5.1
             } else {
                 4.1
@@ -659,6 +694,8 @@ pub struct Game {
     pub time: f32,
     pub day: u32,
     pub rng: u64,
+    #[serde(default)]
+    pub rare_wildlife_timer: f32,
     pub difficulty: u32,
     pub achievements: [bool; 10],
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -743,6 +780,7 @@ impl Game {
             time: 0.,
             day: 1,
             rng: rng.0,
+            rare_wildlife_timer: 0.,
             difficulty: difficulty.min(2),
             achievements: [false; 10],
             retreat: None,
@@ -832,6 +870,7 @@ impl Game {
             p.speed,
             p.phase,
             self.time,
+            self.rare_wildlife_timer,
             self.stats.steps,
             self.pride.health,
             self.pride.yaw,
@@ -840,6 +879,7 @@ impl Game {
         .iter()
         .all(|v| v.is_finite());
         finite
+            && (0.0..120.).contains(&self.rare_wildlife_timer)
             && p.bite_origin.is_none_or(|o| o.finite() && o.dist(p.pos) < 4.)
             && p.dodge_direction.is_none_or(|d| d.finite() && (0.99..=1.01).contains(&d.len()))
             && (0.0..=DODGE_DURATION).contains(&p.evade)
@@ -1096,6 +1136,9 @@ impl Game {
         for a in &mut self.animals {
             if a.alive() && a.pos.dist(p) < 16. {
                 a.alert = 5.;
+                if a.species.large() {
+                    continue;
+                }
                 a.cooldown = a.cooldown.max(2.);
                 a.strike_path = None;
                 a.windup = 0.;
@@ -1162,6 +1205,7 @@ impl Game {
             a.knock = V2::default();
             a.speed = 0.;
         } else if a.stagger_resist == 0.
+            && !species.large()
             && !(species == Species::Nomad && a.windup > 0.)
             && !(species == Species::Rival && (a.windup > 0. || a.charge > 0.))
         {
@@ -1235,7 +1279,7 @@ impl Game {
                     && self.access().contains(a.pos)
                     && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
                     && a.id != HERD_ID
-                    && a.pos.dist(p) < reach
+                    && a.pos.dist(p) < reach + if a.species.large() { 1.2 } else { 0. }
                     && (self.player.bite_origin.is_none() || {
                         let muzzle = p + V2::from_angle(self.player.yaw) * 2.1;
                         let body = a.species.body();
@@ -1363,6 +1407,7 @@ impl Game {
         });
         self.sparks.retain(|p| p.life > 0.);
         self.chapter_flash = (self.chapter_flash - dt).max(0.);
+        self.update_rare_wildlife(dt, world);
         self.update_wild(dt, world);
         self.update_supplies(dt);
         self.jump_buffer = if input.jump {
@@ -1384,7 +1429,7 @@ impl Game {
                     && self.access().contains(a.pos)
                     && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
                     && a.id != HERD_ID
-                    && a.pos.dist(self.player.pos) < 5.
+                    && a.pos.dist(self.player.pos) < if a.species.large() { 6.2 } else { 5. }
                     && (a.pos - self.player.pos)
                         .unit()
                         .dot(V2::from_angle(self.player.yaw))
@@ -1574,6 +1619,59 @@ impl Game {
         self.advance_story();
         self.update_achievements();
     }
+    fn update_rare_wildlife(&mut self, dt: f32, world: &World) {
+        if self.chapter < OPEN_EAST {
+            return;
+        }
+        self.rare_wildlife_timer += dt;
+        if self.rare_wildlife_timer < 120. {
+            return;
+        }
+        self.rare_wildlife_timer = 0.;
+        let mut rng = Rng(self.rng);
+        let roll = rng.float();
+        let species = if roll < 0.08 {
+            Some(Species::Elephant)
+        } else if roll < 0.20 {
+            Some(Species::Giraffe)
+        } else {
+            None
+        };
+        if let Some(species) = species {
+            let id = if species == Species::Giraffe { 80 } else { 81 };
+            // One saved slot per species; a kill stays scarce and is not
+            // regenerated by the ordinary prey respawn loop.
+            let slot = self.animals.iter().position(|a| a.id == id);
+            if slot.is_none_or(|i| !self.animals[i].alive() && self.animals[i].respawn == 0.) {
+                let access = self.access();
+                for _ in 0..32 {
+                    let pos = V2::new(rng.range(-65., 65.), rng.range(-62., 52.));
+                    let yaw = rng.range(0., 6.28);
+                    if pos.dist(self.player.pos) < 28.
+                        || [CAMP, WATER, CUB, BOSS, SPRING, HERD_BEND, NARA]
+                            .into_iter()
+                            .chain(STONES)
+                            .any(|p| pos.dist(p) < 20.)
+                        || !access.contains(pos)
+                        || access.constrain_body(pos, yaw, species.body()).dist(pos) > 0.01
+                        || !world.body_clear(pos, yaw, species.body())
+                    {
+                        continue;
+                    }
+                    let animal = Animal::new(id, species, pos, yaw);
+                    if let Some(i) = slot {
+                        self.animals[i] = animal;
+                    } else {
+                        self.animals.push(animal);
+                    }
+                    self.save_due = true;
+                    break;
+                }
+            }
+        }
+        self.rng = rng.0;
+    }
+
     fn update_animals(&mut self, dt: f32, world: &World) {
         world.begin_navigation_frame();
         let player = self.player.pos;
@@ -1643,6 +1741,7 @@ impl Game {
                 if a.respawn == 0.
                     && (a.id < 100 || a.id == AMBUSH_ID && self.chapter == 3)
                     && a.species != Species::Rival
+                    && !a.species.large()
                     && (a.id == AMBUSH_ID
                         || a.pos.dist(player) > if a.id <= 2 { 12. } else { 25. }
                         || self.chapter <= 4 && a.id <= 2)
@@ -1702,7 +1801,9 @@ impl Game {
             let back_to_site = crate::wild::encounter_guard_returning(a, player, encounter_site);
             let back_to_ridge =
                 a.species == Species::Rival && player.dist(a.home) > RIVAL_ESCAPE_LIMIT;
-            if back_to_cub || back_to_patrol || back_to_site || back_to_ridge {
+            let back_to_large =
+                a.species.large() && (a.pos.dist(a.home) > 16. || player.dist(a.home) > 23.);
+            if back_to_cub || back_to_patrol || back_to_site || back_to_ridge || back_to_large {
                 a.alert = 0.;
             }
             let returning = a.species == Species::Nomad
@@ -1710,8 +1811,12 @@ impl Game {
                 || back_to_cub
                 || back_to_patrol
                 || back_to_site
-                || back_to_ridge;
-            if distance < detection && !protected && !returning {
+                || back_to_ridge
+                || back_to_large;
+            if distance < detection && !protected && !returning && !a.species.large() {
+                a.alert = 6.;
+            }
+            if a.species.large() && a.health < a.species.health() && !returning {
                 a.alert = 6.;
             }
             if a.charge > 0. {
@@ -1821,6 +1926,8 @@ impl Game {
                 if aggressive {
                     let attack_range = if a.species == Species::Rival {
                         11.
+                    } else if a.species.large() {
+                        5.5
                     } else if a.species == Species::Nomad {
                         4.9
                     } else {
@@ -1840,6 +1947,8 @@ impl Game {
                         a.windup = if a.species == Species::Rival {
                             a.rush = distance >= 5.1;
                             if a.rush { 0.95 } else { 0.58 }
+                        } else if a.species.large() {
+                            0.9
                         } else if a.species == Species::Nomad {
                             0.56
                         } else {
@@ -1886,7 +1995,11 @@ impl Game {
                     (self.time * 0.07 + a.id as f32).cos() * 6.,
                 );
                 direction = a.home
-                    + if back_to_patrol || back_to_site || a.species == Species::Rival {
+                    + if back_to_patrol
+                        || back_to_site
+                        || back_to_large
+                        || a.species == Species::Rival
+                    {
                         V2::default()
                     } else if cub_guard {
                         wander * 0.27
@@ -2408,6 +2521,27 @@ impl Game {
             return g;
         }
         match scene {
+            "wildlife-giraffe" | "wildlife-elephant" => {
+                let species = if scene == "wildlife-giraffe" {
+                    Species::Giraffe
+                } else {
+                    Species::Elephant
+                };
+                g.chapter = OPEN_NORTH;
+                g.story.chapter = OPEN_NORTH;
+                g.territories = [true; 3];
+                g.pride.stores = 24;
+                g.pride.recruited = true;
+                g.player.hunger = 100.;
+                g.player.pos = V2::new(0., -40.);
+                g.pride.pos = V2::new(-2., -37.);
+                g.assign_duty(0, Duty::Idle);
+                g.animals = vec![Animal::new(80, species, V2::new(0., -35.), 0.)];
+                g.notice(Text(
+                    "Large prey: bring hunters. Dodge the heavy strike.",
+                    "大型猎物：带猎手同行，闪开重击。",
+                ));
+            }
             "den-food-book" => {
                 g.chapter = OPEN_NORTH;
                 g.story.chapter = OPEN_NORTH;
@@ -2613,6 +2747,68 @@ mod tests {
         }
     }
     #[test]
+    fn rare_wildlife_is_scarce_safe_and_saved_without_duplicates() {
+        let world = World::default();
+        let mut g = Game::default();
+        g.update_rare_wildlife(120., &world);
+        assert!(!g.animals.iter().any(|a| a.species.large()));
+        g.chapter = OPEN_NORTH;
+        let mut appeared = [false; 2];
+        for _ in 0..1000 {
+            g.update_rare_wildlife(120., &world);
+            for a in g.animals.iter().filter(|a| a.species.large()) {
+                appeared[usize::from(a.species == Species::Elephant)] = true;
+                assert!(a.pos.dist(CAMP) >= 20.);
+                assert!(a.pos.dist(g.player.pos) >= 28.);
+                assert!(world.body_clear(a.pos, a.yaw, a.species.body()));
+            }
+            assert!(g.animals.iter().filter(|a| a.species.large()).count() <= 2);
+        }
+        assert_eq!(appeared, [true, true]);
+        let decoded: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+        assert_eq!(decoded.rng, g.rng);
+        assert_eq!(decoded.rare_wildlife_timer, g.rare_wildlife_timer);
+        assert_eq!(
+            decoded.animals.iter().filter(|a| a.species.large()).count(),
+            2
+        );
+        for a in g.animals.iter_mut().filter(|a| a.species.large()) {
+            a.health = 0.;
+            a.respawn = 5.;
+        }
+        g.update_animals(0.02, &world);
+        assert!(
+            g.animals
+                .iter()
+                .filter(|a| a.species.large())
+                .all(|a| !a.alive())
+        );
+    }
+    #[test]
+    fn large_animals_are_peaceful_until_attacked_and_allow_escape() {
+        let world = World::with_solids(vec![]);
+        for species in [Species::Giraffe, Species::Elephant] {
+            let mut g = Game::default();
+            g.chapter = OPEN_NORTH;
+            g.player.pos = V2::new(0., -35.);
+            g.animals = vec![Animal::new(80, species, V2::new(0., -40.), 0.)];
+            g.update_animals(0.02, &world);
+            assert_eq!(g.animals[0].alert, 0.);
+            g.hurt_animal(0, 26.);
+            assert_eq!(g.animals[0].stun, 0.);
+            g.update_animals(0.02, &world);
+            assert_eq!(g.animals[0].windup, 0.9);
+            g.roar();
+            assert_eq!(g.animals[0].windup, 0.9);
+            g.player.pos = V2::new(30., -40.);
+            for _ in 0..300 {
+                g.update_animals(0.02, &world);
+            }
+            assert_eq!(g.animals[0].alert, 0.);
+            assert!(g.animals[0].pos.dist(g.animals[0].home) < 16.);
+        }
+    }
+    #[test]
     fn hostile_melee_commits_hits_once_and_returns_on_hit_or_miss() {
         let world = World::with_solids(vec![]);
         let origin = V2::new(0., -20.);
@@ -2622,6 +2818,8 @@ mod tests {
             Species::Rival,
             Species::Buffalo,
             Species::Warthog,
+            Species::Giraffe,
+            Species::Elephant,
         ] {
             for evade in [false, true] {
                 let mut g = Game::new(1);
@@ -2629,7 +2827,9 @@ mod tests {
                 g.player.pos = origin
                     + V2::new(
                         0.,
-                        if matches!(species, Species::Rival | Species::Nomad) {
+                        if species.large() {
+                            5.25
+                        } else if matches!(species, Species::Rival | Species::Nomad) {
                             4.85
                         } else {
                             4.35

@@ -366,6 +366,7 @@ mod camera_tests {
 }
 pub struct Scene {
     chunks: Vec<Chunk>,
+    horizon: Vec<Chunk>,
     grass: Vec<Chunk>,
     water: [Chunk; 2],
     material: r::Material,
@@ -384,6 +385,7 @@ pub struct Scene {
 impl Scene {
     pub fn new(world: &World) -> Self {
         let mut chunks = Vec::new();
+        let mut horizon = Vec::new();
         let mut grass = Vec::new();
         let mut water = Geometry::default();
         let mut spring_water = Geometry::default();
@@ -478,7 +480,7 @@ impl Scene {
                 V2::from_angle(theta),
                 HORIZON_SETBACK + (i as f32 * 3.1).sin() * 5. + 5.,
             );
-            g.blob(
+            g.smooth_ellipsoid(
                 [p.x, 2., p.z],
                 [
                     HORIZON_RADII.x,
@@ -486,8 +488,10 @@ impl Scene {
                     HORIZON_RADII.z,
                 ],
                 if p.z < 0. { 0x788b85 } else { 0xa9b5a0 },
+                4,
+                7,
             );
-            chunks.push(Chunk::new(&g, p, 21., false));
+            horizon.push(Chunk::new(&g, p, 21., false));
         }
         let mut g = Geometry::default();
         den(&mut g);
@@ -590,6 +594,7 @@ impl Scene {
             let water_loc = r::GetShaderLocation(shader, c"waterPhase".as_ptr());
             Self {
                 chunks,
+                horizon,
                 grass,
                 water: [
                     Chunk::new(&water, WATER, 12., false),
@@ -645,6 +650,20 @@ impl Scene {
                 r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
             );
             r::BeginMode3D(cam);
+            // 远山是可通行边界外的背景，不参与场景深度的相互争夺。
+            // 在实景前绘制，也不受近景的距离裁剪阈值影响。
+            r::rlDisableDepthTest();
+            r::rlDisableDepthMask();
+            {
+                let mut pass = MeshPass::new(self.shader);
+                for chunk in &self.horizon {
+                    if view.contains_bounds(&chunk.bounds) {
+                        pass.draw(chunk.mesh, self.material);
+                    }
+                }
+            }
+            r::rlEnableDepthMask();
+            r::rlEnableDepthTest();
             let mut pass = MeshPass::new(self.shader);
             for (ground, range, material) in [
                 (true, 110., self.ground_material),
@@ -1475,7 +1494,7 @@ fn draw_prop(g: &mut Geometry, p: &Prop) {
 impl Drop for Scene {
     fn drop(&mut self) {
         unsafe {
-            for c in self.chunks.iter().chain(&self.grass) {
+            for c in self.chunks.iter().chain(&self.grass).chain(&self.horizon) {
                 r::UnloadMesh(c.mesh);
             }
             for surface in &self.water {

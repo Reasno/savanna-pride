@@ -2,6 +2,7 @@
 """Build deterministic archives and audit their contents before delivery."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -100,7 +101,8 @@ def pack(package, files):
     files["icon.png"] = (ROOT / SPEC["icon"]).read_bytes()
     files["manifest.json"] = (json.dumps(manifest(package), ensure_ascii=False, indent=2) + "\n").encode()
     files["CHECKSUMS"] = "".join(f"{sha(files[n])}  {n}\n" for n in sorted(files)).encode()
-    dest = ROOT / "dist" / f'{SPEC["id"]}-{SPEC["version"]}-{package["target"]}-{package["tier"]}.gzl'
+    output = Path(os.environ.get("SAVANNA_PACKAGE_OUTPUT", ROOT / "dist"))
+    dest = output / f'{SPEC["id"]}-{SPEC["version"]}-{package["target"]}-{package["tier"]}.gzl'
     with tempfile.TemporaryDirectory(prefix="savanna-package-") as tmp:
         candidate = Path(tmp) / dest.name
         with zipfile.ZipFile(candidate, "w") as z:

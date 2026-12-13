@@ -197,6 +197,8 @@ pub fn skeleton(g: &mut Geometry, p: &Pose, species: Species) {
         Species::Zebra => (0.49, 0.95, 0.28),
         Species::Buffalo => (0.66, 1.1, 0.39),
         Species::Warthog => (0.46, 0.86, 0.31),
+        Species::Giraffe => (0.72, 1.65, 0.32),
+        Species::Elephant => (1.05, 1.65, 0.7),
         _ => (0.44, 0.9, 0.28),
     };
     let ribs = if p.detail == 0 { 4 } else { 6 };
@@ -255,7 +257,12 @@ pub fn skeleton(g: &mut Geometry, p: &Pose, species: Species) {
             g.blob(foot, [0.09, 0.05, 0.11], bone);
         }
     }
-    let head_z = length + 0.35;
+    let head_z = length
+        + if species == Species::Giraffe {
+            2.2
+        } else {
+            0.35
+        };
     g.beam(
         [0., spine_y, length * 0.7],
         [0.09, 0.26, head_z - 0.15],
@@ -294,6 +301,27 @@ pub fn skeleton(g: &mut Geometry, p: &Pose, species: Species) {
         );
         let root = [0.09 + side * skull * 0.64, 0.42, head_z - 0.09];
         match species {
+            Species::Giraffe => {
+                g.beam(
+                    root,
+                    add(root, [side * 0.03, 0.25, -0.04]),
+                    0.065,
+                    0.04,
+                    bone,
+                    5,
+                );
+            }
+            Species::Elephant => {
+                let tusk = [0.09 + side * skull * 0.6, 0.2, head_z + 0.27];
+                g.beam(
+                    tusk,
+                    add(tusk, [side * 0.14, 0.05, 0.8]),
+                    0.12,
+                    0.025,
+                    light,
+                    7,
+                );
+            }
             Species::Gazelle => {
                 let mid = add(root, [side * 0.10, 0.24, -0.24]);
                 g.beam(root, mid, 0.055, 0.04, dark, 5);
@@ -375,8 +403,161 @@ pub fn animal(g: &mut Geometry, p: &Pose, species: Species) {
     animal_mesh(g, p, species);
     ground_body(g, start, p, false);
 }
+
+/// 花纹与身体共用一层曲面，避免贴在皮肤上的薄网格争夺深度。
+fn marked_body(
+    g: &mut Geometry,
+    p: &Pose,
+    species: Species,
+    fur: u32,
+    body_y: f32,
+    width: f32,
+    length: f32,
+) {
+    if species == Species::Hyena && p.detail == 0 {
+        g.smooth_ellipsoid([0., body_y, 0.], [width, 0.49, length], fur, 4, 8);
+        return;
+    }
+    let mut stations = vec![-length, length];
+    if species == Species::Zebra {
+        for i in 0..7 {
+            let center = -0.7 + i as f32 * 0.22;
+            stations.extend([-0.070, -0.040, 0.040, 0.070].map(|d| center + d));
+        }
+    } else {
+        stations.extend((1..22).map(|i| -length + 2. * length * i as f32 / 22.));
+    }
+    stations.sort_by(f32::total_cmp);
+    let sides = if species == Species::Zebra { 8 } else { 16 };
+    let contrast = [0.45, 0.8, 1.][p.detail.min(2) as usize];
+    let point = |z: f32, i: usize| {
+        let radius = (1. - (z / length).powi(2)).max(0.).sqrt();
+        let (s, c) = (i as f32 * std::f32::consts::TAU / sides as f32).sin_cos();
+        [s * width * radius, body_y + c * 0.49 * radius, z]
+    };
+    let normal = |v: [f32; 3]| {
+        [
+            v[0] / (width * width),
+            (v[1] - body_y) / (0.49 * 0.49),
+            v[2] / (length * length),
+        ]
+    };
+    let color = |v: [f32; 3]| {
+        if species == Species::Zebra {
+            let stripe = (0..7)
+                .map(|i| {
+                    let distance = (v[2] - (-0.7 + i as f32 * 0.22)).abs();
+                    ((0.070 - distance) / 0.030).clamp(0., 1.)
+                })
+                .fold(0., f32::max);
+            blend(fur, 0x3f4039, stripe * contrast)
+        } else {
+            let spot = (0..12)
+                .filter(|i| (v[0] < 0.) == (i % 2 == 0))
+                .map(|i| {
+                    let y = body_y + (i as f32 * 1.9).sin() * 0.21;
+                    let z = (i / 2) as f32 * 0.23 - 0.65;
+                    let radius = ((v[1] - y) / 0.13).powi(2) + ((v[2] - z) / 0.13).powi(2);
+                    let t = ((1. - radius) / 0.65).clamp(0., 1.);
+                    t * t * (3. - 2. * t)
+                })
+                .fold(0., f32::max);
+            blend(fur, 0x544e39, spot * contrast)
+        }
+    };
+    for pair in stations.windows(2) {
+        for i in 0..sides {
+            let [a, b, c, d] = [
+                point(pair[0], i),
+                point(pair[0], (i + 1) % sides),
+                point(pair[1], (i + 1) % sides),
+                point(pair[1], i),
+            ];
+            g.shaded_tri(
+                [a, c, b],
+                [normal(a), normal(c), normal(b)],
+                [color(a), color(c), color(b)],
+            );
+            g.shaded_tri(
+                [a, d, c],
+                [normal(a), normal(d), normal(c)],
+                [color(a), color(d), color(c)],
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod marked_body_tests {
+    use super::*;
+
+    #[test]
+    fn markings_share_the_body_surface_and_keep_outward_winding() {
+        for (species, fur, length, budget) in [
+            (Species::Zebra, 0xe0d8b9, 0.92, 512),
+            (Species::Hyena, 0x9d8760, 0.87, 736),
+        ] {
+            let mut g = Geometry::default();
+            marked_body(
+                &mut g,
+                &Pose::still(V2::default(), 0., 1.),
+                species,
+                fur,
+                1.26,
+                0.49,
+                length,
+            );
+            assert!(g.vertices.len() / 9 <= budget);
+            let mut shared = std::collections::HashMap::new();
+            for (v, c) in g.vertices.chunks_exact(3).zip(g.colors.chunks_exact(4)) {
+                let radius = (v[0] / 0.49).powi(2)
+                    + ((v[1] - 1.26) / 0.49).powi(2)
+                    + (v[2] / length).powi(2);
+                assert!((radius - 1.).abs() < 0.00001, "花纹必须位于同一层身体曲面");
+                let key: [u32; 3] = std::array::from_fn(|i| v[i].to_bits());
+                if let Some(previous) = shared.insert(key, c) {
+                    assert_eq!(previous, c, "花纹共享边缘必须保持颜色连续");
+                }
+            }
+            for face in g.vertices.chunks_exact(9) {
+                let a: [f32; 3] = face[0..3].try_into().unwrap();
+                let b: [f32; 3] = face[3..6].try_into().unwrap();
+                let c: [f32; 3] = face[6..9].try_into().unwrap();
+                let u = std::array::from_fn::<_, 3, _>(|i| b[i] - a[i]);
+                let v = std::array::from_fn::<_, 3, _>(|i| c[i] - a[i]);
+                let n = [
+                    u[1] * v[2] - u[2] * v[1],
+                    u[2] * v[0] - u[0] * v[2],
+                    u[0] * v[1] - u[1] * v[0],
+                ];
+                let center = [
+                    a[0] + b[0] + c[0],
+                    a[1] + b[1] + c[1] - 3. * 1.26,
+                    a[2] + b[2] + c[2],
+                ];
+                assert!(n.iter().zip(center).map(|(n, c)| n * c).sum::<f32>() >= -0.000001);
+            }
+            let range = g
+                .colors
+                .chunks_exact(4)
+                .map(|c| c[0])
+                .fold((255, 0), |(lo, hi), c| (lo.min(c), hi.max(c)));
+            assert!(range.1 - range.0 > 50, "动物的识别花纹必须保留");
+        }
+        let mut far = Pose::still(V2::default(), 0., 1.);
+        far.detail = 0;
+        let mut g = Geometry::default();
+        marked_body(&mut g, &far, Species::Hyena, 0x9d8760, 1.26, 0.49, 0.87);
+        assert_eq!(g.vertices.len() / 9, 64, "远景鬣狗保留轻量轮廓");
+    }
+}
+
 fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
     setup(g, p);
+    if species.large() {
+        large_animal(g, p, species);
+        return;
+    }
     let (fur, body_y, body_l, head_y) = match species {
         Species::Gazelle => (0xbf8750, 1.08, 0.79, 1.82),
         Species::Zebra => (0xe0d8b9, 1.26, 0.92, 1.98),
@@ -390,52 +571,32 @@ fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
     } else {
         0.49
     };
-    g.ellipsoid(
-        [0., body_y, 0.],
-        [
-            width,
-            if species == Species::Warthog {
-                0.4
-            } else {
-                0.49
-            },
-            body_l,
-        ],
-        fur,
-        4,
-        8,
-    );
+    if matches!(species, Species::Zebra | Species::Hyena) {
+        marked_body(g, p, species, fur, body_y, width, body_l);
+    } else {
+        g.smooth_ellipsoid(
+            [0., body_y, 0.],
+            [
+                width,
+                if species == Species::Warthog {
+                    0.4
+                } else {
+                    0.49
+                },
+                body_l,
+            ],
+            fur,
+            4,
+            8,
+        );
+    }
     if species == Species::Gazelle {
         g.blob([0., body_y - 0.22, 0.], [0.29, 0.22, 0.65], 0xeadaba);
         g.beam([0., 1.17, 0.5], [0., 1.76, 0.85], 0.21, 0.13, fur, 6);
     } else if species == Species::Zebra {
         g.beam([0., 1.32, 0.57], [0., 1.99, 0.88], 0.31, 0.21, fur, 6);
-        for i in 0..7 {
-            let z = -0.7 + i as f32 * 0.22;
-            g.ellipsoid(
-                [0., body_y + 0.005, z],
-                [width + 0.012, 0.495, 0.055],
-                0x3f4039,
-                4,
-                8,
-            );
-        }
         g.beam([0., 1.53, 0.45], [0., 2.15, 0.74], 0.09, 0.12, 0x393b33, 5);
     } else if species == Species::Hyena {
-        if p.detail >= 1 {
-            for i in 0..12 {
-                let side = if i % 2 == 0 { -1. } else { 1. };
-                g.blob(
-                    [
-                        side * 0.455,
-                        body_y + (i as f32 * 1.9).sin() * 0.21,
-                        (i / 2) as f32 * 0.23 - 0.65,
-                    ],
-                    [0.028, 0.07, 0.07],
-                    0x544e39,
-                );
-            }
-        }
         g.beam([0., 1.22, -0.4], [0., 1.31, 0.51], 0.13, 0.18, 0x564c37, 5);
     }
     let thrust = savanna_pride::game::bite_arc(p.attack).0;
@@ -582,4 +743,227 @@ fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
         fur,
         5,
     );
+}
+
+/// Broad patches are vertex colors on the skin, with no overlay surfaces.
+fn giraffe_skin(g: &mut Geometry, center: [f32; 3], scale: [f32; 3], detail: u8) {
+    let rings = if detail == 0 { 6 } else { 24 };
+    let slices = if detail == 0 { 8 } else { 24 };
+    let point = |j: usize, i: usize| {
+        let (s, c) = (-std::f32::consts::FRAC_PI_2
+            + std::f32::consts::PI * j as f32 / rings as f32)
+            .sin_cos();
+        let (u, v) = (std::f32::consts::TAU * i as f32 / slices as f32).sin_cos();
+        add(center, [c * u * scale[0], s * scale[1], c * v * scale[2]])
+    };
+    let normal = |v: [f32; 3]| std::array::from_fn(|i| (v[i] - center[i]) / scale[i].powi(2));
+    let color = |v: [f32; 3]| {
+        let row = (v[1] / 0.57).floor();
+        let y = v[1] / 0.57 - row - 0.5;
+        let z = (v[2] / 0.58 + row * 0.5).rem_euclid(1.) - 0.5;
+        let t = ((0.38 - y.abs().max(z.abs())) / 0.18).clamp(0., 1.);
+        blend(
+            0xd0b376,
+            0x96643e,
+            t * if detail == 0 { 0.45 } else { 0.85 },
+        )
+    };
+    for j in 0..rings {
+        for i in 0..slices {
+            let [a, b, c, d] = [
+                point(j, i),
+                point(j + 1, i),
+                point(j + 1, i + 1),
+                point(j, i + 1),
+            ];
+            for tri in [[a, d, c], [a, c, b]] {
+                g.shaded_tri(tri, tri.map(normal), tri.map(color));
+            }
+        }
+    }
+}
+
+fn large_animal(g: &mut Geometry, p: &Pose, species: Species) {
+    let elephant = species == Species::Elephant;
+    let fur = if elephant { 0x918b7d } else { 0xc5a168 };
+    let body_y = if elephant { 2.0 } else { 2.5 };
+    let width = if elephant { 1.05 } else { 0.72 };
+    let sides = if p.detail == 0 { 6 } else { 10 };
+    let kick = if p.dead {
+        0.
+    } else {
+        (p.attack * 5.).sin().max(0.)
+    };
+    if elephant {
+        g.smooth_ellipsoid([0., body_y, 0.], [width, 1.05, 1.65], fur, 8, sides);
+        g.smooth_ellipsoid([0., 2.2, 1.5], [0.74, 0.83, 0.75], fur, 6, sides);
+        for side in [-1., 1.] {
+            g.smooth_ellipsoid(
+                [side * 0.86, 2.3, 1.3],
+                [0.24, 0.75, 0.59],
+                blend(fur, 0x615e56, 0.2),
+                6,
+                sides,
+            );
+            g.beam(
+                [side * 0.42, 1.9, 2.0],
+                [side * 0.48, 1.5, 2.75],
+                0.13,
+                0.03,
+                0xe5dcc0,
+                sides,
+            );
+        }
+        let sway = if p.dead {
+            0.3
+        } else {
+            (p.phase * 0.7).sin() * 0.12
+        };
+        let trunk = [
+            [0., 2.15, 2.03],
+            [sway, 1.35, 2.35],
+            [sway * 1.5, 0.55 + kick * 0.4, 2.55],
+            [0., 0.4 + kick * 0.7, 2.9],
+        ];
+        for (i, pair) in trunk.windows(2).enumerate() {
+            g.beam(
+                pair[0],
+                pair[1],
+                0.24 - i as f32 * 0.04,
+                0.20 - i as f32 * 0.04,
+                fur,
+                sides,
+            );
+        }
+    } else {
+        giraffe_skin(g, [0., body_y, 0.], [width, 0.68, 1.65], p.detail);
+        // Sloping long neck, small head and blunt ossicones.
+        giraffe_skin(g, [0., 3.6, 1.25], [0.33, 1.45, 0.43], p.detail);
+        g.smooth_ellipsoid([0., 4.93, 1.52], [0.3, 0.32, 0.53], fur, 6, sides);
+        g.smooth_ellipsoid([0., 4.8, 1.98], [0.26, 0.19, 0.32], 0xb49465, 4, sides);
+        for side in [-1., 1.] {
+            g.beam(
+                [side * 0.17, 5.12, 1.4],
+                [side * 0.19, 5.48, 1.38],
+                0.075,
+                0.055,
+                0x77553c,
+                sides,
+            );
+            g.smooth_ellipsoid([side * 0.38, 5.03, 1.4], [0.24, 0.10, 0.16], fur, 4, sides);
+        }
+    }
+    for side in [-1., 1.] {
+        let head_y = if elephant { 2.38 } else { 4.98 };
+        let head_z = if elephant { 1.94 } else { 1.72 };
+        g.smooth_ellipsoid(
+            [side * if elephant { 0.58 } else { 0.27 }, head_y, head_z],
+            [0.065, if p.dead { 0.018 } else { 0.065 }, 0.055],
+            0x302e27,
+            4,
+            6,
+        );
+        for front in [false, true] {
+            let z = if front { 1.05 } else { -1.07 };
+            let phase = p.phase
+                + if (side > 0.) == front {
+                    0.
+                } else {
+                    std::f32::consts::PI
+                };
+            let stride = if p.dead {
+                0.
+            } else {
+                phase.sin() * (p.speed * 0.09).min(0.5)
+            };
+            let lift = if p.dead {
+                0.
+            } else {
+                phase.cos().max(0.) * (p.speed * 0.05).min(0.25)
+            };
+            let radius = if elephant { 0.32 } else { 0.14 };
+            let x = side * width * 0.72;
+            let knee = [x, body_y * 0.47, z + stride * 0.5];
+            let foot = [
+                x,
+                0.18 + lift + if front { kick * 0.35 } else { 0. },
+                z + stride,
+            ];
+            g.beam(
+                [x, body_y - 0.15, z],
+                knee,
+                radius * 1.3,
+                radius,
+                fur,
+                sides,
+            );
+            g.beam(knee, foot, radius, radius * 0.75, fur, sides);
+            g.smooth_ellipsoid(
+                foot,
+                [radius, 0.17, radius * 1.25],
+                blend(fur, 0x3e3930, 0.45),
+                4,
+                sides,
+            );
+        }
+    }
+    let tail = [
+        (0., body_y, -1.52),
+        (0.1, body_y * 0.6, -1.8),
+        (0.15, body_y * 0.4, -1.92),
+    ];
+    for pair in tail.windows(2) {
+        g.beam(
+            [pair[0].0, pair[0].1, pair[0].2],
+            [pair[1].0, pair[1].1, pair[1].2],
+            0.06,
+            0.045,
+            fur,
+            6,
+        );
+    }
+    g.smooth_ellipsoid(
+        [0.15, body_y * 0.4, -1.92],
+        [0.1, 0.18, 0.1],
+        0x554739,
+        4,
+        6,
+    );
+}
+
+#[cfg(test)]
+mod large_animal_tests {
+    use super::*;
+
+    #[test]
+    fn large_animal_poses_remains_and_lods_are_finite_and_bounded() {
+        for species in [Species::Giraffe, Species::Elephant] {
+            for detail in 0..=2 {
+                for frame in 0..24 {
+                    let mut p = Pose::still(V2::default(), 0.3, 1.);
+                    p.detail = detail;
+                    p.phase = frame as f32 * 0.26;
+                    p.speed = species.speed();
+                    p.attack = frame as f32 / 30.;
+                    let mut g = Geometry::default();
+                    animal(&mut g, &p, species);
+                    assert!(g.vertices.iter().all(|v| v.is_finite()));
+                    assert!(g.vertices.len() / 9 < 4000);
+                    let peak = g
+                        .vertices
+                        .chunks_exact(3)
+                        .map(|v| v[1] - height(p.pos))
+                        .fold(0., f32::max);
+                    assert!(peak > 2.5 && peak < 6.5, "{species:?} {peak}");
+                    g.clear();
+                    p.dead = true;
+                    animal(&mut g, &p, species);
+                    assert!(g.vertices.iter().all(|v| v.is_finite()));
+                    g.clear();
+                    skeleton(&mut g, &p, species);
+                    assert!(g.vertices.iter().all(|v| v.is_finite()));
+                }
+            }
+        }
+    }
 }

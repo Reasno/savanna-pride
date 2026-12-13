@@ -16,6 +16,15 @@ prompt indicates where the attack is coming from and when to counter.
 Fallen animals rest on their side. Once all available food is collected,
 the catch becomes a skeleton; a partly collected catch keeps its remaining food.
 Completed contested hunts also leave bones at the site.
+After the east bank opens, giraffes and elephants can appear in open ground
+away from camps and story meeting points. Every two minutes of active play,
+the world rolls a 12% chance for a giraffe or an 8% chance for an elephant;
+each species has at most one animal on the map. These large animals remain
+peaceful until injured. Their heavy strikes have a 0.9-second warning,
+resist bites and roars, and can quickly defeat a lone lion. Bring hunters
+from the Pride page and dodge during the warning. Leaving their patrol
+range lets you disengage. A giraffe yields six meals and an elephant eight,
+subject to carrying capacity. Replacement animals use the same rare roll.
 The circular radar keeps the player in the center and north at the top.
 Distant gold and purple objectives stay inside the radar's rim.
 The lower-left bronze status frame groups the level badge, health, stamina,
@@ -29,6 +38,10 @@ the same ridge line.
 Wildlife and companions steer around obstacles during ordinary travel.
 Blocked routes are replanned within their accessible territory; committed
 pounces and charges keep their telegraphed direction.
+Lion strides coordinate shoulder motion with the front legs, flex the spine,
+absorb paw contact through the leg joints and carry a delayed sway into the tail.
+Walking, running and jump previews are in `previews/lion-walk-motion.gif`,
+`previews/lion-run-motion.gif` and `previews/lion-jump-motion.gif`.
 Follow the gold exclamation point to your next
 story objective. The east bank opens after the first claim. Follow the
 worn meadow path around the hyena patrols to drink at Jade Waterhole.
@@ -220,6 +233,11 @@ cub and dark-maned rival. A browser preview is available at
 `http://127.0.0.1:4173/host.html?scene=model-three-quarter` while serving.
 
 Latest verification scope and hardware limitations are in `VALIDATION.md`.
+`cargo run --no-default-features --locked --example rare_wildlife` measures
+solo and group combat with the same fixed encounter.
+`node web/rare-wildlife-test.mjs` checks real controller attacks and hunting
+assistance in the browser; `model-views --wildlife` captures both models
+and their remains.
 The Store workflow builds and tests both packages. A main-branch push
 publishes to the development channel; a `v<version>` tag publishes to the
 stable channel when a GitHub repository is connected.
@@ -243,6 +261,10 @@ stylized animals. The lion has a continuous sculpted torso, layered
 head-to-shoulder mane, rounded ears, amber eyes, a pale muzzle and a curved
 tufted tail. Its four jointed legs use planted stance and lifted swing
 phases; pouncing reaches with both forepaws and roaring opens the jaw.
+Zebra stripes and hyena spots use the body's own surface with blended edges.
+The lion's skin shares vertex colors across faces, the near-view legs use
+smooth twelve-sided sections, and broad fur locks follow the mane continuously.
+Distant hills draw as a smooth background outside the playable perimeter.
 Art provenance is documented in ASSETS.md.
 Original code and assets follow LICENSE; third-party components keep
 their own notices.

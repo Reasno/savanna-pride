@@ -14,6 +14,15 @@ use savanna_pride::{
 use std::f32::consts::TAU;
 
 pub fn draw(name: &str) {
+    let live_species = name.strip_prefix("model-animal-").map(|name| match name {
+        "gazelle" => Species::Gazelle,
+        "zebra" => Species::Zebra,
+        "warthog" => Species::Warthog,
+        "buffalo" => Species::Buffalo,
+        "giraffe" => Species::Giraffe,
+        "elephant" => Species::Elephant,
+        _ => Species::Hyena,
+    });
     let remains = name
         .strip_prefix("model-corpse-")
         .map(|s| (s, false))
@@ -25,6 +34,8 @@ pub fn draw(name: &str) {
                 "zebra" => Species::Zebra,
                 "warthog" => Species::Warthog,
                 "buffalo" => Species::Buffalo,
+                "giraffe" => Species::Giraffe,
+                "elephant" => Species::Elephant,
                 "hyena" => Species::Hyena,
                 "nomad" => Species::Nomad,
                 _ => Species::Rival,
@@ -42,7 +53,12 @@ pub fn draw(name: &str) {
             .next()
             .and_then(|n| n.parse::<f32>().ok())
             .unwrap_or(0.);
-        p.phase = frame * TAU / (8. * 2.2);
+        let samples = if name.starts_with("model-stride-") {
+            24.
+        } else {
+            8.
+        };
+        p.phase = frame * TAU / (samples * 2.2);
     }
     if name == "model-pounce" {
         p.attack = savanna_pride::game::BITE_CYCLE - 0.055;
@@ -79,6 +95,10 @@ pub fn draw(name: &str) {
         p.scale = 0.44;
     }
     let (position, target, fovy) = match name {
+        _ if live_species.is_some_and(Species::large) => ([8., 6., 9.], [0., 2.6, 0.4], 7.4),
+        _ if remains.is_some_and(|(species, _)| species.large()) => {
+            ([8., 9., 10.], [0., 0.5, 0.], 8.5)
+        }
         _ if remains.is_some() => ([5.8, 6.0, 6.8], [0., 0.35, 0.], 4.7),
         "model-front" => ([0., 2.25, 9.], [0., 1.3, 0.], 3.25),
         "model-face" | "model-roar" => ([1.1, 2.25, 8.], [0., 1.95, 1.2], 1.8),
@@ -135,7 +155,13 @@ pub fn draw(name: &str) {
     }
     g.transform.scale = p.scale;
     g.transform.pos[1] = p.jump;
-    if let Some((species, bones)) = remains {
+    if let Some(species) = live_species {
+        let start = g.vertices.len();
+        crate::animals::animal(&mut g, &p, species);
+        for vertex in g.vertices[start..].chunks_exact_mut(3) {
+            vertex[1] -= savanna_pride::world::height(V2::new(vertex[0], vertex[2]));
+        }
+    } else if let Some((species, bones)) = remains {
         let start = g.vertices.len();
         if bones {
             crate::animals::skeleton(&mut g, &p, species);

@@ -138,13 +138,17 @@ fn loft_surface(
                 g.shaded_tri([a, c, b], [na, nc, nb], [ca, cc, cb]);
                 g.shaded_tri([a, d, c], [na, nd, nc], [ca, cd, cc]);
             } else if shading == LoftShading::Smooth {
-                let color = color(j, (i as f32 + 0.5) * TAU / sides as f32);
+                // 色彩与法线都在共享顶点取样，避免相邻面的色带随动作跳变。
+                let ca = color(j, i as f32 * TAU / sides as f32);
+                let cb = color(j, ((i + 1) % sides) as f32 * TAU / sides as f32);
+                let cc = color(j + 1, ((i + 1) % sides) as f32 * TAU / sides as f32);
+                let cd = color(j + 1, i as f32 * TAU / sides as f32);
                 let na = norm(j, i);
                 let nb = norm(j, i + 1);
                 let nc = norm(j + 1, i + 1);
                 let nd = norm(j + 1, i);
-                g.smooth_tri([a, c, b], [na, nc, nb], color);
-                g.smooth_tri([a, d, c], [na, nd, nc], color);
+                g.shaded_tri([a, c, b], [na, nc, nb], [ca, cc, cb]);
+                g.shaded_tri([a, d, c], [na, nd, nc], [ca, cd, cc]);
             } else {
                 g.quad(a, d, c, b, color(j, (i as f32 + 0.5) * TAU / sides as f32));
             }
@@ -292,7 +296,7 @@ impl Stride {
 
     fn paw(&self, side: f32, front: bool) -> (f32, f32, f32) {
         let cycle = self.cycle(side, front);
-        let stance = 0.62 - self.run * 0.08;
+        let stance = 0.62;
         let (reach, lift) = if cycle < stance {
             (1. - cycle / stance * 2., 0.)
         } else {
@@ -429,18 +433,26 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
             + pitch * 0.65,
         sway: tug * 0.16
             + if moving {
-                p.phase.sin() * 0.015 * walk
+                stride.phase.sin() * 0.015 * walk
             } else {
                 0.
             },
     };
+    let shoulders = [stride.shoulder(-1.), stride.shoulder(1.)];
+    let trunk_motion = TRUNK.map(|[z, _, _, _, _]| {
+        [
+            spine(z),
+            stride.sway(z),
+            smooth((z + 0.1) / 0.5) * (1. - smooth((z - 0.65) / 0.35)),
+        ]
+    });
     let torso = |j: usize, a| {
         let [x, y, z] = section_point(TRUNK[j], a);
-        let (shoulder_z, shoulder_y) = stride.shoulder(if x < 0. { -1. } else { 1. });
-        let shoulder = smooth((z + 0.1) / 0.5) * (1. - smooth((z - 0.65) / 0.35));
+        let (shoulder_z, shoulder_y) = shoulders[usize::from(x >= 0.)];
+        let [spine_y, sway, shoulder] = trunk_motion[j];
         [
-            x + stride.sway(z),
-            y + spine(z) + shoulder_y * shoulder * a.cos().max(0.),
+            x + sway,
+            y + spine_y + shoulder_y * shoulder * a.cos().max(0.),
             z + strike * 0.28 * ((z + 1.28) / 2.28) + shoulder_z * shoulder,
         ]
     };
@@ -458,7 +470,7 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
             let reach = (p.speed / 0.3).min(1.) * (0.49 + run * 0.03);
             let (swing, lift, load) = stride.paw(side, front);
             let compression = load * (0.035 + run * 0.035);
-            let (shoulder_z, shoulder_y) = stride.shoulder(side);
+            let (shoulder_z, shoulder_y) = shoulders[usize::from(side > 0.)];
             let x = side * if front { 0.36 } else { 0.33 };
             let z = if front { 0.65 } else { -0.93 };
             let [jump_y, jump_z] =
@@ -544,7 +556,7 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
             loft(
                 g,
                 joints.len(),
-                8,
+                [8, 10, 12][p.detail.min(2) as usize],
                 |j, a| {
                     let [x, y, z, rx, rz] = joints[j];
                     // Ring winding follows the downward limb axis.
@@ -587,7 +599,11 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     draw_head(g, p, &head, fur, cream, male, gape);
 
     // A continuous drooping S-curve starts at the rump, with a lifted dark tuft.
-    let wag = (p.phase * if moving { 0.5 } else { 0.8 }).sin() * 0.15 * walk;
+    let wag = if moving {
+        stride.phase.sin() * 0.15 * stride.weight
+    } else {
+        (p.phase * 0.8).sin() * 0.15 * walk
+    };
     let run = run * walk;
     let mut tail = [
         [0., 1.39 + spine(-1.12), -1.12, 0.073],
@@ -696,25 +712,24 @@ fn draw_maned_body(
         [0.27, 0.025, 0.44, 0.49, 0.65],
     ];
     let face = REAR + sections.len();
+    let shoulders = [stride.shoulder(-1.), stride.shoulder(1.)];
     let strand = |j: usize, a: f32| {
-        let peak = (a * 7. + j as f32 * 0.66 + (a * 3.).sin() * 0.4)
-            .cos()
-            .max(0.);
-        peak * peak
+        // 宽毛绺沿颈部连续延伸；每圈错开的尖峰会形成一像素宽的锯齿。
+        (0.5 + 0.5 * (a * 5. + j as f32 * 0.16 + (a * 3.).sin() * 0.25).cos()).powi(2)
     };
     let surface = |j: usize, a: f32| {
         let [z, y, rx, top, bottom] = sections[j];
         let flare = strand(j, a) * if j == 0 { 0.5 } else { 1. };
         let (sin, cos) = a.sin_cos();
         let crown = if j >= 2 {
-            cos.max(0.).powi(4) * (0.055 + 0.012 * (a * 7. + j as f32).sin())
+            cos.max(0.).powi(4) * 0.055
         } else {
             0.
         };
         [
-            sin * (rx + 0.085 * flare),
-            y + cos * (if cos > 0. { top } else { bottom } + 0.078 * flare) + crown,
-            z - 0.070 * flare,
+            sin * (rx + 0.060 * flare),
+            y + cos * (if cos > 0. { top } else { bottom } + 0.060 * flare) + crown,
+            z - 0.050 * flare,
         ]
     };
     let color = |j: usize, a: f32| {
@@ -728,7 +743,7 @@ fn draw_maned_body(
         let sunlit = blend(
             mane,
             fur,
-            0.09 + a.cos().max(0.) * 0.16 + strand(j, a) * 0.105,
+            0.09 + a.cos().max(0.) * 0.16 + strand(j, a) * 0.045,
         );
         let deep = blend(sunlit, 0x37241c, (-a.cos()).max(0.) * 0.25);
         if j == 0 {
@@ -747,7 +762,7 @@ fn draw_maned_body(
             } else if j < face {
                 let mut point = head.point(surface(j - REAR, a));
                 let shoulder = 1. - smooth((j - REAR) as f32 / 3.);
-                let (shift, lift) = stride.shoulder(if a.sin() < 0. { -1. } else { 1. });
+                let (shift, lift) = shoulders[usize::from(a.sin() >= 0.)];
                 point[0] += (stride.sway(point[2]) - stride.sway(1.)) * shoulder;
                 point[1] += lift * shoulder * a.cos().max(0.);
                 point[2] += shift * shoulder * 0.5;
@@ -1081,6 +1096,30 @@ mod tests {
     use savanna_pride::math::V2;
 
     #[test]
+    fn smooth_skin_shares_colors_across_faces_and_the_circular_seam() {
+        let mut g = Geometry::default();
+        loft(
+            &mut g,
+            3,
+            12,
+            |j, a| [a.sin() * 0.5, a.cos() * 0.4, j as f32],
+            |j, a| blend(0xd7aa6b, 0xe4cd9f, (a.cos() + 1.) * 0.3 + j as f32 * 0.1),
+            true,
+        );
+        let mut shared = std::collections::HashMap::new();
+        for (v, c) in g.vertices.chunks_exact(3).zip(g.colors.chunks_exact(4)) {
+            if v[2] != 1. {
+                continue;
+            }
+            let key: [u32; 3] = std::array::from_fn(|i| v[i].to_bits());
+            if let Some(previous) = shared.insert(key, c) {
+                assert_eq!(previous, c, "共享皮肤顶点不能形成逐面的明暗裂缝");
+            }
+        }
+        assert_eq!(shared.len(), 12);
+    }
+
+    #[test]
     fn lion_mesh_stays_finite_and_inside_anatomical_bounds_through_actions() {
         for detail in 0..=2 {
             for male in [false, true] {
@@ -1140,6 +1179,20 @@ mod tests {
                             .map(|(a, b)| (a - b).abs())
                             .fold(0., f32::max);
                         assert!(displacement < 0.002, "contact snap: {displacement}");
+                    }
+                    if speed > 0.2 {
+                        pose.phase = 0.;
+                        let start = mesh(&pose);
+                        pose.phase = TAU / 2.2;
+                        let end = mesh(&pose);
+                        assert!(
+                            start
+                                .vertices
+                                .iter()
+                                .zip(&end.vertices)
+                                .all(|(a, b)| (a - b).abs() < 0.0001),
+                            "stride must loop without a pose discontinuity"
+                        );
                     }
                 }
             }

@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "method": "Browser WebGL calls counted over 20 steady frames; pixel comparison of same-camera captures.",
+  "resolutions": [[640, 480], [1024, 768]],
+  "reference": "https://gizlet.io/blog/agent-raylib-performance",
+  "handheld_frame_rate": null,
+  "draw_and_vertex_counts_equal": true,
+  "measurements": [
+    {
+      "scene": "water",
+      "differing_pixels_at_each_resolution": [0, 0],
+      "shader_program_calls": {"baseline": 117, "current": 25},
+      "matrix_uploads": {"baseline": 53, "current": 6}
+    },
+    {
+      "scene": "pride",
+      "differing_pixels_at_each_resolution": [0, 0],
+      "shader_program_calls": {"baseline": 135, "current": 23},
+      "matrix_uploads": {"baseline": 63, "current": 6}
+    },
+    {
+      "scene": "ridge",
+      "differing_pixels_at_each_resolution": [0, 0],
+      "shader_program_calls": {"baseline": 59, "current": 23},
+      "matrix_uploads": {"baseline": 25, "current": 6}
+    },
+    {
+      "scene": "foothill",
+      "differing_pixels_at_each_resolution": [0, 0],
+      "shader_program_calls": {"baseline": 119, "current": 23},
+      "matrix_uploads": {"baseline": 55, "current": 6}
+    },
+    {
+      "scene": "perimeter",
+      "differing_pixels_at_each_resolution": [0, 0],
+      "shader_program_calls": {"baseline": 57, "current": 23},
+      "matrix_uploads": {"baseline": 24, "current": 6}
+    }
+  ]
+}

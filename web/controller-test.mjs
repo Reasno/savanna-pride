@@ -14,7 +14,8 @@ import { testOutpost } from "./outpost-test.mjs";
 export async function testControllers(browser, url, output, { probe = false } = {}) {
   const reports = [];
   for (const hosted of [false, true]) {
-    const context = await browser.newContext({ viewport: { width: 640, height: 480 } });
+    // The campaign replay checks Chinese objective and interaction copy.
+    const context = await browser.newContext({ viewport: { width: 640, height: 480 }, locale: "zh-CN" });
     await context.addInitScript(() => {
       window.testPad = { connected: true, axes: [0, 0, 0, 0], buttons: [] };
       Object.defineProperty(navigator, "getGamepads", {

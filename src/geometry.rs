@@ -466,3 +466,137 @@ impl Drop for DynamicMesh {
         }
     }
 }
+
+/// Submit world-space meshes with one shader and camera for the whole pass.
+/// Materials in this pass use only diffuse color and texture slot zero.
+pub struct MeshPass {
+    shader: r::Shader,
+    texture: Option<u32>,
+    color: Option<[u8; 4]>,
+    bound: bool,
+}
+impl MeshPass {
+    pub fn new(shader: r::Shader) -> Self {
+        unsafe {
+            r::rlDrawRenderBatchActive();
+            r::rlEnableShader(shader.id);
+            let loc = |index: r::ShaderLocationIndex| *shader.locs.add(index as usize);
+            let view = r::rlGetMatrixModelview();
+            let projection = r::rlGetMatrixProjection();
+            let model = r::rlGetMatrixTransform();
+            let model_view = r::MatrixMultiply(model, view);
+            r::rlSetUniformMatrix(
+                loc(r::ShaderLocationIndex::SHADER_LOC_MATRIX_MVP),
+                r::MatrixMultiply(model_view, projection),
+            );
+            for (index, matrix) in [
+                (r::ShaderLocationIndex::SHADER_LOC_MATRIX_VIEW, view),
+                (
+                    r::ShaderLocationIndex::SHADER_LOC_MATRIX_PROJECTION,
+                    projection,
+                ),
+                (r::ShaderLocationIndex::SHADER_LOC_MATRIX_MODEL, model),
+                (
+                    r::ShaderLocationIndex::SHADER_LOC_MATRIX_NORMAL,
+                    r::MatrixTranspose(r::MatrixInvert(model)),
+                ),
+            ] {
+                let location = loc(index);
+                if location >= 0 {
+                    r::rlSetUniformMatrix(location, matrix);
+                }
+            }
+            r::rlActiveTextureSlot(0);
+            r::rlSetUniform(
+                loc(r::ShaderLocationIndex::SHADER_LOC_MAP_ALBEDO),
+                (&0i32 as *const i32).cast(),
+                r::ShaderUniformDataType::SHADER_UNIFORM_INT as i32,
+                1,
+            );
+        }
+        Self {
+            shader,
+            texture: None,
+            color: None,
+            bound: true,
+        }
+    }
+    pub fn draw(&mut self, mesh: r::Mesh, material: r::Material) {
+        unsafe {
+            if !self.bound {
+                r::rlEnableShader(self.shader.id);
+                self.bound = true;
+            }
+            if mesh.vaoId == 0 || !r::rlEnableVertexArray(mesh.vaoId) {
+                r::DrawMesh(mesh, material, r::MatrixIdentity());
+                self.bound = false;
+                self.texture = None;
+                self.color = None;
+                return;
+            }
+            let diffuse = &*material.maps;
+            if self.texture != Some(diffuse.texture.id) {
+                r::rlActiveTextureSlot(0);
+                r::rlEnableTexture(diffuse.texture.id);
+                self.texture = Some(diffuse.texture.id);
+            }
+            let c = diffuse.color;
+            let color = [c.r, c.g, c.b, c.a];
+            if self.color != Some(color) {
+                let values = color.map(|v| v as f32 / 255.);
+                r::rlSetUniform(
+                    *self
+                        .shader
+                        .locs
+                        .add(r::ShaderLocationIndex::SHADER_LOC_COLOR_DIFFUSE as usize),
+                    values.as_ptr().cast(),
+                    r::ShaderUniformDataType::SHADER_UNIFORM_VEC4 as i32,
+                    1,
+                );
+                self.color = Some(color);
+            }
+            if mesh.indices.is_null() {
+                r::rlDrawVertexArray(0, mesh.vertexCount);
+            } else {
+                r::rlDrawVertexArrayElements(0, mesh.triangleCount * 3, std::ptr::null());
+            }
+        }
+    }
+}
+impl Drop for MeshPass {
+    fn drop(&mut self) {
+        unsafe {
+            r::rlActiveTextureSlot(0);
+            r::rlDisableTexture();
+            r::rlDisableVertexArray();
+            r::rlDisableVertexBuffer();
+            r::rlDisableVertexBufferElement();
+            r::rlDisableShader();
+        }
+    }
+}
+
+/// Keep the active batch at a stable address until all drawing resources are gone.
+pub struct RenderBatch(Option<Box<r::rlRenderBatch>>);
+impl RenderBatch {
+    pub fn new() -> Self {
+        let batch = if cfg!(feature = "gizlet-os") {
+            let mut batch = Box::new(unsafe { r::rlLoadRenderBatch(24, 4096) });
+            unsafe { r::rlSetRenderBatchActive(&mut *batch) };
+            Some(batch)
+        } else {
+            None
+        };
+        Self(batch)
+    }
+}
+impl Drop for RenderBatch {
+    fn drop(&mut self) {
+        if let Some(batch) = self.0.take() {
+            unsafe {
+                r::rlSetRenderBatchActive(std::ptr::null_mut());
+                r::rlUnloadRenderBatch(*batch);
+            }
+        }
+    }
+}

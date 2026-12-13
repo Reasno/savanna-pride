@@ -652,6 +652,49 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn illustrated_scenes_finish_and_replay_without_advancing_the_journey() {
+        let dir = std::env::temp_dir().join(format!("savanna-story-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut app = App::load();
+        app.path = dir.join("journey.json");
+        app.game = Game::new(1);
+        app.has_save = true;
+        for (index, scene) in STORY_SCENES.iter().enumerate() {
+            app.game.chapter = scene.chapter;
+            let before = serde_json::to_value(&app.game).unwrap();
+            app.open_story(index, Page::Play);
+            let mut controls = Controls {
+                pressed: B::A.bit(),
+                ..Default::default()
+            };
+            for line in 0..scene.lines.len() {
+                assert_eq!((app.page, app.story_line), (Page::Story, line));
+                assert_eq!(serde_json::to_value(&app.game).unwrap(), before);
+                app.update(0.016, &mut controls);
+            }
+            assert_eq!(app.page, Page::Play);
+            assert_ne!(app.game.campaign.scenes_seen & scene.bit(), 0);
+            let saved = SaveData::load_checkpoint(&app.path).unwrap().game.unwrap();
+            assert_eq!(saved.chapter, app.game.chapter);
+            assert_eq!(saved.campaign.scenes_seen, app.game.campaign.scenes_seen);
+            assert_eq!(saved.territories, app.game.territories);
+            assert_eq!(saved.pride.stores, app.game.pride.stores);
+            assert_eq!(saved.player.points, app.game.player.points);
+            let finished = serde_json::to_value(&app.game).unwrap();
+            for skip in [false, true] {
+                app.open_story(index, Page::Journal);
+                for _ in 0..if skip { 1 } else { scene.lines.len() } {
+                    controls.pressed = if skip { B::B.bit() } else { B::A.bit() };
+                    app.update(0.016, &mut controls);
+                }
+                assert_eq!(app.page, Page::Journal);
+                assert_eq!(serde_json::to_value(&app.game).unwrap(), finished);
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn start_menu_can_exit_only_after_saving_the_current_journey() {
         let dir = std::env::temp_dir().join(format!("savanna-menu-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();

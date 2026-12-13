@@ -160,6 +160,7 @@ fn main() {
         r::rlSetClipPlanes(0.2, 240.);
         r::SetTargetFPS(platform::frame_cap());
     }
+    let render_batch = geometry::RenderBatch::new();
     let mut app = App::load();
     let mut capture = None;
     let mut model_view = None;
@@ -331,6 +332,7 @@ fn main() {
             runtime.app.checkpoint_on_exit();
         }
         drop(runtime);
+        drop(render_batch);
         unsafe {
             r::CloseWindow();
         }
@@ -361,6 +363,8 @@ fn main() {
         unsafe {
             // Both callbacks run on the browser's main thread for the life of the page.
             let ptr = Box::into_raw(Box::new(runtime)).cast();
+            // Emscripten's main loop retains drawing resources for the page lifetime.
+            std::mem::forget(render_batch);
             platform::savanna_register_checkpoint(checkpoint, ptr);
             emscripten_set_main_loop_arg(tick, ptr, 0, 1);
         }

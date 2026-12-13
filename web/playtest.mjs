@@ -5,6 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { testControllers } from "./controller-test.mjs";
 import { testLifecycle } from "./lifecycle-test.mjs";
+import { testStories } from "./story-test.mjs";
 
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/browser";
 await mkdir(output, { recursive:true });
@@ -37,8 +38,14 @@ function checkErrors(page) {
 }
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
+  if (process.argv.includes("--story")) {
+    results.push(await testStories(browser, url, output));
+  } else {
   if (!process.argv.includes("--screenshots") && !lifecycleOnly) {
     results.push(...await testControllers(browser, url, output, { probe: process.argv.includes("--probe-controls") }));
+    if (!["--controls", "--probe-controls"].some(arg => process.argv.includes(arg))) {
+      results.push(await testStories(browser, url, output));
+    }
   }
   if (!["--screenshots","--controls","--probe-controls"].some(arg => process.argv.includes(arg))) {
     results.push(...await testLifecycle(browser, url));
@@ -161,6 +168,7 @@ try {
   await frame.locator("canvas").screenshot({path:resolve(output,"water-wide.png")});
   results.push({mode:"rendering",checks:["seven 1024×768 scenes","Chinese story, combat cues, encounters and den pages at 640×480","wide 1280×720"]});
   await context.close();
+  }
   }
   assert.deepEqual(failures,[],"browser errors");
   const report = {status:process.argv.includes("--probe-controls") ? "observed" : "passed", browser:browser.version(), results};

@@ -2,7 +2,7 @@
 
 A third-person 3D savanna adventure for Gizlet OS. Hunt with a lion pride,
 raise a rescued cub, secure three territories and confront the ridge king.
-The 24-chapter journey has eight illustrated story scenes, three upgrade
+The 24-chapter journey has eight illustrated story scenes with four pages each, three upgrade
 paths, discoveries and a den to manage.
 
 ## Play
@@ -76,9 +76,13 @@ purple, approach the ring and press Y to secure it for your pride.
 The site turns green and its guards will not return. Outposts that
 remain unmarked can be reoccupied after ten minutes.
 
-Chapter illustrations pause play. Each scene explains what happened and
-shows the next action. Press A to read on or B to skip; replay any
+Chapter illustrations pause play. Through hunting, raising the cub and
+choosing how to share water, the solitary hunter learns to trust the pride.
+Sena speaks plainly about risk, Nara expects dependable duties, and the
+young lion learns to lead the way home. Each scene shows the next action.
+Press A to read on or B to skip; replay any
 unlocked scene in **Journal → Journey**.
+The Chinese story text is also available in [STORY.zh.md](STORY.zh.md).
 
 If both shared food and fullness run out, the lion collapses from hunger.
 On defeat, a short retreat scene shows the cause and any loss of food
@@ -154,6 +158,7 @@ python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.0-aarch64-unkno
 npm ci --prefix web
 web/node_modules/.bin/playwright install chromium
 ./scripts/dev.sh test-web
+./scripts/dev.sh test-web --story
 ```
 
 `test` runs rendering-independent progression, combat and persistence
@@ -171,6 +176,16 @@ Run `./scripts/dev.sh test-web --lifecycle` for the reload and focus checks.
 They verify saving during a standalone page reload and on a Gizlet player
 deactivation message while drawing is suspended. An installed Chromium
 executable can be selected with `SAVANNA_BROWSER_EXECUTABLE`.
+The story checks capture all 32 pages in both languages at 640×480 and
+verify that reading pauses the simulation and completing a scene records it.
+The native app checks cover replay and skipping from the journal.
+
+Terrain, rocks, water and vegetation use immutable mesh buffers. A drawing
+pass shares the camera matrix and caches the shader, diffuse texture and
+color across those meshes. On Gizlet OS, 24 drawing buffers handle the
+2D batches. Drawing resources are released before the custom batch and
+window. The performance reference is
+[Rust + raylib handheld performance](https://gizlet.io/blog/agent-raylib-performance).
 
 After `./scripts/dev.sh web`, `./scripts/dev.sh model-views` captures
 the actual lion mesh from multiple angles, at 640×480 and 1024×768, with

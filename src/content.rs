@@ -13,7 +13,7 @@ pub struct StoryScene {
     id: u8,
     pub illustration: u8,
     pub title: Text,
-    pub lines: [Text; 2],
+    pub lines: &'static [Text],
     pub next: Text,
 }
 impl StoryScene {
@@ -26,15 +26,23 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         chapter: 0,
         id: 0,
         illustration: 0,
-        title: Text("A river gone quiet", "河水走了"),
-        lines: [
+        title: Text("The last hunter", "最后一个猎手"),
+        lines: &[
             Text(
-                "For years the herds came to this river. This morning, the mud is dry and the den is empty. You are the last lion still hunting here.",
-                "往年，兽群每天都来这条河喝水。今早河床干了，巢里也没有一口肉。你是最后一只还留在这儿的狮子。",
+                "The river has dried. The others followed the herds; you stayed beside the den. Leaving would mean admitting that you could not keep this place alive.",
+                "河床干了。其他狮子跟着兽群离开，你还守在空巢旁。你一直觉得，走了，就算承认自己守不住这里。",
             ),
             Text(
-                "One set of hoofprints looks fresh. A gazelle has strayed from the herd. Catch it before hunger saps your strength.",
-                "只有一行蹄印还是新的：一只瞪羚落单了。先捉住它，不然你很快连追赶的力气都没有。",
+                "You lift your head to roar. Nothing comes out but a dry breath. You glance toward the empty sleeping places, glad no one heard.",
+                "你仰头想吼一声，喉咙里却只挤出干涩的气音。你看了看旁边空着的卧处，庆幸没有谁听见。",
+            ),
+            Text(
+                "Fresh hoofprints cross the mud. You start after them too quickly, then stop until your breathing settles. Pride will not carry you through a hunt.",
+                "新蹄印穿过干泥。你急着追上去，跑了几步，又停下来等呼吸平稳。再不服气，也得给自己留点力气。",
+            ),
+            Text(
+                "A lone gazelle grazes beyond the grass. You lower yourself into cover. For now, one meal is enough to give you another chance.",
+                "草丛那头，一只落单的瞪羚正在吃草。你伏低身体。先捉住这一餐，才有力气想明天的事。",
             ),
         ],
         next: Text(
@@ -47,14 +55,22 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         id: 4,
         illustration: 4,
         title: Text("Another hunter", "古树旁的狮影"),
-        lines: [
+        lines: &[
             Text(
-                "The first meal buys you time. A lioness has been watching the same herd. Her tracks lead to the old acacia.",
-                "第一餐只能顶一阵。还有一只雌狮在追这群猎物。她的脚印拐进了古树旁的草地。",
+                "A lioness waits beneath the acacia. You stand tall to hide your tired legs. She looks past your mane at the hoofprints you have both been following.",
+                "古树下站着一只雌狮。你挺起胸膛，想藏住腿上的疲惫。她没看你的鬃毛，只看了看你们都在追的蹄印。",
             ),
             Text(
-                "Sena: I can cut off their escape if you drive them toward me. We can share the catch. Where do you shelter?",
-                "塞娜：我在草里堵住去路，你把猎物赶过来。捕到了就一狮一半。你有地方过夜吗？",
+                "Sena: I tried that zebra alone yesterday. It ran straight past me. I can block the far side today, if you'll take this one. Half each.",
+                "塞娜：昨天我独自追过那只斑马，没截住。今天我堵远处，你守这边。捕到了，一狮一半。",
+            ),
+            Text(
+                "You nearly say you can manage alone. Sena is already testing the wind. She has admitted her failed hunt without lowering her head.",
+                "你差点说自己也能捉。塞娜已经转头试风向了。她说起昨天扑空的事，既没低头，也没有找借口。",
+            ),
+            Text(
+                "You: There's shelter by the dry river. Sena: Then show me after the hunt. She waits for your answer; this time, you give her a nod.",
+                "你：干河边有个能过夜的地方。塞娜：那就猎完带我去。她等着你的答复。这一次，你点了点头。",
             ),
         ],
         next: Text(
@@ -66,15 +82,23 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         chapter: 6,
         id: 1,
         illustration: 1,
-        title: Text("The green reeds", "芦苇为什么还绿着"),
-        lines: [
+        title: Text("Two sets of tracks", "两道足迹"),
+        lines: &[
             Text(
-                "With two hunters, the den finally has food. You and Sena drive the hyena off and claim the grassland, but the riverbed is still dry.",
-                "有了两个猎手，巢里终于留得下隔夜的肉。你和塞娜赶走鬣狗，守住了草原，可河床还是干的。",
+                "The hyena has gone. You rake the territory stone until dust falls from it, then look to Sena. She is rubbing a sore paw against the cool earth.",
+                "鬣狗退走了。你在领地石上抓下深痕，回头想让塞娜看看。她却正把酸疼的前爪贴在凉土上。",
             ),
             Text(
-                "Sena: See the green reeds? Follow the worn path east. It bends away from the hyenas and leads to water.",
-                "塞娜：看到东边的绿芦苇了吗？踩着草甸上的小路走，绕开鬣狗的巡猎地，就到水边了。",
+                "You: We could drive off the rest. Sena: We could. And come home too tired to hunt. I'd rather have water than another fight.",
+                "你：还可以把剩下的也赶走。塞娜：可以。然后累得没力气打猎。我现在更想喝水。",
+            ),
+            Text(
+                "You start to answer, then notice your own thirst. Sena points out the green reeds and the worn meadow path that bends around the patrols.",
+                "你想接话，才发觉舌头也干得发疼。塞娜指向东边的绿芦苇：草甸有条小路，从巡猎地旁边绕过去。",
+            ),
+            Text(
+                "You step onto the path and wait for her. She adds a claw mark beside yours before joining you. Neither of you needs to make it deeper.",
+                "你走上小路，停下来等她。塞娜在你的爪痕旁添了一道，才转身跟来。你没再回去把自己的抓得更深。",
             ),
         ],
         next: Text(
@@ -87,14 +111,22 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         id: 5,
         illustration: 5,
         title: Text("Room for one more", "多留一个位置"),
-        lines: [
+        lines: &[
             Text(
-                "Sena leads the cub out of the ravine. By the time you take the path to the ford, he is already asleep beside her at the den.",
-                "塞娜带着幼狮离开沟谷。等你踏上去渡口的小路时，他已经挨着塞娜在巢里睡着了。",
+                "At the den, the rescued cub flinches when you reach toward him. You stop. Sena settles nearby and leaves him room to come closer on his own.",
+                "回到巢里，你刚伸爪，幼狮就往后缩。你停住了。塞娜在旁边卧下，给他留出自己靠过来的空地。",
             ),
             Text(
-                "Sena: He'll wake up hungry. A hunter named Nara knows the east bank. Bring her to the ford so we can make a safe route for the catch.",
-                "塞娜：他醒了肯定饿。东岸有个叫纳拉的猎手，熟悉那片水域。先把她接到渡口，我们得打通一条运粮的路。",
+                "You: He's safe now. Why is he still afraid? Sena: He doesn't know us yet. Give him time. After a while, he falls asleep against her flank.",
+                "你：已经安全了，他怎么还怕？塞娜：他还不认识我们。等一等。过了好一会儿，幼狮才挨着她的肋侧睡着。",
+            ),
+            Text(
+                "You look at the stores. You can carry him out of danger once; tomorrow he will need food again. You: I don't know if I can feed three.",
+                "你看向储粮处。把他带出险境只要一次，喂饱他却得一天又一天。你：我不知道自己能不能养活三个。",
+            ),
+            Text(
+                "Sena: Neither do I, alone. Nara hunts the east bank. Meet her and stay with her to the ford. We'll need a route she can bring food along.",
+                "塞娜：只靠我，我也不知道。纳拉熟悉东岸。去接她，到渡口时别把她落下。我们需要一条能把肉带回来的路。",
             ),
         ],
         next: Text(
@@ -106,15 +138,23 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         chapter: 12,
         id: 6,
         illustration: 6,
-        title: Text("A route home", "纳拉带肉回来了"),
-        lines: [
+        title: Text("Someone to count on", "可以托付的事"),
+        lines: &[
             Text(
-                "The Reed pride no longer holds the ford. Nara brings five meals to the den. From now on the waterhole can feed the pride.",
-                "芦苇狮群退过了渡口。纳拉沿你们守下的路叼回五餐肉。以后，即使你远行，营地也有人能打猎。",
+                "Nara brings five meals along the secured ford route. You move to take the load. Nara: Let me put it down first. I've carried it this far.",
+                "纳拉沿守下的渡口带回五餐肉。你迎上去想接。纳拉：先让我放下吧。这一路，我已经带回来了。",
             ),
             Text(
-                "Nara: I can bring food or guard the den. Tell me what you need in the Pride journal. And look at the painted rocks uphill. Water runs between them.",
-                "纳拉：缺粮就派我驻猎，怕粮被抢就让我守营地。你在狮群页安排吧。对了，山上那块彩绘岩，石缝里有水。",
+                "She counts the meals before resting. Nara: I can hunt or guard the den. Choose what we need, but don't count me in two places at once.",
+                "她把肉数清，才卧下歇脚。纳拉：我能驻猎，也能守营。缺哪样，你来定。但别把我算成两只狮子。",
+            ),
+            Text(
+                "You had planned to hunt again before climbing the slope. You: If I leave, will there be enough? Nara: Check the stores and the duties. Then tell us the plan.",
+                "你本想上山前再独自猎一趟。你：我走了，粮够吗？纳拉：看看库存，再看看谁驻猎。算清楚了，就把安排告诉我们。",
+            ),
+            Text(
+                "You ask her about the slope. She noticed water at the painted rocks on her way back. You listen until she finishes, without turning to leave.",
+                "你请她说说山上的路。她回程时见过彩绘岩，石缝有水痕。你等她把路说完，这次没有急着转身出发。",
             ),
         ],
         next: Text(
@@ -127,14 +167,22 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         id: 2,
         illustration: 2,
         title: Text("Who needs the spring", "泉水两边"),
-        lines: [
+        lines: &[
             Text(
-                "The spring keeper blocks you with her body. When two small faces peek out behind her, you remember the cub you carried out of the reeds.",
-                "守泉的雌狮横在路中间。石缝里探出两张小脸，你忽然想起那天躲在芦苇里的幼狮。",
+                "The spring keeper stands across the water path. You plant your paws to face her. Two cubs peer from the rocks, and you let your shoulders drop.",
+                "守泉者横在水道前。你撑开前爪，准备与她对峙。石后探出两只幼崽，你慢慢松下绷紧的肩膀。",
             ),
             Text(
-                "Sena: We both need water. Learn where the herd walks. Then we can take turns at the spring, or find a separate path for our pride.",
-                "塞娜：她和我们一样，得先喂饱孩子。看清兽群走哪条路，再决定和她们轮流饮水，还是各走一条水道。",
+                "Keeper: If your hunters take this bank, where do mine drink? You look toward Sena. She stays quiet; the keeper is waiting for your answer.",
+                "守泉者：你们的猎手占了这边，我的孩子去哪儿喝水？你看向塞娜。她没替你回答。守泉者还在等你开口。",
+            ),
+            Text(
+                "You: We need water too. Let us see the trails before we decide. Sena: Shared hours may work. Separate paths may work. We must be able to keep our word.",
+                "你：我们也需要水。先看清两条路，再商量。塞娜：可以轮流喝，也可以各守一条。选了，就得守得住答应的事。",
+            ),
+            Text(
+                "You step back from the bank. It costs you nothing to listen, but it feels harder than a roar. First learn how the herd crosses, then choose.",
+                "你从岸边退开一步。听她把话说完并不损失什么，却比吼一声更难。先勘察兽道，把斑马引过河湾，再作决定。",
             ),
         ],
         next: Text(
@@ -147,14 +195,22 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         id: 7,
         illustration: 7,
         title: Text("The herd's last passage", "别让兽群再消失"),
-        lines: [
+        lines: &[
             Text(
-                "Two springs feed the den now. The meals you share help the neighboring cubs, but the herd is crowding into one narrow pass.",
-                "双泉已经能养活整个狮群，你也有余粮分给邻家的幼狮。可迁徙的兽群全挤进了一条窄谷。",
+                "The scout takes the two meals for the neighboring cubs. Once, you watched every scrap until it was eaten. You watch the scout leave, then turn to Tavi.",
+                "探路的同伴接过给邻群幼崽的两餐肉。以前，你总盯着每一口肉，直到它被吃掉。你目送同伴离开，转身看向塔维。",
             ),
             Text(
-                "Tavi: The ridge king is waiting there. If he scatters the herd, both banks go hungry again. Stop him before they reach the pass.",
-                "塔维：赤岩之王就在前头。他要是把兽群冲散，两岸又得挨饿。我们得在兽群进谷之前拦住他。",
+                "Tavi: The king is at the narrow pass. The herd has nowhere else to turn. You: Stay behind me. He looks down at the tracks he found, then back at you.",
+                "塔维：赤岩之王在窄谷里。兽群没地方转向。你：待在我身后。他低头看了看自己找到的蹄印，又抬头看你。",
+            ),
+            Text(
+                "Tavi: I found the trail. Let me finish showing you. You swallow the order you were about to repeat. You: Show me where they need to pass.",
+                "塔维：这条路是我找到的。让我说完。你咽下差点重复的命令。你：好。告诉我，兽群需要从哪里过去。",
+            ),
+            Text(
+                "He points out the crossing. You listen, then face the ridge. You no longer need another lion's stone. You need the herd to reach both banks.",
+                "他指出谷口的走向。你听完，才望向山脊。这一次，你没想着在谁的领地石上添一道痕。你要让兽群走到两岸。",
             ),
         ],
         next: Text(
@@ -167,14 +223,22 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         id: 3,
         illustration: 3,
         title: Text("He knows the way", "他认得回家的路"),
-        lines: [
+        lines: &[
             Text(
-                "The young lion pauses where you first met Sena. You found him in the reeds, too small to outrun a hyena. Now you have to hurry to keep up.",
-                "年轻的狮子在你遇见塞娜的古树下停一停。当初你从苇丛里抱起他，他还跑不过鬣狗。如今你得加快脚步才能跟上。",
+                "The young lion has led you home past the acacia. At a bend, you nearly called him back. He checked the wind, found the den's scent, and waited for you.",
+                "年轻的狮子带你经过古树，回到家。刚才转弯时，你差点喊他回来。他试过风，找到了巢的气味，还停下来等了你。",
             ),
             Text(
-                "He spots the claw marks you left together and runs toward the den. Nara is back with food. Somewhere beyond the ridge, the herd keeps moving.",
-                "他认出你们一起留下的爪痕，朝巢穴跑去。纳拉已经带肉回来了。山脊那边，兽群还在向前走。",
+                "Sena: He took the right path. You: I know. You say it without looking back to check. She presses her shoulder against yours and settles beside you.",
+                "塞娜：他走对了。你：我知道。你说完，没有再回头确认。她用肩膀轻轻碰了碰你，在旁边卧下。",
+            ),
+            Text(
+                "Nara has returned with food. She asks about tomorrow's duties. You tell her what the stores need, then ask whether the hunting route is clear.",
+                "纳拉带着肉回来了，问明天怎么排班。你先说库存缺多少，再问她，归猎的路好不好走。她开始讲，你认真听着。",
+            ),
+            Text(
+                "Beyond the ridge, the herd keeps moving. You lower your head beside the others. For the first time, you fall asleep before the last hunter does.",
+                "山脊那边，兽群还在前行。你在同伴身旁放下头。头一回，最后一个猎手还没睡，你就先闭上了眼睛。",
             ),
         ],
         next: Text(

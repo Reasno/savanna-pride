@@ -616,13 +616,6 @@ impl Scene {
         let sky = blend(0x77abaf, 0x8e9a9c, dusk * 0.8);
         let cam = camera.raylib();
         let view = View::new(camera, cam, width as f32 / height_px.max(1) as f32);
-        let identity = r::Matrix {
-            m0: 1.,
-            m5: 1.,
-            m10: 1.,
-            m15: 1.,
-            ..unsafe { std::mem::zeroed() }
-        };
         unsafe {
             r::DrawRectangleGradientV(0, 0, width, height_px / 2, rgb(sky), rgb(fog));
             r::DrawRectangle(0, height_px / 2, width, height_px / 2, rgb(fog));
@@ -642,6 +635,7 @@ impl Scene {
                 r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
             );
             r::BeginMode3D(cam);
+            let mut pass = MeshPass::new(self.shader);
             for (ground, range, material) in [
                 (true, 110., self.ground_material),
                 (
@@ -660,7 +654,7 @@ impl Scene {
                     let delta = chunk.center - view.eye;
                     let range = range + chunk.radius;
                     if delta.dot(delta) < range * range && view.contains_bounds(&chunk.bounds) {
-                        r::DrawMesh(chunk.mesh, material, identity);
+                        pass.draw(chunk.mesh, material);
                     }
                 }
             }
@@ -674,7 +668,7 @@ impl Scene {
                     (&phase as *const f32).cast(),
                     r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
                 );
-                r::DrawMesh(self.water.mesh, self.material, identity);
+                pass.draw(self.water.mesh, self.material);
                 r::SetShaderValue(
                     self.shader,
                     self.water_loc,
@@ -1096,13 +1090,15 @@ impl Scene {
                 fade.as_ptr().cast(),
                 r::ShaderUniformDataType::SHADER_UNIFORM_VEC2 as i32,
             );
+            let mut pass = MeshPass::new(self.shader);
             for chunk in &self.grass {
                 if view.nearest_depth(&chunk.bounds) < fade[1]
                     && view.contains_bounds(&chunk.bounds)
                 {
-                    r::DrawMesh(chunk.mesh, self.material, identity);
+                    pass.draw(chunk.mesh, self.material);
                 }
             }
+            drop(pass);
             r::SetShaderValue(
                 self.shader,
                 self.grass_fade_loc,

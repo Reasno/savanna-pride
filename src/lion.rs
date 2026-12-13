@@ -270,6 +270,65 @@ fn smooth(t: f32) -> f32 {
     t * t * (3. - 2. * t)
 }
 
+// One stride drives the shoulders, planted paws, spine and trailing tail.
+// All deformation is evaluated from the pose, including after loading a save.
+struct Stride {
+    phase: f32,
+    run: f32,
+    weight: f32,
+}
+impl Stride {
+    fn cycle(&self, side: f32, front: bool) -> f32 {
+        (self.phase
+            + if side < 0. { PI } else { 0. }
+            + if front {
+                0.
+            } else {
+                PI * (1. - self.run * 0.68)
+            })
+        .rem_euclid(TAU)
+            / TAU
+    }
+
+    fn paw(&self, side: f32, front: bool) -> (f32, f32, f32) {
+        let cycle = self.cycle(side, front);
+        let stance = 0.62 - self.run * 0.08;
+        let (reach, lift) = if cycle < stance {
+            (1. - cycle / stance * 2., 0.)
+        } else {
+            let t = (cycle - stance) / (1. - stance);
+            (
+                -1. + smooth(t) * 2.,
+                (t * PI).sin().powi(2) * (0.18 + self.run * 0.16),
+            )
+        };
+        // Load builds after contact, compressing joints while the paw stays planted.
+        let load = if cycle < 0.16 {
+            (cycle / 0.16 * PI).sin().powi(2)
+        } else {
+            0.
+        };
+        (reach * self.weight, lift * self.weight, load * self.weight)
+    }
+
+    fn shoulder(&self, side: f32) -> (f32, f32) {
+        let (reach, lift, load) = self.paw(side, true);
+        (
+            reach * 0.09,
+            lift * 0.20 - load * (0.025 + self.run * 0.018),
+        )
+    }
+
+    fn spine(&self, z: f32) -> f32 {
+        let front = ((z + 1.28) / 2.28).clamp(0., 1.);
+        (self.phase * 2. - front * 1.1).sin() * (0.012 + self.run * 0.035) * self.weight
+    }
+
+    fn sway(&self, z: f32) -> f32 {
+        (self.phase - (z + 1.28) * 0.65).sin() * (0.012 + self.run * 0.018) * self.weight
+    }
+}
+
 const CONTACT: JumpForm = JumpForm::new([-0.045, -0.09, -0.04, 0.1], [0., 0.25], [0.025, 0.05]);
 const AIR_KEYS: [(f32, JumpForm); 5] = [
     (
@@ -344,16 +403,21 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     let push = ramp(0.02, 0.08) * (1. - ramp(0.10, BITE_CONTACT));
     let tuck = ramp(0.23, 0.31) * (1. - ramp(0.31, 0.46));
     let breath = if moving {
-        (p.phase * 2.).cos() * (0.018 + run * 0.042)
+        (p.phase * 4.4).cos() * (0.018 + run * 0.042)
     } else {
         (p.phase * 1.7).sin() * 0.012
     };
+    let stride = Stride {
+        phase: p.phase * 2.2,
+        run,
+        weight: smooth((p.speed - 0.2) / 0.6) * walk * (1. - strike),
+    };
     let body_y = -crouch + breath * walk - strike * 0.055 + spring;
-    let spine = |z: f32| body_y + pitch * z;
+    let spine = |z: f32| body_y + pitch * z + stride.spine(z);
     let sides = if p.detail >= 2 { 12 } else { 10 };
     let head = Head {
         pivot: [
-            0.,
+            stride.sway(1.),
             1.91 + spine(1.) - strike * 0.23,
             1.00 + strike * 0.52 - tug * 0.30,
         ],
@@ -372,11 +436,17 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     };
     let torso = |j: usize, a| {
         let [x, y, z] = section_point(TRUNK[j], a);
-        [x, y + spine(z), z + strike * 0.28 * ((z + 1.28) / 2.28)]
+        let (shoulder_z, shoulder_y) = stride.shoulder(if x < 0. { -1. } else { 1. });
+        let shoulder = smooth((z + 0.1) / 0.5) * (1. - smooth((z - 0.65) / 0.35));
+        [
+            x + stride.sway(z),
+            y + spine(z) + shoulder_y * shoulder * a.cos().max(0.),
+            z + strike * 0.28 * ((z + 1.28) / 2.28) + shoulder_z * shoulder,
+        ]
     };
     let torso_tint = |a: f32| blend(fur, cream, ((-a.cos() - 0.45) * 0.34).max(0.));
     if male {
-        draw_maned_body(g, p, &head, torso, torso_tint, mane, fur);
+        draw_maned_body(g, p, &head, &stride, torso, torso_tint, mane, fur);
     } else {
         loft(g, TRUNK.len(), sides, torso, |_, a| torso_tint(a), true);
     }
@@ -385,21 +455,10 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     // elbow behind the wrist; hind legs have a forward knee and rear hock.
     for side in [-1., 1.] {
         for front in [false, true] {
-            let phase = p.phase * 2.2
-                + if side < 0. { PI } else { 0. }
-                + if front { 0. } else { PI * (1. - run * 0.68) };
-            let cycle = phase.rem_euclid(TAU) / TAU;
             let reach = (p.speed / 0.3).min(1.) * (0.49 + run * 0.03);
-            let (swing, lift) = if !moving {
-                (0., 0.)
-            } else if cycle < 0.62 {
-                (1. - cycle / 0.62 * 2., 0.)
-            } else {
-                let t = (cycle - 0.62) / 0.38;
-                (-1. + t * 2., (t * PI).sin() * (0.18 + run * 0.16))
-            };
-            let swing = swing * walk;
-            let lift = lift * walk;
+            let (swing, lift, load) = stride.paw(side, front);
+            let compression = load * (0.035 + run * 0.035);
+            let (shoulder_z, shoulder_y) = stride.shoulder(side);
             let x = side * if front { 0.36 } else { 0.33 };
             let z = if front { 0.65 } else { -0.93 };
             let [jump_y, jump_z] =
@@ -424,11 +483,24 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
             ];
             let joints = if front {
                 [
-                    [x * 0.70, 1.48 + spine(z), z - 0.06, 0.11, 0.19],
-                    [x, 1.13 + spine(z), z - 0.02 + swing * 0.12, 0.23, 0.25],
+                    [
+                        x * 0.70 + stride.sway(z),
+                        1.48 + spine(z) + shoulder_y,
+                        z - 0.06 + shoulder_z,
+                        0.11,
+                        0.19,
+                    ],
+                    [
+                        x,
+                        1.13 + spine(z) - compression,
+                        z - 0.02 + swing * 0.12 + shoulder_z * 0.5,
+                        0.23,
+                        0.25,
+                    ],
                     [
                         (x + paw_x) * 0.5,
-                        0.72 + spine(z) * 0.55 + lift * 0.4 + brace * 0.10 + jump_y * 0.42,
+                        0.72 + spine(z) * 0.55 + lift * 0.4 + brace * 0.10 + jump_y * 0.42
+                            - compression * 0.6,
                         z - 0.13 + swing * 0.23 + brace * 0.24 + jump_z * 0.43 - jump_y * 0.12,
                         0.15,
                         0.17,
@@ -438,17 +510,23 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
                 ]
             } else {
                 [
-                    [x * 0.60, 1.45 + spine(z), z + 0.06, 0.11, 0.18],
+                    [
+                        x * 0.60 + stride.sway(z),
+                        1.45 + spine(z),
+                        z + 0.06,
+                        0.11,
+                        0.18,
+                    ],
                     [
                         x * 1.08,
-                        1.02 + spine(z) * 0.8,
+                        1.02 + spine(z) * 0.8 - compression,
                         z + 0.16 + swing * 0.13,
                         0.24,
                         0.26,
                     ],
                     [
                         x,
-                        0.66 + spine(z) * 0.55 + lift * 0.4 + jump_y * 0.35,
+                        0.66 + spine(z) * 0.55 + lift * 0.4 + jump_y * 0.35 - compression * 0.6,
                         z + 0.11 + swing * 0.22 + jump_z * 0.46 + jump_y * 0.22,
                         0.14,
                         0.16,
@@ -511,7 +589,7 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     // A continuous drooping S-curve starts at the rump, with a lifted dark tuft.
     let wag = (p.phase * if moving { 0.5 } else { 0.8 }).sin() * 0.15 * walk;
     let run = run * walk;
-    let tail = [
+    let mut tail = [
         [0., 1.39 + spine(-1.12), -1.12, 0.073],
         [0.035, 1.17 + spine(-1.42) + tail_lift * 0.15, -1.42, 0.064],
         [
@@ -540,6 +618,15 @@ pub fn draw(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
         ],
         [0.48 + wag, 0.73 + run * 0.45 + tail_lift, -2.46, 0.026],
     ];
+    for (i, section) in tail.iter_mut().enumerate() {
+        let t = i as f32 / 6.;
+        section[0] += stride.sway(-1.12)
+            + ((stride.phase - 0.6 - t * 1.4).sin() - (stride.phase - 0.6).sin())
+                * t
+                * (0.045 + stride.run * 0.065)
+                * stride.weight;
+        section[1] += stride.spine(-1.12) * t * 0.45;
+    }
     let curve = |t: f32| -> [f32; 4] {
         let t = t.clamp(0., (tail.len() - 1) as f32);
         let j = (t.floor() as usize).min(tail.len() - 2);
@@ -590,6 +677,7 @@ fn draw_maned_body(
     g: &mut Geometry,
     p: &Pose,
     head: &Head,
+    stride: &Stride,
     torso: impl Fn(usize, f32) -> P,
     torso_tint: impl Fn(f32) -> u32,
     mane: u32,
@@ -657,7 +745,13 @@ fn draw_maned_body(
             if j < REAR {
                 torso(j, a)
             } else if j < face {
-                head.point(surface(j - REAR, a))
+                let mut point = head.point(surface(j - REAR, a));
+                let shoulder = 1. - smooth((j - REAR) as f32 / 3.);
+                let (shift, lift) = stride.shoulder(if a.sin() < 0. { -1. } else { 1. });
+                point[0] += (stride.sway(point[2]) - stride.sway(1.)) * shoulder;
+                point[1] += lift * shoulder * a.cos().max(0.);
+                point[2] += shift * shoulder * 0.5;
+                point
             } else {
                 head.point(section_point(SKULL[j - face + FACE_START], a))
             }
@@ -750,7 +844,11 @@ fn draw_head(g: &mut Geometry, p: &Pose, head: &Head, fur: u32, cream: u32, male
             // The eye is an almond inset in an oblique face plane. The lids,
             // iris and pupil are flat patches, never protruding spherical beads.
             let eye = |u: f32, v: f32, depth: f32| {
-                head.point([side * (0.219 + u), 0.087 + v, 0.465 - u * 0.84 + depth])
+                head.point([
+                    side * (0.219 + u),
+                    0.087 + if p.dead { v * 0.12 } else { v },
+                    0.465 - u * 0.84 + depth,
+                ])
             };
             let almond = [
                 [-0.096, -0.004],
@@ -776,23 +874,25 @@ fn draw_head(g: &mut Geometry, p: &Pose, head: &Head, fur: u32, cream: u32, male
                 }
             };
             patch(g, &almond, 0.94, 0.007, 0x392a20);
-            patch(g, &almond, 0.72, 0.014, 0xd7a444);
-            let pupil = [
-                [-0.013, -0.022],
-                [-0.026, 0.003],
-                [-0.013, 0.028],
-                [0.013, 0.028],
-                [0.026, 0.003],
-                [0.013, -0.022],
-            ];
-            patch(g, &pupil, 1., 0.022, 0x201d16);
-            if p.detail >= 2 {
-                g.tri(
-                    eye(-0.014, 0.021, 0.026),
-                    eye(0.003, 0.021, 0.026),
-                    eye(-0.014, 0.008, 0.026),
-                    0xffe8b2,
-                );
+            if !p.dead {
+                patch(g, &almond, 0.72, 0.014, 0xd7a444);
+                let pupil = [
+                    [-0.013, -0.022],
+                    [-0.026, 0.003],
+                    [-0.013, 0.028],
+                    [0.013, 0.028],
+                    [0.026, 0.003],
+                    [0.013, -0.022],
+                ];
+                patch(g, &pupil, 1., 0.022, 0x201d16);
+                if p.detail >= 2 {
+                    g.tri(
+                        eye(-0.014, 0.021, 0.026),
+                        eye(0.003, 0.021, 0.026),
+                        eye(-0.014, 0.008, 0.026),
+                        0xffe8b2,
+                    );
+                }
             }
             // Brow ridge shadows the upper lid; the nose bridge stays broad.
             let brow = [
@@ -1006,6 +1106,40 @@ mod tests {
                         assert!(point[0].abs() < 1.2, "width: {point:?}");
                         assert!((-0.01..3.1).contains(&point[1]), "height: {point:?}");
                         assert!((-2.85..2.4).contains(&point[2]), "length: {point:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn locomotion_preserves_topology_ground_clearance_and_contact_continuity() {
+        for male in [false, true] {
+            for detail in 0..=2 {
+                let mut pose = Pose::still(V2::default(), 0., 1.);
+                pose.detail = detail;
+                let mesh = |p: &Pose| {
+                    let mut g = Geometry::default();
+                    draw(&mut g, p, male, 0);
+                    g
+                };
+                let rest = mesh(&pose);
+                for speed in [0.2, 0.3, 3., 7.8] {
+                    pose.speed = speed;
+                    for i in 0..128 {
+                        pose.phase = i as f32 * TAU / (128. * 2.2);
+                        let before = mesh(&pose);
+                        assert_eq!(before.vertices.len(), rest.vertices.len());
+                        assert!(before.vertices.chunks_exact(3).all(|v| v[1] >= -0.001));
+                        pose.phase += 0.0001;
+                        let after = mesh(&pose);
+                        let displacement = before
+                            .vertices
+                            .iter()
+                            .zip(&after.vertices)
+                            .map(|(a, b)| (a - b).abs())
+                            .fold(0., f32::max);
+                        assert!(displacement < 0.002, "contact snap: {displacement}");
                     }
                 }
             }

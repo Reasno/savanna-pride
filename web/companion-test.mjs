@@ -121,6 +121,73 @@ export async function testCompanions(browser, url, output) {
         path: resolve(output, `pride-food-empty-${zh ? "zh" : "en"}-640.png`),
       });
     }
+    for (const player of [{ x: 0, z: 2 }, { x: 48, z: 40 }]) {
+      const defense = structuredClone(after.game);
+      defense.player.pos = player;
+      defense.player.health = 166;
+      defense.player.hunger = 100;
+      defense.player.skills[2] = 3;
+      defense.pride.stores = 24;
+      defense.pride.command = "Idle";
+      defense.pride.home_duties = ["Idle", "Idle", "Guard"];
+      defense.pride.companions[2].pos = { x: 4, z: 0 };
+      defense.pride.companions[2].health = 156;
+      defense.wild.encounter = { kind: "Raid", pos: { x: 0, z: -16 }, seconds: 180 };
+      defense.wild.raid_checked = true;
+      defense.wild.secured = [true, true, true];
+      defense.wild.next_event = 600;
+      const raider = structuredClone(prey);
+      Object.assign(raider, { id: 300, species: "Nomad", pos: { x: 0, z: -16 },
+        home: { x: 0, z: -16 }, health: 80, alert: 0, cooldown: 0, windup: 0,
+        stun: 0, stagger_resist: 0, strike_path: null, charge: 0, corpse: 0 });
+      defense.animals = [raider];
+      await page.goto(`${url}/?playtest=1&scene=pride`);
+      await ready();
+      await page.evaluate(game => {
+        gizletInput.storage.setItem("savanna.journey", JSON.stringify({ schema: 2, settings: { zh: true }, game }));
+      }, defense);
+      await page.goto(`${url}/?playtest=1`);
+      await ready();
+      await tap(1);
+      let fighting = await inspect();
+      for (let i = 0; i < 80 && fighting.game.animals.find(a => a.id === 300).health === 80; i++) {
+        await frames(6);
+        fighting = await inspect();
+      }
+      check(`camp guard attacks without movement at player ${player.x}`,
+        fighting.game.animals.find(a => a.id === 300).health < 80
+          && Math.hypot(fighting.x - player.x, fighting.z - player.z) < 0.02,
+        { page: fighting.page, player: [fighting.x, fighting.z], raider: fighting.game.animals.find(a => a.id === 300),
+          guard: fighting.game.pride.companions[2], duty: fighting.game.pride.home_duties[2], food: fighting.game.pride.stores });
+      await page.reload();
+      await ready();
+      await tap(1);
+      for (let i = 0; i < 120; i++) {
+        fighting = await inspect();
+        if (!fighting.game.wild.encounter) break;
+        await frames(6);
+      }
+      check(`guard resumes and repels raid at player ${player.x}`,
+        !fighting.game.wild.encounter
+          && fighting.game.wild.completed === defense.wild.completed + 1
+          && fighting.game.wild.failed === defense.wild.failed
+          && fighting.game.player.health === 166
+          && fighting.game.pride.home_duties[2] === "Guard");
+      if (player.x === 0) {
+        await page.evaluate(() => {
+          document.documentElement.classList.add("hosted");
+          window.dispatchEvent(new Event("resize"));
+        });
+        let returned = (await inspect()).game.pride.companions[2];
+        for (let i = 0; i < 60 && Math.hypot(returned.pos.x - 4, returned.pos.z) >= 2; i++) {
+          await frames(6);
+          returned = (await inspect()).game.pride.companions[2];
+        }
+        check("guard returns to its post after combat",
+          Math.hypot(returned.pos.x - 4, returned.pos.z) < 2, returned);
+        await page.locator("canvas").screenshot({ path: resolve(output, "camp-guard-return-640.png") });
+      }
+    }
     check("browser stays error free", errors.length === 0, errors);
     return { mode: "companion hunting", checks };
   } finally {

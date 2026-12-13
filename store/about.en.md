@@ -13,7 +13,9 @@ Eight illustrated scenes explain why each turn in the story matters.
 Claim three territories to open the east bank and ridge trails. Secure
 two springs so stationed hunters can feed the pride. Assign the adults
 to stock food or guard the den. A working guard reduces raid risk and doubles
-the cub's growth per meal. Every recruited adult can join your hunts when free
+the cub's growth per meal. During a raid, the guard fights the intruders even
+while you are away and returns to its post afterward. Raiders can injure the guard;
+unfed or heavily injured guards cannot fight. Every recruited adult can join your hunts when free
 from story duties. Preview the daily food balance before you decide. Explore six landmarks
 and optional encounters. Earn growth points for Hunter, Wanderer and Guardian skills,
 and collect ten achievements. After the story, the

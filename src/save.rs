@@ -129,6 +129,7 @@ impl SaveData {
             }
             game.migrate_campaign();
             game.place_patrols();
+            game.fit_boundaries();
             game.normalize_duties();
             game.sync_food_log();
         }

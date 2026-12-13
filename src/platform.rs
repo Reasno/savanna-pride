@@ -50,6 +50,7 @@ pub fn observe(app: &crate::app::App, frame: u32) {
                     savanna_pride::world::PLAY_Z_POS,
                 ],
                 "access": [app.game.access().east, app.game.access().north],
+                "access_ridges": app.game.access().ridges().map(|ridge| ridge.map(|points| points.to_vec())),
                 "food_plan": app.game.food_plan(),
                 "food_capacity": app.game.food_capacity(),
                 "food_today": app.game.food_today(),

@@ -287,7 +287,8 @@ mod camera_tests {
             (12, V2::new(41., -54.)),
         ] {
             let area = Access::for_chapter(chapter);
-            let focus = world.resolve_body(center, 0., Body::LION);
+            let focus = area.move_body(&world, center, 0., center, 0., Body::LION).0;
+            assert!(area.contains(focus) && world.body_clear(focus, 0., Body::LION));
             let mut camera = Camera::new(focus);
             for pitch in [0.12, 0.36, 0.92] {
                 camera.pitch = pitch;
@@ -431,9 +432,9 @@ impl Scene {
                 }
             }
         }
-        for side in 0..PERIMETER.len() {
-            let a = PERIMETER[side];
-            let delta = PERIMETER[(side + 1) % PERIMETER.len()] - a;
+        for side in 0..perimeter().len() {
+            let a = perimeter()[side];
+            let delta = perimeter()[(side + 1) % perimeter().len()] - a;
             let pieces = (delta.len() / 5.).ceil() as usize;
             let point = |i: usize| a + delta * (i as f32 / pieces as f32);
             for start in (0..pieces).step_by(6) {
@@ -746,7 +747,8 @@ impl Scene {
                 continue;
             }
             if a.species == Species::Rival
-                && (game.boss_dead || game.chapter < savanna_pride::campaign::BOSS_CHAPTER)
+                && (a.alive() && game.boss_dead
+                    || game.chapter < savanna_pride::campaign::BOSS_CHAPTER)
             {
                 continue;
             }
@@ -770,6 +772,8 @@ impl Scene {
                 yaw: a.yaw,
                 scale: if a.species == Species::Rival {
                     1.28
+                } else if a.id == savanna_pride::wild::CACHE_REMAINS_ID {
+                    0.84
                 } else {
                     1.
                 },
@@ -788,7 +792,11 @@ impl Scene {
                 detail,
             };
             animals::shadow(shadows, &p, d);
-            animals::animal(g, &p, a.species);
+            if a.picked_clean() {
+                animals::skeleton(g, &p, a.species);
+            } else {
+                animals::animal(g, &p, a.species);
+            }
             g.transform = Transform::default();
             if a.stun > 0. {
                 g.ground_ring(a.pos, 1.5 + (clock * 6.).sin() * 0.12, 0.12, 0xf2e3b6);
@@ -813,7 +821,7 @@ impl Scene {
                         p.stalk = game.encounter_alive() > 0;
                         animals::lion(g, &p, false, 2);
                     }
-                    EncounterKind::Carcass => animals::carcass(g, &p),
+                    EncounterKind::Carcass => animals::carcass(g, &p, Species::Zebra),
                     EncounterKind::Raid => {}
                 }
             }
@@ -918,7 +926,7 @@ impl Scene {
         }
         {
             for i in (1..4).filter(|&i| game.hunter_available(i) && !game.hunter_on_mission(i)) {
-                if game.duty(i) == Duty::Hunt && !game.hunter_on_mission(i) {
+                if matches!(game.duty(i), Duty::Hunt | Duty::Guard) {
                     let companion = &pride.companions[i - 1];
                     if companion.pos.dist(camera.focus) < 45.
                         && view.contains_sphere(companion.pos, height(companion.pos) + 1.2, 3.5)
@@ -1034,31 +1042,9 @@ impl Scene {
         }
         g.transform = Transform::default();
         let area = game.access();
-        for (east, line) in [(true, area.east), (false, area.north)] {
-            if east && line == savanna_pride::world::PLAY_X
-                || !east && line == savanna_pride::world::PLAY_Z_NEG
-            {
-                continue;
-            }
-            let (parallel, lo, hi) = if east {
-                (camera.focus.z, area.north, PLAY_Z_POS)
-            } else {
-                (camera.focus.x, -PLAY_X, area.east)
-            };
-            let start = (parallel / 5.).floor() * 5.;
-            for i in -8..8 {
-                let a = (start + i as f32 * 5.).max(lo);
-                let b = (start + (i + 1) as f32 * 5.).min(hi);
-                if a < b {
-                    let (p, q) = if east {
-                        (V2::new(line, a), V2::new(line, b))
-                    } else {
-                        (V2::new(a, line), V2::new(b, line))
-                    };
-                    if ((p + q) * 0.5).dist(camera.focus) < 40. {
-                        cliff_face(g, p, q, 0.64);
-                    }
-                }
+        for (p, q) in area.ridge_segments() {
+            if ((p + q) * 0.5).dist(camera.focus) < 40. {
+                cliff_face(g, p, q, 0.64);
             }
         }
         g.transform = Transform::default();

@@ -29,12 +29,101 @@ pub struct Prop {
 pub const PLAY_X: f32 = 85.5;
 pub const PLAY_Z_NEG: f32 = -80.5;
 pub const PLAY_Z_POS: f32 = 74.5;
-pub const PERIMETER: [V2; 4] = [
-    V2::new(-PLAY_X, PLAY_Z_NEG),
-    V2::new(PLAY_X, PLAY_Z_NEG),
-    V2::new(PLAY_X, PLAY_Z_POS),
-    V2::new(-PLAY_X, PLAY_Z_POS),
-];
+const PERIMETER_POINTS: usize = 96;
+const CORE_X: f32 = 54.;
+const CORE_Z_NEG: f32 = -52.;
+const CORE_Z_POS: f32 = 48.;
+
+/// Continuous ridge curves through an asymmetric set of landscape anchors.
+pub fn perimeter() -> &'static [V2; PERIMETER_POINTS] {
+    static POINTS: std::sync::OnceLock<[V2; PERIMETER_POINTS]> = std::sync::OnceLock::new();
+    POINTS.get_or_init(|| {
+        let anchors = [
+            V2::new(-84., -48.),
+            V2::new(-74., -77.),
+            V2::new(-44., -80.5),
+            V2::new(-5., -80.5),
+            V2::new(34., -80.3),
+            V2::new(65., -63.),
+            V2::new(83., -34.),
+            V2::new(85., -1.),
+            V2::new(82., 33.),
+            V2::new(68., 60.),
+            V2::new(39., 72.),
+            V2::new(0., 74.),
+            V2::new(-37., 69.),
+            V2::new(-66., 53.),
+            V2::new(-82., 25.),
+            V2::new(-85., -10.),
+        ];
+        std::array::from_fn(|i| {
+            let segment = i / 6;
+            let t = (i % 6) as f32 / 6.;
+            let t2 = t * t;
+            let t3 = t2 * t;
+            let [a, b, c, d] = std::array::from_fn(|j| anchors[(segment + j) % anchors.len()]);
+            // A periodic cubic B-spline keeps position and curvature continuous.
+            (a * (1. - t).powi(3)
+                + b * (3. * t3 - 6. * t2 + 4.)
+                + c * (-3. * t3 + 3. * t2 + 3. * t + 1.)
+                + d * t3)
+                * (1. / 6.)
+        })
+    })
+}
+
+fn perimeter_planes() -> &'static [(V2, f32); PERIMETER_POINTS] {
+    static PLANES: std::sync::OnceLock<[(V2, f32); PERIMETER_POINTS]> = std::sync::OnceLock::new();
+    PLANES.get_or_init(|| {
+        std::array::from_fn(|i| {
+            let a = perimeter()[i];
+            let delta = perimeter()[(i + 1) % PERIMETER_POINTS] - a;
+            let normal = V2::new(delta.z, -delta.x).unit();
+            (normal, normal.dot(a))
+        })
+    })
+}
+
+fn perimeter_clear(p: V2, forward: V2, body: Body) -> bool {
+    let (lo, hi) = body.extents_along(forward);
+    if p.x + lo.x < -PLAY_X - 0.001
+        || p.x + hi.x > PLAY_X + 0.001
+        || p.z + lo.z < PLAY_Z_NEG - 0.001
+        || p.z + hi.z > PLAY_Z_POS + 0.001
+    {
+        return false;
+    }
+    if p.x + lo.x >= -CORE_X
+        && p.x + hi.x <= CORE_X
+        && p.z + lo.z >= CORE_Z_NEG
+        && p.z + hi.z <= CORE_Z_POS
+    {
+        return true;
+    }
+    perimeter_planes().iter().all(|&(n, limit)| {
+        let along = forward.dot(n);
+        p.dot(n) + (-body.back * along).max(body.front * along) + body.radius <= limit + 0.001
+    })
+}
+
+/// Keep a spawn or saved body on the interior side of the visible ridge.
+pub(crate) fn constrain_to_perimeter(mut p: V2, yaw: f32, body: Body) -> V2 {
+    let forward = V2::from_angle(yaw);
+    for _ in 0..12 {
+        if perimeter_clear(p, forward, body) {
+            break;
+        }
+        for &(normal, limit) in perimeter_planes() {
+            let along = forward.dot(normal);
+            let excess =
+                p.dot(normal) + (-body.back * along).max(body.front * along) + body.radius - limit;
+            if excess > 0. {
+                p += normal * -excess;
+            }
+        }
+    }
+    p
+}
 /// Largest movement radius used by any agent; keeps bodies inside the wall.
 pub const AGENT_RADIUS: f32 = 0.5;
 pub const HORIZON_RADII: V2 = V2::new(14., 13.);
@@ -314,49 +403,15 @@ fn perimeter_wall(rng: &mut Rng) -> Vec<WallBoulder> {
             tall,
         });
     };
-    // (fixed front-row coordinate, tangent low, tangent high, axis)
-    for (fixed, low, high, horizontal) in [
-        (PLAY_X + front_offset, PLAY_Z_NEG, PLAY_Z_POS, true),
-        (-PLAY_X - front_offset, PLAY_Z_NEG, PLAY_Z_POS, true),
-        (PLAY_Z_POS + front_offset, -PLAY_X, PLAY_X, false),
-        (PLAY_Z_NEG - front_offset, -PLAY_X, PLAY_X, false),
-    ] {
-        let mut t = low;
-        while t <= high + step * 0.5 {
-            let tangent = (t + rng.range(-0.5, 0.5)).clamp(low - 1., high + 1.);
-            let front = if horizontal {
-                V2::new(fixed, tangent)
-            } else {
-                V2::new(tangent, fixed)
-            };
+    for (i, &a) in perimeter().iter().enumerate() {
+        let delta = perimeter()[(i + 1) % perimeter().len()] - a;
+        let normal = perimeter_planes()[i].0;
+        let pieces = (delta.len() / step).ceil() as usize;
+        for j in 0..pieces {
+            let front = a + delta * (j as f32 / pieces as f32) + normal * front_offset;
+            let back = a + delta * ((j as f32 + 0.5) / pieces as f32) + normal * back_offset;
             push(&mut wall, front, false, rng);
-            let back_fixed = if fixed >= 0. {
-                fixed + back_offset - front_offset
-            } else {
-                fixed - back_offset + front_offset
-            };
-            let back_tangent = (t + step * 0.5).clamp(low, high);
-            let back = if horizontal {
-                V2::new(back_fixed, back_tangent)
-            } else {
-                V2::new(back_tangent, back_fixed)
-            };
             push(&mut wall, back, true, rng);
-            t += step;
-        }
-    }
-    // Corner clusters seal the diagonal seams between adjacent sides.
-    for sx in [-1., 1.] {
-        for sz in [-1., 1.] {
-            let z = if sz > 0. { PLAY_Z_POS } else { PLAY_Z_NEG };
-            let corner = V2::new(sx * (PLAY_X + front_offset), z + sz * front_offset);
-            push(&mut wall, corner, false, rng);
-            push(
-                &mut wall,
-                V2::new(sx * (PLAY_X + back_offset), z + sz * back_offset),
-                true,
-                rng,
-            );
         }
     }
     wall
@@ -482,6 +537,20 @@ pub struct World {
     solids: Vec<Solid>,
     pub wall: Vec<WallBoulder>,
     camera_obstacles: CameraObstacles,
+    navigation_budget: std::cell::Cell<u8>,
+}
+
+/// Short-lived route state; paths are rebuilt from the current terrain.
+#[derive(Clone, Debug, Default)]
+pub struct Navigation {
+    route: Vec<V2>,
+    target: V2,
+    retry: f32,
+    blocked: f32,
+    side: f32,
+    probe_goal: V2,
+    probe_gap: f32,
+    probe_time: f32,
 }
 
 impl Default for World {
@@ -628,6 +697,7 @@ impl World {
     fn from_geometry(props: Vec<Prop>, solids: Vec<Solid>, wall: Vec<WallBoulder>) -> Self {
         Self {
             camera_obstacles: CameraObstacles::new(&solids, &props),
+            navigation_budget: std::cell::Cell::new(1),
             props,
             solids,
             wall,
@@ -680,6 +750,21 @@ impl World {
             }
             p.x = p.x.clamp(-PLAY_X - lo.x, east - hi.x);
             p.z = p.z.clamp(north - lo.z, PLAY_Z_POS - hi.z);
+            p = crate::campaign::Access { east, north }.constrain_body(p, yaw, body);
+            if p.x.abs() + body_reach > CORE_X
+                || p.z - body_reach < CORE_Z_NEG
+                || p.z + body_reach > CORE_Z_POS
+            {
+                for &(n, limit) in perimeter_planes() {
+                    let along = forward.dot(n);
+                    let excess =
+                        p.dot(n) + (-body.back * along).max(body.front * along) + body.radius
+                            - limit;
+                    if excess > 0. {
+                        p += n * -excess;
+                    }
+                }
+            }
             if p.dist(before) < 0.0005 {
                 break;
             }
@@ -693,6 +778,7 @@ impl World {
             && p.x + hi.x <= PLAY_X + 0.001
             && p.z + lo.z >= PLAY_Z_NEG - 0.001
             && p.z + hi.z <= PLAY_Z_POS + 0.001
+            && perimeter_clear(p, forward, body)
             && self.solids.iter().all(|s| {
                 if s.pos.x < p.x + lo.x - s.radius
                     || s.pos.x > p.x + hi.x + s.radius
@@ -758,17 +844,253 @@ impl World {
         let correction = outward * ((radius - radial.len()) * 0.8).clamp(-0.2, 1.);
         Some([(side + correction).unit(), (correction - side).unit()])
     }
+
+    pub(crate) fn begin_navigation_frame(&self) {
+        self.navigation_budget.set(1);
+    }
+
+    /// Plan within a local grid only when steering meets an obstruction.
+    /// Every edge checks the full body and the caller's territorial limits.
+    fn navigation_route(
+        &self,
+        access: crate::campaign::Access,
+        from: V2,
+        target: V2,
+        body: Body,
+        allowed: &impl Fn(V2) -> bool,
+    ) -> Vec<V2> {
+        const SIDE: usize = 25;
+        const CELL: f32 = 1.5;
+        const CENTER: usize = (SIDE / 2) * SIDE + SIDE / 2;
+        let point = |i: usize| {
+            from + V2::new(
+                (i % SIDE) as f32 - (SIDE / 2) as f32,
+                (i / SIDE) as f32 - (SIDE / 2) as f32,
+            ) * CELL
+        };
+        let delta = target - from;
+        let goal = from + delta.unit() * delta.len().min(15.);
+        let mut cost = [f32::INFINITY; SIDE * SIDE];
+        let mut parent = [usize::MAX; SIDE * SIDE];
+        let mut closed = [false; SIDE * SIDE];
+        let mut open = vec![CENTER];
+        cost[CENTER] = 0.;
+        let mut best = CENTER;
+        let mut best_gap = from.dist(goal);
+        for _ in 0..240 {
+            let Some((slot, _)) = open.iter().enumerate().min_by(|(_, a), (_, b)| {
+                (cost[**a] + point(**a).dist(goal)).total_cmp(&(cost[**b] + point(**b).dist(goal)))
+            }) else {
+                break;
+            };
+            let index = open.swap_remove(slot);
+            if closed[index] {
+                continue;
+            }
+            closed[index] = true;
+            let at = point(index);
+            let gap = at.dist(goal);
+            if gap < best_gap {
+                best = index;
+                best_gap = gap;
+            }
+            if gap < CELL {
+                break;
+            }
+            for dz in -1..=1 {
+                for dx in -1..=1 {
+                    if dx == 0 && dz == 0 {
+                        continue;
+                    }
+                    let x = (index % SIDE) as i32 + dx;
+                    let z = (index / SIDE) as i32 + dz;
+                    if x < 0 || z < 0 || x >= SIDE as i32 || z >= SIDE as i32 {
+                        continue;
+                    }
+                    let next = z as usize * SIDE + x as usize;
+                    if closed[next] {
+                        continue;
+                    }
+                    let end = point(next);
+                    let direction = end - at;
+                    let yaw = direction.angle();
+                    let next_cost = cost[index] + direction.len();
+                    if next_cost >= cost[next] {
+                        continue;
+                    }
+                    let clear = (0..=4).all(|step| {
+                        let p = at + direction * (step as f32 / 4.);
+                        allowed(p)
+                            && access.body_clear(p, yaw, body)
+                            && self.body_clear(p, yaw, body)
+                    });
+                    if !clear {
+                        continue;
+                    }
+                    cost[next] = next_cost;
+                    parent[next] = index;
+                    if !open.contains(&next) {
+                        open.push(next);
+                    }
+                }
+            }
+        }
+        if best == CENTER || best_gap > from.dist(goal) - 0.75 {
+            return Vec::new();
+        }
+        let mut route = Vec::new();
+        while best != CENTER {
+            route.push(point(best));
+            best = parent[best];
+        }
+        route.reverse();
+        route
+    }
+
+    /// Steer ordinary travel without redirecting committed attacks.
+    pub(crate) fn navigate(
+        &self,
+        access: crate::campaign::Access,
+        nav: &mut Navigation,
+        from: V2,
+        yaw: f32,
+        target: V2,
+        travel: f32,
+        body: Body,
+        dt: f32,
+        allowed: impl Fn(V2) -> bool,
+    ) -> (V2, f32) {
+        if travel <= 0.0001 || from.dist(target) < 0.05 {
+            return (from, yaw);
+        }
+        nav.retry = (nav.retry - dt).max(0.);
+        if nav.target.dist(target) > 4. {
+            nav.route.clear();
+            nav.retry = 0.;
+            nav.side = 0.;
+            nav.target = target;
+        }
+        while nav.route.first().is_some_and(|p| p.dist(from) < 0.65) {
+            nav.route.remove(0);
+        }
+        let direction = target - from;
+        let look = from + direction.unit() * direction.len().min(5.);
+        let straight = self
+            .path_obstructions(from, look, body.radius + 0.16)
+            .next()
+            .is_none()
+            && self.body_clear(look, direction.angle(), body)
+            && access.body_clear(look, direction.angle(), body)
+            && allowed(look);
+        if straight {
+            nav.route.clear();
+            nav.side = 0.;
+            nav.target = target;
+        } else if nav.retry == 0. && nav.route.is_empty() && self.navigation_budget.get() > 0 {
+            self.navigation_budget.set(self.navigation_budget.get() - 1);
+            nav.route = self.navigation_route(access, from, target, body, &allowed);
+            nav.retry = 0.9;
+            nav.target = target;
+        }
+        let waypoint = nav.route.first().copied().unwrap_or(target);
+        let wanted = waypoint - from;
+        if nav.probe_goal.dist(waypoint) > 0.8 || nav.probe_time == 0. {
+            nav.probe_goal = waypoint;
+            nav.probe_gap = wanted.len();
+            nav.probe_time = 0.;
+        }
+        nav.probe_time += dt;
+        if nav.probe_time >= 0.9 {
+            if !straight && wanted.len() > nav.probe_gap - 0.15 {
+                nav.route.clear();
+                nav.retry = 0.;
+                nav.side *= -1.;
+            }
+            nav.probe_time = 0.;
+        }
+        let take = |direction: V2| {
+            let face = angle_lerp(yaw, direction.angle(), (dt * 6.).min(1.));
+            let (p, angle) = access.move_body(
+                self,
+                from,
+                yaw,
+                from + direction.unit() * travel.min(wanted.len()),
+                face,
+                body,
+            );
+            (allowed(p)
+                && self.body_clear(p, angle, body)
+                && (p - from).dot(direction.unit()) > travel.min(wanted.len()) * 0.25)
+                .then_some((p, angle))
+        };
+        let mut next = if straight || !nav.route.is_empty() {
+            take(wanted)
+        } else {
+            None
+        };
+        if next.is_none() {
+            if nav.side == 0. {
+                nav.side = self
+                    .detour_directions(from, target, body)
+                    .map_or(1., |dirs| {
+                        if dirs[0].dot(V2::from_angle(wanted.angle() + 1.57)) >= 0. {
+                            1.
+                        } else {
+                            -1.
+                        }
+                    });
+            }
+            // Keep the chosen shoulder until the route opens or stalls.
+            for turn in [0.55, 1., 1.57, 2.2, 2.8, -0.55, -1., -1.57, 0.] {
+                let direction = V2::from_angle(wanted.angle() + turn * nav.side);
+                if let Some(step) = take(direction) {
+                    next = Some(step);
+                    break;
+                }
+            }
+        }
+        if let Some(next) = next {
+            nav.blocked = 0.;
+            return next;
+        }
+        nav.blocked += dt;
+        if nav.blocked >= 0.35 {
+            nav.route.clear();
+            nav.retry = 0.;
+            nav.side *= -1.;
+            nav.blocked = 0.;
+        }
+        (from, yaw)
+    }
     /// Substeps cover translation and rotation; an unsolved corner keeps the last safe pose.
     pub fn move_body(&self, from: V2, yaw: f32, to: V2, facing: f32, body: Body) -> (V2, f32) {
+        self.move_body_with_limits(from, yaw, to, facing, body, crate::campaign::Access::FULL)
+    }
+    pub(crate) fn move_body_with_limits(
+        &self,
+        from: V2,
+        yaw: f32,
+        to: V2,
+        facing: f32,
+        body: Body,
+        access: crate::campaign::Access,
+    ) -> (V2, f32) {
         let delta = to - from;
         let turn = angle_lerp(yaw, facing, 1.) - yaw;
         let steps = ((delta.len() / 0.18).max(turn.abs() / 0.08).ceil() as usize).clamp(1, 128);
-        let mut p = self.resolve_body(from, yaw, body);
+        let mut p = self.resolve_body_with_limits(from, yaw, body, access.east, access.north);
         let mut angle = yaw;
         for _ in 0..steps {
             let next_angle = angle + turn / steps as f32;
-            let next = self.resolve_body(p + delta * (1. / steps as f32), next_angle, body);
-            if self.body_clear(next, next_angle, body) {
+            let next = self.resolve_body_with_limits(
+                p + delta * (1. / steps as f32),
+                next_angle,
+                body,
+                access.east,
+                access.north,
+            );
+            if access.body_clear(next, next_angle, body) && self.body_clear(next, next_angle, body)
+            {
                 p = next;
                 angle = next_angle;
             } else {
@@ -779,7 +1101,15 @@ impl World {
     }
     /// True when a camera-orbit sample is inside terrain or an obstacle.
     pub fn camera_blocked(&self, p: V2, y: f32) -> bool {
-        if p.x.abs() > PLAY_X - 0.3 || p.z < PLAY_Z_NEG + 0.3 || p.z > PLAY_Z_POS - 0.3 {
+        if !perimeter_clear(
+            p,
+            V2::default(),
+            Body {
+                back: 0.,
+                front: 0.,
+                radius: 0.3,
+            },
+        ) {
             return true;
         }
         if y < height(p) + 0.35 {
@@ -806,6 +1136,62 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn navigation_routes_around_cover_inside_curved_access_limits() {
+        let access = crate::campaign::Access::for_chapter(0);
+        let start = V2::new(access.east_at(0.) - 5., -7.);
+        let target = V2::new(start.x, 7.);
+        let world = World::with_solids(vec![Solid {
+            pos: V2::new(start.x, 0.),
+            radius: 2.,
+            top: 4.,
+        }]);
+        let allowed = |p: V2| p.x >= start.x - 8.;
+        let route = world.navigation_route(access, start, target, Body::LION, &allowed);
+        assert!(!route.is_empty(), "cover must have a usable detour");
+        assert!(route.last().unwrap().dist(target) < 1.5);
+        let mut from = start;
+        for end in route {
+            let direction = end - from;
+            for step in 0..=12 {
+                let p = from + direction * (step as f32 / 12.);
+                assert!(allowed(p));
+                assert!(access.body_clear(p, direction.angle(), Body::LION));
+                assert!(world.body_clear(p, direction.angle(), Body::LION));
+            }
+            from = end;
+        }
+    }
+
+    #[test]
+    fn curved_perimeter_blocks_bodies_and_camera_at_all_corners() {
+        let world = World::with_solids(Vec::new());
+        for x in [-PLAY_X, PLAY_X] {
+            for z in [PLAY_Z_NEG, PLAY_Z_POS] {
+                let corner = V2::new(x, z);
+                assert!(!world.body_clear(corner, 0., Body::LION));
+                assert!(world.camera_blocked(corner, 100.));
+                for i in 0..32 {
+                    let yaw = i as f32 * std::f32::consts::TAU / 32.;
+                    let p = world.resolve_body(corner, yaw, Body::LION);
+                    assert!(world.body_clear(p, yaw, Body::LION), "{p:?}, {yaw}");
+                    assert!(p.dist(corner) > 5.);
+                    assert!(!world.camera_blocked(p, 100.));
+                    let (p, yaw) = world.move_body(p, yaw, corner, yaw + 0.5, Body::LION);
+                    assert!(world.body_clear(p, yaw, Body::LION));
+                }
+            }
+        }
+        for site in STONES
+            .into_iter()
+            .chain([CAMP, WATER, SPRING, BOSS, CUB, LOOKOUT])
+            .chain([CAMP_APPROACH, FORD_PATH])
+            .chain(CUB_PATH)
+            .chain(EAST_BANK_TRAIL)
+        {
+            assert!(perimeter_clear(site, V2::default(), Body::LION), "{site:?}");
+        }
+    }
     #[test]
     fn body_sweep_blocks_nose_rotation_and_fast_motion() {
         let world = World::with_solids(vec![Solid {
@@ -953,20 +1339,15 @@ mod tests {
         let world = World::new();
         // Front-row local mesh radius is 3.1 (see scene::boundary).
         const MESH_RADIUS: f32 = 3.1;
-        let east_west_x = PLAY_X + 4.2;
-        let north_z = PLAY_Z_POS + 4.2;
-        let south_z = PLAY_Z_NEG - 4.2;
         for b in world.wall.iter().filter(|b| !b.tall) {
             let face = MESH_RADIUS * b.scale;
-            if (b.pos.x.abs() - east_west_x).abs() < 0.6 {
-                assert!(b.pos.x.abs() - face >= PLAY_X + AGENT_RADIUS + 0.05);
-            }
-            if (b.pos.z - north_z).abs() < 0.6 {
-                assert!(b.pos.z - face >= PLAY_Z_POS + AGENT_RADIUS + 0.05);
-            }
-            if (b.pos.z - south_z).abs() < 0.6 {
-                assert!(b.pos.z + face <= PLAY_Z_NEG - AGENT_RADIUS - 0.05);
-            }
+            assert!(
+                perimeter_planes()
+                    .iter()
+                    .any(|&(n, limit)| b.pos.dot(n) - face >= limit + AGENT_RADIUS + 0.05),
+                "backing rock protrudes at {:?}",
+                b.pos
+            );
         }
     }
     #[test]

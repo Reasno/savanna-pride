@@ -120,6 +120,89 @@ pub struct Access {
     pub east: f32,
     pub north: f32,
 }
+const EAST_RIDGE_POINTS: usize = 79;
+const NORTH_RIDGE_POINTS: usize = 87;
+
+fn east_ridge_profile(z: f32) -> f32 {
+    EAST_GATE
+        - 0.7
+        - (0.5 + 0.5 * (z * 0.105 + 0.6).sin()) * 2.4
+        - (0.5 + 0.5 * (z * 0.041 - 1.2).sin()) * 1.2
+}
+
+fn north_ridge_profile(x: f32, base: f32) -> f32 {
+    let bend = 0.6
+        + (0.5 + 0.5 * (x * 0.112 + base * 0.09).sin()) * 2.5
+        + (0.5 + 0.5 * (x * 0.049 + 0.8).sin()) * 1.1;
+    // The cub's ravine retains its approach and guard positions.
+    let ravine = if base == SOUTH_SLOPE {
+        ((x - CUB.x).abs() / 14.).clamp(0., 1.)
+    } else {
+        1.
+    };
+    base + bend * ravine
+}
+
+fn ridge_corner(base: f32) -> V2 {
+    let mut p = V2::new(EAST_GATE, base);
+    for _ in 0..6 {
+        p = V2::new(east_ridge_profile(p.z), north_ridge_profile(p.x, base));
+    }
+    p + V2::new(-6., 6.)
+}
+
+fn east_ridge() -> &'static [V2; EAST_RIDGE_POINTS] {
+    static RIDGE: std::sync::OnceLock<[V2; EAST_RIDGE_POINTS]> = std::sync::OnceLock::new();
+    RIDGE.get_or_init(|| {
+        let corner = ridge_corner(SOUTH_SLOPE);
+        std::array::from_fn(|i| {
+            let z =
+                PLAY_Z_NEG + (PLAY_Z_POS - PLAY_Z_NEG) * i as f32 / (EAST_RIDGE_POINTS - 1) as f32;
+            let mut x = east_ridge_profile(z);
+            if (corner.z - 6.0..corner.z).contains(&z) {
+                x = x.min(corner.x + (36. - (z - corner.z).powi(2)).max(0.).sqrt());
+            }
+            V2::new(x, z)
+        })
+    })
+}
+
+fn north_ridge(base: f32, east_locked: bool) -> &'static [V2; NORTH_RIDGE_POINTS] {
+    static SOUTH: std::sync::OnceLock<[V2; NORTH_RIDGE_POINTS]> = std::sync::OnceLock::new();
+    static SOUTH_CORNER: std::sync::OnceLock<[V2; NORTH_RIDGE_POINTS]> = std::sync::OnceLock::new();
+    static NORTH: std::sync::OnceLock<[V2; NORTH_RIDGE_POINTS]> = std::sync::OnceLock::new();
+    let store = if base == NORTH_GATE {
+        &NORTH
+    } else if east_locked {
+        &SOUTH_CORNER
+    } else {
+        &SOUTH
+    };
+    store.get_or_init(|| {
+        let corner = ridge_corner(base);
+        std::array::from_fn(|i| {
+            let x = -PLAY_X + 2. * PLAY_X * i as f32 / (NORTH_RIDGE_POINTS - 1) as f32;
+            let mut z = north_ridge_profile(x, base);
+            if east_locked && (corner.x..corner.x + 6.).contains(&x) {
+                z = z.max(corner.z - (36. - (x - corner.x).powi(2)).max(0.).sqrt());
+            }
+            V2::new(x, z)
+        })
+    })
+}
+
+fn ridge_value(points: &[V2], coordinate: f32, east: bool) -> f32 {
+    let parallel = |p: V2| if east { p.z } else { p.x };
+    let index = ((coordinate - parallel(points[0]))
+        / (parallel(points[points.len() - 1]) - parallel(points[0]))
+        * (points.len() - 1) as f32)
+        .clamp(0., (points.len() - 1) as f32);
+    let low = index.floor() as usize;
+    let high = (low + 1).min(points.len() - 1);
+    let p = points[low] + (points[high] - points[low]) * (index - low as f32);
+    if east { p.x } else { p.z }
+}
+
 impl Access {
     pub const FULL: Self = Self {
         east: PLAY_X,
@@ -142,14 +225,141 @@ impl Access {
         }
     }
     pub fn contains(self, p: V2) -> bool {
-        p.x <= self.east && p.z >= self.north
+        p.x <= self.east_at(p.z) + 0.001 && p.z >= self.north_at(p.x) - 0.001
+    }
+    pub fn ridges(self) -> [Option<&'static [V2]>; 2] {
+        [
+            if self.east < PLAY_X {
+                Some(east_ridge().as_slice())
+            } else {
+                None
+            },
+            if self.north > PLAY_Z_NEG {
+                Some(north_ridge(self.north, self.east < PLAY_X).as_slice())
+            } else {
+                None
+            },
+        ]
+    }
+    pub fn east_at(self, z: f32) -> f32 {
+        if self.east < PLAY_X {
+            ridge_value(east_ridge(), z, true)
+        } else {
+            PLAY_X
+        }
+    }
+    pub fn north_at(self, x: f32) -> f32 {
+        if self.north > PLAY_Z_NEG {
+            ridge_value(north_ridge(self.north, self.east < PLAY_X), x, false)
+        } else {
+            PLAY_Z_NEG
+        }
+    }
+    fn body_limits(self, p: V2, lo: V2, hi: V2) -> (f32, f32) {
+        let mut east = self.east_at(p.z + lo.z).min(self.east_at(p.z + hi.z));
+        let mut north = self.north_at(p.x + lo.x).max(self.north_at(p.x + hi.x));
+        for (i, ridge) in self.ridges().into_iter().enumerate() {
+            let Some(ridge) = ridge else {
+                continue;
+            };
+            let (low, high, origin, span) = if i == 0 {
+                (p.z + lo.z, p.z + hi.z, PLAY_Z_NEG, PLAY_Z_POS - PLAY_Z_NEG)
+            } else {
+                (p.x + lo.x, p.x + hi.x, -PLAY_X, 2. * PLAY_X)
+            };
+            let first = (((low - origin) / span) * (ridge.len() - 1) as f32)
+                .ceil()
+                .max(0.) as usize;
+            let last = ((((high - origin) / span) * (ridge.len() - 1) as f32).floor() as isize)
+                .min(ridge.len() as isize - 1);
+            if last < first as isize {
+                continue;
+            }
+            for point in &ridge[first..=last as usize] {
+                if i == 0 {
+                    east = east.min(point.x);
+                } else {
+                    north = north.max(point.z);
+                }
+            }
+        }
+        (east, north)
+    }
+    pub(crate) fn body_clear(self, p: V2, yaw: f32, body: Body) -> bool {
+        if self.east == PLAY_X && self.north == PLAY_Z_NEG {
+            return true;
+        }
+        let (lo, hi) = body.extents(yaw);
+        let (east, north) = self.body_limits(p, lo, hi);
+        p.x + hi.x <= east + 0.001 && p.z + lo.z >= north - 0.001
+    }
+    pub(crate) fn constrain_body(self, mut p: V2, yaw: f32, body: Body) -> V2 {
+        if self.east == PLAY_X && self.north == PLAY_Z_NEG {
+            return p;
+        }
+        let (lo, hi) = body.extents(yaw);
+        for _ in 0..8 {
+            let before = p;
+            let (east, north) = self.body_limits(p, lo, hi);
+            p.x = p.x.min(east - hi.x);
+            p.z = p.z.max(north - lo.z);
+            if p.dist(before) < 0.0001 {
+                break;
+            }
+        }
+        p
+    }
+    pub fn ridge_segments(self) -> Vec<(V2, V2)> {
+        let mut segments = Vec::new();
+        for (i, ridge) in self.ridges().into_iter().enumerate() {
+            let Some(ridge) = ridge else {
+                continue;
+            };
+            let inward = if i == 0 {
+                V2::new(-0.02, 0.)
+            } else {
+                V2::new(0., 0.02)
+            };
+            for pair in ridge.windows(2) {
+                let [a, b] = [pair[0], pair[1]];
+                let [inside_a, inside_b] = [self.contains(a + inward), self.contains(b + inward)];
+                if !inside_a && !inside_b {
+                    continue;
+                }
+                if inside_a == inside_b {
+                    segments.push((a, b));
+                    continue;
+                }
+                let mut low = 0.;
+                let mut high = 1.;
+                for _ in 0..12 {
+                    let mid = (low + high) * 0.5;
+                    if self.contains(a + (b - a) * mid + inward) == inside_a {
+                        low = mid;
+                    } else {
+                        high = mid;
+                    }
+                }
+                let edge = a + (b - a) * ((low + high) * 0.5);
+                segments.push(if inside_a { (a, edge) } else { (edge, b) });
+            }
+        }
+        segments
     }
     pub fn camera_clear(self, world: &World, p: V2, y: f32) -> bool {
-        p.x <= self.east - 0.3 && p.z >= self.north + 0.3 && !world.camera_blocked(p, y)
+        self.body_clear(
+            p,
+            0.,
+            Body {
+                back: 0.,
+                front: 0.,
+                radius: 0.3,
+            },
+        ) && !world.camera_blocked(p, y)
     }
     pub(crate) fn separate_body(self, world: &World, from: V2, yaw: f32, to: V2, body: Body) -> V2 {
         let p = world.resolve_body_with_limits(to, yaw, body, self.east, self.north);
-        if world.body_clear(p, yaw, body) {
+        if self.body_clear(p, yaw, body) && world.body_clear(p, yaw, body) {
             p
         } else {
             from
@@ -164,32 +374,7 @@ impl Access {
         facing: f32,
         b: Body,
     ) -> (V2, f32) {
-        if self.east == PLAY_X && self.north == PLAY_Z_NEG {
-            return world.move_body(from, yaw, to, facing, b);
-        }
-        let (lo, hi) = b.extents(facing);
-        let to = V2::new(to.x.min(self.east - hi.x), to.z.max(self.north - lo.z));
-        let (p, angle) = world.move_body(from, yaw, to, facing, b);
-        let (lo, hi) = b.extents(angle);
-        if p.x + hi.x <= self.east + 0.001 && p.z + lo.z >= self.north - 0.001 {
-            (p, angle)
-        } else {
-            let (_, hi) = b.extents(yaw);
-            let (lo, _) = b.extents(yaw);
-            let p = world.resolve_body(
-                V2::new(p.x.min(self.east - hi.x), p.z.max(self.north - lo.z)),
-                yaw,
-                b,
-            );
-            if p.x + hi.x <= self.east + 0.001
-                && p.z + lo.z >= self.north - 0.001
-                && world.body_clear(p, yaw, b)
-            {
-                (p, yaw)
-            } else {
-                (from, yaw)
-            }
-        }
+        world.move_body_with_limits(from, yaw, to, facing, b, self)
     }
 }
 

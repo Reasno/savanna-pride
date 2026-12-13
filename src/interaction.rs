@@ -164,6 +164,9 @@ impl Game {
             FieldAction::Collect(index) => {
                 let n = self.collect_food(self.animals[index].food);
                 self.animals[index].food -= n;
+                if n > 0 && self.animals[index].picked_clean() {
+                    self.animals[index].corpse = self.animals[index].corpse.max(30.);
+                }
                 self.emit(Event::Collect, p);
                 self.save_due = true;
             }
@@ -301,5 +304,35 @@ mod tests {
         assert!(matches!(g.field_action(), FieldAction::Blocked(_)));
         g.interact();
         assert_eq!((g.animals[0].food, g.pride.cub_fed), (1, 0));
+    }
+
+    #[test]
+    fn partial_and_final_pickups_preserve_saved_remains_until_expiry() {
+        let mut g = Game::new(1);
+        g.chapter = 24;
+        g.player.pos = V2::new(0., -20.);
+        let mut prey = Animal::new(50, Species::Zebra, g.player.pos, 0.);
+        prey.health = 0.;
+        prey.food = 2;
+        prey.corpse = 4.;
+        prey.respawn = 180.;
+        g.animals = vec![prey];
+        g.pride.stores = g.food_capacity() - 1;
+        g.interact();
+        assert_eq!(g.animals[0].food, 1);
+        assert!(!g.animals[0].picked_clean());
+        assert_eq!(g.animals[0].corpse, 4.);
+        g.pride.stores -= 1;
+        g.interact();
+        assert!(g.animals[0].picked_clean());
+        assert_eq!(g.animals[0].corpse, 30.);
+        let mut restored: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+        assert!(restored.animals[0].picked_clean());
+        let world = crate::world::World::with_solids(vec![]);
+        for _ in 0..601 {
+            restored.update(0.05, crate::game::Control::default(), &world);
+        }
+        assert_eq!(restored.animals[0].corpse, 0.);
+        assert!(!restored.animals[0].alive());
     }
 }

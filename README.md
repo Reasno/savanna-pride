@@ -13,6 +13,22 @@ catch with X to add it to the pride's shared food. Roar at a territory stone aft
 clearing nearby threats. Break line of sight with rocks, then step out to
 counter. Orange marks show where an enemy is about to strike. The bottom
 prompt indicates where the attack is coming from and when to counter.
+Fallen animals rest on their side. Once all available food is collected,
+the catch becomes a skeleton; a partly collected catch keeps its remaining food.
+Completed contested hunts also leave bones at the site.
+The circular radar keeps the player in the center and north at the top.
+Distant gold and purple objectives stay inside the radar's rim.
+The lower-left bronze status frame groups the level badge, health, stamina,
+food stock and fullness. Health numbers are displayed inside the health bar.
+The outer ridges
+follow continuous asymmetric curves shared by terrain, body collision and
+camera limits. Atlas terrain colors stay within the same outline.
+Locked territories are edged by winding low ridges, with a rounded junction
+where two closed routes meet. The map shade and the physical barrier use
+the same ridge line.
+Wildlife and companions steer around obstacles during ordinary travel.
+Blocked routes are replanned within their accessible territory; committed
+pounces and charges keep their telegraphed direction.
 Follow the gold exclamation point to your next
 story objective. The east bank opens after the first claim. Follow the
 worn meadow path around the hyena patrols to drink at Jade Waterhole.
@@ -69,6 +85,10 @@ The daily estimate includes three meals for the player. Press X on the
 Pride page to see today's actual stock changes and yesterday's settlement.
 Each occupied enemy outpost adds 10 percentage points to the daily raid
 chance. A working den guard cuts the total to one third, rounded up.
+During a raid the guard intercepts and attacks the invaders, even while
+the player is away. Raiders can injure the guard; a heavily injured or unfed guard
+cannot fight. After combat the guard returns to its post. Defense resumes
+after loading a save, and the result settles without the player returning.
 Drive off raiders before they steal up to two meals. At zero food,
 assigned duties pause until you collect food. The Pride page highlights the
 empty food reserve and marks paused assignments. Sena
@@ -152,7 +172,7 @@ file allowlist, checksums, permissions, executable format, Runtime ABI
 and host-path / credential patterns. To audit a package again:
 
 ```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.1-aarch64-unknown-linux-gnu-lite.gzl
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.2-aarch64-unknown-linux-gnu-lite.gzl
 ```
 
 ## Verify

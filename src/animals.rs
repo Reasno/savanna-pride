@@ -45,9 +45,6 @@ impl Pose {
 }
 fn setup(g: &mut Geometry, p: &Pose) {
     g.transform = Transform::new([p.pos.x, height(p.pos) + p.jump, p.pos.z], p.yaw, p.scale);
-    if p.dead {
-        g.transform.pos[1] -= 0.65;
-    }
 }
 pub fn shadow(g: &mut Geometry, p: &Pose, distance: f32) {
     let opacity = ((28. - distance) / 9.).clamp(0., 1.);
@@ -158,10 +155,192 @@ pub fn collapse(g: &mut Geometry, p: &Pose, coat: u32, amount: f32) {
     rest_on_side(&mut g.vertices[start..], p, amount * 1.35);
 }
 
-pub fn carcass(g: &mut Geometry, p: &Pose) {
+pub fn carcass(g: &mut Geometry, p: &Pose, species: Species) {
     let start = g.vertices.len();
-    animal_mesh(g, p, Species::Zebra);
-    rest_on_side(&mut g.vertices[start..], p, std::f32::consts::FRAC_PI_2);
+    let mut resting = Pose::still(p.pos, p.yaw, p.scale);
+    resting.detail = p.detail;
+    resting.dead = true;
+    if matches!(species, Species::Rival | Species::Nomad) {
+        setup(g, &resting);
+        crate::lion::draw(g, &resting, species == Species::Rival, 2);
+        // Relax the lower limbs toward the belly before laying the body down.
+        let (sy, cy) = p.yaw.sin_cos();
+        for vertex in g.vertices[start..].chunks_exact_mut(3) {
+            let up = (vertex[1] - height(p.pos)) / p.scale;
+            let tuck = ((0.85 - up) / 0.85).clamp(0., 1.);
+            let along = (vertex[0] - p.pos.x) * sy + (vertex[2] - p.pos.z) * cy;
+            let shift = if along > 0. { -0.22 } else { 0.22 } * tuck * p.scale;
+            vertex[0] += sy * shift;
+            vertex[2] += cy * shift;
+            vertex[1] += 0.24 * tuck * p.scale;
+        }
+    } else {
+        animal_mesh(g, &resting, species);
+    }
+    let angle = if species == Species::Buffalo {
+        1.38
+    } else {
+        1.5
+    };
+    rest_on_side(&mut g.vertices[start..], &resting, angle);
+}
+
+/// A hollow rib cage, articulated legs and a species-specific skull.
+pub fn skeleton(g: &mut Geometry, p: &Pose, species: Species) {
+    let start = g.vertices.len();
+    setup(g, p);
+    let bone = 0xdcd1ad;
+    let light = 0xf0e6c6;
+    let dark = 0x675d46;
+    let (width, length, skull) = match species {
+        Species::Gazelle => (0.34, 0.8, 0.20),
+        Species::Zebra => (0.49, 0.95, 0.28),
+        Species::Buffalo => (0.66, 1.1, 0.39),
+        Species::Warthog => (0.46, 0.86, 0.31),
+        _ => (0.44, 0.9, 0.28),
+    };
+    let ribs = if p.detail == 0 { 4 } else { 6 };
+    let spine_y = width + 0.18;
+    g.beam(
+        [0., spine_y, -length],
+        [0., spine_y, length * 0.72],
+        0.075,
+        0.055,
+        bone,
+        5,
+    );
+    for i in 0..ribs {
+        let t = i as f32 / (ribs - 1) as f32;
+        let z = -length * 0.56 + t * length * 1.08;
+        let spread = width * (0.78 + 0.22 * (t * std::f32::consts::PI).sin());
+        g.blob([0., spine_y + 0.015, z], [0.105, 0.08, 0.065], light);
+        for side in [-1., 1.] {
+            let a = [0., spine_y, z];
+            let b = [side * spread * 0.8, spine_y - 0.13, z + 0.02];
+            let c = [side * spread, 0.24, z + 0.08];
+            let d = [side * spread * 0.48, 0.13, z + 0.13];
+            for (from, to) in [(a, b), (b, c), (c, d)] {
+                g.beam(from, to, 0.042, 0.036, bone, 4);
+            }
+        }
+    }
+    g.beam(
+        [0., 0.13, -length * 0.3],
+        [0., 0.13, length * 0.5],
+        0.05,
+        0.04,
+        bone,
+        4,
+    );
+    // The pelvis and shoulder blades keep the leg bones attached to the spine.
+    for z in [-length * 0.78, length * 0.58] {
+        for side in [-1., 1.] {
+            g.ellipsoid(
+                [side * width * 0.32, spine_y - 0.12, z],
+                [0.16, 0.19, 0.13],
+                bone,
+                2,
+                5,
+            );
+            let hip = [side * width * 0.38, spine_y - 0.16, z];
+            let joint = [side * width * 1.3, 0.17, z - 0.2];
+            let foot = [
+                side * width * 1.65,
+                0.11,
+                z + if z > 0. { -0.63 } else { 0.35 },
+            ];
+            g.beam(hip, joint, 0.067, 0.052, bone, 5);
+            g.blob(joint, [0.085, 0.075, 0.085], light);
+            g.beam(joint, foot, 0.042, 0.027, light, 4);
+            g.blob(foot, [0.09, 0.05, 0.11], bone);
+        }
+    }
+    let head_z = length + 0.35;
+    g.beam(
+        [0., spine_y, length * 0.7],
+        [0.09, 0.26, head_z - 0.15],
+        0.07,
+        0.05,
+        bone,
+        5,
+    );
+    g.ellipsoid([0.09, 0.25, head_z], [skull, 0.23, 0.32], light, 3, 7);
+    g.blob(
+        [0.09, 0.17, head_z + 0.30],
+        [skull * 0.72, 0.115, 0.23],
+        bone,
+    );
+    g.beam(
+        [-skull * 0.6, 0.09, head_z],
+        [-skull * 0.42, 0.09, head_z + 0.45],
+        0.05,
+        0.035,
+        bone,
+        4,
+    );
+    g.beam(
+        [skull * 0.85, 0.09, head_z],
+        [skull * 0.60, 0.09, head_z + 0.45],
+        0.05,
+        0.035,
+        bone,
+        4,
+    );
+    for side in [-1., 1.] {
+        g.blob(
+            [0.09 + side * skull * 0.78, 0.31, head_z + 0.06],
+            [0.07, 0.09, 0.08],
+            dark,
+        );
+        let root = [0.09 + side * skull * 0.64, 0.42, head_z - 0.09];
+        match species {
+            Species::Gazelle => {
+                let mid = add(root, [side * 0.10, 0.24, -0.24]);
+                g.beam(root, mid, 0.055, 0.04, dark, 5);
+                g.beam(
+                    mid,
+                    add(root, [side * 0.15, 0.32, -0.56]),
+                    0.04,
+                    0.01,
+                    dark,
+                    5,
+                );
+            }
+            Species::Buffalo => {
+                let mid = add(root, [side * 0.43, -0.04, -0.03]);
+                g.beam(root, mid, 0.13, 0.07, bone, 5);
+                g.beam(
+                    mid,
+                    add(mid, [side * 0.13, 0.23, 0.04]),
+                    0.07,
+                    0.009,
+                    light,
+                    5,
+                );
+            }
+            Species::Warthog => {
+                let root = [0.09 + side * skull * 0.72, 0.12, head_z + 0.33];
+                g.beam(
+                    root,
+                    add(root, [side * 0.1, 0.22, 0.1]),
+                    0.065,
+                    0.009,
+                    light,
+                    5,
+                );
+            }
+            _ => {}
+        }
+    }
+    g.beam(
+        [0., spine_y, -length],
+        [0.20, 0.13, -length - 0.55],
+        0.045,
+        0.015,
+        bone,
+        4,
+    );
+    ground_body(g, start, p, false);
 }
 
 fn rest_on_side(vertices: &mut [f32], p: &Pose, angle: f32) {
@@ -184,6 +363,10 @@ fn rest_on_side(vertices: &mut [f32], p: &Pose, angle: f32) {
     }
 }
 pub fn animal(g: &mut Geometry, p: &Pose, species: Species) {
+    if p.dead {
+        carcass(g, p, species);
+        return;
+    }
     if matches!(species, Species::Rival | Species::Nomad) {
         lion(g, p, species == Species::Rival, 2);
         return;
@@ -263,7 +446,9 @@ fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
     } else {
         0.
     };
-    let lowered = if p.stalk {
+    let lowered = if p.dead {
+        0.18
+    } else if p.stalk {
         0.22
     } else if species.predator() {
         thrust * 0.12
@@ -301,7 +486,7 @@ fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
     for side in [-1., 1.] {
         g.blob(
             add(head, [side * width * 0.72, 0.03, 0.2]),
-            [0.053, 0.06, 0.047],
+            [0.053, if p.dead { 0.014 } else { 0.06 }, 0.047],
             0x282827,
         );
         g.blob(
@@ -358,17 +543,33 @@ fn animal_mesh(g: &mut Geometry, p: &Pose, species: Species) {
         (width * 0.7, -0.6, 0.),
     ] {
         let gait = (p.phase + offset).sin() * stride;
-        let knee = [x, body_y * 0.48 + gait.max(0.) * 0.3, z - gait * 0.3];
-        let foot = [
-            x,
-            0.12 + gait.max(0.) * 0.6 + p.jump * 0.25,
-            z + gait
-                + if z > 0. {
-                    thrust * 0.38
-                } else {
-                    -p.jump * 0.42
-                },
-        ];
+        let knee = if p.dead {
+            [
+                x * 1.12,
+                body_y * 0.53,
+                z + if z > 0. { -0.23 } else { 0.20 },
+            ]
+        } else {
+            [x, body_y * 0.48 + gait.max(0.) * 0.3, z - gait * 0.3]
+        };
+        let foot = if p.dead {
+            [
+                x * 1.28,
+                body_y * 0.30,
+                z + if z > 0. { -0.48 } else { 0.05 },
+            ]
+        } else {
+            [
+                x,
+                0.12 + gait.max(0.) * 0.6 + p.jump * 0.25,
+                z + gait
+                    + if z > 0. {
+                        thrust * 0.38
+                    } else {
+                        -p.jump * 0.42
+                    },
+            ]
+        };
         g.beam([x, body_y - 0.16, z], knee, 0.12, 0.07, fur, 5);
         g.beam(knee, foot, 0.07, 0.055, fur, 5);
         g.blob(foot, [0.1, 0.1, 0.16], 0x473e32);

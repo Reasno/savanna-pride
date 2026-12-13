@@ -224,13 +224,13 @@ export async function testControllers(browser, url, output, { probe = false } = 
           !rosterAfterLedger.food_book_open && rosterAfterLedger.tab === 3
           && rosterAfterLedger.choice === assigned.choice && rosterAfterLedger.raid_chance === guardRisk);
 
-        // This coordinate is at the center of a formerly overhanging scenic hill.
+        // Start inside the curved perimeter and move toward its eastern face.
         const edge = saved.game;
         edge.chapter = 24;
         edge.boss_dead = true;
-        edge.player.pos = {x: 77.3, z: 67};
+        edge.player.pos = {x: 65, z: 30};
         edge.player.yaw = Math.PI / 2;
-        edge.pride.pos = {x: 74, z: 64};
+        edge.pride.pos = {x: 62, z: 27};
         await frame.evaluate(g => {
           gizletInput.storage.setItem("savanna.journey", JSON.stringify({
             schema: 1, settings: { zh: true }, game: g,
@@ -240,7 +240,7 @@ export async function testControllers(browser, url, output, { probe = false } = 
         await frame.waitForFunction(() => globalThis.savannaState?.frame > 12 && globalThis.savannaInspection);
         await tap(1);
         const advance = await hold([0,-1,0,0], [7], 110);
-        check("a lion can traverse the former scenery overlap to the real edge",
+        check("a lion advances toward the curved outer edge without penetration",
           advance.during.x > advance.before.x + 4 && advance.during.body_clear
           && advance.during.x + advance.during.body_extents[1][0] <= advance.during.bounds[0] + 0.02,
           { start: advance.before.x, stop: advance.during.x, edge: advance.during.bounds[0] });

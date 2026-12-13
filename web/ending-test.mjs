@@ -11,8 +11,19 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   };
   const follow = async (chapter, stop = () => false, target = s => s.objective) => {
     let s = await inspect();
+    let detour = null;
     for (let i = 0; i < 550 && s.page === 1 && s.chapter === chapter && s.objective && !stop(s); i++) {
-      await input(steer(s, target(s)));
+      const goal = target(s);
+      if (detour && distance(s, detour) < 1) detour = null;
+      if (chapter === 22 && !detour && s.body_gap < 0.12) {
+        const rock = s.nearest_solid;
+        const dx = s.x - rock.x, dz = s.z - rock.z;
+        const d = Math.max(0.01, Math.hypot(dx, dz));
+        const side = (-dz * (goal.x - s.x) + dx * (goal.z - s.z)) >= 0 ? 1 : -1;
+        detour = { x: s.x + (dx - dz * side * 2) / d * 2,
+          z: s.z + (dz + dx * side * 2) / d * 2 };
+      }
+      await input(steer(s, detour || goal));
       await frames(7);
       s = await inspect();
     }
@@ -46,6 +57,15 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     }
   };
   let s = await inspect();
+  async function eat() {
+    await input();
+    await tap(9);
+    await tap(13);
+    await tap(13);
+    await tap(1);
+    await tap(9);
+    return inspect();
+  }
   if (s.chapter === 16) {
     s = await follow(16, state => state.interaction === "X  选择分时共饮", () => ({x:-10,z:-46}));
     check("the fresh expedition can choose shared water", s.interaction === "X  选择分时共饮", summary(s));
@@ -56,6 +76,16 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     await frame.waitForFunction(() => savannaState.chapter === 18, null, {timeout:12000});
     s = await inspect();
   }
+  let meals = 0;
+  while (s.chapter === 18 && s.game.player.health < 86 && s.game.pride.stores > 4 && meals < 3) {
+    if (s.game.wild.meal_cooldown > 0) {
+      await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0, null, {timeout:20000});
+    }
+    s = await eat();
+    meals++;
+  }
+  check("the lion prepares at the claimed spring before the ridge journey",
+    s.chapter === 18 && s.game.player.health >= 64 && !s.game.stats.defeats, summary(s));
   const claimed = s;
   s = await follow(18, state => state.interaction.includes("查看新蹄印"));
   check("the ridge tracks are reachable without pulling the slope patrols",
@@ -69,15 +99,6 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   check("the two-meal handoff is visible at the scout", s.interaction.includes("分享两餐"), summary(s));
   await capture("playtest-ridge-rendezvous.png");
 
-  async function eat() {
-    await input();
-    await tap(9);
-    await tap(13);
-    await tap(13);
-    await tap(1);
-    await tap(9);
-    return inspect();
-  }
   s = await inspect();
   const prep = s;
   if (s.game.player.points > 0) {
@@ -91,13 +112,14 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     s = await inspect();
     check("a growth point can prepare the lion for the king", s.game.player.skills[2] > prep.game.player.skills[2], summary(s));
   }
-  let meals = 0;
-  while (s.game.player.health < 64 && s.game.pride.stores > 4 && meals < 3) {
+  let meetingMeals = 0;
+  while (s.game.player.health < 64 && s.game.pride.stores > 4 && meetingMeals < 3) {
     if (s.game.wild.meal_cooldown > 0) {
       await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0, null, {timeout:20000});
     }
     s = await eat();
     meals++;
+    meetingMeals++;
   }
   check("the lion can recover at the meeting point before entering combat",
     s.game.player.health >= 61 && s.game.stats.defeats === 0, {before:summary(prep),after:summary(s),meals});

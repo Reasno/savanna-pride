@@ -418,29 +418,51 @@ impl Ui {
             INK,
         );
     }
-    fn hud(&self, a: &App) {
-        let w = self.width;
-        let g = &a.game;
+    fn status_frame(&self, g: &Game) {
         let p = &g.player;
-        panel(15., 306., 211., 67.);
-        diamond(35., 327., 11., GOLD);
-        self.center(&p.level.to_string(), 35., 317., 19., TEAL);
-        self.text(Text("SAVANNA PRIDE", "旷野狮群"), 54., 314., 15., INK);
-        self.right(
-            &format!("{:.0} / {:.0}", p.health, p.max_health()),
-            214.,
-            316.,
-            14.,
-            SOFT,
-        );
-        bar(54., 338., 158., 7., p.health / p.max_health(), 0xbacf91);
-        bar(54., 350., 158., 5., p.stamina / p.max_stamina(), 0xeac780);
-        self.text(Text("Food", "食物"), 18., 380., 14., INK);
+        let bronze = 0x8b7650;
+        let bronze_light = 0xc4aa72;
+        fill(17., 355., 211., 56., 0x081516, 130);
+        fill(15., 353., 211., 56., 0x132321, 238);
+        line(15., 353., 226., 353., bronze);
+        line(15., 409., 226., 409., 0x46503c);
+        fill(50., 354., 175., 31., 0x080f10, 255);
+        fill(51., 355., 173., 19., bronze, 255);
+        fill(52., 356., 171., 17., 0x15221a, 255);
+        let hp_width = 169. * (p.health / p.max_health()).clamp(0., 1.);
+        let hp_color = if p.health / p.max_health() < 0.25 {
+            0x985044
+        } else {
+            0x4b8150
+        };
+        fill(53., 357., hp_width, 15., hp_color, 255);
+        fill(53., 357., hp_width, 3., 0xcde0b1, 45);
+        fill(53., 370., hp_width, 2., 0x071e12, 65);
+        let health = format!("{:.0} / {:.0}", p.health, p.max_health());
+        self.center(&health, 138., 357., 14., 0x0d1712);
+        self.center(&health, 137., 356., 14., INK);
+        fill(51., 376., 173., 8., bronze, 255);
+        fill(52., 377., 171., 6., 0x1f2421, 255);
+        let stamina_width = 169. * (p.stamina / p.max_stamina()).clamp(0., 1.);
+        fill(53., 378., stamina_width, 4., 0xc7a461, 255);
+        fill(53., 378., stamina_width, 1., 0xf1d59c, 255);
+        line(51., 385., 224., 385., 0x60553a);
+
+        dot(33., 371., 18., 0x0a1413);
+        dot(32., 369., 17., bronze);
+        dot(32., 369., 15., bronze_light);
+        dot(32., 369., 13., 0x283b2c);
+        dot(32., 370., 11., 0x1c2b24);
+        self.center(&p.level.to_string(), 33., 360., 19., 0x0b1711);
+        self.center(&p.level.to_string(), 32., 359., 19., GOLD);
+
+        self.text(Text("Food", "食物"), 19., 391., 14., SOFT);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
+        let stock_x = 24. + self.width(Text("Food", "食物").get(self.zh), 14.);
         self.txt(
             &stock,
-            57.,
-            378.,
+            stock_x,
+            389.,
             18.,
             if g.work_paused() && g.pride.recruited && g.chapter != 3 {
                 0xf0ac85
@@ -448,16 +470,26 @@ impl Ui {
                 GOLD
             },
         );
-        let hunger_x = 99f32.max(57. + self.width(&stock, 18.) + 10.);
-        self.text(Text("Hunger", "饱食"), hunger_x, 380., 14., INK);
+        let hunger_x = 96f32.max(stock_x + self.width(&stock, 18.) + 10.);
+        let hunger_label = Text("Hunger", "饱食").get(self.zh);
+        self.txt(hunger_label, hunger_x, 391., 14., SOFT);
+        let hunger_bar_x = hunger_x + self.width(hunger_label, 14.) + 6.;
+        let hunger_width = (221. - hunger_bar_x).max(10.);
+        fill(hunger_bar_x, 394., hunger_width, 7., 0x665b40, 255);
         bar(
-            hunger_x + 46.,
-            383.,
-            75. - (hunger_x - 99.),
-            6.,
+            hunger_bar_x + 1.,
+            395.,
+            hunger_width - 2.,
+            5.,
             p.hunger / 100.,
-            if p.hunger < 25. { 0xee935e } else { 0xc9b780 },
+            if p.hunger < 25. { 0xee935e } else { 0xb5a375 },
         );
+    }
+    fn hud(&self, a: &App) {
+        let w = self.width;
+        let g = &a.game;
+        let p = &g.player;
+        self.status_frame(g);
         self.right(
             &format!(
                 "{} {}  ·  {}",
@@ -466,18 +498,12 @@ impl Ui {
                 REGION_NAMES[region(p.pos)].get(self.zh)
             ),
             w - 19.,
-            17.,
+            5.,
             16.,
             INK,
         );
         if a.saved > 0. {
-            self.right(
-                Text("Journey saved", "旅程已保存").get(self.zh),
-                w - 19.,
-                39.,
-                12.,
-                SOFT,
-            );
+            self.text(Text("Journey saved", "旅程已保存"), 19., 7., 12., SOFT);
         }
         let objective = g.objective();
         let mission_bottom = self.mission(g, objective.map(|(_, hint)| hint));
@@ -486,7 +512,9 @@ impl Ui {
             let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
                 .rem_euclid(std::f32::consts::TAU)
                 - std::f32::consts::PI;
-            let marker_x = w / 2. - (bearing / 1.3).clamp(-1., 1.) * 62.;
+            let direction = (bearing / 1.3).clamp(-1., 1.);
+            let span = w / 2. - 48.;
+            let marker_x = w / 2. - direction * span;
             self.quest_mark(marker_x, 35., 10.);
             let distance = if bearing.abs() > std::f32::consts::FRAC_PI_2 {
                 format!("{}  {:.0}m", Text("Turn", "回身").get(self.zh), delta.len())
@@ -505,71 +533,17 @@ impl Ui {
                 };
                 if screen.x > 24.
                     && screen.x < w - 24.
-                    && screen.y > 160.
+                    && screen.y > 80.
                     && screen.y < 350.
-                    && (screen.y < 294. || screen.x > 238.)
+                    && (screen.y < 328. || screen.x > 238.)
+                    && (screen.y > mission_bottom + 12. || screen.x < w - 15. - MISSION_WIDTH - 12.)
                 {
                     self.quest_mark(screen.x, screen.y, 12.);
                 }
             }
         }
         self.world_labels(g, &a.camera);
-        // Minimal corner map; the full atlas remains available in the journal.
-        let mx = w - 76.;
-        let my = 365.;
-        let ms = 0.48;
-        panel(w - 137., 304., 122., 122.);
-        for i in 0..4 {
-            line(
-                w - 133.,
-                333. + i as f32 * 25.,
-                w - 19.,
-                333. + i as f32 * 25.,
-                0x294340,
-            );
-        }
-        self.map_features(g, mx, my, ms, false);
-        self.map_dot(CAMP, mx, my, ms, 0xeee1b3, 4.);
-        for (i, stone) in STONES.iter().enumerate() {
-            if !g.access().contains(*stone) {
-                continue;
-            }
-            self.map_dot(
-                *stone,
-                mx,
-                my,
-                ms,
-                if g.territories[i] { GREEN } else { 0xbc9361 },
-                3.,
-            );
-        }
-        self.map_dot(p.pos, mx, my, ms, INK, 3.);
-        let f = V2::from_angle(p.yaw);
-        line(
-            mx + p.pos.x * ms,
-            my + p.pos.z * ms,
-            mx + (p.pos.x + f.x * 8.) * ms,
-            my + (p.pos.z + f.z * 8.) * ms,
-            INK,
-        );
-        self.map_objectives(g, objective.map(|(pos, _)| pos), V2::new(mx, my), ms, 8.);
-        self.txt("N", w - 80., 307., 12., SOFT);
-        if g.pride.recruited {
-            self.text(Text("Sena", "塞娜"), 19., 388., 14., INK);
-            self.text(
-                if g.chapter == 3 {
-                    Text("Zebra ambush", "伏击斑马")
-                } else if g.work_paused() {
-                    Text("Out of food", "缺食停工")
-                } else {
-                    g.duty(0).name()
-                },
-                57.,
-                388.,
-                14.,
-                GOLD,
-            );
-        }
+        self.radar(g, objective.map(|(pos, _)| pos));
         if let Some(i) = g.danger_den() {
             if let Some(DenState::Guarded(guards)) = g.den_state(i) {
                 self.txt(
@@ -640,7 +614,7 @@ impl Ui {
                 };
                 if (37.0..w - 37.).contains(&screen.x)
                     && (90.0..374.0).contains(&screen.y)
-                    && (screen.y < 294. || screen.x > 238.)
+                    && (screen.y < 328. || screen.x > 238.)
                     && (screen.y > bottom + 12. || screen.x < left - 12.)
                     && (screen.y < 291. || screen.x < w - 150.)
                 {
@@ -748,46 +722,49 @@ impl Ui {
         let width = MISSION_WIDTH;
         let left = right - width;
         let number = format!("{}/{}", game.chapter + 1, CHAPTERS.len());
+        let (done, total) = game.progress();
+        let progress = format!("{done}/{total}");
+        let action_width = width - 24. - self.width(&progress, 14.);
         let title = self.wrapped_lines(
             chapter.title.get(self.zh),
             18.,
-            width - 28. - self.width(&number, 13.),
+            width - 24. - self.width(&number, 13.),
         );
         let action = if game.choosing_water() {
             [WaterPact::Shared, WaterPact::Separate]
                 .into_iter()
-                .flat_map(|pact| self.wrapped_lines(pact.preview().get(self.zh), 14., width - 20.))
+                .flat_map(|pact| self.wrapped_lines(pact.preview().get(self.zh), 14., action_width))
                 .collect()
         } else {
-            self.wrapped_lines(hint.unwrap_or(chapter.hint).get(self.zh), 14., width - 20.)
+            self.wrapped_lines(hint.unwrap_or(chapter.hint).get(self.zh), 14., action_width)
         };
-        let action_y = top + 8. + title.len() as f32 * 21. + 2.;
-        let progress_y = action_y + action.len() as f32 * 18. + 3.;
-        panel(left, top, width, progress_y + 21. - top);
+        let action_y = top + 8. + title.len() as f32 * 21.;
+        let bottom = action_y + action.len() as f32 * 18. + 9.;
+        panel(left, top, width, bottom - top);
         for (i, line) in title.iter().enumerate() {
-            self.txt(line, left + 10., top + 8. + i as f32 * 21., 18., INK);
+            self.txt(line, left + 8., top + 7. + i as f32 * 21., 18., INK);
         }
-        self.right(&number, right - 10., top + 10., 13., SOFT);
+        self.right(&number, right - 8., top + 8., 13., SOFT);
         for (i, line) in action.iter().enumerate() {
-            self.txt(line, left + 10., action_y + i as f32 * 18., 14., GOLD);
+            self.txt(line, left + 8., action_y + i as f32 * 18., 14., GOLD);
         }
-        let (done, total) = game.progress();
-        bar(
-            left + 10.,
-            progress_y + 5.,
-            width - 59.,
-            5.,
-            done as f32 / total as f32,
-            GOLD,
-        );
         self.right(
-            &format!("{done}/{total}"),
-            right - 10.,
-            progress_y,
+            &progress,
+            right - 8.,
+            action_y + (action.len() - 1) as f32 * 18.,
             14.,
             SOFT,
         );
-        progress_y + 21.
+        fill(left + 8., bottom - 5., width - 16., 2., EDGE, 200);
+        fill(
+            left + 8.,
+            bottom - 5.,
+            (width - 16.) * (done as f32 / total as f32).clamp(0., 1.),
+            2.,
+            GOLD,
+            255,
+        );
+        bottom
     }
     fn story(&mut self, a: &App) {
         let w = self.width;
@@ -1004,8 +981,219 @@ impl Ui {
         }
         self.chip("B", Text("Return", "返回"), w - 113., 451.);
     }
+    fn radar(&self, g: &Game, objective: Option<V2>) {
+        let center = V2::new(self.width - 76., 365.);
+        let radius = 60.;
+        let project = |p: V2| center + (p - g.player.pos) * 0.6;
+        let clamp_pin = |p: V2| {
+            let delta = project(p) - center;
+            center + delta.unit() * delta.len().min(radius - 12.)
+        };
+        unsafe {
+            r::DrawCircleV(point(center.x, center.z), radius, rgba(TEAL, 237));
+            for (size, color) in [(20., EDGE), (40., EDGE), (60., GOLD)] {
+                r::DrawCircleLines(center.x as i32, center.z as i32, size, rgba(color, 160));
+            }
+        }
+        let segment = |a: V2, b: V2, color| {
+            let a = project(a) - center;
+            let b = project(b) - center;
+            let d = b - a;
+            let aa = d.dot(d);
+            if aa < 0.0001 {
+                return;
+            }
+            let bb = 2. * a.dot(d);
+            let cc = a.dot(a) - (radius - 2.) * (radius - 2.);
+            let disc = bb * bb - 4. * aa * cc;
+            if disc < 0. {
+                return;
+            }
+            let low = ((-bb - disc.sqrt()) / (2. * aa)).max(0.);
+            let high = ((-bb + disc.sqrt()) / (2. * aa)).min(1.);
+            if low <= high {
+                let start = center + a + d * low;
+                let end = center + a + d * high;
+                line(start.x, start.z, end.x, end.z, color);
+            }
+        };
+        for (i, &p) in world::perimeter().iter().enumerate() {
+            segment(
+                p,
+                world::perimeter()[(i + 1) % world::perimeter().len()],
+                0xac9473,
+            );
+        }
+        let access = g.access();
+        for (a, b) in access.ridge_segments() {
+            segment(a, b, 0xac9473);
+        }
+        let mark = |p: V2, size, color, round| {
+            let at = project(p);
+            if at.dist(center) <= radius - size - 3. && access.contains(p) {
+                if round {
+                    dot(at.x, at.z, size, color);
+                } else {
+                    diamond(at.x, at.z, size, color);
+                }
+            }
+        };
+        mark(CAMP, 4., 0xeee1b3, false);
+        for (i, &stone) in STONES.iter().enumerate() {
+            mark(
+                stone,
+                3.,
+                if g.territories[i] { GREEN } else { 0xbc9361 },
+                false,
+            );
+        }
+        for (i, p) in [WATER, SPRING].into_iter().enumerate() {
+            mark(
+                p,
+                4.,
+                if g.waters() > i as u32 {
+                    0x9dd7bf
+                } else {
+                    0x69a6a2
+                },
+                true,
+            );
+        }
+        for (i, den) in RIVAL_DENS.iter().enumerate() {
+            if let Some(state) = g.den_state(i) {
+                let color = match state {
+                    DenState::Guarded(_) => 0xed9175,
+                    DenState::Clear => EVENT_LILAC,
+                    DenState::Secured | DenState::Ally => GREEN,
+                };
+                let at = project(den.pos);
+                if state == DenState::Clear && at.dist(center) < radius - 10. {
+                    self.exclamation(at.x, at.z, 5., color);
+                } else {
+                    mark(den.pos, 4., color, false);
+                }
+            }
+        }
+        if let Some((_, zebra, bend)) = g.herd_route() {
+            segment(zebra, bend, GOLD);
+            mark(bend, 3., GOLD, false);
+        }
+        let main = objective.map(clamp_pin);
+        if let Some(event) = &g.wild.encounter {
+            let mut at = clamp_pin(event.pos);
+            if let Some(main) = main.filter(|p| p.dist(at) < 21.) {
+                let delta = main - center;
+                let angle = delta.z.atan2(delta.x) + 0.48;
+                at = center
+                    + V2::new(angle.cos(), angle.sin()) * delta.len().max(24.).min(radius - 12.);
+            }
+            self.exclamation(at.x, at.z, 7., EVENT_LILAC);
+        }
+        if let Some(at) = main {
+            self.quest_mark(at.x, at.z, 7.);
+        }
+        let heading = V2::from_angle(g.player.yaw);
+        let tip = center + heading * 10.;
+        line(center.x, center.z, tip.x, tip.z, INK);
+        dot(center.x, center.z, 3., INK);
+        self.center("N", center.x, center.z - radius + 3., 12., SOFT);
+    }
     fn map_dot(&self, p: V2, x: f32, y: f32, scale: f32, c: u32, radius: f32) {
         diamond(x + p.x * scale, y + p.z * scale, radius, c);
+    }
+    fn map_region(&self, center: V2, scale: f32, bounds: [f32; 4], color: u32, alpha: u8) {
+        let mut polygon = world::perimeter().to_vec();
+        for (normal, limit) in [
+            (V2::new(-1., 0.), -bounds[0]),
+            (V2::new(1., 0.), bounds[1]),
+            (V2::new(0., -1.), -bounds[2]),
+            (V2::new(0., 1.), bounds[3]),
+        ] {
+            let mut clipped = Vec::new();
+            for (i, &a) in polygon.iter().enumerate() {
+                let b = polygon[(i + 1) % polygon.len()];
+                let da = a.dot(normal) - limit;
+                let db = b.dot(normal) - limit;
+                if da <= 0. {
+                    clipped.push(a);
+                }
+                if (da <= 0.) != (db <= 0.) {
+                    clipped.push(a + (b - a) * (da / (da - db)));
+                }
+            }
+            polygon = clipped;
+        }
+        let project = |p: V2| point(center.x + p.x * scale, center.z + p.z * scale);
+        for i in 1..polygon.len().saturating_sub(1) {
+            unsafe {
+                r::DrawTriangle(
+                    project(polygon[0]),
+                    project(polygon[i + 1]),
+                    project(polygon[i]),
+                    rgba(color, alpha),
+                );
+            }
+        }
+    }
+    fn map_patch(&self, center: V2, scale: f32, points: [V2; 4], color: u32, alpha: u8) {
+        let mut polygon = points.to_vec();
+        for (i, &p) in world::perimeter().iter().enumerate() {
+            let edge = world::perimeter()[(i + 1) % world::perimeter().len()] - p;
+            let normal = V2::new(edge.z, -edge.x);
+            let mut clipped = Vec::new();
+            for (j, &a) in polygon.iter().enumerate() {
+                let b = polygon[(j + 1) % polygon.len()];
+                let da = (a - p).dot(normal);
+                let db = (b - p).dot(normal);
+                if da <= 0. {
+                    clipped.push(a);
+                }
+                if (da <= 0.) != (db <= 0.) {
+                    clipped.push(a + (b - a) * (da / (da - db)));
+                }
+            }
+            polygon = clipped;
+            if polygon.len() < 3 {
+                return;
+            }
+        }
+        let project = |p: V2| point(center.x + p.x * scale, center.z + p.z * scale);
+        for i in 1..polygon.len() - 1 {
+            unsafe {
+                r::DrawTriangle(
+                    project(polygon[0]),
+                    project(polygon[i + 1]),
+                    project(polygon[i]),
+                    rgba(color, alpha),
+                );
+            }
+        }
+    }
+    fn map_segment(&self, center: V2, scale: f32, a: V2, b: V2, color: u32) {
+        let delta = b - a;
+        let mut low: f32 = 0.;
+        let mut high: f32 = 1.;
+        for (i, &p) in world::perimeter().iter().enumerate() {
+            let edge = world::perimeter()[(i + 1) % world::perimeter().len()] - p;
+            let normal = V2::new(edge.z, -edge.x);
+            let gap = (p - a).dot(normal);
+            let along = delta.dot(normal);
+            if along.abs() < 0.0001 {
+                if gap < 0. {
+                    return;
+                }
+            } else if along > 0. {
+                high = high.min(gap / along);
+            } else {
+                low = low.max(gap / along);
+            }
+            if low > high {
+                return;
+            }
+        }
+        let start = center + (a + delta * low) * scale;
+        let end = center + (a + delta * high) * scale;
+        line(start.x, start.z, end.x, end.z, color);
     }
     fn map_objectives(&self, g: &Game, objective: Option<V2>, center: V2, scale: f32, radius: f32) {
         let project = |pos| center + pos * scale;
@@ -1035,37 +1223,40 @@ impl Ui {
     }
     fn map_features(&self, g: &Game, x: f32, y: f32, s: f32, full: bool) {
         let a = g.access();
-        if a.east < world::PLAY_X {
-            fill(
-                x + a.east * s,
-                y + a.north * s,
-                (world::PLAY_X - a.east) * s,
-                (world::PLAY_Z_POS - a.north) * s,
-                TEAL,
-                210,
-            );
-            line(
-                x + a.east * s,
-                y + a.north * s,
-                x + a.east * s,
-                y + world::PLAY_Z_POS * s,
-                0xac9473,
-            );
+        for (i, ridge) in a.ridges().into_iter().enumerate() {
+            let Some(ridge) = ridge else {
+                continue;
+            };
+            for pair in ridge.windows(2) {
+                let (p, q) = (pair[0], pair[1]);
+                let patch = if i == 0 {
+                    [
+                        p,
+                        V2::new(world::PLAY_X, p.z),
+                        V2::new(world::PLAY_X, q.z),
+                        q,
+                    ]
+                } else {
+                    [
+                        V2::new(p.x, world::PLAY_Z_NEG),
+                        V2::new(q.x, world::PLAY_Z_NEG),
+                        q,
+                        p,
+                    ]
+                };
+                self.map_patch(V2::new(x, y), s, patch, TEAL, 210);
+            }
         }
-        if a.north > world::PLAY_Z_NEG {
-            fill(
-                x - world::PLAY_X * s,
-                y + world::PLAY_Z_NEG * s,
-                2. * world::PLAY_X * s,
-                (a.north - world::PLAY_Z_NEG) * s,
-                TEAL,
-                210,
-            );
+        for (p, q) in a.ridge_segments() {
+            self.map_segment(V2::new(x, y), s, p, q, 0xac9473);
+        }
+        for (i, p) in world::perimeter().iter().enumerate() {
+            let next = world::perimeter()[(i + 1) % world::perimeter().len()];
             line(
-                x - world::PLAY_X * s,
-                y + a.north * s,
-                x + a.east * s,
-                y + a.north * s,
+                x + p.x * s,
+                y + p.z * s,
+                x + next.x * s,
+                y + next.z * s,
                 0xac9473,
             );
         }
@@ -1125,11 +1316,10 @@ impl Ui {
         let scale = ((mw - 28.) / 180.).min(1.6);
         let cx = x + mw / 2.;
         let cy = y + 157.;
-        fill(
-            cx - 90. * scale,
-            cy - 83. * scale,
-            180. * scale,
-            50. * scale,
+        self.map_region(
+            V2::new(cx, cy),
+            scale,
+            [-world::PLAY_X, world::PLAY_X, world::PLAY_Z_NEG, -33.],
             0x685844,
             150,
         );
@@ -1552,7 +1742,11 @@ impl Ui {
             .as_ref()
             .is_some_and(|e| e.kind == EncounterKind::Raid)
         {
-            Text("Raid active · check the map", "突袭进行中 · 查看地图")
+            if g.raid_defender().is_some() {
+                Text("Guard fighting · check the map", "守卫迎战中 · 查看地图")
+            } else {
+                Text("Raid active · check the map", "突袭进行中 · 查看地图")
+            }
         } else if g.wild.raid_checked && editing.is_some() {
             Text("Today's check is complete", "今日已判定 · 改派影响下次")
         } else if raid == 0 {
@@ -1843,10 +2037,10 @@ impl Ui {
         match duty {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),
             Duty::Guard if g.pride.cub && g.pride.cub_fed < 18 => Text(
-                "Raid risk / 3 · 2 growth per meal",
-                "突袭概率降至三分之一 · 每餐成长2点",
+                "Defends raids · risk / 3 · 2 growth",
+                "自主迎战 · 突袭率1/3 · 每餐成长2点",
             ),
-            Duty::Guard => Text("Raid risk / 3", "突袭概率降至三分之一"),
+            Duty::Guard => Text("Defends raids · risk / 3", "自主迎战 · 突袭率1/3"),
             Duty::Idle => Text("Available for assignment", "可随时改派"),
             Duty::Forage => unreachable!(),
         }

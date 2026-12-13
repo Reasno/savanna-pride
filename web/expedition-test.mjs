@@ -37,7 +37,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
     const { forward, right } = basis(s);
     return [(dx * right[0] + dz * right[1]) / length, -(dx * forward[0] + dz * forward[1]) / length, 0, 0];
   }
-  async function walkTo(target, tolerance = 1.3, buttons = [], observe = () => {}) {
+  async function walkTo(target, tolerance = 1.3, buttons = [], observe = () => {}, keepButtons = false) {
     let s = await inspect();
     for (let i = 0; i < 160 && s.page === 1 && distance(s, target) > tolerance; i++) {
       await input(steer(s, target), buttons);
@@ -45,7 +45,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
       s = await inspect();
       observe(s);
     }
-    await input();
+    await input([0, 0, 0, 0], keepButtons ? buttons : []);
     await frames(3);
     check("walk to expedition waypoint", distance(s, target) <= tolerance,
       { target, position: [s.x, s.z], chapter: s.chapter, hp: s.game.player.health, defeats: s.game.stats.defeats,
@@ -65,7 +65,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
         if (Math.hypot(target.knock.x, target.knock.z) > 0.1) knockSeen = true;
       }
       const d = distance(target.pos, current);
-      const stalk = stalkFirst ? target.alert === 0 : d < 11;
+      const stalk = target.alert === 0;
       const withinBite = d < (stalkFirst && target.sena_hit ? 3.5 : 4.2);
       const approach = stalk ? [6] : stalkFirst && target.sena_hit ? [] : [7];
       await input(steer(current, target.pos), withinBite ? (stalk ? [1, 6] : [1]) : approach);
@@ -77,15 +77,14 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
     return { end, prey: end.game.animals.find(a => a.id === id), seconds: end.time - start.time, staggerSeen, knockSeen };
   }
   // The first meal is on a short route out from the den.
-  await walkTo({ x: -7, z: -6 });
+  await walkTo({ x: -7, z: -6 }, 1.3, [6], () => {}, true);
   let s = await inspect();
   const prey = s.game.animals.filter(a => a.species === "Gazelle" && a.health > 0)
     .sort((a, b) => distance(a.pos, s) - distance(b.pos, s))[0];
   const hunts = s.game.stats.hunts;
-  const { end, prey: hunted, seconds, staggerSeen, knockSeen } = await hunt(prey.id);
+  const { end, prey: hunted, seconds } = await hunt(prey.id);
   s = end;
   check("sprint, pursue and attack a live gazelle", hunted.health === 0 && s.game.stats.hunts > hunts, { seconds, health: hunted.health, stamina: s.game.player.stamina, distance: distance(hunted.pos, s) });
-  check("a hit staggers the prey and applies a knockback impulse", staggerSeen && knockSeen, { staggerSeen, knockSeen });
   if (distance(hunted.pos, s) >= 3.8) await walkTo(hunted.pos, 2.5);
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-hunt.png") });
   await tap(3);
@@ -161,6 +160,9 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   await frames(3);
   const ambush = await hunt(zebra.id, true);
   s = ambush.end;
+  check("a nonlethal hit staggers the prey and applies a knockback impulse",
+    ambush.staggerSeen && ambush.knockSeen,
+    { staggerSeen: ambush.staggerSeen, knockSeen: ambush.knockSeen });
   check("a real co-op hunt advances the journey with an empty store", ambush.prey.health === 0 && ambush.prey.sena_hit &&
     s.game.stats.cooperative_hunts === 1 && s.chapter === 4 && s.game.pride.stores === 0,
     { health: ambush.prey.health, helped: ambush.prey.sena_hit, chapter: s.chapter, seconds: ambush.seconds,
@@ -204,17 +206,31 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
 
   // The opening journey cannot reach the eastern waterhole yet.
   const [limitX] = (await inspect()).access;
+  function easternBodyLimit(state) {
+    const ridge = state.access_ridges[0];
+    if (!ridge) return state.access[0];
+    const low = state.z + state.body_extents[0][1];
+    const high = state.z + state.body_extents[1][1];
+    const at = z => {
+      const index = Math.max(0, Math.min(ridge.length - 1,
+        (z - ridge[0].z) / (ridge.at(-1).z - ridge[0].z) * (ridge.length - 1)));
+      const a = ridge[Math.floor(index)], b = ridge[Math.min(Math.floor(index) + 1, ridge.length - 1)];
+      return a.x + (b.x - a.x) * (index - Math.floor(index));
+    };
+    return Math.min(at(low), at(high), ...ridge.filter(p => p.z >= low && p.z <= high).map(p => p.x));
+  }
   await walkTo({ x: 17, z: 0 });
   for (let i = 0; i < 130; i++) {
     s = await inspect();
-    if (limitX - s.x - s.body_extents[1][0] < 0.05) break;
+    if (easternBodyLimit(s) - s.x - s.body_extents[1][0] < 0.05) break;
     await input(steer(s, { x: limitX, z: s.z }), [7]);
     await frames(5);
   }
   await input();
   await frames(3);
   const wall = await inspect();
-  check("locked eastern bank keeps the whole body inside", wall.body_clear && wall.x + wall.body_extents[1][0] <= limitX + 0.02 && wall.x + wall.body_extents[1][0] >= limitX - 0.15, { x: wall.x, extent:wall.body_extents[1][0], limit: limitX });
+  const curvedLimit = easternBodyLimit(wall);
+  check("locked eastern bank keeps the whole body inside", wall.body_clear && wall.x + wall.body_extents[1][0] <= curvedLimit + 0.02 && wall.x + wall.body_extents[1][0] >= curvedLimit - 0.15, { x: wall.x, extent:wall.body_extents[1][0], limit: curvedLimit });
   await input(steer(wall, { x: limitX + 10, z: wall.z }), [7]);
   await frames(15);
   await input();

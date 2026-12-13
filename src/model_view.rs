@@ -6,12 +6,32 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    game::{DODGE_DURATION, DODGE_GRAVITY, DODGE_LAUNCH_SPEED, DODGE_SPEED, JUMP_LAND_TIME},
+    game::{
+        DODGE_DURATION, DODGE_GRAVITY, DODGE_LAUNCH_SPEED, DODGE_SPEED, JUMP_LAND_TIME, Species,
+    },
     math::V2,
 };
 use std::f32::consts::TAU;
 
 pub fn draw(name: &str) {
+    let remains = name
+        .strip_prefix("model-corpse-")
+        .map(|s| (s, false))
+        .or_else(|| name.strip_prefix("model-bones-").map(|s| (s, true)));
+    let remains = remains.map(|(species, bones)| {
+        (
+            match species {
+                "gazelle" => Species::Gazelle,
+                "zebra" => Species::Zebra,
+                "warthog" => Species::Warthog,
+                "buffalo" => Species::Buffalo,
+                "hyena" => Species::Hyena,
+                "nomad" => Species::Nomad,
+                _ => Species::Rival,
+            },
+            bones,
+        )
+    });
     let mut p = Pose::still(V2::default(), 0., 1.);
     let male = name != "model-lioness" && name != "model-cub";
     let coat = if name == "model-rival" { 2 } else { 0 };
@@ -59,6 +79,7 @@ pub fn draw(name: &str) {
         p.scale = 0.44;
     }
     let (position, target, fovy) = match name {
+        _ if remains.is_some() => ([5.8, 6.0, 6.8], [0., 0.35, 0.], 4.7),
         "model-front" => ([0., 2.25, 9.], [0., 1.3, 0.], 3.25),
         "model-face" | "model-roar" => ([1.1, 2.25, 8.], [0., 1.95, 1.2], 1.8),
         "model-side" => ([9., 2.05, 0.], [0., 1.28, -0.35], 3.6),
@@ -114,7 +135,19 @@ pub fn draw(name: &str) {
     }
     g.transform.scale = p.scale;
     g.transform.pos[1] = p.jump;
-    lion::draw(&mut g, &p, male, coat);
+    if let Some((species, bones)) = remains {
+        let start = g.vertices.len();
+        if bones {
+            crate::animals::skeleton(&mut g, &p, species);
+        } else {
+            crate::animals::carcass(&mut g, &p, species);
+        }
+        for vertex in g.vertices[start..].chunks_exact_mut(3) {
+            vertex[1] -= savanna_pride::world::height(V2::new(vertex[0], vertex[2]));
+        }
+    } else {
+        lion::draw(&mut g, &p, male, coat);
+    }
     unsafe {
         r::ClearBackground(rgb(0xc1c3b4));
         r::BeginMode3D(camera);

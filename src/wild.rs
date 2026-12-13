@@ -35,6 +35,7 @@ const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
 pub const RAID_CHECK_AT: f64 = DAY_SECONDS as f64 / 2.;
 const RAID_REACH: f32 = 75.;
 pub const CACHE_MEALS: u32 = 3;
+pub const CACHE_REMAINS_ID: u32 = 320;
 const CAMP_MARK_RADIUS: f32 = 6.;
 const GUARD_MORALE: f32 = 50.;
 const SITE_GUARD_RADIUS: f32 = 15.;
@@ -143,6 +144,44 @@ impl Wild {
     }
 }
 impl Game {
+    pub fn raid_defender(&self) -> Option<(usize, V2, f32)> {
+        if !self
+            .wild
+            .encounter
+            .as_ref()
+            .is_some_and(|e| e.kind == EncounterKind::Raid)
+        {
+            return None;
+        }
+        let member = self.duty_holder(Duty::Guard, None)?;
+        if self.active_duty(member) != Duty::Guard || self.hunter_on_mission(member) {
+            return None;
+        }
+        let (health, pos, yaw) = if member == 0 {
+            (self.pride.health, self.pride.pos, self.pride.yaw)
+        } else {
+            let guard = &self.pride.companions[member - 1];
+            (guard.health, guard.pos, guard.yaw)
+        };
+        (health > 10.).then_some((member, pos, yaw))
+    }
+
+    pub(crate) fn raid_target(&self, pos: V2) -> Option<usize> {
+        self.raid_defender()?;
+        let access = self.access();
+        self.animals
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| {
+                encounter_guard(a)
+                    && a.pos.dist(CAMP) < 38.
+                    && access.contains(a.pos)
+                    && access.contains(a.home)
+            })
+            .min_by(|(_, a), (_, b)| a.pos.dist(pos).total_cmp(&b.pos.dist(pos)))
+            .map(|(i, _)| i)
+    }
+
     pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
         (200..230).contains(&a.id)
             && a.alive()
@@ -320,6 +359,13 @@ impl Game {
     }
     fn finish_encounter(&mut self) {
         let e = self.wild.encounter.take().unwrap();
+        if e.kind == EncounterKind::Carcass {
+            self.animals.retain(|a| a.id != CACHE_REMAINS_ID);
+            let mut remains = Animal::new(CACHE_REMAINS_ID, Species::Zebra, e.pos, 0.6);
+            remains.health = 0.;
+            remains.corpse = 45.;
+            self.animals.push(remains);
+        }
         let notice = match e.kind {
             EncounterKind::Carcass => match self.collect_food(CACHE_MEALS) {
                 0 => Text("Hunt complete. Food stores full.", "争夺结束。食物已满。"),
@@ -342,6 +388,7 @@ impl Game {
         });
         self.emit(Event::Quest, e.pos);
         self.notice(notice);
+        self.save_due = true;
     }
     pub(crate) fn start_encounter(&mut self, kind: EncounterKind, pos: V2, world: &World) {
         self.animals.retain(|a| !encounter_animal(a));
@@ -761,6 +808,118 @@ mod tests {
         g.update_supplies(0.05);
         assert_eq!(g.pride.stores, 2);
     }
+    #[test]
+    fn camp_guards_fight_raiders_without_the_player_and_resume_after_loading() {
+        let terrain = World::new();
+        for member in 0..4 {
+            for player in [CAMP, V2::new(48., 40.)] {
+                let mut g = Game::new(1);
+                g.chapter = crate::campaign::OPEN_NORTH;
+                g.pride.recruited = true;
+                g.pride.stores = 30;
+                g.player.hunger = 100.;
+                g.player.pos = player;
+                g.player.skills[2] = 3;
+                g.player.health = g.player.max_health();
+                g.wild.secured = [true; 3];
+                assert!(g.assign_duty(member, Duty::Guard));
+                g.pride.pos = CAMP + V2::new(-3., -8.);
+                for guard in &mut g.pride.companions {
+                    guard.pos = CAMP + V2::new(4., -8.);
+                    guard.health = 156.;
+                }
+                g.pride.health = 156.;
+                g.animals.clear();
+                g.start_encounter(EncounterKind::Raid, CAMP + V2::new(0., -24.), &terrain);
+                g.wild.raid_checked = true;
+                let initial = g.animals.iter().map(|a| a.health).sum::<f32>();
+                for _ in 0..240 {
+                    g.update(0.05, Control::default(), &terrain);
+                }
+                let remaining = g
+                    .animals
+                    .iter()
+                    .filter(|a| encounter_animal(a))
+                    .map(|a| a.health)
+                    .sum::<f32>();
+                assert!(remaining < initial, "member {member}, player {player:?}");
+                let health = if member == 0 {
+                    g.pride.health
+                } else {
+                    g.pride.companions[member - 1].health
+                };
+                assert!(health < 156., "raiders must strike the defender");
+                let mut loaded: Game =
+                    serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                assert_eq!(loaded.duty(member), Duty::Guard);
+                for _ in 0..3600 {
+                    loaded.update(0.05, Control::default(), &terrain);
+                    if loaded.wild.encounter.is_none() {
+                        break;
+                    }
+                }
+                assert!(
+                    loaded.wild.encounter.is_none(),
+                    "member {member}, player {player:?}, retreat {:?}, remaining {:?}, completed {}, failed {}",
+                    loaded.retreat,
+                    loaded.wild.encounter,
+                    loaded.wild.completed,
+                    loaded.wild.failed
+                );
+                assert_eq!(loaded.wild.completed + loaded.wild.failed, 1);
+                assert_eq!(loaded.duty(member), Duty::Guard);
+                assert!(loaded.food_today().lost <= 2);
+                loaded.wild.next_event = 600.;
+                for _ in 0..200 {
+                    loaded.update(0.05, Control::default(), &terrain);
+                }
+                let (pos, health, post) = if member == 0 {
+                    (
+                        loaded.pride.pos,
+                        loaded.pride.health,
+                        CAMP + V2::new(-3., -8.),
+                    )
+                } else {
+                    let guard = &loaded.pride.companions[member - 1];
+                    (guard.pos, guard.health, CAMP + V2::new(4., -8.))
+                };
+                assert!(pos.dist(post) < 2. && health > 10.);
+                if player != CAMP {
+                    assert_eq!(loaded.player.health, loaded.player.max_health());
+                    assert_eq!(loaded.player.pos, player);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_unfed_or_injured_guard_does_not_fight_a_remote_raid() {
+        let terrain = World::new();
+        for (food, health) in [(0, 120.), (20, 10.)] {
+            let mut g = Game::new(1);
+            g.chapter = crate::campaign::OPEN_NORTH;
+            g.pride.recruited = true;
+            g.pride.stores = food;
+            g.player.hunger = 100.;
+            g.player.pos = V2::new(48., 40.);
+            g.wild.secured = [true; 3];
+            assert!(g.assign_duty(3, Duty::Guard));
+            g.pride.companions[2].health = health;
+            g.pride.companions[2].pos = CAMP + V2::new(4., -8.);
+            g.animals.clear();
+            g.start_encounter(EncounterKind::Raid, CAMP + V2::new(0., -24.), &terrain);
+            for _ in 0..200 {
+                g.update(0.05, Control::default(), &terrain);
+            }
+            assert!(
+                g.animals
+                    .iter()
+                    .all(|a| a.health == Species::Nomad.health())
+            );
+            assert_eq!(g.duty(3), Duty::Guard);
+        }
+    }
+
     #[test]
     fn guard_changes_the_daily_raid_roll_without_changing_the_loss() {
         let w = world();

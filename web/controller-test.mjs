@@ -190,7 +190,7 @@ export async function testControllers(browser, url, output, { probe = false } = 
         await frame.locator("canvas").screenshot({ path: resolve(output, "pride-management-zh-640.png") });
         await tap(13);
         await tap(1);
-        check("A opens Nara's duty chooser", (await inspect()).duty_menu === 0 && (await inspect()).choice === 1);
+        check("A opens Nara's duty chooser", (await inspect()).duty_menu === 1 && (await inspect()).choice === 1);
         await tap(13);
         let preview = await inspect();
         check("the guard previews both tradeoffs without changing the active duty",

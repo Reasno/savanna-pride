@@ -372,6 +372,32 @@ impl CombatCue {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Companion {
+    pub pos: V2,
+    pub yaw: f32,
+    pub health: f32,
+    pub cooldown: f32,
+    #[serde(skip)]
+    pub speed: f32,
+}
+impl Companion {
+    pub fn scale(i: usize) -> f32 {
+        if i == 3 { 0.99 } else { 0.8 }
+    }
+    pub fn strike_timer(&self) -> f32 {
+        (self.cooldown - SENA_STRIKE_INTERVAL + BITE_CYCLE - BITE_CONTACT).max(0.)
+    }
+}
+fn home_companions() -> [Companion; 3] {
+    std::array::from_fn(|i| Companion {
+        pos: CAMP + V2::new(-8. + i as f32 * 7., -4.),
+        yaw: 0.,
+        health: 120.,
+        cooldown: 0.,
+        speed: 0.,
+    })
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pride {
     pub recruited: bool,
     pub pos: V2,
@@ -383,6 +409,8 @@ pub struct Pride {
     pub command: Duty,
     #[serde(default = "pride::home_duties")]
     pub home_duties: [Duty; 3],
+    #[serde(default = "home_companions")]
+    pub companions: [Companion; 3],
     pub cub: bool,
     pub cub_fed: u32,
     pub stores: u32,
@@ -398,6 +426,7 @@ impl Default for Pride {
             speed: 0.,
             command: Duty::Hunt,
             home_duties: pride::home_duties(),
+            companions: home_companions(),
             cub: false,
             cub_fed: 0,
             stores: 0,
@@ -779,6 +808,16 @@ impl Game {
             && self.pride.pos.finite()
             && self.pride.pos.x.abs() < 150.
             && self.pride.pos.z.abs() < 150.
+            && self.pride.companions.iter().all(|c| {
+                c.pos.finite()
+                    && c.pos.x.abs() < 150.
+                    && c.pos.z.abs() < 150.
+                    && c.yaw.is_finite()
+                    && c.health.is_finite()
+                    && (0.0..=180.0).contains(&c.health)
+                    && c.cooldown.is_finite()
+                    && (0.0..=SENA_STRIKE_INTERVAL).contains(&c.cooldown)
+            })
             && (1..=30).contains(&p.level)
             && p.points <= 100
             && p.skills.iter().all(|v| *v <= 5)
@@ -1257,6 +1296,10 @@ impl Game {
             self.pride.yaw,
             Body::LION.scaled(0.86),
         );
+        for (companion, home) in self.pride.companions.iter_mut().zip(home_companions()) {
+            companion.pos = world.resolve_body(home.pos, companion.yaw, Body::LION.scaled(0.99));
+            companion.speed = 0.;
+        }
         self.sparks.clear();
         self.notices.clear();
         self.save_due = true;
@@ -1858,6 +1901,7 @@ impl Game {
         }
     }
     fn update_pride(&mut self, dt: f32, world: &World) {
+        self.update_companions(dt, world);
         if !self.pride.recruited {
             return;
         }
@@ -1982,8 +2026,102 @@ impl Game {
             }
         }
     }
+    fn update_companions(&mut self, dt: f32, world: &World) {
+        let access = self.access();
+        for member in 1..4 {
+            if !self.hunter_available(member) || self.hunter_on_mission(member) {
+                continue;
+            }
+            let duty = self.active_duty(member);
+            let mut companion = self.pride.companions[member - 1].clone();
+            companion.cooldown = (companion.cooldown - dt).max(0.);
+            let hunting = duty == Duty::Hunt && companion.health > 10.;
+            let target = hunting
+                .then(|| {
+                    self.animals
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, a)| {
+                            a.alive()
+                                && a.alert > 0.
+                                && access.contains(a.home)
+                                && access.contains(a.pos)
+                                && a.pos.dist(self.player.pos) < 13.
+                                && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
+                                && a.id != HERD_ID
+                        })
+                        .min_by(|(_, a), (_, b)| {
+                            a.pos
+                                .dist(companion.pos)
+                                .total_cmp(&b.pos.dist(companion.pos))
+                        })
+                        .map(|(i, _)| i)
+                })
+                .flatten()
+                .filter(|_| !self.sneaking_to_cub());
+            let home = CAMP + V2::new(-8. + (member - 1) as f32 * 7., -4.);
+            let follow = if let Some(i) = target {
+                self.animals[i].pos
+            } else if hunting {
+                self.player.pos + V2::from_angle(self.player.yaw + 1.3 + member as f32) * 4.5
+            } else if duty == Duty::Guard {
+                CAMP + V2::new(4., -8.)
+            } else {
+                home
+            };
+            let delta = follow - companion.pos;
+            let before = companion.pos;
+            let body = Body::LION.scaled(Companion::scale(member));
+            if delta.len() > 1.4 {
+                let speed = if self.sneaking_to_cub() {
+                    2.1
+                } else if delta.len() > 8. {
+                    7.5
+                } else {
+                    4.2
+                };
+                (companion.pos, companion.yaw) = access.move_body(
+                    world,
+                    companion.pos,
+                    companion.yaw,
+                    companion.pos + delta.unit() * (dt * speed).min(delta.len() - 1.4),
+                    angle_lerp(companion.yaw, delta.angle(), dt * 6.),
+                    body,
+                );
+            }
+            companion.speed = companion.pos.dist(before) / dt;
+            if companion.pos.dist(home) < 2. || companion.pos.dist(CAMP) < 8. {
+                companion.health =
+                    (companion.health + dt * 8.).min(120. + self.player.skills[2] as f32 * 12.);
+            }
+            if let Some(i) = target {
+                if companion.pos.dist(self.animals[i].pos) < 4.2
+                    && companion.cooldown == 0.
+                    && world.melee_clear(companion.pos, self.animals[i].pos)
+                {
+                    let enemy = self.animals[i].species.dangerous();
+                    companion.cooldown = SENA_STRIKE_INTERVAL;
+                    self.animals[i].sena_hit = true;
+                    self.hurt_animal_from(
+                        i,
+                        11. + self.player.skills[2] as f32 * 2.,
+                        companion.pos,
+                    );
+                    if enemy {
+                        companion.health = (companion.health - 4.).max(0.);
+                    }
+                }
+            }
+            self.pride.companions[member - 1] = companion;
+        }
+    }
     fn separate_bodies(&mut self, world: &World) {
         let access = self.access();
+        let companions_present: [bool; 3] = std::array::from_fn(|i| {
+            self.hunter_available(i + 1)
+                && !self.hunter_on_mission(i + 1)
+                && self.duty(i + 1) == Duty::Hunt
+        });
         let boss_active = self.chapter >= BOSS_CHAPTER && !self.boss_dead;
         let present = |a: &Animal| {
             a.alive() && access.contains(a.home) && (boss_active || a.species != Species::Rival)
@@ -2063,6 +2201,58 @@ impl Game {
                         dir * (overlap + 0.01),
                         animal.species.body(),
                     );
+                }
+            }
+            for i in 0..3 {
+                if !companions_present[i] {
+                    continue;
+                }
+                let c = &mut pride.companions[i];
+                let body = Body::LION.scaled(Companion::scale(i + 1));
+                let (dir, overlap) = body_contact((c.pos, c.yaw, body), (p.pos, p.yaw, Body::LION));
+                if overlap > 0. {
+                    c.pos = push(c.pos, c.yaw, dir * (overlap + 0.02), body);
+                }
+                let (dir, overlap) =
+                    body_contact((c.pos, c.yaw, body), (pride.pos, pride.yaw, companion));
+                if overlap > 0. {
+                    c.pos = push(c.pos, c.yaw, dir * (overlap + 0.02), body);
+                }
+                for animal in self
+                    .animals
+                    .iter_mut()
+                    .filter(|a| present(a) && a.pos.dist(c.pos) < 7.)
+                {
+                    let (dir, overlap) = body_contact(
+                        (animal.pos, animal.yaw, animal.species.body()),
+                        (c.pos, c.yaw, body),
+                    );
+                    if overlap > 0. {
+                        animal.pos = push(
+                            animal.pos,
+                            animal.yaw,
+                            dir * (overlap + 0.01),
+                            animal.species.body(),
+                        );
+                    }
+                }
+            }
+            for i in 0..3 {
+                for j in i + 1..3 {
+                    if !companions_present[i] || !companions_present[j] {
+                        continue;
+                    }
+                    let (left, right) = pride.companions.split_at_mut(j);
+                    let a = &mut left[i];
+                    let b = &mut right[0];
+                    let body = Body::LION.scaled(Companion::scale(i + 1));
+                    let (dir, overlap) = body_contact(
+                        (a.pos, a.yaw, body),
+                        (b.pos, b.yaw, Body::LION.scaled(Companion::scale(j + 1))),
+                    );
+                    if overlap > 0. {
+                        a.pos = push(a.pos, a.yaw, dir * (overlap + 0.02), body);
+                    }
                 }
             }
         }
@@ -3708,6 +3898,97 @@ mod tests {
         assert!(g.animals[0].sena_hit);
         g.hurt_animal(0, 100.);
         assert_eq!(g.stats.cooperative_hunts, 1);
+    }
+
+    #[test]
+    fn every_recruited_hunter_can_assist_and_keeps_state_on_reload() {
+        let world = World::with_solids(vec![]);
+        for member in 1..4 {
+            let mut g = Game::default();
+            g.chapter = OPEN_NORTH;
+            g.pride.stores = 12;
+            g.player.pos = V2::new(0., -40.);
+            assert!(g.assign_duty(member, Duty::Hunt));
+            let c = &mut g.pride.companions[member - 1];
+            c.pos = V2::new(0., -35.);
+            g.animals = vec![Animal::new(0, Species::Gazelle, V2::new(0., -34.), 0.)];
+            g.animals[0].alert = 3.;
+            g.update_pride(1. / 60., &world);
+            assert!(g.animals[0].sena_hit, "member {member}");
+            assert!(g.pride.companions[member - 1].cooldown > 0.);
+            g.hurt_animal(0, 100.);
+            assert_eq!(g.stats.cooperative_hunts, 1);
+            let data = crate::save::SaveData {
+                game: Some(g.clone()),
+                ..Default::default()
+            };
+            let loaded = crate::save::SaveData::decode(&serde_json::to_vec(&data).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(loaded.duty(member), Duty::Hunt);
+            assert_eq!(
+                loaded.pride.companions[member - 1].pos,
+                g.pride.companions[member - 1].pos
+            );
+            let mut old = serde_json::to_value(data).unwrap();
+            old["game"]["pride"]
+                .as_object_mut()
+                .unwrap()
+                .remove("companions");
+            let loaded = crate::save::SaveData::decode(&serde_json::to_vec(&old).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(loaded.pride.companions[member - 1].health, 120.);
+        }
+    }
+
+    #[test]
+    fn hunting_excludes_absent_busy_starving_and_injured_companions() {
+        let world = World::with_solids(vec![]);
+        for (chapter, stores, health) in
+            [(0, 12, 120.), (11, 12, 120.), (18, 0, 120.), (18, 12, 10.)]
+        {
+            let mut g = Game::default();
+            g.chapter = chapter;
+            g.pride.stores = stores;
+            g.player.pos = V2::new(0., -40.);
+            g.pride.home_duties[0] = Duty::Hunt;
+            g.pride.companions[0].pos = V2::new(0., -35.);
+            g.pride.companions[0].health = health;
+            g.animals = vec![Animal::new(0, Species::Gazelle, V2::new(0., -34.), 0.)];
+            g.animals[0].alert = 3.;
+            g.update_pride(1. / 60., &world);
+            assert!(
+                !g.animals[0].sena_hit,
+                "chapter {chapter}, stores {stores}, health {health}"
+            );
+        }
+    }
+
+    #[test]
+    fn new_companions_respect_locked_ridges_when_bodies_push_them() {
+        let world = World::new();
+        let mut g = Game::default();
+        g.chapter = OPEN_SLOPE;
+        g.pride.stores = 12;
+        g.assign_duty(1, Duty::Hunt);
+        g.player.pos = V2::new(0., SOUTH_SLOPE + 2.);
+        g.pride.companions[0].pos = g.player.pos;
+        for _ in 0..90 {
+            g.update(
+                1. / 60.,
+                Control {
+                    movement: V2::new(0., -1.),
+                    ..Default::default()
+                },
+                &world,
+            );
+            let c = &g.pride.companions[0];
+            assert!(g.access().contains(c.pos));
+            assert!(world.body_clear(c.pos, c.yaw, Body::LION.scaled(Companion::scale(1))));
+        }
     }
 
     #[test]

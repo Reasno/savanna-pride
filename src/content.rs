@@ -122,7 +122,7 @@ pub const STORY_SCENES: [StoryScene; 8] = [
             ),
             Text(
                 "You look at the stores. You can carry him out of danger once; tomorrow he will need food again. You: I don't know if I can feed three.",
-                "你看向储粮处。把他带出险境只要一次，喂饱他却得一天又一天。你：我不知道自己能不能养活三个。",
+                "你看向存放食物的地方。把他带出险境只要一次，喂饱他却得一天又一天。你：我不知道自己能不能养活三个。",
             ),
             Text(
                 "Sena: Neither do I, alone. Nara hunts the east bank. Meet her and stay with her to the ford. We'll need a route she can bring food along.",
@@ -150,7 +150,7 @@ pub const STORY_SCENES: [StoryScene; 8] = [
             ),
             Text(
                 "You had planned to hunt again before climbing the slope. You: If I leave, will there be enough? Nara: Check the stores and the duties. Then tell us the plan.",
-                "你本想上山前再独自猎一趟。你：我走了，粮够吗？纳拉：看看库存，再看看谁驻猎。算清楚了，就把安排告诉我们。",
+                "你本想上山前再独自猎一趟。你：我走了，食物够吗？纳拉：看看库存，再看看谁驻猎。算清楚了，就把安排告诉我们。",
             ),
             Text(
                 "You ask her about the slope. She noticed water at the painted rocks on her way back. You listen until she finishes, without turning to leave.",
@@ -469,7 +469,7 @@ pub const CHAPTERS: [Chapter; 24] = [
         xp: 140,
     },
     Chapter {
-        title: Text("Enough to share", "余粮"),
+        title: Text("Enough to share", "分享食物"),
         description: Text(
             "Meet the scout on the ridge and send two meals to the cubs.",
             "到山脊上与探路的同伴会合，捎两餐肉给邻群的幼崽。",
@@ -595,7 +595,7 @@ pub const ACHIEVEMENTS: [(Text, Text); 10] = [
     ),
     (
         Text("Growing strong", "茁壮成长"),
-        Text("Raise your cub with 18 food", "累计喂养幼狮18份食物"),
+        Text("Reach 18 cub growth points", "幼狮成长达到18点"),
     ),
     (
         Text("Heart of the wild", "旷野之心"),

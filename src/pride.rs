@@ -12,9 +12,8 @@ pub enum Duty {
     Hunt,
     #[serde(alias = "Stay")]
     Forage,
-    #[serde(alias = "Patrol")]
+    #[serde(alias = "Patrol", alias = "Care")]
     Guard,
-    Care,
     Idle,
 }
 
@@ -22,9 +21,8 @@ impl Duty {
     pub fn name(self) -> Text {
         match self {
             Self::Hunt => Text("Hunt together", "协同狩猎"),
-            Self::Forage => Text("Stock the den", "驻猎供粮"),
+            Self::Forage => Text("Stock the den", "驻猎供食"),
             Self::Guard => Text("Den guard", "营地守卫"),
-            Self::Care => Text("Raise the cub", "照看幼狮"),
             Self::Idle => Text("Unassigned", "待命"),
         }
     }
@@ -58,10 +56,7 @@ impl Game {
         }
     }
     pub fn duty(&self, i: usize) -> Duty {
-        match self.stored_duty(i) {
-            Duty::Care if !self.pride.cub || self.pride.cub_fed >= 18 => Duty::Idle,
-            duty => duty,
-        }
+        self.stored_duty(i)
     }
     pub fn work_paused(&self) -> bool {
         self.pride.stores == 0
@@ -81,36 +76,32 @@ impl Game {
         }
     }
     pub(crate) fn normalize_duties(&mut self) {
-        for duty in [Duty::Guard, Duty::Care] {
-            let mut kept = false;
-            for i in 0..HUNTERS.len() {
-                if self.hunter_available(i) && self.stored_duty(i) == duty {
-                    if kept || self.duty(i) != duty {
-                        self.replace_duty(i, Duty::Idle);
-                    } else {
-                        kept = true;
-                    }
+        let mut kept = false;
+        for i in 0..HUNTERS.len() {
+            if self.hunter_available(i) && self.stored_duty(i) == Duty::Guard {
+                if kept {
+                    self.replace_duty(i, Duty::Idle);
+                } else {
+                    kept = true;
                 }
             }
         }
     }
-    pub fn duty_choices(&self, hunter: usize) -> impl Iterator<Item = Duty> + use<> {
-        let can_care = self.pride.cub && self.pride.cub_fed < 18;
-        [
-            Duty::Hunt,
-            Duty::Forage,
-            Duty::Guard,
-            Duty::Care,
-            Duty::Idle,
-        ]
-        .into_iter()
-        .filter(move |d| (*d != Duty::Hunt || hunter == 0) && (*d != Duty::Care || can_care))
+    pub fn hunter_on_mission(&self, i: usize) -> bool {
+        match i {
+            0 => matches!(self.chapter, 3 | 17),
+            1 => matches!(self.chapter, 9 | 11),
+            _ => false,
+        }
+    }
+    pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
+        [Duty::Hunt, Duty::Forage, Duty::Guard, Duty::Idle].into_iter()
     }
     pub fn assign_duty(&mut self, hunter: usize, duty: Duty) -> bool {
         if !self.hunter_available(hunter) || !self.duty_choices(hunter).any(|d| d == duty) {
             return false;
         }
-        if matches!(duty, Duty::Guard | Duty::Care) {
+        if duty == Duty::Guard {
             for i in 0..HUNTERS.len() {
                 if i != hunter && self.stored_duty(i) == duty {
                     self.replace_duty(i, Duty::Idle);
@@ -125,9 +116,7 @@ impl Game {
         proposed.filter(|(subject, _)| *subject == i).map_or_else(
             || {
                 let current = self.duty(i);
-                if matches!(current, Duty::Guard | Duty::Care)
-                    && proposed.is_some_and(|(_, d)| d == current)
-                {
+                if current == Duty::Guard && proposed.is_some_and(|(_, d)| d == current) {
                     Duty::Idle
                 } else {
                     current
@@ -172,7 +161,7 @@ impl Game {
         .filter(|(_, meals)| *meals > 0)
     }
     pub fn cub_care(&self) -> u32 {
-        u32::from(!self.work_paused() && self.duty_holder(Duty::Care, None).is_some())
+        u32::from(!self.work_paused() && self.duty_holder(Duty::Guard, None).is_some())
     }
     pub(crate) fn cub_needs_food(&self) -> bool {
         self.pride.cub && self.pride.cub_fed < 18
@@ -207,11 +196,12 @@ mod tests {
         assert_eq!(g.food_plan(), (16, 12));
         assert_eq!(g.forecast(Some((1, Duty::Guard))), (8, 12));
         assert_eq!(g.food_plan(), (16, 12));
-        assert!(!g.assign_duty(1, Duty::Hunt));
+        assert!(g.assign_duty(1, Duty::Hunt));
+        assert_eq!(g.food_plan(), (8, 12));
         assert!(g.assign_duty(3, Duty::Guard));
         assert!(g.assign_duty(1, Duty::Guard));
         assert_eq!(g.duty(3), Duty::Idle);
-        assert!(g.assign_duty(0, Duty::Care));
+        assert!(g.assign_duty(0, Duty::Idle));
         assert_eq!(
             (
                 g.food_plan(),
@@ -234,7 +224,64 @@ mod tests {
         assert_eq!((g.pride.stores, g.pride.cub_fed), (1, 2));
         assert_eq!(
             (g.duty(0), g.duty(1), g.duty(2)),
-            (Duty::Care, Duty::Guard, Duty::Forage)
+            (Duty::Idle, Duty::Guard, Duty::Forage)
+        );
+    }
+    #[test]
+    fn guard_doubles_growth_without_increasing_the_meal_cost() {
+        let mut g = Game::new(1);
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.pride.stores = 3;
+        g.campaign.cub_food_clock = 1.;
+        let mut unguarded = g.clone();
+        unguarded.update_supplies(0.);
+        assert_eq!((unguarded.pride.stores, unguarded.pride.cub_fed), (2, 1));
+
+        assert!(g.assign_duty(0, Duty::Guard));
+        g.update_supplies(0.);
+        assert_eq!((g.pride.stores, g.pride.cub_fed), (2, 2));
+        g.pride.cub_fed = 17;
+        g.campaign.cub_food_clock = 1.;
+        g.update_supplies(0.);
+        assert_eq!((g.pride.stores, g.pride.cub_fed), (1, 18));
+        assert_eq!(g.active_duty(0), Duty::Guard);
+        g.pride.stores = 0;
+        assert_eq!(g.cub_care(), 0);
+        assert_eq!(g.active_duty(0), Duty::Idle);
+        assert_eq!(g.duty(0), Duty::Guard);
+        g.pride.stores = 1;
+        assert_eq!(g.active_duty(0), Duty::Guard);
+    }
+    #[test]
+    fn saved_care_becomes_a_single_guard_and_serializes_as_guard() {
+        let mut g = Game::new(1);
+        g.chapter = OPEN_NORTH;
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.pride.stores = 2;
+        let mut saved = serde_json::to_value(SaveData {
+            game: Some(g),
+            ..SaveData::default()
+        })
+        .unwrap();
+        saved["game"]["pride"]["command"] = serde_json::json!("Care");
+        saved["game"]["pride"]["home_duties"][0] = serde_json::json!("Guard");
+        let decoded = SaveData::decode(&serde_json::to_vec(&saved).unwrap()).unwrap();
+        let g = decoded.game.as_ref().unwrap();
+        assert_eq!(g.duty(0), Duty::Guard);
+        assert_eq!(g.duty(1), Duty::Idle);
+        assert_eq!(g.cub_care(), 1);
+        assert_eq!(
+            g.duty_choices(0).collect::<Vec<_>>(),
+            [Duty::Hunt, Duty::Forage, Duty::Guard, Duty::Idle]
+        );
+        let encoded = serde_json::to_value(&decoded).unwrap();
+        assert_eq!(encoded["game"]["pride"]["command"], "Guard");
+        assert!(
+            !serde_json::to_string(&encoded)
+                .unwrap()
+                .contains("\"Care\"")
         );
     }
     #[test]

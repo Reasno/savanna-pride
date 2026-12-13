@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { testControllers } from "./controller-test.mjs";
 import { testLifecycle } from "./lifecycle-test.mjs";
 import { testStories } from "./story-test.mjs";
+import { testCompanions } from "./companion-test.mjs";
 
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/browser";
 await mkdir(output, { recursive:true });
@@ -38,13 +39,16 @@ function checkErrors(page) {
 }
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
-  if (process.argv.includes("--story")) {
+  if (process.argv.includes("--companions")) {
+    results.push(await testCompanions(browser, url, output));
+  } else if (process.argv.includes("--story")) {
     results.push(await testStories(browser, url, output));
   } else {
   if (!process.argv.includes("--screenshots") && !lifecycleOnly) {
     results.push(...await testControllers(browser, url, output, { probe: process.argv.includes("--probe-controls") }));
     if (!["--controls", "--probe-controls"].some(arg => process.argv.includes(arg))) {
       results.push(await testStories(browser, url, output));
+      results.push(await testCompanions(browser, url, output));
     }
   }
   if (!["--screenshots","--controls","--probe-controls"].some(arg => process.argv.includes(arg))) {

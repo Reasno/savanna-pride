@@ -1,4 +1,4 @@
-# Savanna Pride 1.0.0 validation
+# Savanna Pride 1.0.1 validation
 
 | Area | Evidence |
 | --- | --- |
@@ -6,6 +6,10 @@
 | Main journey | A progression test exercises all 24 chapters through both water agreements, round-trips the save at each checkpoint, checks objective markers against unlocked areas, and runs escort and herding movement on the real terrain. Territory battles use controlled damage in this test. |
 | Following the route | A movement-driven simulation follows current objective markers through Nara's two escorts, the zebra drive, and the young lion's return home. At the handoff to herding, standing still for 11.33 simulated seconds leaves the objective open. Walking behind the zebra to the bend finishes in 2.25 seconds in the same simulation. Browser controller replays return from the ford to the waiting Nara and finish herding by following the waypoint behind the zebra. |
 | Den management | The daily raid risk is 0%, 10%, 20% or 30% with zero to three occupied outposts. A working guard brings those risks to 0%, 4%, 7% and 10% respectively. Tests exercise the roll, keep it after saving, cap the loss at two meals and preserve stores when the raid is repelled. Browser controller input verifies the food and risk preview, cancel, assign and save. |
+| Guard and cub growth | The roster offers cooperative hunting, stocking food, guarding the den and remaining unassigned. A working den guard gives the cub two growth points per meal instead of one, with the same one-meal cost. Rules verify the growth cap at 18, continued guard duty after maturity, suspension at zero food and restoration when food returns. Saved `Care` duties decode as `Guard`; normalization keeps one guard and saves it as `Guard`. Chinese and English controller checks cycle all four choices, assign a guard, verify the raid preview and persisted assignment, and capture `previews/pride-guard-zh.png` and `previews/pride-guard-en.png` at 640×480. |
+| Food shortage display | At zero food, the Pride page shows a full-width warning above the assignments, explains how collecting food restores the saved duties, highlights zero stock and stopped income, and colors the paused member details. Chinese and English 640×480 captures are in `previews/pride-food-empty.png` and `previews/pride-food-empty-en.png`. |
+| Cooperative hunters | Every recruited adult can be assigned to hunt together. Story missions retain their assigned companion; absent, injured and unfed hunters do not attack. Browser controller input assigns Nara, Imani and Tavi and observes all three strike a living buffalo. Rules cover assistance credit, saved positions and duties, older saves, unavailable hunters and body clearance at locked ridges. In the fixed buffalo encounter, one, two and four hunters finish in 13.40, 8.53 and 7.03 seconds; player health ends at 75, 75 and 100. Estimated daily stationed income is respectively 16, 8 and 0 meals. |
+| HUD placement | Health, stamina, food and fullness occupy the lower-left corner without changing their font sizes. Objective markers avoid that panel. The 640×480 gameplay capture is `previews/cooperative-hunt-hud.png`. |
 | Food ledger | Opening stock and actual receipts and spending reconcile with the in-game balance. Three simulated days settle 12 → 16 → 14 → 18, with 16, 10 and 16 meals gathered and 12 meals eaten each day. Tests cover manual hunting, gifts, feeding, aid, raid loss, reopening saves and starting a partial day from existing stock. |
 | Survival and advancement | Standard difficulty starts at 36 hunger and no food. Below 25 hunger, stamina recovery halves. Tests verify that eating and cub feeding draw from shared food, empty stores suspend assigned duties, and collecting food resumes them. With six lions and two water sources, a 12-meal reserve grows to 16, falls to 14 on the drought day and recovers to 18 after three simulated days without player hunting. |
 | Defeat and retreat | At zero fullness, one shared meal is automatically consumed if available. Without food, hunger triggers defeat even while invulnerable. The browser run checks automatic eating and observes the lion fall at its current location when no meal is available. Controls and simulation pause; the position and camera reset under a full blackout. A saved defeat resumes with a single penalty, and recovery restores at least 35 fullness. |
@@ -32,15 +36,14 @@
 | Browser interruption | With drawing suspended, reloading the standalone page or receiving a parent player deactivation message saves the lion's position, including the 2.10 m walked since the last checkpoint. Both modes preserve camera yaw and pitch when continuing, keep a language choice made on the Settings page, and leave the valid backup intact after recovering from an unreadable primary. In standalone play, a held stick leaves the pause selection unchanged until it is centered and moved again. Leaving a scene preview preserves both save files. |
 | Display and models | Captures at 640×480 show the unlocked foothill transition, the low ridge across a locked route, the map perimeter, eight illustrated scenes, the den and its assignment menu, and both optional encounter targets. Listing captures at 1024×768 and a 1280×720 wide viewport also pass. Graphics tests cover camera collision, character mesh budgets, animation poses and ground contact. |
 | Rendering workload | The title, journal, settings and guide use full-screen 2D views. Gameplay submits terrain, rocks and vegetation only when their bounds overlap the camera view and their drawing range. Immutable static meshes share one camera/shader setup per pass and cache diffuse texture and color. The vegetation pass fades distant blades as they become smaller than a pixel. Gizlet OS uses `rlLoadRenderBatch(24, 4096)` with teardown before `CloseWindow()`. |
-| Rendering comparison | At both 640×480 and 1024×768, five scene pairs have zero differing pixels and equal submitted vertex and draw counts. Shader program calls per frame are water 117 → 25, pride 135 → 23, ridge 59 → 23, foothill 119 → 23, perimeter 57 → 23. Matrix uploads are respectively 53, 63, 25, 55 and 24 → 6. These are browser WebGL submission measurements, not handheld frame times. |
-| Waterhole shoreline | The water and bank partition the two-meter terrain triangles and share their intersection vertices. Waterhole screenshot pairs have zero differing pixels at both tested resolutions. |
+| Waterhole shoreline | The water and bank partition the two-meter terrain triangles and share their intersection vertices. |
 | R36S verification | The current ARM64 renderer has not been run on the handheld. Sustained performance, actual presentation cadence, physical controls and panel flicker remain unverified for this package. The 640×480 loop limit is 32; resolution, quality presets and MSAA settings are unchanged. Acceptance requires repeated same-route measurements of CPU work, whole-frame time and actual presentation, plus moving-camera visual checks. |
 | Listing and archives | The Store project checker reports zero errors and warnings. Both packages pass the file allowlist, integrity, archive safety, permissions, architecture, Runtime ABI and host-path and credential checks. Chapter illustration source hashes match the art record. |
 
-The current build passes 84 rules tests, 12 native app and graphics tests,
-and 250 browser checks, including all 64 story language/page combinations.
+The current build passes 89 rules tests, 12 native app and graphics tests,
+and 262 browser checks, including all 64 story language/page combinations.
 Browser checks use Playwright with Chrome
-158.0.8127.108 and headless WebGL. The browser package is built with
+159.0.8154.6 and headless WebGL. The browser package is built with
 Emscripten 7.0.1. The ARM64 package links Gizlet Runtime 1 from the pinned
 v0.11.1 image. The Store builds and publishes both packages through the
 repository's GitHub workflow.
@@ -52,5 +55,7 @@ measurements cannot establish handheld frame rate or panel stability.
 Use `scripts/dev.sh test`, `scripts/dev.sh test-model` and
 `scripts/dev.sh test-web` to reproduce the checks. To repeat the combat
 benchmark, run `cargo run --no-default-features --example balance`.
+For the group hunting measurement, run `cargo run --no-default-features --example cooperative_hunt`.
 `scripts/pack.py verify PACKAGE.gzl` verifies an exact delivery archive.
 `scripts/dev.sh test-web --story` runs just the bilingual scene checks.
+`scripts/dev.sh test-web --companions` checks group assignments and the food-shortage display.

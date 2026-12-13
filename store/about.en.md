@@ -12,8 +12,9 @@ Eight illustrated scenes explain why each turn in the story matters.
 
 Claim three territories to open the east bank and ridge trails. Secure
 two springs so stationed hunters can feed the pride. Assign the adults
-to stock food, guard the den or raise the cub. Sena can also join
-your hunts. Preview the daily food balance before you decide. Explore six landmarks
+to stock food or guard the den. A working guard reduces raid risk and doubles
+the cub's growth per meal. Every recruited adult can join your hunts when free
+from story duties. Preview the daily food balance before you decide. Explore six landmarks
 and optional encounters. Earn growth points for Hunter, Wanderer and Guardian skills,
 and collect ten achievements. After the story, the
 world stays open for exploration and family growth.

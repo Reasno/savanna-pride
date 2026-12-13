@@ -60,14 +60,18 @@ fullness outside camp.
 When you secure a water route, stationed hunters add food as time
 passes. In **Journal → Pride**,
 choose a member and preview the daily food balance and raid risk before
-assigning a duty. Sena can hunt with you. Other duties bring food home,
-guard the den, or help the cub grow. Each hunting route takes one hunter.
+assigning a duty. Every recruited hunter can hunt with you when not occupied
+by a story mission. You can bring multiple hunters; each follows and attacks,
+and an injured hunter returns to recover. Other duties bring food home
+or guard the den. A working den guard also gives the cub two growth points
+per meal instead of one, at the same food cost. Each hunting route takes one hunter.
 The daily estimate includes three meals for the player. Press X on the
 Pride page to see today's actual stock changes and yesterday's settlement.
 Each occupied enemy outpost adds 10 percentage points to the daily raid
 chance. A working den guard cuts the total to one third, rounded up.
 Drive off raiders before they steal up to two meals. At zero food,
-assigned duties pause until you collect food. Sena
+assigned duties pause until you collect food. The Pride page highlights the
+empty food reserve and marks paused assignments. Sena
 joins the first zebra ambush even when there is no food in reserve.
 
 To keep a trail safe, find a red outpost on the map and drive off its
@@ -148,7 +152,7 @@ file allowlist, checksums, permissions, executable format, Runtime ABI
 and host-path / credential patterns. To audit a package again:
 
 ```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.0-aarch64-unknown-linux-gnu-lite.gzl
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.1-aarch64-unknown-linux-gnu-lite.gzl
 ```
 
 ## Verify

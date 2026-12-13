@@ -69,7 +69,7 @@ impl EncounterKind {
         match self {
             Self::Rescue => Text("Stranded lioness", "受困的雌狮"),
             Self::Carcass => Text("Contested hunt", "猎物争夺"),
-            Self::Raid => Text("Den under threat", "敌对狮群来抢粮"),
+            Self::Raid => Text("Den under threat", "敌对狮群来抢食物"),
         }
     }
 }
@@ -330,7 +330,7 @@ impl Game {
             EncounterKind::Rescue => Text("The lioness escaped safely.", "雌狮已安全离开。"),
             EncounterKind::Raid => Text(
                 "Raid repelled. Your stores are safe.",
-                "来袭狮群退走了，营地粮食守住了。",
+                "来袭狮群退走了，营地食物守住了。",
             ),
         };
         self.wild.completed += 1;
@@ -438,7 +438,7 @@ impl Game {
                 if e.kind == EncounterKind::Raid {
                     let loss = self.spend_food(FoodOut::Loss, 2);
                     self.notice(match loss {
-                        0 => Text("The raiders found no food.", "来袭狮群没有抢到粮。"),
+                        0 => Text("The raiders found no food.", "来袭狮群没有抢到食物。"),
                         1 => Text("Raiders took one meal.", "入侵者抢走了一餐。"),
                         _ => Text("Raiders took two meals.", "入侵者抢走了两餐。"),
                     });

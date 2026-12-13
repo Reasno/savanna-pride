@@ -403,7 +403,13 @@ impl Ui {
             self.option(*s, None, 31., 241. + i as f32 * 35., 238., a.choice == i);
         }
         self.chip("A", Text("Choose", "确认"), 36., 446.);
-        self.right("v1.0.0", w - 22., 450., 13., INK);
+        self.right(
+            concat!("v", env!("CARGO_PKG_VERSION")),
+            w - 22.,
+            450.,
+            13.,
+            INK,
+        );
         self.right(
             Text("HUNT · EXPLORE · BELONG", "狩猎 · 探索 · 相伴").get(self.zh),
             w - 25.,
@@ -416,25 +422,25 @@ impl Ui {
         let w = self.width;
         let g = &a.game;
         let p = &g.player;
-        panel(15., 15., 211., 67.);
-        diamond(35., 36., 11., GOLD);
-        self.center(&p.level.to_string(), 35., 26., 19., TEAL);
-        self.text(Text("SAVANNA PRIDE", "旷野狮群"), 54., 23., 15., INK);
+        panel(15., 306., 211., 67.);
+        diamond(35., 327., 11., GOLD);
+        self.center(&p.level.to_string(), 35., 317., 19., TEAL);
+        self.text(Text("SAVANNA PRIDE", "旷野狮群"), 54., 314., 15., INK);
         self.right(
             &format!("{:.0} / {:.0}", p.health, p.max_health()),
             214.,
-            25.,
+            316.,
             14.,
             SOFT,
         );
-        bar(54., 47., 158., 7., p.health / p.max_health(), 0xbacf91);
-        bar(54., 59., 158., 5., p.stamina / p.max_stamina(), 0xeac780);
-        self.text(Text("Food", "食物"), 18., 91., 14., INK);
+        bar(54., 338., 158., 7., p.health / p.max_health(), 0xbacf91);
+        bar(54., 350., 158., 5., p.stamina / p.max_stamina(), 0xeac780);
+        self.text(Text("Food", "食物"), 18., 380., 14., INK);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
         self.txt(
             &stock,
             57.,
-            89.,
+            378.,
             18.,
             if g.work_paused() && g.pride.recruited && g.chapter != 3 {
                 0xf0ac85
@@ -443,10 +449,10 @@ impl Ui {
             },
         );
         let hunger_x = 99f32.max(57. + self.width(&stock, 18.) + 10.);
-        self.text(Text("Hunger", "饱食"), hunger_x, 91., 14., INK);
+        self.text(Text("Hunger", "饱食"), hunger_x, 380., 14., INK);
         bar(
             hunger_x + 46.,
-            94.,
+            383.,
             75. - (hunger_x - 99.),
             6.,
             p.hunger / 100.,
@@ -497,7 +503,12 @@ impl Ui {
                         480,
                     )
                 };
-                if screen.x > 24. && screen.x < w - 24. && screen.y > 160. && screen.y < 350. {
+                if screen.x > 24.
+                    && screen.x < w - 24.
+                    && screen.y > 160.
+                    && screen.y < 350.
+                    && (screen.y < 294. || screen.x > 238.)
+                {
                     self.quest_mark(screen.x, screen.y, 12.);
                 }
             }
@@ -549,7 +560,7 @@ impl Ui {
                 if g.chapter == 3 {
                     Text("Zebra ambush", "伏击斑马")
                 } else if g.work_paused() {
-                    Text("Out of food", "缺粮停工")
+                    Text("Out of food", "缺食停工")
                 } else {
                     g.duty(0).name()
                 },
@@ -629,7 +640,7 @@ impl Ui {
                 };
                 if (37.0..w - 37.).contains(&screen.x)
                     && (90.0..374.0).contains(&screen.y)
-                    && (screen.y > 166. || screen.x > 237.)
+                    && (screen.y < 294. || screen.x > 238.)
                     && (screen.y > bottom + 12. || screen.x < left - 12.)
                     && (screen.y < 291. || screen.x < w - 150.)
                 {
@@ -701,7 +712,7 @@ impl Ui {
                 if g.pride.stores > 0 {
                     Text("Hungry · eat to recover", "饥饿 · 进食恢复体力")
                 } else {
-                    Text("Hungry · hunt for food", "饥饿 · 尽快狩猎补粮")
+                    Text("Hungry · hunt for food", "饥饿 · 尽快狩猎补充食物")
                 },
                 18.,
                 139.,
@@ -1395,31 +1406,53 @@ impl Ui {
         let lane = w - x - right;
         let raid = g.raid_chance(proposed);
         let guard = g.duty_holder(Duty::Guard, proposed);
-        self.text(Text("DEN MANAGEMENT", "营地调度"), x, 120., 25., GOLD);
-        self.right(
-            &format!(
-                "{} {}   ·   {} {}",
-                g.members(),
-                Text("lions", "只狮子").get(self.zh),
-                g.waters(),
-                Text("water sources", "处水源").get(self.zh),
-            ),
-            w - x,
-            128.,
-            15.,
-            SOFT,
-        );
-        self.text(
-            Text(
-                "Daily estimate includes 3 player meals",
-                "预计日耗含主角三餐",
-            ),
-            x,
-            144.,
-            12.,
-            SOFT,
-        );
-        if g.campaign.dry_today {
+        if paused {
+            fill(x, 112., w - 2. * x, 44., 0x553327, 255);
+            fill(x, 112., 4., 44., 0xffbc8c, 255);
+            self.text(
+                Text("NO FOOD · DUTIES PAUSED", "食物耗尽 · 排班已暂停"),
+                x + 12.,
+                114.,
+                25.,
+                0xffd099,
+            );
+            self.text(
+                Text(
+                    "Hunt and collect food to resume your assignments.",
+                    "先在野外狩猎并拾取食物，原排班会自动恢复",
+                ),
+                x + 12.,
+                141.,
+                14.,
+                INK,
+            );
+        } else {
+            self.text(Text("DEN MANAGEMENT", "营地调度"), x, 120., 25., GOLD);
+            self.right(
+                &format!(
+                    "{} {}   ·   {} {}",
+                    g.members(),
+                    Text("lions", "只狮子").get(self.zh),
+                    g.waters(),
+                    Text("water sources", "处水源").get(self.zh),
+                ),
+                w - x,
+                128.,
+                15.,
+                SOFT,
+            );
+            self.text(
+                Text(
+                    "Daily estimate includes 3 player meals",
+                    "预计日耗含主角三餐",
+                ),
+                x,
+                144.,
+                12.,
+                SOFT,
+            );
+        }
+        if g.campaign.dry_today && !paused {
             self.right(
                 Text("Drought · Splitrock yields less", "旱期 · 裂石泉减产").get(self.zh),
                 w - x,
@@ -1465,7 +1498,7 @@ impl Ui {
                 x + left - 11.,
                 y,
                 19.,
-                if i == 3 && balance < 0 {
+                if paused && i <= 1 || i == 3 && balance < 0 {
                     0xf0ac85
                 } else if i == 3 {
                     GREEN
@@ -1488,7 +1521,7 @@ impl Ui {
             SOFT,
         );
         let guard_name = if paused && guard.is_some() {
-            Text("Out of food · off duty", "缺粮 · 暂停值守")
+            Text("Out of food · off duty", "缺食 · 暂停值守")
         } else {
             guard.map_or(Text("Vacant", "无人值守"), |i| HUNTERS[i])
         };
@@ -1570,6 +1603,7 @@ impl Ui {
                     lane,
                     a.duty_menu == Some(i),
                     true,
+                    false,
                 );
             }
         } else {
@@ -1581,7 +1615,7 @@ impl Ui {
                     format!(
                         "{} · {}",
                         role.name().get(self.zh),
-                        Text("Paused", "缺粮暂停").get(self.zh)
+                        Text("Paused", "缺食暂停").get(self.zh)
                     )
                 } else if available {
                     let effect = self.duty_effect(g, i, role, false);
@@ -1603,13 +1637,14 @@ impl Ui {
                     lane,
                     a.choice == i,
                     available,
+                    paused && available && role != Duty::Idle,
                 );
             }
             self.text(
                 if paused {
                     Text(
                         "Collect food to resume duties",
-                        "先狩猎补粮，原排班会自动恢复",
+                        "先狩猎补充食物，原排班会自动恢复",
                     )
                 } else {
                     Text(
@@ -1680,9 +1715,9 @@ impl Ui {
             (opening, day.opening as i32),
             (Text("Your hunt", "野外收获"), day.hunted as i32),
             (Text("Stationed hunters", "驻猎入库"), day.gathered as i32),
-            (Text("Gifts", "剧情赠粮"), day.gifts as i32),
+            (Text("Gifts", "剧情赠食"), day.gifts as i32),
             (Text("Your meals", "主角进食"), -(day.player_meals as i32)),
-            (Text("Pride rations", "狮群口粮"), -(day.pride_meals as i32)),
+            (Text("Pride rations", "狮群进食"), -(day.pride_meals as i32)),
             (
                 Text("Shared with neighbors", "支援邻群"),
                 -(day.shared as i32),
@@ -1736,6 +1771,7 @@ impl Ui {
         w: f32,
         selected: bool,
         available: bool,
+        paused: bool,
     ) {
         fill(
             x,
@@ -1761,15 +1797,25 @@ impl Ui {
                 SOFT
             },
         );
-        self.txt(details, x + 12., y + 25., 13., SOFT);
+        if paused {
+            fill(x + w - 5., y + 5., 3., 34., 0xffbc8c, 255);
+        }
+        self.txt(
+            details,
+            x + 12.,
+            y + 25.,
+            13.,
+            if paused { 0xffbc8c } else { SOFT },
+        );
     }
     fn duty_effect(&self, g: &Game, hunter: usize, duty: Duty, editing: bool) -> String {
-        if editing && matches!(duty, Duty::Guard | Duty::Care) {
+        if editing && duty == Duty::Guard {
             if let Some(previous) = g.duty_holder(duty, None).filter(|&i| i != hunter) {
                 return format!(
-                    "{} {}",
+                    "{} {} · {}",
                     Text("Replace", "接替").get(self.zh),
-                    HUNTERS[previous].get(self.zh)
+                    HUNTERS[previous].get(self.zh),
+                    self.duty_effect(g, hunter, duty, false)
                 );
             }
         }
@@ -1779,9 +1825,9 @@ impl Ui {
                 .map_or_else(
                     || {
                         (if g.territories[0] {
-                            Text("All routes staffed", "供粮路线已满")
+                            Text("All routes staffed", "供食路线已满")
                         } else {
-                            Text("Claim the grassland first", "取得草原领地后开始供粮")
+                            Text("Claim the grassland first", "取得草原领地后开始供食")
                         })
                         .get(self.zh)
                         .to_owned()
@@ -1796,11 +1842,11 @@ impl Ui {
         }
         match duty {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),
-            Duty::Guard => Text(
-                "Lowers raid risk to 10% with rivals nearby",
-                "敌群在附近时，突袭概率降至 10%",
+            Duty::Guard if g.pride.cub && g.pride.cub_fed < 18 => Text(
+                "Raid risk / 3 · 2 growth per meal",
+                "突袭概率降至三分之一 · 每餐成长2点",
             ),
-            Duty::Care => Text("2 growth per meal", "每餐成长 2 点"),
+            Duty::Guard => Text("Raid risk / 3", "突袭概率降至三分之一"),
             Duty::Idle => Text("Available for assignment", "可随时改派"),
             Duty::Forage => unreachable!(),
         }

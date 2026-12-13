@@ -7,7 +7,7 @@ use raylib_sys as r;
 use savanna_pride::{
     campaign::{Access, CUB_RESCUE_CHAPTER},
     content::*,
-    game::{ChargeLane, Event, Game, MeleeStrike, Species},
+    game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
     pride::Duty,
     save::VIEW_PITCH,
@@ -915,8 +915,29 @@ impl Scene {
                 animals::shadow(shadows, &p, pos.dist(camera.focus));
                 animals::lion(g, &p, false, 1);
             }
-        } else {
-            for i in (1..4).filter(|&i| game.hunter_available(i)) {
+        }
+        {
+            for i in (1..4).filter(|&i| game.hunter_available(i) && !game.hunter_on_mission(i)) {
+                if game.duty(i) == Duty::Hunt && !game.hunter_on_mission(i) {
+                    let companion = &pride.companions[i - 1];
+                    if companion.pos.dist(camera.focus) < 45.
+                        && view.contains_sphere(companion.pos, height(companion.pos) + 1.2, 3.5)
+                    {
+                        let mut p = Pose::still(companion.pos, companion.yaw, Companion::scale(i));
+                        p.phase = clock * 5.;
+                        p.speed = companion.speed;
+                        p.attack = companion.strike_timer();
+                        p.stalk = game.sneaking_to_cub();
+                        p.detail = if companion.pos.dist(camera.focus) > 24. {
+                            0
+                        } else {
+                            1
+                        };
+                        animals::shadow(shadows, &p, p.pos.dist(camera.focus));
+                        animals::lion(g, &p, i == 3, 1);
+                    }
+                    continue;
+                }
                 let duty = game.active_duty(i);
                 let from = CAMP + V2::new(-8. + (i - 1) as f32 * 7., -4.);
                 let route = if duty == Duty::Forage {

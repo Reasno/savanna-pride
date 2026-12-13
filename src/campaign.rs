@@ -78,10 +78,10 @@ impl WaterPact {
     }
     pub fn preview(self) -> Text {
         match self {
-            Self::Shared => Text("Spring X · Ally, 14+ food", "泉边 X · 结盟，储粮14份起"),
+            Self::Shared => Text("Spring X · Ally, 14+ food", "泉边 X · 结盟，食物14份起"),
             Self::Separate => Text(
                 "Side trail Y · Guard fight, 18+ food",
-                "支道 Y · 战守卫，储粮18份起",
+                "支道 Y · 战守卫，食物18份起",
             ),
             Self::Undecided => Text("Choose a water agreement", "选择用水协议"),
         }

@@ -1,0 +1,203 @@
+#[cfg(target_os = "emscripten")]
+use savanna_pride::save::SaveData;
+
+#[cfg(target_os = "emscripten")]
+unsafe extern "C" {
+    fn savanna_active() -> i32;
+    fn savanna_load(backup: i32) -> *const std::ffi::c_char;
+    fn savanna_free(ptr: *const std::ffi::c_char);
+    fn savanna_save(json: *const std::ffi::c_char, keep_primary: i32) -> i32;
+    pub fn savanna_register_checkpoint(
+        callback: extern "C" fn(*mut std::ffi::c_void),
+        runtime: *mut std::ffi::c_void,
+    );
+    fn savanna_width() -> i32;
+    fn savanna_height() -> i32;
+    fn savanna_observe(page: i32, x: f32, z: f32, time: f32, chapter: i32, zh: i32, frame: i32);
+    fn savanna_inspection_enabled() -> i32;
+    fn savanna_inspect(json: *const std::ffi::c_char);
+}
+pub fn observe(app: &crate::app::App, frame: u32) {
+    #[cfg(target_os = "emscripten")]
+    unsafe {
+        savanna_observe(
+            app.page as i32,
+            app.game.player.pos.x,
+            app.game.player.pos.z,
+            app.game.time,
+            app.game.chapter as i32,
+            i32::from(app.settings.zh),
+            frame as i32,
+        );
+        // Read-only diagnostics for browser control and expedition tests.
+        if savanna_inspection_enabled() != 0 {
+            let camera = app.camera.raylib();
+            let (solid_pos, solid_radius, solid_gap) = app.world.nearest_gap(app.game.player.pos);
+            let body = savanna_pride::world::Body::LION;
+            let extents = body.extents(app.game.player.yaw);
+            let combat = app.game.combat_hint(&app.world);
+            let data = serde_json::json!({
+                "game": app.game,
+                "camera": {
+                    "yaw": app.camera.yaw,
+                    "pitch": app.camera.pitch,
+                    "position": [camera.position.x, camera.position.y, camera.position.z],
+                    "target": [camera.target.x, camera.target.y, camera.target.z],
+                },
+                "bounds": [
+                    savanna_pride::world::PLAY_X,
+                    savanna_pride::world::PLAY_Z_NEG,
+                    savanna_pride::world::PLAY_Z_POS,
+                ],
+                "access": [app.game.access().east, app.game.access().north],
+                "food_plan": app.game.food_plan(),
+                "food_capacity": app.game.food_capacity(),
+                "food_today": app.game.food_today(),
+                "food_yesterday": app.game.food_yesterday(),
+                "food_book_open": app.food_book_open,
+                "interaction": app.game.context().get(app.settings.zh),
+                "combat_prompt": combat.map(|hint| hint.cue.prompt(app.game.player.stamina).get(app.settings.zh)),
+                "combat_bearing": combat.map(|hint| hint.bearing(app.game.player.pos, app.camera.yaw).get(app.settings.zh)),
+                "duty_menu": app.duty_menu,
+                "duty_forecast": app.duty_menu.and_then(|i| app.game.duty_choices(app.choice).nth(i))
+                    .map(|duty| app.game.forecast(Some((app.choice, duty)))),
+                "raid_chance": app.game.raid_chance(None),
+                "duty_raid_forecast": app.duty_menu.and_then(|i| app.game.duty_choices(app.choice).nth(i))
+                    .map(|duty| app.game.raid_chance(Some((app.choice, duty)))),
+                "nearest_solid": {
+                    "x": solid_pos.x,
+                    "z": solid_pos.z,
+                    "radius": solid_radius,
+                    "gap": solid_gap,
+                },
+                "body_clear": app.world.body_clear(app.game.player.pos, app.game.player.yaw, body),
+                "body_gap": app.world.body_gap(app.game.player.pos, app.game.player.yaw, body),
+                "body_extents": [[extents.0.x, extents.0.z], [extents.1.x, extents.1.z]],
+                "camera_clear": app.game.access().camera_clear(&app.world, savanna_pride::math::V2::new(camera.position.x, camera.position.z), camera.position.y),
+                "objective": app.game.objective().map(|o| serde_json::json!({"x":o.0.x,"z":o.0.z,"label":o.1.get(app.settings.zh)})),
+                "choice": app.choice,
+                "tab": app.tab,
+                "story": [app.story_scene, app.story_line],
+                "retreat_darkness": app.retreat_darkness(),
+                "invert_y": app.settings.invert_y,
+                "photo": app.photo,
+            });
+            let json = std::ffi::CString::new(data.to_string()).unwrap();
+            savanna_inspect(json.as_ptr());
+        }
+    }
+    #[cfg(not(target_os = "emscripten"))]
+    let _ = (app, frame);
+}
+pub fn resize() {
+    #[cfg(target_os = "emscripten")]
+    unsafe {
+        let (w, h) = (savanna_width(), savanna_height());
+        if w > 0
+            && h > 0
+            && (raylib_sys::GetScreenWidth() != w || raylib_sys::GetScreenHeight() != h)
+        {
+            raylib_sys::SetWindowSize(w, h);
+        }
+    }
+}
+pub fn active() -> bool {
+    #[cfg(target_os = "emscripten")]
+    {
+        unsafe { savanna_active() != 0 }
+    }
+    #[cfg(not(target_os = "emscripten"))]
+    {
+        unsafe { raylib_sys::IsWindowFocused() }
+    }
+}
+
+#[cfg(all(unix, not(target_os = "emscripten")))]
+use std::sync::atomic::{AtomicBool, Ordering};
+
+#[cfg(all(unix, not(target_os = "emscripten")))]
+static EXIT_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+#[cfg(not(target_os = "emscripten"))]
+pub fn watch_exit() -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        extern "C" fn request_exit(_: libc::c_int) {
+            EXIT_REQUESTED.store(true, Ordering::Relaxed);
+        }
+        // Gizlet sends SIGTERM to end a foreground app. Leave saving and
+        // graphics teardown to the game loop on the main thread.
+        unsafe {
+            let mut action: libc::sigaction = std::mem::zeroed();
+            action.sa_sigaction = request_exit as *const () as libc::sighandler_t;
+            action.sa_flags = libc::SA_RESTART;
+            libc::sigemptyset(&mut action.sa_mask);
+            if libc::sigaction(libc::SIGTERM, &action, std::ptr::null_mut()) != 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "emscripten"))]
+pub fn exit_requested() -> bool {
+    #[cfg(unix)]
+    {
+        EXIT_REQUESTED.load(Ordering::Relaxed)
+    }
+    #[cfg(not(unix))]
+    {
+        false
+    }
+}
+
+#[cfg(target_os = "emscripten")]
+fn read_save(backup: i32) -> Option<Result<SaveData, String>> {
+    unsafe {
+        let p = savanna_load(backup);
+        if p.is_null() {
+            return None;
+        }
+        let result = SaveData::decode(std::ffi::CStr::from_ptr(p).to_bytes());
+        savanna_free(p);
+        Some(result)
+    }
+}
+#[cfg(target_os = "emscripten")]
+pub fn load() -> Result<SaveData, String> {
+    let mut error = None;
+    for backup in 0..=1 {
+        if let Some(result) = read_save(backup) {
+            match result {
+                Ok(data) => return Ok(data),
+                Err(message) => error = Some(message),
+            }
+        }
+    }
+    error.map_or_else(|| Ok(Default::default()), Err)
+}
+#[cfg(target_os = "emscripten")]
+pub fn save(data: &SaveData) -> std::io::Result<()> {
+    let json = std::ffi::CString::new(serde_json::to_string(data)?)?;
+    SaveData::decode(json.as_bytes()).map_err(std::io::Error::other)?;
+    let keep_primary = read_save(0).is_some_and(|result| result.is_ok());
+    if unsafe { savanna_save(json.as_ptr(), i32::from(keep_primary)) } == 1 {
+        Ok(())
+    } else {
+        Err(std::io::Error::other("Browser storage is unavailable"))
+    }
+}
+
+pub fn frame_cap() -> i32 {
+    if !cfg!(feature = "gizlet-os") {
+        return 60;
+    }
+    // Leave a little headroom for presentation on the R36S. The same
+    // 640×480 scene can miss flips when the loop runs at exactly 30 Hz.
+    if unsafe { (raylib_sys::GetScreenWidth(), raylib_sys::GetScreenHeight()) } == (640, 480) {
+        32
+    } else {
+        30
+    }
+}

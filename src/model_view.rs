@@ -1,0 +1,124 @@
+//! Deterministic art captures using the same geometry as the live game.
+use crate::{
+    animals::{JumpPose, Pose},
+    geometry::*,
+    lion,
+};
+use raylib_sys as r;
+use savanna_pride::{
+    game::{DODGE_DURATION, DODGE_GRAVITY, DODGE_LAUNCH_SPEED, DODGE_SPEED, JUMP_LAND_TIME},
+    math::V2,
+};
+use std::f32::consts::TAU;
+
+pub fn draw(name: &str) {
+    let mut p = Pose::still(V2::default(), 0., 1.);
+    let male = name != "model-lioness" && name != "model-cub";
+    let coat = if name == "model-rival" { 2 } else { 0 };
+    if name.contains("walk") || name.contains("run") {
+        p.speed = if name.contains("run") { 7.8 } else { 3.0 };
+        let frame = name
+            .rsplit('-')
+            .next()
+            .and_then(|n| n.parse::<f32>().ok())
+            .unwrap_or(0.);
+        p.phase = frame * TAU / (8. * 2.2);
+    }
+    if name == "model-pounce" {
+        p.attack = savanna_pride::game::BITE_CYCLE - 0.055;
+    }
+    if let Some(frame) = name
+        .strip_prefix("model-bite-")
+        .and_then(|n| n.parse::<u32>().ok())
+    {
+        p.attack = (savanna_pride::game::BITE_CYCLE - frame as f32 / 30.).max(0.);
+    }
+    let leap = name
+        .strip_prefix("model-jump-")
+        .and_then(|n| n.parse::<u32>().ok())
+        .map(|frame| frame as f32 / 30.);
+    let mut jump_advance = 0.;
+    if let Some(t) = leap {
+        let flight = 2. * DODGE_LAUNCH_SPEED / DODGE_GRAVITY;
+        jump_advance = DODGE_SPEED * t.min(DODGE_DURATION);
+        p.jump = (DODGE_LAUNCH_SPEED * t - 0.5 * DODGE_GRAVITY * t * t).max(0.);
+        p.jump_pose = if t < flight {
+            JumpPose::Airborne(t / flight)
+        } else if t < flight + JUMP_LAND_TIME {
+            JumpPose::Landing((t - flight) / JUMP_LAND_TIME)
+        } else {
+            JumpPose::None
+        };
+    }
+    p.stalk = name == "model-stalk";
+    p.roar = name == "model-roar";
+    if name == "model-lod" {
+        p.detail = 0;
+    }
+    if name == "model-cub" {
+        p.scale = 0.44;
+    }
+    let (position, target, fovy) = match name {
+        "model-front" => ([0., 2.25, 9.], [0., 1.3, 0.], 3.25),
+        "model-face" | "model-roar" => ([1.1, 2.25, 8.], [0., 1.95, 1.2], 1.8),
+        "model-side" => ([9., 2.05, 0.], [0., 1.28, -0.35], 3.6),
+        n if n.starts_with("model-jump-") => ([8., 2.89, 3.35], [0., 1.9, 1.1], 5.65),
+        n if n.starts_with("model-bite-") => ([8., 2.7, 3.0], [0., 1.65, 0.55], 5.25),
+        "model-rear" => ([4.6, 3.3, -8.], [0., 1.18, -0.3], 3.8),
+        name if name.contains("walk") || name.contains("run") => {
+            ([8., 2.5, 3.], [0., 1.28, -0.25], 3.8)
+        }
+        "model-cub" => ([5.6, 3.3, 7.], [0., 0.65, 0.], 2.1),
+        _ => ([5.6, 3.2, 7.], [0., 1.28, -0.25], 3.8),
+    };
+    let camera = r::Camera3D {
+        position: v(position),
+        target: v(target),
+        up: v([0., 1., 0.]),
+        fovy,
+        projection: r::CameraProjection::CAMERA_ORTHOGRAPHIC as i32,
+    };
+    let mut g = Geometry::default();
+    let (travel, lift) = savanna_pride::game::bite_arc(p.attack);
+    let advance = travel * savanna_pride::game::BITE_DISTANCE + jump_advance;
+    p.jump += lift;
+    // Soft concentric contact shadow on an untextured neutral studio floor.
+    g.quad(
+        [-100., -0.02, -100.],
+        [-100., -0.02, 100.],
+        [100., -0.02, 100.],
+        [100., -0.02, -100.],
+        0xc9c9b9,
+    );
+    g.transform.pos[2] = advance;
+    for (radius, c) in [(1.0, 0xc0c0b1), (0.85, 0xb8b8a8), (0.68, 0xaeaf9f)] {
+        let sides = 48;
+        for i in 0..sides {
+            let a = i as f32 * TAU / sides as f32;
+            let b = (i + 1) as f32 * TAU / sides as f32;
+            g.tri(
+                [0., 0.002 + (1. - radius) * 0.004, -0.15],
+                [
+                    a.sin() * 0.77 * radius * p.scale,
+                    0.002 + (1. - radius) * 0.004,
+                    -0.15 + a.cos() * 1.85 * radius * p.scale,
+                ],
+                [
+                    b.sin() * 0.77 * radius * p.scale,
+                    0.002 + (1. - radius) * 0.004,
+                    -0.15 + b.cos() * 1.85 * radius * p.scale,
+                ],
+                c,
+            );
+        }
+    }
+    g.transform.scale = p.scale;
+    g.transform.pos[1] = p.jump;
+    lion::draw(&mut g, &p, male, coat);
+    unsafe {
+        r::ClearBackground(rgb(0xc1c3b4));
+        r::BeginMode3D(camera);
+        g.draw();
+        r::EndMode3D();
+    }
+}

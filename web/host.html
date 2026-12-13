@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Savanna Pride player verification</title>
+<style>
+  html,body { margin:0; padding:0; background:#102b2c; width:100%; height:100%; overflow:hidden; }
+  iframe { width:100%; height:100%; border:0; display:block; }
+</style>
+<iframe id="game" sandbox="allow-scripts" tabindex="-1" title="Savanna Pride"></iframe>
+<script type="module">
+  import { connectFrame } from "/sdk/input/1.js";
+  const iframe = document.querySelector("iframe");
+  const params = new URLSearchParams(location.search);
+  const storageKey = "savanna-host-test";
+  window.saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  const config = params.has("remap") ? {
+    version: 1, keyboard: { a: ["Space", "Enter"], b: ["Backspace", "KeyJ", "KeyK"] },
+  } : undefined;
+  window.host = connectFrame(iframe, {
+    config,
+    storage: {
+      load: () => window.saved,
+      save(key, value) {
+        if (value === null) delete window.saved[key]; else window.saved[key] = value;
+        localStorage.setItem(storageKey, JSON.stringify(window.saved));
+      },
+    },
+  });
+  iframe.src = "./play/github.com/example/savanna-pride/v1/index.html" + location.search;
+</script>
+</html>

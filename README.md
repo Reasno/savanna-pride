@@ -1,0 +1,214 @@
+# Savanna Pride · 狮群：旷野之心
+
+A third-person 3D savanna adventure for Gizlet OS. Hunt with a lion pride,
+raise a rescued cub, secure three territories and confront the ridge king.
+The 24-chapter journey has eight illustrated story scenes, three upgrade
+paths, discoveries and a den to manage.
+
+## Play
+
+Start at the Sungrass den. Stalk to approach
+prey quietly, sprint to close the gap, and pounce when in range. Collect a
+catch with X to add it to the pride's shared food. Roar at a territory stone after
+clearing nearby threats. Break line of sight with rocks, then step out to
+counter. Orange marks show where an enemy is about to strike. The bottom
+prompt indicates where the attack is coming from and when to counter.
+Follow the gold exclamation point to your next
+story objective. The east bank opens after the first claim. Follow the
+worn meadow path around the hyena patrols to drink at Jade Waterhole.
+The lower ridge opens after Nara's first supply run, and the north when the
+pride links both springs. Purple exclamation points mark active encounters. Sneak past
+unaware hyenas with L2 or drive them off to rescue a lioness. Chase
+scavengers away from a carcass to collect up to three meals, as space permits.
+Press X at the site to finish either encounter. If you leave the site,
+its guards turn back. Main objectives use gold.
+After meeting Sena, go to the ambush marker. She circles to the far side
+of the zebra while you close in with L2. Pounce with A and collect the
+meat with X. If it bolts, Sena's interception slows it enough to catch on foot.
+At Jade Waterhole, follow the cub's pawprints into the ravine. Hold L2 to
+approach and press X as soon as the rescue prompt appears. If the hyenas
+spot you, fall back to the water's edge and approach quietly again, or
+drive them off.
+If you leave an escort behind, the objective points back to the waiting
+companion. When herding the zebra, walk to the marker behind it, then
+stay a few steps behind it at a walk. Ground arrows and the map mark the bend.
+At the ford, the Reed pride attacks in turns. Dodge the lunge and pounce
+during recovery. When a guard is badly wounded and close enough, Y can
+drive them away. The mission counts each of the three guards and the
+territory claim. Walk Nara back to the den for five meals and the ridge trail.
+At the slope entrance, look for the ochre markings on the rocks. Follow
+the wet stone to Splitrock Spring, observe the keeper from the bank, then
+walk both paths around the spring. At the bank, press X to share the
+water in turns and make peace with Ash. On the side trail, press Y to
+keep a separate water route. The atlas marks both spots. The separate
+route has a guard at the south stone.
+At the claim, shared water brings stores up to at least 14 meals and
+separate water brings them up to at least 18.
+Once the north opens, follow the hoofprints along the ridge and press
+X by the scout to send two meals to the cubs. Continue toward the ridge
+king. If you're injured, eat from the pause menu before heading in.
+After the fight, meet the young lion at the horizon marker and
+follow him past the acacia to the den.
+
+Eat from shared food anywhere via the pause menu, or press X when the
+interaction prompt says **Eat**. At the shore, X drinks when stamina is
+low and offers an available meal when stamina is full. At camp, X can feed
+an immature cub one meal. At zero fullness, the lion automatically eats one shared meal.
+Once both springs are connected, the lion can eat early when below 36
+fullness outside camp.
+
+When you secure a water route, stationed hunters add food as time
+passes. In **Journal → Pride**,
+choose a member and preview the daily food balance and raid risk before
+assigning a duty. Sena can hunt with you. Other duties bring food home,
+guard the den, or help the cub grow. Each hunting route takes one hunter.
+The daily estimate includes three meals for the player. Press X on the
+Pride page to see today's actual stock changes and yesterday's settlement.
+Each occupied enemy outpost adds 10 percentage points to the daily raid
+chance. A working den guard cuts the total to one third, rounded up.
+Drive off raiders before they steal up to two meals. At zero food,
+assigned duties pause until you collect food. Sena
+joins the first zebra ambush even when there is no food in reserve.
+
+To keep a trail safe, find a red outpost on the map and drive off its
+guards. Y scatters nearby badly wounded guards. When the site turns
+purple, approach the ring and press Y to secure it for your pride.
+The site turns green and its guards will not return. Outposts that
+remain unmarked can be reoccupied after ten minutes.
+
+Chapter illustrations pause play. Each scene explains what happened and
+shows the next action. Press A to read on or B to skip; replay any
+unlocked scene in **Journal → Journey**.
+
+If both shared food and fullness run out, the lion collapses from hunger.
+On defeat, a short retreat scene shows the cause and any loss of food
+before play resumes at the den. Story, territories and upgrades remain.
+A completed journey stays open for exploration, encounters and family growth.
+
+| Control | Action | Default keyboard |
+| --- | --- | --- |
+| Left stick / D-pad | Move | WASD / arrows |
+| Right stick | Camera | R / F vertical |
+| L1 / R1 | Turn camera | Q / E |
+| A | Leap forward, bite, and spring back to the takeoff point / confirm | Space / Enter / K |
+| B | Step back; tilt the stick and tap B to dodge that way / menu back | J / Backspace |
+| X | Context action: collect, drink, feed, speak | I |
+| Y | Roar / territory claim | U |
+| L2 | Stalk | Z |
+| R2 | Sprint | C |
+| R3 | Hide / show the HUD | Controller right-stick click |
+| Select | Journal / map / pride / skills | O |
+| Start | Open pause menu / resume | P |
+
+Input follows the player's Gizlet key mapping and A/B preference.
+Movement is relative to the camera: left and right follow the screen,
+and pushing up moves into the view. Stick deflection controls movement
+speed. The right stick turns the view in the direction it is pushed;
+Settings offers vertical inversion. The viewing direction is preserved
+when you close the pause menu or journal, and when you continue a saved journey.
+The B dodge has a jump animation: the lion pushes off with its hind legs,
+tucks its paws in midair, and reaches forward before landing.
+On Gizlet OS, choose **Save & exit game** from the Start menu to return
+to the Launcher.
+
+## Build
+
+Rust stable, CMake, Python 3.11+ and libclang are required. The desktop
+build compiles raylib's C sources. Gizlet OS packages link Runtime 1's
+ARM64 raylib. ARM64 packaging uses Zig 0.15.2 (or `uv` to obtain it)
+and `unsquashfs`, and downloads a SHA-256-pinned official Runtime image.
+It does not compile C++.
+
+Browser packages require Emscripten 7.0.1 and Rust's
+`wasm32-unknown-emscripten` target. Activate the SDK with `emsdk_env.sh`
+or set `EMSDK` to its installed directory. Both targets use the same Rust game,
+renderer and embedded assets.
+
+```
+./scripts/dev.sh run
+./scripts/dev.sh build
+./scripts/dev.sh test
+./scripts/dev.sh test-model
+./scripts/dev.sh package
+./scripts/dev.sh package wasm32-unknown-emscripten
+./scripts/dev.sh serve
+```
+
+Open `http://127.0.0.1:4173` after `serve` to play the browser build.
+The page has on-screen controls and a switch for showing the current
+keyboard labels. The hosted Gizlet player supplies its own controls.
+
+Packages are written to `dist/`, with version, targets and listing
+metadata read from `gizlet.toml`. Each archive is audited before delivery:
+file allowlist, checksums, permissions, executable format, Runtime ABI
+and host-path / credential patterns. To audit a package again:
+
+```
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.0-aarch64-unknown-linux-gnu-lite.gzl
+```
+
+## Verify
+
+```
+./scripts/dev.sh test
+npm ci --prefix web
+web/node_modules/.bin/playwright install chromium
+./scripts/dev.sh test-web
+```
+
+`test` runs rendering-independent progression, combat and persistence
+checks, including a 25,000-frame mixed-input simulation. `test-model` checks
+the lion mesh budget, ground contact and finite geometry across locomotion,
+attack, crouch and roar poses; it uses the desktop graphics dependency.
+`test-web` runs
+the compiled game through keyboard events and a simulated standard Gamepad
+API controller, both on its own page and in a CSP-restricted frame with an
+opaque origin and path prefix. It checks screen-relative movement, camera
+direction, analog speed, deadzones, menu behavior and a hunt–collect–return
+expedition using input controls. It also checks mapping, saves across reload,
+backup recovery and screen sizes, then captures the current renderer.
+Run `./scripts/dev.sh test-web --lifecycle` for the reload and focus checks.
+They verify saving during a standalone page reload and on a Gizlet player
+deactivation message while drawing is suspended. An installed Chromium
+executable can be selected with `SAVANNA_BROWSER_EXECUTABLE`.
+
+After `./scripts/dev.sh web`, `./scripts/dev.sh model-views` captures
+the actual lion mesh from multiple angles, at 640×480 and 1024×768, with
+walk, run, jump, pounce, crouch and roar poses. Use `model-views --jump`
+to capture just the 30 jump frames. The full set also includes the lioness,
+cub and dark-maned rival. A browser preview is available at
+`http://127.0.0.1:4173/host.html?scene=model-three-quarter` while serving.
+
+Latest verification scope and hardware limitations are in `VALIDATION.md`.
+The Store workflow builds and tests both packages. A main-branch push
+publishes to the development channel; a `v<version>` tag publishes to the
+stable channel when a GitHub repository is connected.
+
+## Progress
+
+Gizlet OS saves use `GIZLET_SAVE_DIR`. Standalone desktop saves use
+`~/.local/share/savanna-pride`. Browser saves use the Gizlet guest storage
+bridge after it is ready. The game saves when you pause. In the browser it
+also pauses and saves when the page goes into the background or the player
+deactivates it. Settings changes are saved if play is interrupted. On
+Gizlet OS, closing the game through the system menu also saves progress.
+Native writes are atomic. Both versions retain a valid
+previous checkpoint for recovery. New Journey requires confirmation before
+replacing progress. No network connection is needed after assets have loaded.
+
+## Art and license
+
+Warm ochre grasslands, jade water and layered sandstone surround original
+stylized animals. The lion has a continuous sculpted torso, layered
+head-to-shoulder mane, rounded ears, amber eyes, a pale muzzle and a curved
+tufted tail. Its four jointed legs use planted stance and lifted swing
+phases; pouncing reaches with both forepaws and roaring opens the jaw.
+Art provenance is documented in ASSETS.md.
+Original code and assets follow LICENSE; third-party components keep
+their own notices.
+
+Source images and generation records live in `assets/art/`.
+`scripts/prepare-art.py` creates runtime textures and `scripts/store-art.py`
+exports the listing cover, icon and pattern; both require Pillow.
+`scripts/fonts.py FONT_SOURCE_DIRECTORY` uses fontTools to rebuild the
+bundled CJK subset from the source font and OFL notices.

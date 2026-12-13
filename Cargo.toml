@@ -1,0 +1,28 @@
+[package]
+name = "savanna-pride"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["graphics"]
+graphics = ["dep:raylib-sys", "dep:gizlet-device-input"]
+gizlet-os = ["graphics", "raylib-sys/nobuild", "gizlet-device-input/evdev"]
+
+[dependencies]
+raylib-sys = { version = "=6.0.0", optional = true }
+gizlet-device-input = { git = "https://github.com/gizlet/device-input", tag = "v2.0.0", features = ["raylib"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(all(unix, not(target_os = "emscripten")))'.dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[[bin]]
+name = "savanna-pride"
+path = "src/main.rs"
+required-features = ["graphics"]

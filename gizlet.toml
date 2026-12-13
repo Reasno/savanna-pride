@@ -1,0 +1,79 @@
+id = "com.reasno.savanna-pride"
+name = "Savanna Pride"
+version = "1.0.0"
+kind = "app"
+category = "game"
+subcategories = ["adventure", "simulation", "action"]
+platform = "native"
+runtime = 1
+description = "Hunt for a first meal, build a six-lion pride and open three territories in a 24-chapter 3D savanna adventure."
+color = "#305653"
+icon = "store/icon.png"
+cover = "store/cover.jpg"
+pattern = "store/pattern.png"
+screenshots = ["store/screenshots/water.png", "store/screenshots/pride.png", "store/screenshots/ridge.png", "store/screenshots/journal.png", "store/screenshots/den.png"]
+
+[names]
+zh-CN = "狮群：旷野之心"
+
+[descriptions]
+zh-CN = "从独自寻找第一餐，到连通双泉、养大狮群。在二十四章立体草原冒险中开拓领地，守住回家的路。"
+
+[about]
+en = "store/about.en.md"
+zh-CN = "store/about.zh-CN.md"
+
+[[controls]]
+button = "dpad"
+action = "Move (also left stick); navigate menus"
+actions = { zh-CN = "移动（亦可用左摇杆）；菜单选择" }
+
+[[controls]]
+button = "a"
+action = "Attack / confirm"
+actions = { zh-CN = "攻击 / 确认" }
+
+[[controls]]
+button = "b"
+action = "Dodge / back"
+actions = { zh-CN = "闪避 / 返回" }
+
+[[controls]]
+button = "x"
+action = "Collect, drink, feed or speak"
+actions = { zh-CN = "收集、饮水、喂养或交谈" }
+
+[[controls]]
+button = "y"
+action = "Roar / claim territory"
+actions = { zh-CN = "吼叫 / 宣示领地" }
+
+[[controls]]
+button = "l"
+action = "L1: turn camera / previous tab; L2: stalk"
+actions = { zh-CN = "L1转动镜头 / 上一页；L2潜行" }
+
+[[controls]]
+button = "r"
+action = "R1: camera / tab; R2: sprint; right stick: camera; R3: HUD"
+actions = { zh-CN = "R1转动镜头 / 下一页；R2冲刺；右摇杆调整镜头；R3隐藏界面" }
+
+[[controls]]
+button = "select"
+action = "Journal, map, story scenes, growth and pride"
+actions = { zh-CN = "日志、地图、章节插画、成长与狮群" }
+
+[[controls]]
+button = "start"
+action = "Open pause menu / resume"
+actions = { zh-CN = "打开暂停菜单 / 继续" }
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/savanna-pride"
+
+[[packages]]
+target = "wasm32-unknown-emscripten"
+tier = "full"
+entry = "index.html"

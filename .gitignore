@@ -1,0 +1,6 @@
+/target/
+/dist/
+.DS_Store
+*.log
+/save/
+/web/node_modules/

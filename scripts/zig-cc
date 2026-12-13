@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Link Rust's arm64 Linux target against the device's glibc ABI."""
+import json
+import os
+import re
+import sys
+
+if len(sys.argv) == 3 and sys.argv[1] == "env":
+    key = sys.argv[2]
+    text = sys.stdin.read()
+    try:
+        print(json.loads(text)[key])
+    except json.JSONDecodeError:
+        match = re.search(rf"\.{re.escape(key)}\s*=\s*(\"[^\n]+\"),", text)
+        if not match:
+            raise SystemExit(f"zig env did not report {key}")
+        print(json.loads(match[1]))
+    raise SystemExit
+
+args = []
+for arg in sys.argv[1:]:
+    if arg == "-lgcc_s":
+        args.append("-lunwind")
+    elif arg not in ("-Wl,--fix-cortex-a53-843419", "-Wl,-O1") and not arg.startswith("--target="):
+        args.append(arg)
+zig = os.environ.get("ZIG", "zig")
+os.execvp(zig, [zig, "cc", "-target", "aarch64-linux-gnu.2.36", "-Wl,--allow-shlib-undefined", *args])

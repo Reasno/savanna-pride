@@ -1,0 +1,830 @@
+use crate::{
+    campaign::{DAY_SECONDS, OPEN_SLOPE, WaterPact},
+    content::*,
+    food::FoodOut,
+    game::*,
+    math::*,
+    pride::Duty,
+    world::*,
+};
+use serde::{Deserialize, Serialize};
+
+pub struct RivalDen {
+    pub pos: V2,
+    pub name: Text,
+    pub members: u32,
+}
+pub const RIVAL_DENS: [RivalDen; 3] = [
+    RivalDen {
+        pos: V2::new(-64., -8.),
+        name: Text("Thorn pride", "荆棘狮群"),
+        members: 2,
+    },
+    RivalDen {
+        pos: V2::new(62., 45.),
+        name: Text("Reed pride", "芦苇狮群"),
+        members: 3,
+    },
+    RivalDen {
+        pos: V2::new(14., -58.),
+        name: Text("Ash pride", "灰烬狮群"),
+        members: 3,
+    },
+];
+const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
+pub const RAID_CHECK_AT: f64 = DAY_SECONDS as f64 / 2.;
+const RAID_REACH: f32 = 75.;
+pub const CACHE_MEALS: u32 = 3;
+const CAMP_MARK_RADIUS: f32 = 6.;
+const GUARD_MORALE: f32 = 50.;
+const SITE_GUARD_RADIUS: f32 = 15.;
+const SITE_ESCAPE_RADIUS: f32 = 18.;
+const ENCOUNTER_REACH: f32 = 6.;
+const ENCOUNTER_STEALTH_GAP: f32 = 3.4;
+
+fn encounter_animal(a: &Animal) -> bool {
+    (300..310).contains(&a.id)
+}
+
+pub(crate) fn encounter_guard_returning(a: &Animal, player: V2, site: Option<V2>) -> bool {
+    if !encounter_animal(a) {
+        return false;
+    }
+    let site = site.unwrap_or(a.home);
+    a.pos.dist(site) > SITE_GUARD_RADIUS || player.dist(site) > SITE_ESCAPE_RADIUS
+}
+
+fn encounter_guard(a: &Animal) -> bool {
+    encounter_animal(a) && a.alive()
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub enum EncounterKind {
+    Rescue,
+    Carcass,
+    Raid,
+}
+impl EncounterKind {
+    pub fn title(self) -> Text {
+        match self {
+            Self::Rescue => Text("Stranded lioness", "受困的雌狮"),
+            Self::Carcass => Text("Contested hunt", "猎物争夺"),
+            Self::Raid => Text("Den under threat", "敌对狮群来抢粮"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DenState {
+    Guarded(usize),
+    Clear,
+    Secured,
+    Ally,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Encounter {
+    pub kind: EncounterKind,
+    pub pos: V2,
+    pub seconds: f32,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Wild {
+    pub initialized: bool,
+    pub dens_seen: [bool; 3],
+    pub safe_for: [f32; 3],
+    pub secured: [bool; 3],
+    pub encounter: Option<Encounter>,
+    pub next_event: f32,
+    pub serial: u32,
+    pub completed: u32,
+    pub failed: u32,
+    pub upkeep: f32,
+    pub meal_cooldown: f32,
+    pub raid_checked: bool,
+}
+impl Default for Wild {
+    fn default() -> Self {
+        Self {
+            initialized: false,
+            dens_seen: [false; 3],
+            safe_for: [0.; 3],
+            secured: [false; 3],
+            encounter: None,
+            next_event: 65.,
+            serial: 0,
+            completed: 0,
+            failed: 0,
+            upkeep: 0.,
+            meal_cooldown: 0.,
+            raid_checked: false,
+        }
+    }
+}
+impl Wild {
+    pub fn valid(&self) -> bool {
+        self.safe_for
+            .iter()
+            .all(|v| v.is_finite() && (0.0..=900.0).contains(v))
+            && self.next_event.is_finite()
+            && (0.0..=600.0).contains(&self.next_event)
+            && self.upkeep.is_finite()
+            && (0.0..=240.0).contains(&self.upkeep)
+            && self.meal_cooldown.is_finite()
+            && (0.0..=6.0).contains(&self.meal_cooldown)
+            && self.encounter.as_ref().is_none_or(|e| {
+                e.pos.finite()
+                    && e.pos.x.abs() < 85.
+                    && e.pos.z.abs() < 80.
+                    && e.seconds.is_finite()
+                    && (0.0..=240.0).contains(&e.seconds)
+            })
+    }
+}
+impl Game {
+    pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
+        (200..230).contains(&a.id)
+            && a.alive()
+            && a.health <= GUARD_MORALE
+            && a.pos.dist(player) < 16.
+    }
+    pub(crate) fn can_scatter_guards(&self) -> bool {
+        self.player.roar == 0.
+            && self.player.stamina >= 20.
+            && self
+                .animals
+                .iter()
+                .any(|a| Self::outpost_guard_can_flee(a, self.player.pos))
+    }
+    pub(crate) fn scatter_wounded_guards(&mut self) {
+        let p = self.player.pos;
+        let before = self.animals.len();
+        self.animals.retain(|a| !Self::outpost_guard_can_flee(a, p));
+        if self.animals.len() < before {
+            self.notice(Text("Wounded guards retreat.", "负伤的守卫撤离了。"));
+            self.save_due = true;
+        }
+    }
+    fn spawn_den(&mut self, index: usize, world: &World) {
+        let den = &RIVAL_DENS[index];
+        let base = 200 + index as u32 * 10;
+        self.animals.retain(|a| !(base..base + 10).contains(&a.id));
+        for i in 0..den.members {
+            let mut a = Animal::new(
+                base + i,
+                Species::Nomad,
+                den.pos + V2::from_angle(i as f32 * 2.4) * 5.,
+                i as f32 * 2.4,
+            );
+            a.pos = world
+                .move_body(a.pos, a.yaw, a.pos, a.yaw, a.species.body())
+                .0;
+            a.home = a.pos;
+            a.cooldown = i as f32 * 0.65;
+            self.animals.push(a);
+        }
+    }
+    pub fn rival_alive(&self, index: usize) -> usize {
+        let base = 200 + index as u32 * 10;
+        self.animals
+            .iter()
+            .filter(|a| (base..base + 10).contains(&a.id) && a.alive())
+            .count()
+    }
+    pub fn encounter_alive(&self) -> usize {
+        if self.wild.encounter.is_some() {
+            self.animals.iter().filter(|a| encounter_guard(a)).count()
+        } else {
+            0
+        }
+    }
+    pub fn danger_den(&self) -> Option<usize> {
+        RIVAL_DENS
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (i, self.player.pos.dist(d.pos)))
+            .filter(|&(i, distance)| {
+                distance < 26. && matches!(self.den_state(i), Some(DenState::Guarded(_)))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(i, _)| i)
+    }
+    pub fn den_state(&self, index: usize) -> Option<DenState> {
+        if self.chapter < DEN_CHAPTERS[index] || !self.access().contains(RIVAL_DENS[index].pos) {
+            return None;
+        }
+        if index == 2 && self.campaign.pact == WaterPact::Shared {
+            return Some(DenState::Ally);
+        }
+        if !self.wild.dens_seen[index] {
+            return None;
+        }
+        if self.wild.secured[index] {
+            return Some(DenState::Secured);
+        }
+        let guards = self.rival_alive(index);
+        Some(if guards == 0 {
+            DenState::Clear
+        } else {
+            DenState::Guarded(guards)
+        })
+    }
+    pub(crate) fn local_den(&self) -> Option<(usize, DenState)> {
+        RIVAL_DENS.iter().enumerate().find_map(|(index, den)| {
+            (self.player.pos.dist(den.pos) < CAMP_MARK_RADIUS)
+                .then(|| self.den_state(index).map(|state| (index, state)))
+                .flatten()
+        })
+    }
+    pub(crate) fn secure_local_den(&mut self) -> bool {
+        let Some((index, DenState::Clear)) = self.local_den() else {
+            return false;
+        };
+        self.wild.secured[index] = true;
+        self.wild.safe_for[index] = 0.;
+        self.gain_xp(90 + index as u32 * 30);
+        self.emit(Event::Claim, RIVAL_DENS[index].pos);
+        self.notice(Text(
+            "Trail secured. This pride will not raid the den.",
+            "通道已守住。这支狮群不会再来袭扰营地。",
+        ));
+        self.save_due = true;
+        true
+    }
+    fn nearby_rivals(&self) -> impl Iterator<Item = &'static RivalDen> + '_ {
+        RIVAL_DENS
+            .iter()
+            .enumerate()
+            .filter(|&(i, den)| {
+                den.pos.dist(CAMP) <= RAID_REACH
+                    && matches!(self.den_state(i), Some(DenState::Guarded(_)))
+            })
+            .map(|(_, den)| den)
+    }
+    pub fn raid_chance(&self, proposed: Option<(usize, Duty)>) -> u32 {
+        let exposed = self.nearby_rivals().count() as u32 * 10;
+        if !self.work_paused() && self.duty_holder(Duty::Guard, proposed).is_some() {
+            exposed.div_ceil(3)
+        } else {
+            exposed
+        }
+    }
+    pub fn wild_context(&self) -> Option<Text> {
+        let e = self.wild.encounter.as_ref()?;
+        if e.kind == EncounterKind::Raid || self.player.pos.dist(e.pos) >= ENCOUNTER_REACH {
+            return None;
+        }
+        let quiet_rescue = e.kind == EncounterKind::Rescue
+            && self.player.stalking
+            && self
+                .animals
+                .iter()
+                .filter(|a| encounter_guard(a))
+                .all(|a| a.alert == 0. && a.pos.dist(self.player.pos) > ENCOUNTER_STEALTH_GAP);
+        if quiet_rescue || self.encounter_alive() == 0 {
+            Some(match e.kind {
+                EncounterKind::Rescue => Text("X  Rescue the lioness", "X  救援雌狮"),
+                EncounterKind::Carcass if self.food_space() == 0 => {
+                    Text("X  Claim XP · Food full", "X  获得经验 · 食物已满")
+                }
+                EncounterKind::Carcass => Text("X  Collect the carcass", "X  收集猎物"),
+                EncounterKind::Raid => unreachable!(),
+            })
+        } else {
+            None
+        }
+    }
+    pub fn wild_blocked_hint(&self) -> Option<Text> {
+        let e = self.wild.encounter.as_ref()?;
+        if self.player.pos.dist(e.pos) >= ENCOUNTER_REACH || self.wild_context().is_some() {
+            return None;
+        }
+        match e.kind {
+            EncounterKind::Rescue => Some(Text(
+                "L2  Stay unseen, or drive off the hyenas",
+                "L2 保持隐蔽，或击退鬣狗",
+            )),
+            EncounterKind::Carcass => {
+                Some(Text("Drive off the scavengers first", "先击退猎物旁的鬣狗"))
+            }
+            EncounterKind::Raid => None,
+        }
+    }
+    pub(crate) fn resolve_wild_encounter(&mut self) -> bool {
+        if self.wild_context().is_none() {
+            return false;
+        }
+        self.finish_encounter();
+        true
+    }
+    fn finish_encounter(&mut self) {
+        let e = self.wild.encounter.take().unwrap();
+        let notice = match e.kind {
+            EncounterKind::Carcass => match self.collect_food(CACHE_MEALS) {
+                0 => Text("Hunt complete. Food stores full.", "争夺结束。食物已满。"),
+                1 => Text("Hunt complete · +1 meal", "争夺结束 · 获得一餐"),
+                2 => Text("Hunt complete · +2 meals", "争夺结束 · 获得两餐"),
+                _ => Text("Hunt complete · +3 meals", "争夺结束 · 获得三餐"),
+            },
+            EncounterKind::Rescue => Text("The lioness escaped safely.", "雌狮已安全离开。"),
+            EncounterKind::Raid => Text(
+                "Raid repelled. Your stores are safe.",
+                "来袭狮群退走了，营地粮食守住了。",
+            ),
+        };
+        self.wild.completed += 1;
+        self.wild.next_event = 150.;
+        self.gain_xp(if e.kind == EncounterKind::Rescue {
+            110
+        } else {
+            85
+        });
+        self.emit(Event::Quest, e.pos);
+        self.notice(notice);
+    }
+    pub(crate) fn start_encounter(&mut self, kind: EncounterKind, pos: V2, world: &World) {
+        self.animals.retain(|a| !encounter_animal(a));
+        let access = self.access();
+        let pos = access
+            .move_body(world, pos, 0., pos, 0., Body::LION.scaled(0.84))
+            .0;
+        let opponents = if kind == EncounterKind::Raid && self.chapter < OPEN_SLOPE {
+            1
+        } else {
+            2
+        };
+        for i in 0..opponents {
+            let species = if kind == EncounterKind::Raid {
+                Species::Nomad
+            } else {
+                Species::Hyena
+            };
+            let spawn = pos + V2::from_angle(i as f32 * 3. + 0.7) * 5.;
+            let mut a = Animal::new(300 + i, species, spawn, i as f32 * 3.);
+            a.pos = access
+                .move_body(world, a.pos, a.yaw, a.pos, a.yaw, species.body())
+                .0;
+            a.home = a.pos;
+            a.cooldown = i as f32 * 0.8;
+            self.animals.push(a);
+        }
+        self.wild.encounter = Some(Encounter {
+            kind,
+            pos,
+            seconds: 180.,
+        });
+        self.wild.serial += 1;
+        self.notice(kind.title());
+        self.emit(Event::Discover, pos);
+        self.save_due = true;
+    }
+    pub(crate) fn update_wild(&mut self, dt: f32, world: &World) {
+        self.wild.meal_cooldown = (self.wild.meal_cooldown - dt).max(0.);
+        for (i, den) in RIVAL_DENS.iter().enumerate() {
+            if self.chapter < DEN_CHAPTERS[i] {
+                continue;
+            }
+            if self.wild.secured[i] || i == 2 && self.campaign.pact == WaterPact::Shared {
+                continue;
+            }
+            if !self.wild.dens_seen[i] {
+                self.spawn_den(i, world);
+                self.wild.dens_seen[i] = true;
+                self.save_due = true;
+                continue;
+            }
+            if self.wild.safe_for[i] > 0. {
+                self.wild.safe_for[i] = (self.wild.safe_for[i] - dt).max(0.);
+                if self.wild.safe_for[i] == 0. {
+                    if self.player.pos.dist(den.pos) > 38. {
+                        self.spawn_den(i, world);
+                        self.save_due = true;
+                    } else {
+                        self.wild.safe_for[i] = 1.;
+                    }
+                }
+            } else if self.rival_alive(i) == 0 {
+                self.wild.safe_for[i] = 600.;
+                self.emit(Event::Quest, den.pos);
+                if self.player.pos.dist(den.pos) <= 28. {
+                    self.notice(Text(
+                        "Guards driven off. Mark the outpost with Y.",
+                        "守卫已退走。到据点按 Y 宣示。",
+                    ));
+                }
+                self.save_due = true;
+            }
+        }
+        if self
+            .wild
+            .encounter
+            .as_ref()
+            .is_some_and(|e| e.kind == EncounterKind::Raid)
+            && self.encounter_alive() == 0
+        {
+            self.finish_encounter();
+        }
+        let guards_left = self.encounter_alive() > 0;
+        if let Some(e) = &mut self.wild.encounter {
+            // Once the fight is won, give the player time to inspect the site.
+            if guards_left || self.player.pos.dist(e.pos) >= 14. {
+                e.seconds = (e.seconds - dt).max(0.);
+            }
+            if e.seconds == 0. {
+                let e = self.wild.encounter.take().unwrap();
+                self.wild.failed += 1;
+                self.wild.next_event = 180.;
+                if e.kind == EncounterKind::Raid {
+                    let loss = self.spend_food(FoodOut::Loss, 2);
+                    self.notice(match loss {
+                        0 => Text("The raiders found no food.", "来袭狮群没有抢到粮。"),
+                        1 => Text("Raiders took one meal.", "入侵者抢走了一餐。"),
+                        _ => Text("Raiders took two meals.", "入侵者抢走了两餐。"),
+                    });
+                } else {
+                    self.notice(Text(
+                        "The trail went cold. Other encounters await.",
+                        "事件已结束，继续探索可寻找新的机会。",
+                    ));
+                }
+                self.save_due = true;
+            }
+        } else {
+            let player = self.player.pos;
+            // Guards and remains stay in view when the encounter is resolved.
+            self.animals.retain(|a| {
+                !encounter_animal(a) || a.pos.dist(player) < 56. && (a.alive() || a.corpse > 0.)
+            });
+            if !self.wild.raid_checked && self.campaign.supply_clock >= RAID_CHECK_AT {
+                self.wild.raid_checked = true;
+                self.save_due = true;
+                let source = self
+                    .nearby_rivals()
+                    .min_by(|a, b| a.pos.dist(CAMP).total_cmp(&b.pos.dist(CAMP)));
+                if let Some(rival) = source {
+                    let chance = self.raid_chance(None);
+                    let mut rng = Rng(self.rng);
+                    let roll = rng.next_u32() % 100;
+                    self.rng = rng.0;
+                    if roll < chance {
+                        let pos = CAMP + (rival.pos - CAMP).unit() * 24.;
+                        self.start_encounter(EncounterKind::Raid, pos, world);
+                        return;
+                    }
+                }
+            }
+            if self.chapter < 9 {
+                return;
+            }
+            self.wild.next_event = (self.wild.next_event - dt).max(0.);
+            if self.wild.next_event == 0. && self.player.pos.dist(CAMP) > 20. {
+                let mut rng = Rng(self.rng);
+                let kind = match rng.next_u32() % 2 {
+                    0 => EncounterKind::Rescue,
+                    _ => EncounterKind::Carcass,
+                };
+                let sites = [
+                    DISCOVERIES[2].0,
+                    DISCOVERIES[3].0,
+                    STONES[1] + V2::new(0., -9.),
+                    V2::new(29., -38.),
+                    LOOKOUT + V2::new(-12., -15.),
+                    CUB + V2::new(0., 12.),
+                ];
+                let start = (rng.float() * sites.len() as f32) as usize % sites.len();
+                self.rng = rng.0;
+                if let Some(pos) = (0..sites.len())
+                    .map(|i| sites[(start + i) % sites.len()])
+                    .find(|p| {
+                        self.access().contains(*p)
+                            && (22.0..65.0).contains(&p.dist(self.player.pos))
+                            && self.objective().is_none_or(|o| p.dist(o.0) > 15.)
+                    })
+                {
+                    self.start_encounter(kind, pos, world);
+                } else {
+                    self.wild.next_event = 10.;
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn world() -> World {
+        World::with_solids(vec![])
+    }
+    #[test]
+    fn unmarked_outposts_repopulate_but_claimed_trails_stay_safe_after_reload() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 18;
+        g.update(0.05, Control::default(), &w);
+        assert_eq!(
+            (g.rival_alive(0), g.rival_alive(1), g.rival_alive(2)),
+            (2, 3, 3)
+        );
+        assert_eq!(g.raid_chance(None), 30);
+        g.player.pos = RIVAL_DENS[0].pos;
+        g.update(
+            0.05,
+            Control {
+                roar: true,
+                ..Control::default()
+            },
+            &w,
+        );
+        assert!(!g.wild.secured[0]);
+        let ids: Vec<_> = g
+            .animals
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| (200..210).contains(&a.id))
+            .map(|(i, _)| i)
+            .collect();
+        for i in ids {
+            g.hurt_animal(i, 1000.);
+        }
+        g.update_wild(0.05, &w);
+        assert_eq!(g.den_state(0), Some(DenState::Clear));
+        assert_eq!(g.raid_chance(None), 20);
+        assert!(g.wild.safe_for[0] >= 599.);
+        let mut left_unmarked = g.clone();
+        left_unmarked.wild.safe_for[0] = 0.01;
+        left_unmarked.update_wild(0.05, &w);
+        assert_eq!(left_unmarked.rival_alive(0), 0);
+        left_unmarked.player.pos = CAMP;
+        left_unmarked.update_wild(1.01, &w);
+        assert_eq!(left_unmarked.rival_alive(0), 2);
+        assert_eq!(left_unmarked.raid_chance(None), 30);
+
+        g.player.roar = 0.;
+        assert_eq!(g.context().0, "Y  Secure the outpost");
+        g.update(
+            0.05,
+            Control {
+                roar: true,
+                ..Control::default()
+            },
+            &w,
+        );
+        let bytes = serde_json::to_vec(&crate::save::SaveData {
+            game: Some(g),
+            ..Default::default()
+        })
+        .unwrap();
+        let mut marked = crate::save::SaveData::decode(&bytes).unwrap().game.unwrap();
+        marked.player.pos = CAMP;
+        marked.update_wild(601., &w);
+        assert_eq!(marked.rival_alive(0), 0);
+        assert_eq!(marked.den_state(0), Some(DenState::Secured));
+        assert_eq!(marked.raid_chance(None), 20);
+        assert!(marked.validate());
+    }
+    #[test]
+    fn each_hostile_outpost_contributes_to_risk_but_an_ally_never_does() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 24;
+        g.campaign.pact = WaterPact::Shared;
+        g.pride.stores = 12;
+        g.update_wild(0.05, &w);
+        assert_eq!(g.den_state(2), Some(DenState::Ally));
+        assert_eq!(g.raid_chance(None), 20);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 7);
+        g.player.pos = RIVAL_DENS[2].pos;
+        assert!(!g.secure_local_den());
+        g.animals.retain(|a| !(200..210).contains(&a.id));
+        g.update_wild(0.05, &w);
+        assert_eq!(g.raid_chance(None), 10);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 4);
+        g.animals.retain(|a| !(210..220).contains(&a.id));
+        assert_eq!(g.raid_chance(None), 0);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 0);
+    }
+    #[test]
+    fn clearing_an_encounter_pays_once() {
+        for kind in [
+            EncounterKind::Rescue,
+            EncounterKind::Carcass,
+            EncounterKind::Raid,
+        ] {
+            let mut g = Game::new(1);
+            g.chapter = 8;
+            g.update_wild(0.05, &world());
+            let pos = DISCOVERIES[2].0;
+            g.start_encounter(kind, pos, &world());
+            g.player.pos = pos;
+            assert!(!g.resolve_wild_encounter());
+            let ids: Vec<_> = g
+                .animals
+                .iter()
+                .enumerate()
+                .filter(|(_, a)| a.id >= 300)
+                .map(|(i, _)| i)
+                .collect();
+            for i in ids {
+                g.hurt_animal(i, 1000.);
+            }
+            let mut g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            if kind == EncounterKind::Raid {
+                g.update_wild(0.05, &world());
+            } else {
+                assert!(g.resolve_wild_encounter());
+            }
+            assert_eq!(g.wild.completed, 1);
+            assert_eq!(
+                g.pride.stores,
+                if kind == EncounterKind::Carcass { 3 } else { 0 }
+            );
+            assert!(!g.resolve_wild_encounter());
+            assert!(g.validate());
+        }
+    }
+    #[test]
+    fn rescue_can_be_reached_by_stealth_but_not_when_spotted() {
+        let w = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 12;
+        let site = LOOKOUT + V2::new(-11., -14.);
+        g.start_encounter(EncounterKind::Rescue, site, &w);
+        g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
+        g.pride.stores = 1;
+        assert_eq!(g.encounter_alive(), 2);
+        assert!(g.wild_blocked_hint().is_some());
+        g.interact();
+        assert_eq!(g.pride.stores, 1, "failed rescue must not spend a meal");
+        g.player.stalking = true;
+        let guard = g.animals.iter_mut().find(|a| a.id == 300).unwrap();
+        guard.alert = 2.;
+        assert!(!g.resolve_wild_encounter());
+        let guard = g.animals.iter_mut().find(|a| a.id == 300).unwrap();
+        guard.alert = 0.;
+        assert!(g.resolve_wild_encounter());
+        assert_eq!(g.wild.completed, 1);
+        assert_eq!(g.stats.hunts, 0);
+        assert!(!g.resolve_wild_encounter());
+    }
+    #[test]
+    fn won_carcass_stays_ready_nearby_and_awards_food_that_fits() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 12;
+        let site = LOOKOUT + V2::new(-11., -14.);
+        g.start_encounter(EncounterKind::Carcass, site, &w);
+        g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
+        g.wild.encounter.as_mut().unwrap().seconds = 0.01;
+        g.animals.retain(|a| a.id < 300);
+        g.update_wild(0.05, &w);
+        assert!(g.wild.encounter.is_some());
+        assert_eq!(g.wild.failed, 0);
+        for space in [1, 0] {
+            let mut game = g.clone();
+            game.pride.stores = game.food_capacity() - space;
+            let before = game.stats.food;
+            assert!(game.resolve_wild_encounter());
+            assert_eq!(game.pride.stores, game.food_capacity());
+            assert_eq!(game.stats.food - before, space);
+            assert_eq!(game.wild.completed, 1);
+            assert!(!game.resolve_wild_encounter());
+        }
+        g.player.pos = CAMP;
+        g.update_wild(0.05, &w);
+        assert!(
+            g.wild.encounter.is_none(),
+            "walking away resumes the countdown"
+        );
+    }
+    #[test]
+    fn leaving_a_contested_carcass_keeps_the_ridge_meeting_safe() {
+        let w = world();
+        let mut g = Game::default();
+        g.chapter = 20;
+        g.territories = [true; 3];
+        g.player.health = 24.;
+        g.player.hunger = 64.;
+        g.pride.stores = 14;
+        g.wild.secured = [true; 3];
+        g.wild.dens_seen = [true; 3];
+        g.animals.clear();
+        g.start_encounter(EncounterKind::Carcass, STONES[2] + V2::new(8., 0.), &w);
+        let site = g.wild.encounter.as_ref().unwrap().pos;
+        g.player.pos = RIDGE_RENDEZVOUS + V2::new(5.5, 1.5);
+        g.animals[0].pos = g.player.pos + V2::new(1., 5.);
+        g.animals[0].alert = 5.;
+        let before = g.animals[0].pos.dist(site);
+        for _ in 0..180 {
+            g.update(1. / 60., Control::default(), &w);
+        }
+        assert_eq!(g.player.health, 24.);
+        assert!(g.story_interaction_ready());
+        assert!(g.animals[0].pos.dist(site) <= before - 8.);
+        assert!(g.animals.iter().all(|a| a.alive() && a.alert == 0.));
+        assert_eq!(g.encounter_alive(), 2);
+    }
+    #[test]
+    fn event_expiry_and_generation_are_bounded_and_saveable() {
+        let mut g = Game::new(1);
+        g.chapter = 15;
+        g.player.pos = V2::new(-30., 30.);
+        g.wild.next_event = 0.;
+        g.update(0.05, Control::default(), &world());
+        assert!(g.wild.encounter.is_some());
+        let e = g.wild.encounter.as_mut().unwrap();
+        assert!(e.pos.dist(g.player.pos) >= 20.);
+        e.kind = EncounterKind::Raid;
+        e.seconds = 0.01;
+        g.pride.stores = 1;
+        g.update_wild(0.05, &world());
+        assert_eq!(g.pride.stores, 0);
+        assert_eq!(g.wild.failed, 1);
+        assert_eq!(g.encounter_alive(), 0);
+        assert!(g.wild.next_event > 0. && g.animals.len() <= 60 && g.validate());
+    }
+    #[test]
+    fn supplies_have_costs_and_levels_do_not_heal() {
+        let mut g = Game::new(1);
+        g.player.pos = CAMP;
+        g.player.health = 20.;
+        g.gain_xp(200);
+        assert_eq!(g.player.health, 20.);
+        g.pride.stores = 4;
+        assert!(g.eat());
+        assert!(!g.eat());
+        assert_eq!(g.pride.stores, 3);
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.campaign.supply_cost = 0.99999;
+        g.update_supplies(0.05);
+        assert_eq!(g.pride.stores, 2);
+    }
+    #[test]
+    fn guard_changes_the_daily_raid_roll_without_changing_the_loss() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = crate::campaign::OPEN_NORTH;
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.pride.stores = 12;
+        assert_eq!(g.raid_chance(None), 0);
+        g.update_wild(0.05, &w); // Populate the hostile dens.
+        assert_eq!(g.raid_chance(None), 30);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 10);
+        let mut hungry = g.clone();
+        assert!(hungry.assign_duty(3, Duty::Guard));
+        hungry.pride.stores = 0;
+        assert_eq!(hungry.raid_chance(None), 30);
+        hungry.collect_food(1);
+        assert_eq!(hungry.raid_chance(None), 10);
+        let seed = |target| (1..).find(|r| Rng(*r).next_u32() % 100 == target).unwrap();
+        g.rng = seed(15);
+        g.campaign.supply_clock = RAID_CHECK_AT;
+        let mut guarded = g.clone();
+        assert!(guarded.assign_duty(3, Duty::Guard));
+        guarded.update_wild(0.05, &w);
+        assert!(guarded.wild.encounter.is_none() && guarded.wild.raid_checked);
+        g.update_wild(0.05, &w);
+        assert_eq!(g.wild.encounter.as_ref().unwrap().kind, EncounterKind::Raid);
+        assert!(
+            g.animals
+                .iter()
+                .filter(|a| a.id >= 300)
+                .all(|a| a.species == Species::Nomad)
+        );
+        let mut repelled = g.clone();
+        for i in 0..repelled.animals.len() {
+            if repelled.animals[i].id >= 300 {
+                repelled.hurt_animal(i, 1000.);
+            }
+        }
+        repelled.update_wild(0.05, &w);
+        assert!(repelled.wild.encounter.is_none());
+        assert_eq!(repelled.pride.stores, 12);
+        assert_eq!(repelled.wild.completed, 1);
+        g.wild.encounter.as_mut().unwrap().seconds = 0.01;
+        g.update_wild(0.05, &w);
+        assert_eq!(g.pride.stores, 10);
+        assert_eq!((g.food_today().opening, g.food_today().lost), (12, 2));
+        let mut saved: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+        saved.rng = seed(0);
+        saved.update_wild(0.05, &w);
+        assert!(saved.wild.encounter.is_none()); // The day was already rolled.
+        saved.campaign.supply_clock = DAY_SECONDS as f64 - 0.01;
+        saved.update_supplies(0.02);
+        assert!(!saved.wild.raid_checked);
+        saved.campaign.supply_clock = RAID_CHECK_AT;
+        assert!(saved.assign_duty(3, Duty::Guard));
+        saved.rng = seed(9);
+        saved.update_wild(0.05, &w);
+        assert_eq!(
+            saved.wild.encounter.as_ref().unwrap().kind,
+            EncounterKind::Raid
+        );
+        saved.wild.encounter.as_mut().unwrap().seconds = 0.01;
+        saved.update_wild(0.05, &w);
+        assert_eq!(saved.pride.stores, 8);
+    }
+}

@@ -169,13 +169,25 @@ fn main() {
         if name.starts_with("model-") {
             model_view = Some(name.clone());
         }
-        app.game = Game::showcase(name);
+        app.game = Game::showcase(if name == "spring" || name == "spring-wide" {
+            "field-pact"
+        } else {
+            name
+        });
         app.has_save = false;
         app.page = Page::Play;
         app.camera = scene::Camera::new(app.game.player.pos);
         app.camera.yaw = -0.48;
         app.settings.zh = args.iter().any(|a| a == "--zh");
         app.game.player.yaw = 0.4;
+        if name == "spring" || name == "spring-wide" {
+            app.game.player.pos = SPRING + V2::new(2., 6.);
+            app.camera = scene::Camera::new(SPRING + V2::new(0., 1.));
+            app.camera.yaw = 3.4;
+            app.camera.pitch = if name == "spring" { 0.62 } else { 0.36 };
+            app.camera.distance = if name == "spring" { 10.5 } else { 23. };
+            app.game.player.yaw = 3.4;
+        }
         if name.starts_with("melee-") {
             app.game.player.yaw = std::f32::consts::PI;
             app.camera.focus = V2::new(0., -18.15);

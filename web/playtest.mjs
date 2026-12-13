@@ -158,7 +158,7 @@ try {
     await canvas.screenshot({path:resolve(output,`${scene}.png`)});
   }
   await page.setViewportSize({width:640,height:480});
-  for (const scene of ["journal", "water", "water-choice", "den", "den-assignment", "den-food-book", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", ...Array.from({ length:8 }, (_, i) => `story-${i}`)]) {
+  for (const scene of ["journal", "water", "spring", "spring-wide", "water-choice", "den", "den-assignment", "den-food-book", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", ...Array.from({ length:8 }, (_, i) => `story-${i}`)]) {
     await page.goto(`${url}/host.html?scene=${scene}&zh=1`);
     const frame = await ready(page, true);
     const canvas = frame.locator("canvas");

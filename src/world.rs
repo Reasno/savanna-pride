@@ -218,12 +218,28 @@ pub fn east_bank_trail_gap(p: V2) -> f32 {
     ))
 }
 
+pub const SPRING_WATER_LEVEL: f32 = 1.46;
+
+/// Normalized distance through the spring's uneven, elongated shoreline.
+pub fn spring_distance(p: V2) -> f32 {
+    let d = p - SPRING;
+    let x = (d.x + 0.65 * (d.z * 0.7).sin()) / 5.2;
+    let z = (d.z + 0.35 * (d.x * 0.6).sin()) / 3.65;
+    V2::new(x, z).len()
+}
+
 fn terrain_sample(p: V2) -> f32 {
     let hills =
         (p.x * 0.055).sin() * (p.z * 0.048).cos() * 1.6 + (p.x * 0.12 + p.z * 0.037).sin() * 0.35;
     let ridge = ease((-p.z - 24. + (p.x * 0.06).sin() * 4.) / 48.) * 3.4;
     let lake = (1. - p.dist(WATER) / 14.).clamp(0., 1.);
-    (hills + ridge) * (1. - lake * 0.92) - lake * 1.4
+    let terrain = (hills + ridge) * (1. - lake * 0.92) - lake * 1.4;
+    let radius = spring_distance(p);
+    let basin = SPRING_WATER_LEVEL - 0.42 + radius * radius * 0.42;
+    let bank = terrain.max(SPRING_WATER_LEVEL + 0.3);
+    let influence = ease((1.65 - radius) / 0.65);
+    let local = bank + (basin - bank) * influence;
+    terrain + (local - terrain) * ease((2.4 - radius) / 0.6)
 }
 
 const GRID_ORIGIN: f32 = -128.;

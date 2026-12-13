@@ -367,7 +367,7 @@ mod camera_tests {
 pub struct Scene {
     chunks: Vec<Chunk>,
     grass: Vec<Chunk>,
-    water: Chunk,
+    water: [Chunk; 2],
     material: r::Material,
     ground_material: r::Material,
     shader: r::Shader,
@@ -386,6 +386,7 @@ impl Scene {
         let mut chunks = Vec::new();
         let mut grass = Vec::new();
         let mut water = Geometry::default();
+        let mut spring_water = Geometry::default();
         for iz in -4..4 {
             for ix in -4..4 {
                 let center = V2::new(ix as f32 * 24. + 12., iz as f32 * 24. + 12.);
@@ -402,8 +403,13 @@ impl Scene {
                             p + V2::new(2., 0.),
                         ];
                         let points = corners.map(|p| [p.x, height(p), p.z]);
-                        if lake::covers_cell(corners) {
-                            lake::bank_and_water(&mut g, &mut water, points, ground_color);
+                        if let Some(level) = lake::cell_level(corners) {
+                            let surface = if level == savanna_pride::world::SPRING_WATER_LEVEL {
+                                &mut spring_water
+                            } else {
+                                &mut water
+                            };
+                            lake::bank_and_water(&mut g, surface, points, level, ground_color);
                         } else {
                             g.painted_quad(points, corners.map(ground_color));
                         }
@@ -585,7 +591,10 @@ impl Scene {
             Self {
                 chunks,
                 grass,
-                water: Chunk::new(&water, WATER, 12., false),
+                water: [
+                    Chunk::new(&water, WATER, 12., false),
+                    Chunk::new(&spring_water, SPRING, 8., false),
+                ],
                 material,
                 ground_material,
                 shader,
@@ -659,9 +668,12 @@ impl Scene {
                     }
                 }
             }
-            if view.nearest_depth(&self.water.bounds) < 100.
-                && view.contains_bounds(&self.water.bounds)
-            {
+            for surface in &self.water {
+                if view.nearest_depth(&surface.bounds) >= 100.
+                    || !view.contains_bounds(&surface.bounds)
+                {
+                    continue;
+                }
                 let phase = clock + 1.;
                 r::SetShaderValue(
                     self.shader,
@@ -669,7 +681,7 @@ impl Scene {
                     (&phase as *const f32).cast(),
                     r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
                 );
-                pass.draw(self.water.mesh, self.material);
+                pass.draw(surface.mesh, self.material);
                 r::SetShaderValue(
                     self.shader,
                     self.water_loc,
@@ -996,11 +1008,40 @@ impl Scene {
             g.ground_ring(SIDE_SPRING, 2.0, 0.12, 0xe4bc70);
         }
         if game.access().contains(SPRING) && SPRING.dist(camera.focus) < 65. {
-            g.ground_ring(SPRING, 4.3, 0.7, 0x609891);
-            g.ground_ring(SPRING, 3.5, 0.48, 0x78ada0);
-            for i in 0..7 {
-                let p = SPRING + V2::from_angle(i as f32 * 0.52 - 1.6) * 4.6;
-                g.blob([p.x, height(p) + 0.32, p.z], [1.2, 0.72, 1.05], 0x8b7961);
+            for (offset, scale) in [
+                (V2::new(-4.8, -2.1), [1.35, 0.65, 0.85]),
+                (V2::new(-3.4, -3.2), [0.72, 0.42, 0.63]),
+                (V2::new(-2.2, -3.8), [0.95, 0.55, 0.68]),
+                (V2::new(3.8, -2.7), [0.55, 0.31, 0.76]),
+                (V2::new(5.3, -1.2), [0.83, 0.46, 0.61]),
+                (V2::new(4.4, 2.2), [0.48, 0.24, 0.38]),
+            ] {
+                let p = SPRING + offset;
+                g.blob([p.x, height(p) + scale[1] * 0.35, p.z], scale, 0x8b7961);
+            }
+            for (cluster, offset) in [V2::new(-5.2, 0.9), V2::new(-3.4, 3.), V2::new(2.7, -3.3)]
+                .into_iter()
+                .enumerate()
+            {
+                for blade in 0..5 {
+                    let p = SPRING
+                        + offset
+                        + V2::from_angle(blade as f32 * 2.4) * (0.12 + blade as f32 * 0.06);
+                    let h = 0.55 + ((blade + cluster * 2) % 4) as f32 * 0.16;
+                    let y = height(p);
+                    g.tri(
+                        [p.x - 0.07, y, p.z],
+                        [p.x + 0.07, y, p.z],
+                        [p.x + 0.14, y + h, p.z + 0.08],
+                        0x657f48,
+                    );
+                    g.tri(
+                        [p.x, y, p.z + 0.07],
+                        [p.x, y, p.z - 0.07],
+                        [p.x - 0.06, y + h * 0.88, p.z + 0.17],
+                        0x789052,
+                    );
+                }
             }
         }
         if game.chapter == savanna_pride::campaign::OPEN_SLOPE
@@ -1437,7 +1478,9 @@ impl Drop for Scene {
             for c in self.chunks.iter().chain(&self.grass) {
                 r::UnloadMesh(c.mesh);
             }
-            r::UnloadMesh(self.water.mesh);
+            for surface in &self.water {
+                r::UnloadMesh(surface.mesh);
+            }
             // Material owns its maps, the separately-owned shader is unloaded once.
             self.material.shader = r::Shader {
                 id: r::rlGetShaderIdDefault(),

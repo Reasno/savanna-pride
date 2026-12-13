@@ -1,6 +1,6 @@
 const statusText = document.querySelector("#status");
 const parameters = new URLSearchParams(location.search);
-const captures = new Set(["title", "water", "pride", "ridge", "journal", "growth", "den", "den-assignment", "den-food-book", "water-choice", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", "outpost"]);
+const captures = new Set(["title", "water", "spring", "spring-wide", "pride", "ridge", "journal", "growth", "den", "den-assignment", "den-food-book", "water-choice", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", "outpost"]);
 const scene = parameters.get("scene");
 const model = /^model-(front|face|side|rear|three-quarter|roar|pounce|stalk|lioness|cub|rival|lod|(?:corpse|bones)-(?:gazelle|zebra|warthog|buffalo|hyena|nomad|rival)|walk-[0-7]|run-[0-7]|bite-(?:[0-9]|1[0-6])|jump-(?:[0-9]|[12][0-9]))$/.test(scene || "");
 const story = /^story-[0-7]$/.test(scene || "");

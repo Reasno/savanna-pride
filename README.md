@@ -53,7 +53,8 @@ during recovery. When a guard is badly wounded and close enough, Y can
 drive them away. The mission counts each of the three guards and the
 territory claim. Walk Nara back to the den for five meals and the ridge trail.
 At the slope entrance, look for the ochre markings on the rocks. Follow
-the wet stone to Splitrock Spring, observe the keeper from the bank, then
+the wet stone to Splitrock Spring, an uneven shallow pool bordered by
+stone clusters and reeds. Observe the keeper from the bank, then
 walk both paths around the spring. At the bank, press X to share the
 water in turns and make peace with Ash. On the side trail, press Y to
 keep a separate water route. The atlas marks both spots. The separate

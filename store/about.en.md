@@ -1,24 +1,70 @@
-# A home in the wild
+# Savanna Pride
 
-Guide a wandering lion through Sungrass Plains, Jade Waterhole and Ember Ridge.
-Stalk prey, pounce, hunt with lionesses and protect the route home.
+A nameless lion walks into the Sungrass Plains as the dry season takes the water
+away. Prey follows what is left, and the wind keeps carrying his scent where it
+does not belong. Here he meets Sena, Nara, Imani and Kora, along with hyenas,
+rival prides and the king of Ember Ridge.
 
-A 24-chapter journey and fifteen illustrated scenes tell a story of encounters,
-cub rescue, territory choices and return. Sena, Nara, Imani and Kora join your
-hunting team. Cubs appear in rescue, escort and camp performances.
-Choose shared or separate water, secure two springs and confront the ridge king.
+## Four acts
 
-Assign hunters to accompany you, stock food, guard camp or wait.
-Preview daily food balance and raid risk; the ledger records actual stock changes.
-Guards fight hyenas even while you are away. Explore encounters and outposts,
-discover landmarks and improve skills. The world stays open after the story.
+**Act I · A landscape of fear**: the first night at the dry river, a scattered
+herd, a test at still water. He learns to stalk and pounce, marks the Jade
+Waterhole and earns a first territory.
 
-Move with the stick, attack with A, dodge or jump with B, interact with X and
-roar with Y. L2 stalks, R2 sprints, and Start opens the game menu and journal.
-Gold marks guide the story; purple marks identify encounters.
-Read attack warnings, evade a charge and counter during recovery.
+**Act II · Bloodline in flight**: a cub cries from the ravine. Drive the hyenas
+off, walk the wall road with the mother, scout the south slope and the ford, and
+finally face an elephant on open grass.
 
-Automatic saves, backup recovery, difficulty and camera settings, music and
-sound controls are included. Handheld and browser builds share gameplay and models.
-The Chinese screenplay is presented with fifteen AI-generated storybook illustrations.
-Music and effects are original.
+**Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters
+split at a drying seam in the rock. Sharing the spring or dividing the ground,
+each choice has its price.
+
+**Act IV · Heart of the wild**: patience at the bank, the road into the narrow
+valley, and the last fight with the ridge king. The story ends at the dry-river
+camp: the drought is not over, but his wandering is.
+
+Twenty-four chapters, fifteen illustrated scenes of four pages each, and field
+dialogue that unlocks as you act. Sheathing your claws or showing threat,
+sharing the water or holding a border, changes what is said and how it closes.
+
+## Survival and hunting
+
+Stalk close, then pounce. Every prey animal has its own speed, stamina and
+counter: a gazelle feeds one portion, zebra and warthog two, buffalo four, an
+elephant eight. Hunger and stamina pull against each other: when fullness runs
+out a stored meal is eaten automatically, and only empty stores with empty
+fullness kill. Defeat and starvation both recover at camp with progress kept.
+
+## Running the pride
+
+Assign Sena, Nara, Imani and Kora to hunt with you, stock the den, guard camp or
+wait. Before you commit, see the expected daily balance and raid risk; the
+ledger records what actually moved, day by day. Guards fight hyenas while you
+are away. Beyond the story, outposts, encounters and rare wildlife give the
+grassland a reason to be crossed again: holding a thorn outpost lowers the camp
+raid chance from 30% to 20%, and it survives a reload.
+
+## Controls
+
+Stick to move, A to attack, B to dodge (jump on a neutral stick), X for the
+current interaction, Y to roar. L2 stalks, R2 sprints, Start opens the game menu
+and the journey journal. Gold markers point at objectives, purple ones at
+encounters, and health and stamina sit in the lower-left corner. Attacks are
+telegraphed on the ground, including from behind the camera: push the stick
+sideways to slip them and answer during the recovery.
+
+## Tips
+
+- A story catch can still be confirmed with X when stores are full; the reserve
+  does not grow.
+- The cub rescue can be retried: fall back to the water when spotted, wait for
+  the hyenas to return to the ravine, then stalk again.
+- A guide waits when you fall behind; the gold marker points back at her.
+- Saves are automatic with a backup copy; difficulty, camera sensitivity, music
+  and sound are adjustable.
+
+## Credits
+
+The fifteen story scenes use AI-generated illustrations in one storybook style.
+Music and sound effects are original. The handheld and browser builds share the
+same objectives, models and input rules.

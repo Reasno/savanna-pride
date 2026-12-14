@@ -288,8 +288,8 @@ impl Game {
             17 if self.campaign.pact == WaterPact::Separate => (
                 Text("Secure the eastern ground", "守住东侧猎场"),
                 Text(
-                    "You chose to claim the eastern hunting ground. Follow Nara to the south slope, defeat its guard and mark your border.",
-                    "你选择独占东侧猎场。跟纳拉到南坡，击退占据领地石的守卫，再宣示这一侧的猎场。",
+                    "You chose to claim the eastern hunting ground. Follow Nara to the west slope, defeat its guard and mark your border.",
+                    "你选择独占东侧猎场。跟纳拉到西坡，击退占据领地石的守卫，再宣示这一侧的猎场。",
                 ),
             ),
             19 if steps & 1 != 0 && !self.campaign.raid_done => (
@@ -454,7 +454,7 @@ impl Game {
                     self.mark_mainline(4);
                 }
             }
-            8 if p.dist(LOOKOUT) < 20. && self.campaign.steps & 2 != 0 => self.mark_mainline(4),
+            8 if p.dist(NARA_SHADE) < 20. && self.campaign.steps & 2 != 0 => self.mark_mainline(4),
             9 if p.dist(STONES[2]) < 6. => self.mark_mainline(1),
             12 if p.dist(HERD_TRACKS[0]) < 8. && self.campaign.steps & 2 != 0 => {
                 self.mark_mainline(1)
@@ -565,7 +565,7 @@ impl Game {
                 self.mark_mainline(2);
             }
         }
-        if self.chapter == 8 && self.player.stalking && p.dist(LOOKOUT) < 20. {
+        if self.chapter == 8 && self.player.stalking && p.dist(NARA_SHADE) < 20. {
             self.mark_mainline(2);
         }
         if self.chapter == 16 && self.campaign.steps & 2 != 0 {
@@ -844,7 +844,7 @@ impl Game {
                 Text("X · Share at the painted stones", "彩绘岩 X 共享猎物"),
             ),
             8 => at(
-                LOOKOUT,
+                NARA_SHADE,
                 if steps & 2 == 0 {
                     Text("L2 · Lower your posture", "L2 收低身体")
                 } else if steps & 4 == 0 {
@@ -935,9 +935,9 @@ impl Game {
             ),
             16 => at(
                 if steps & 2 != 0 {
-                    SPRING + V2::new(0., 15.)
+                    SIDE_SPRING
                 } else {
-                    SPRING_BANK
+                    SPRING_SIGN
                 },
                 if steps & 2 == 0 {
                     Text("X · Observe the shallows", "X 查看浅洼")
@@ -1002,7 +1002,7 @@ impl Game {
                 if steps & 4 == 0 {
                     SPRING_BANK
                 } else {
-                    SPRING_BANK + V2::new(0., 18.)
+                    SPRING_SIGN
                 },
                 if steps & 2 == 0 {
                     Text("X · Drink together", "X 一起饮水")
@@ -1912,11 +1912,11 @@ mod tests {
                     checkpoint(&mut g, 8);
                     assert_eq!(g.members(), 2);
                     assert!(!g.assign_duty(1, Duty::Forage));
-                    g.player.pos = LOOKOUT;
+                    g.player.pos = NARA_SHADE;
                     g.player.stalking = true;
                     g.track_mainline(0.);
-                    act(&mut g, &world, LOOKOUT, false, true);
-                    act(&mut g, &world, LOOKOUT, true, false);
+                    act(&mut g, &world, NARA_SHADE, false, true);
+                    act(&mut g, &world, NARA_SHADE, true, false);
                     checkpoint(&mut g, 9);
                     assert_eq!(g.members(), 3);
                     assert_eq!(g.duty(1), Duty::Forage);
@@ -1970,12 +1970,12 @@ mod tests {
                     g.narrative.actors[0].pos = sites[1] + V2::new(1.4, -1.);
                     act(&mut g, &world, SPRING_BANK, true, false);
                     g.track_mainline(3.1);
-                    act(&mut g, &world, SPRING_BANK + V2::new(0., 18.), false, false);
+                    act(&mut g, &world, SPRING_SIGN, false, false);
                     checkpoint(&mut g, 16);
                     supply_pride(&mut g, &world);
                     assert_eq!(g.members(), 5);
-                    act(&mut g, &world, SPRING_BANK, true, false);
-                    act(&mut g, &world, SPRING + V2::new(0., 16.), false, false);
+                    act(&mut g, &world, SPRING_SIGN, true, false);
+                    act(&mut g, &world, SIDE_SPRING, false, false);
                     checkpoint(&mut g, 17);
                     assert!(g.choose_story_route(17, usize::from(pact == WaterPact::Separate)));
                     assert_eq!(g.chapter, 17, "selecting a route cannot finish it");

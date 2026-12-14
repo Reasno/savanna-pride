@@ -431,8 +431,8 @@ impl Campaign {
             && self.raid_loss <= 2
             && (0.0..=180.0).contains(&self.raid_time)
             && self.guide.finite()
-            && self.guide.x.abs() < 110.
-            && self.guide.z.abs() < 110.
+            && self.guide.x.abs() <= PLAY_X + 2.
+            && (PLAY_Z_NEG - 2. ..=PLAY_Z_POS + 2.).contains(&self.guide.z)
             && [self.supply_income, self.supply_cost, self.cub_food_clock]
                 .iter()
                 .all(|v| (0.0..1.01).contains(v))
@@ -441,7 +441,38 @@ impl Campaign {
 }
 
 impl Game {
-    pub(crate) fn relocate_saved_spring_animals(&mut self) {
+    pub(crate) fn relocate_saved_landmark_animals(&mut self) {
+        // Actors already spawned in a checkpoint keep their wounds and walk to
+        // the current landmark. Completed fights and collected food stay settled.
+        for animal in self.animals.iter_mut().filter(|a| a.alive()) {
+            let home = match (self.chapter, animal.id) {
+                (17, SLOPE_GUARD) if animal.home.dist(V2::new(-21., -45.)) < 6. => {
+                    STONES[2] + V2::new(5., 3.)
+                }
+                (14, id)
+                    if REUNION_SISTERS.contains(&id)
+                        && animal.home.dist(V2::new(4., -38.)) < 9. =>
+                {
+                    PAINTED_STONES + V2::new(if id == REUNION_SISTERS[0] { -3. } else { 3. }, 3.)
+                }
+                (11, HERD_ID) if animal.home.dist(AMBUSH_ZEBRA + V2::new(-3., 6.)) < 5. => {
+                    MIGRATION_HUNT
+                }
+                (21, 40) if animal.home.dist(V2::new(-48., -67.)) < 9. => {
+                    BOSS + if self.campaign.pact == WaterPact::Separate {
+                        V2::new(5., 4.)
+                    } else {
+                        V2::default()
+                    }
+                }
+                _ => continue,
+            };
+            let home = World::new().resolve_body(home, animal.yaw, animal.species.body());
+            animal.home = home;
+            animal.arrival = Some(home);
+            animal.navigation = Navigation::default();
+            self.save_due = true;
+        }
         let previous_spring = V2::new(-10., -46.);
         let destinations: &[(u32, V2)] = match self.chapter {
             15 => &SPRING_GUARDS,
@@ -474,12 +505,9 @@ impl Game {
                 },
                 false,
             ),
-            11 if self.pending_mainline_catch(HERD_ID) => (
-                HERD_ID,
-                self.hunt_species(),
-                AMBUSH_ZEBRA + V2::new(-3., 6.),
-                false,
-            ),
+            11 if self.pending_mainline_catch(HERD_ID) => {
+                (HERD_ID, self.hunt_species(), MIGRATION_HUNT, false)
+            }
             _ => return,
         };
         let slot = self.animals.iter().position(|a| a.id == id);
@@ -966,12 +994,7 @@ impl Game {
                 WATER + V2::new(-18., 8.),
                 1.,
             ),
-            11 => self.summon_animal(
-                HERD_ID,
-                self.hunt_species(),
-                AMBUSH_ZEBRA + V2::new(-3., 6.),
-                2.,
-            ),
+            11 => self.summon_animal(HERD_ID, self.hunt_species(), MIGRATION_HUNT, 2.),
             15 => {
                 for (id, home) in SPRING_GUARDS {
                     self.summon_animal(id, Species::Hyena, home, 2.);
@@ -1090,7 +1113,7 @@ impl Game {
                         .iter()
                         .any(|a| CUB_PURSUERS.contains(&a.id) && a.active() && a.pos.dist(p) < 12.)
             }
-            8 => p.dist(LOOKOUT) < 6. && self.campaign.steps & 6 == 6,
+            8 => p.dist(NARA_SHADE) < 6. && self.campaign.steps & 6 == 6,
             9 => self.campaign.steps & 1 != 0 && p.dist(STONES[2]) < 6.,
             10 => self.territories[1] && p.dist(STONES[1]) < 7.,
             12 => self.campaign.steps & 2 == 0 && p.dist(HERD_TRACKS[0]) < 6.,
@@ -1099,7 +1122,7 @@ impl Game {
                     && self.campaign.site == 0
                     && p.dist(HERD_TRACKS[0]) < 6.
             }
-            16 => p.dist(SPRING) < 8.,
+            16 => p.dist(SPRING_SIGN) < 7.,
             17 => false,
             15 => p.dist(SPRING_BANK) < 7. && self.mainline_enemies_clear(&[140, 141]),
             23 => {
@@ -1311,7 +1334,11 @@ impl Game {
             12 => flag(steps & 3 == 3),
             13 => flag(self.campaign.flagged && self.campaign.site >= 2),
             14 => flag(self.campaign.sisters_joined && self.campaign.mainline_hold == 0.),
-            16 => flag(steps & 3 == 3 && self.player.pos.dist(SPRING) > 12.),
+            16 => flag(
+                steps & 3 == 3
+                    && self.player.pos.dist(SPRING_SIGN) > 8.
+                    && self.player.pos.dist(SPRING) > 10.,
+            ),
             17 => flag(self.campaign.pact != WaterPact::Undecided && steps & 4 != 0),
             19 => flag(steps & 1 != 0 && self.campaign.raid_done && steps & 2 != 0),
             15 => flag(steps & 7 == 7 && self.player.pos.dist(SPRING_BANK) > 14.),
@@ -1439,6 +1466,24 @@ impl Game {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn old_reunion_checkpoint_keeps_wounds_and_walks_to_the_painted_stones_once() {
+        let mut g = super::Game::new(1);
+        g.chapter = 14;
+        let old = super::V2::new(1., -35.);
+        let mut sister =
+            super::Animal::new(super::REUNION_SISTERS[0], super::Species::Nomad, old, 0.);
+        sister.health = 51.;
+        g.animals = vec![sister];
+        g.relocate_saved_landmark_animals();
+        let a = &g.animals[0];
+        assert_eq!((a.pos, a.health), (old, 51.));
+        assert_eq!(a.arrival, Some(a.home));
+        assert!(a.home.dist(super::PAINTED_STONES) < 7.);
+        g.animals[0].arrival = None;
+        g.relocate_saved_landmark_animals();
+        assert!(g.animals[0].arrival.is_none());
+    }
     use super::*;
 
     #[test]
@@ -1467,7 +1512,7 @@ mod tests {
             assert_eq!(g.progress(), (1, 1));
             g.chapter = 8;
             g.sync_story();
-            g.player.pos = LOOKOUT;
+            g.player.pos = NARA_SHADE;
             assert!(!g.hunter_available(1));
             assert!(
                 g.field_actors()

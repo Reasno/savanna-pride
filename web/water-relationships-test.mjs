@@ -69,16 +69,16 @@ export async function testWaterRelationships(browser,url,output) {
     }
     const approach = stage(15, true);
     approach.story.chapter = 14;
-    approach.player.pos = {x:4,z:-38};
-    approach.pride.pos = {x:5,z:-37};
-    approach.pride.companions.forEach((c,i)=>c.pos={x:5+i,z:-39});
-    approach.narrative.actors[0].pos = {x:5,z:-39};
+    approach.player.pos = {x:-34,z:-43};
+    approach.pride.pos = {x:-33,z:-42};
+    approach.pride.companions.forEach((c,i)=>c.pos={x:-33+i,z:-44});
+    approach.narrative.actors[0].pos = {x:-33,z:-44};
     await load(approach);
     let travel = await inspect();
     const bank = {x:-50.5,z:-34};
     const gap = s => Math.hypot(bank.x-s.game.player.pos.x,bank.z-s.game.player.pos.z);
     check("drought: the approach from the painted stones leads toward Splitrock",
-      travel.objective_hint.includes("沿蹄印前往裂石泉") && gap(travel)>50);
+      travel.objective_hint.includes("沿蹄印前往裂石泉") && gap(travel)>17);
     for(let i=0;i<55 && gap(travel)>10;i++) {
       const p=travel.game.player.pos, yaw=travel.camera.yaw;
       const dx=(bank.x-p.x)/gap(travel), dz=(bank.z-p.z)/gap(travel);

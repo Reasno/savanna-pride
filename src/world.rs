@@ -29,9 +29,11 @@ pub struct Prop {
 }
 
 /// Faces of the perimeter rocks and limits of the playable area.
-pub const PLAY_X: f32 = 85.5;
-pub const PLAY_Z_NEG: f32 = -80.5;
-pub const PLAY_Z_POS: f32 = 74.5;
+const RANGE_SCALE: f32 = std::f32::consts::SQRT_2;
+pub const PLAY_X: f32 = 85.5 * RANGE_SCALE;
+pub const PLAY_Z_NEG: f32 = -80.5 * RANGE_SCALE;
+pub const PLAY_Z_POS: f32 = 74.5 * RANGE_SCALE;
+pub const TILE_RADIUS: i32 = 6;
 const PERIMETER_POINTS: usize = 96;
 const CORE_X: f32 = 54.;
 const CORE_Z_NEG: f32 = -52.;
@@ -64,7 +66,8 @@ pub fn perimeter() -> &'static [V2; PERIMETER_POINTS] {
             let t = (i % 6) as f32 / 6.;
             let t2 = t * t;
             let t3 = t2 * t;
-            let [a, b, c, d] = std::array::from_fn(|j| anchors[(segment + j) % anchors.len()]);
+            let [a, b, c, d] =
+                std::array::from_fn(|j| anchors[(segment + j) % anchors.len()] * RANGE_SCALE);
             // A periodic cubic B-spline keeps position and curvature continuous.
             (a * (1. - t).powi(3)
                 + b * (3. * t3 - 6. * t2 + 4.)
@@ -236,7 +239,12 @@ fn terrain_sample(p: V2) -> f32 {
         (p.x * 0.055).sin() * (p.z * 0.048).cos() * 1.6 + (p.x * 0.12 + p.z * 0.037).sin() * 0.35;
     let ridge = ease((-p.z - 24. + (p.x * 0.06).sin() * 4.) / 48.) * 3.4;
     let lake = (1. - p.dist(WATER) / 14.).clamp(0., 1.);
-    let terrain = (hills + ridge) * (1. - lake * 0.92) - lake * 1.4;
+    // A crescent of high ground shelters the pool on its eastern and southern
+    // sides. The northern bank stays open to the valley and its grazing herd.
+    let d = p - SPRING;
+    let crest = 12. - (d.z * 0.06).sin() * 2.;
+    let rim = ease(1. - (d.x - crest).abs() / 10.) * ease(1. - ((d.z - 6.) / 42.).abs());
+    let terrain = (hills + ridge + rim * 8.) * (1. - lake * 0.92) - lake * 1.4;
     let radius = spring_distance(p);
     let basin = SPRING_WATER_LEVEL - 0.42 + radius * radius * 0.42;
     let bank = terrain.max(SPRING_WATER_LEVEL + 0.3);
@@ -585,7 +593,7 @@ fn perimeter_wall(rng: &mut Rng) -> Vec<WallBoulder> {
 
 // Index the actual camera footprints, so a point sample only checks its cell.
 const CAMERA_CELL: f32 = 8.;
-const CAMERA_SIDE: usize = 24;
+const CAMERA_SIDE: usize = 36;
 
 #[derive(Clone, Copy)]
 struct CameraSolid {
@@ -738,27 +746,36 @@ impl World {
     pub fn new() -> Self {
         let mut rng = Rng(6721428);
         let mut props = Vec::new();
-        for i in 0..1450 {
-            let pos = V2::new(
-                rng.range(-(PLAY_X - 2.), PLAY_X - 2.),
-                rng.range(PLAY_Z_NEG + 2., PLAY_Z_POS - 2.),
-            );
+        for i in 0..4350 {
+            let pos = if i < 1450 {
+                V2::new(rng.range(-83.5, 83.5), rng.range(-78.5, 72.5))
+            } else {
+                V2::new(
+                    rng.range(-(PLAY_X - 2.), PLAY_X - 2.),
+                    rng.range(PLAY_Z_NEG + 2., PLAY_Z_POS - 2.),
+                )
+            };
+            if i >= 1450 && pos.x.abs() <= 83.5 && (-78.5..=72.5).contains(&pos.z) {
+                continue;
+            }
             if pos.dist(CAMP) < 9.
                 || pos.dist(WATER) < 15.
                 || pos.dist(LOOKOUT) < 5.
                 || pos.dist(CUB) < 4.
-                || STONES.iter().any(|p| p.dist(pos) < 5.)
-                || pos.dist(BOSS) < 7.
+                || [STONES[0], STONES[1], V2::new(-26., -48.)]
+                    .iter()
+                    .any(|p| p.dist(pos) < 5.)
+                || pos.dist(V2::new(-48., -67.)) < 7.
             {
                 continue;
             }
-            let kind = if i < 75 {
+            let kind = if i % 1450 < 75 {
                 PropKind::Acacia
-            } else if i < 125 {
+            } else if i % 1450 < 125 {
                 PropKind::Rock
-            } else if i < 220 {
+            } else if i % 1450 < 220 {
                 PropKind::Bush
-            } else if i < 1280 {
+            } else if i % 1450 < 1280 {
                 PropKind::Grass
             } else {
                 PropKind::Flower
@@ -770,11 +787,21 @@ impl World {
                 kind,
                 tint: rng.float(),
             };
-            if !near_camp_rock(pos) {
+            if !near_camp_rock(pos) && pos.dist(STONES[2]) >= 5. {
                 props.push(prop);
             }
         }
         let trails = [
+            (V2::new(0., -8.), V2::new(2., -25.)),
+            (CUB_TRACK, V2::new(35., -24.)),
+            (V2::new(35., -24.), V2::new(8., -24.)),
+            (V2::new(8., -24.), PAINTED_STONES),
+            (PAINTED_STONES, NARA_SHADE),
+            (NARA_SHADE, STONES[2]),
+            (STONES[1] + V2::new(-4., -4.), MIGRATION_HUNT),
+            (MIGRATION_HUNT, HERD_TRACKS[0]),
+            (HERD_TRACKS[1], PAINTED_STONES),
+            (SPRING_BANK, SPRING_SIGN),
             (V2::new(0., -8.), PAINTED_STONES),
             (PAINTED_STONES, SPRING_BANK),
             (BOSS, SPRING_NORTH_APPROACH),
@@ -828,13 +855,20 @@ impl World {
             kind: PropKind::Acacia,
             tint: 0.5,
         });
+        props.push(Prop {
+            pos: NARA_SHADE + V2::new(-3., 2.),
+            kind: PropKind::Acacia,
+            scale: 1.65,
+            yaw: 1.2,
+            tint: 0.65,
+        });
         for (offset, scale, yaw, tint) in [
             (V2::new(3.4, -0.65), 1.9, -0.35, 0.31),
             (V2::new(5.7, 1.1), 1.02, 0.3, 0.62),
             (V2::new(6.8, -2.3), 0.83, 0.64, 0.78),
         ] {
             props.push(Prop {
-                pos: PAINTED_STONES + offset,
+                pos: PAINTED_STONES + V2::new(2., 0.) + offset,
                 scale,
                 yaw,
                 tint,
@@ -1412,6 +1446,48 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn spring_water_is_hidden_on_the_early_route_and_visible_at_the_bank() {
+        let blocked = |from: V2, target: V2, eye: f32| {
+            let y = terrain_height(from) + eye;
+            (1..100).any(|i| {
+                let t = i as f32 / 100.;
+                terrain_height(from + (target - from) * t) > y + (SPRING_WATER_LEVEL - y) * t
+            })
+        };
+        assert!(STONES[2].dist(SPRING) > 50.);
+        for from in [STONES[2], NARA_SHADE, PAINTED_STONES] {
+            for target in [SPRING, SPRING + V2::new(3., 0.), SPRING + V2::new(0., 2.)] {
+                assert!(
+                    blocked(from, target, 5.),
+                    "water visible from {from:?} to {target:?}"
+                );
+            }
+        }
+        assert!(!blocked(SPRING_BANK, SPRING, 1.65));
+    }
+    #[test]
+    fn migration_and_spring_tracks_can_be_walked_with_a_full_lion_body() {
+        let world = World::new();
+        for (a, b) in [
+            (STONES[1] + V2::new(-4., -4.), MIGRATION_HUNT),
+            (MIGRATION_HUNT, HERD_TRACKS[0]),
+            (HERD_TRACKS[1], PAINTED_STONES),
+            (PAINTED_STONES, SPRING_BANK),
+            (SPRING_BANK, SPRING_SIGN),
+            (PAINTED_STONES, NARA_SHADE),
+        ] {
+            let delta = b - a;
+            let steps = (delta.len() * 4.).ceil() as usize;
+            for i in 0..=steps {
+                let p = a + delta * (i as f32 / steps as f32);
+                assert!(
+                    world.body_clear(p, delta.angle(), Body::LION),
+                    "{a:?} → {b:?} blocked at {p:?}"
+                );
+            }
+        }
+    }
     #[test]
     fn navigation_routes_around_cover_inside_curved_access_limits() {
         let access = crate::campaign::Access::for_chapter(0);

@@ -4,7 +4,7 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    campaign::{Access, CUB_RESCUE_CHAPTER, EAST_WATER_TRAIL, HERD_ID, OPEN_SLOPE},
+    campaign::{Access, CUB_RESCUE_CHAPTER, EAST_WATER_TRAIL, HERD_ID},
     content::*,
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
@@ -155,7 +155,7 @@ impl Camera {
             )
         };
         // Escape a trapped view immediately if there is room above it.
-        if clear < CLOSE_VIEW && best >= MIN_VIEW && goal > 0. {
+        if normal < CLOSE_VIEW && best >= MIN_VIEW && goal > 0. {
             self.lift = goal;
             clear = best;
             self.clearance = clear;
@@ -472,13 +472,13 @@ impl Scene {
         let mut grass = Vec::new();
         let mut water = Geometry::default();
         let mut spring_water = Geometry::default();
-        for iz in -4..4 {
-            for ix in -4..4 {
+        for iz in -TILE_RADIUS..TILE_RADIUS {
+            for ix in -TILE_RADIUS..TILE_RADIUS {
                 let center = V2::new(ix as f32 * 24. + 12., iz as f32 * 24. + 12.);
                 let mut g = Geometry::default();
                 crate::model_render::prop(
                     &mut g,
-                    &format!("terrain_{}_{}", ix + 4, iz + 4),
+                    &format!("terrain_{}_{}", ix + TILE_RADIUS, iz + TILE_RADIUS),
                     [1.; 3],
                 );
                 chunks.push(Chunk::new(&g, center, 18., true));
@@ -942,6 +942,16 @@ impl Scene {
         if matches!(game.chapter, 13 | 14) {
             trail_hoofprints(g, [[HERD_TRACKS[1], PAINTED_STONES]], Some(camera.focus));
         }
+        if game.chapter == 11 {
+            trail_hoofprints(
+                g,
+                [[STONES[1] + V2::new(-4., -4.), MIGRATION_HUNT]],
+                Some(camera.focus),
+            );
+        }
+        if game.chapter == 16 {
+            trail_hoofprints(g, [[SPRING_BANK, SPRING_SIGN]], Some(camera.focus));
+        }
         if matches!(game.chapter, 13 | 14) || game.chapter == 15 && game.campaign.steps & 2 == 0 {
             trail_hoofprints(g, [[PAINTED_STONES, SPRING_BANK]], Some(camera.focus));
         }
@@ -1289,11 +1299,11 @@ impl Scene {
             }
         }
         g.transform = Transform::default();
-        if game.chapter >= OPEN_SLOPE && SPRING_BANK.dist(camera.focus) < 38. {
+        if (game.chapter >= 15 || game.discoveries[4]) && SPRING_BANK.dist(camera.focus) < 38. {
             water_side_trail(g);
         }
-        if game.chapter == savanna_pride::campaign::OPEN_SLOPE
-            && game.campaign.site > 0
+        if game.chapter == 15
+            && game.campaign.steps & 2 == 0
             && SPRING_BANK.dist(camera.focus) < 24.
         {
             wet_rock_trail(g);

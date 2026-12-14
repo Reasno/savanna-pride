@@ -82,8 +82,11 @@ pub const CAMP: V2 = V2::new(0., 8.);
 pub const LOOKOUT: V2 = V2::new(-24., -5.);
 pub const WATER: V2 = V2::new(48., -12.);
 pub const SPRING: V2 = V2::new(-52., -40.);
-pub const PAINTED_STONES: V2 = V2::new(4., -38.);
+pub const PAINTED_STONES: V2 = V2::new(-34., -43.);
+pub const NARA_SHADE: V2 = V2::new(-34., -36.);
+pub const MIGRATION_HUNT: V2 = V2::new(22., -18.);
 pub const SPRING_BANK: V2 = V2::new(SPRING.x + 1.5, SPRING.z + 6.);
+pub const SPRING_SIGN: V2 = V2::new(SPRING.x + 12., SPRING.z + 18.);
 pub const SPRING_STANDOFF: V2 = V2::new(SPRING.x - 3., SPRING.z - 7.);
 pub const NACRE_FORD: V2 = V2::new(42., 20.);
 pub const NARA: V2 = V2::new(63., 3.);
@@ -93,10 +96,10 @@ pub const SIDE_SPRING: V2 = V2::new(SPRING.x + 13., SPRING.z);
 pub const HERD_BEND: V2 = V2::new(SPRING.x + 7., SPRING.z - 6.);
 pub const NORTH_TRAIL_START: V2 = V2::new(-21., -48.);
 pub const HERD_TRACKS: [V2; 2] = [V2::new(-24., -62.), V2::new(-31., -72.)];
-pub const RIDGE_RENDEZVOUS: V2 = V2::new(-38., -70.);
+pub const RIDGE_RENDEZVOUS: V2 = V2::new(-45., -83.);
 pub const CUB: V2 = V2::new(65., -30.);
-pub const BOSS: V2 = V2::new(-48., -67.);
-pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), V2::new(-26., -48.)];
+pub const BOSS: V2 = V2::new(-62., -91.);
+pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), V2::new(-28., 6.)];
 pub const DISCOVERIES: [(V2, Text); 6] = [
     (LOOKOUT, Text("Old acacia", "古金合欢树")),
     (WATER, Text("Jade Waterhole", "碧水潭")),

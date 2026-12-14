@@ -6,11 +6,12 @@ RISE = (0.12, 0.10)
 
 def rebuild(Builder, mix, root, world):
     points = world["points"]
+    radius = world["grid_radius"]
     waters = [Builder(), Builder()]
     lakebed = Builder()
 
     def point(x, z):
-        return points[(z + 48) * 97 + x + 48]
+        return points[(z + radius) * (2 * radius + 1) + x + radius]
 
     def clip(tri, level):
         out = []
@@ -24,8 +25,8 @@ def rebuild(Builder, mix, root, world):
                 out.append([a[i] + (b[i] - a[i]) * t for i in range(3)])
         return out
 
-    for z in range(-48, 48):
-        for x in range(-48, 48):
+    for z in range(-radius, radius):
+        for x in range(-radius, radius):
             corners = [point(x, z), point(x, z + 1),
                        point(x + 1, z + 1), point(x + 1, z)]
             levels = [p[6] for p in corners if p[6] is not None]

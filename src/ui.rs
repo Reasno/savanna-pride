@@ -1368,6 +1368,9 @@ impl Ui {
             );
         }
         for (i, p) in [WATER, SPRING].into_iter().enumerate() {
+            if i == 1 && !g.discoveries[4] {
+                continue;
+            }
             mark(
                 p,
                 4.,
@@ -1547,7 +1550,7 @@ impl Ui {
             );
         }
         for (i, p) in [WATER, SPRING].into_iter().enumerate() {
-            if a.contains(p) {
+            if a.contains(p) && (i == 0 || g.discoveries[4]) {
                 dot(
                     x + p.x * s,
                     y + p.z * s,
@@ -1599,7 +1602,8 @@ impl Ui {
         for i in 0..14 {
             line(x + i as f32 * 27., y, x + i as f32 * 27., y + h, 0x324d41);
         }
-        let scale = ((mw - 28.) / 180.).min(1.6);
+        let scale = ((mw - 28.) / (2. * world::PLAY_X))
+            .min((h - 32.) / (world::PLAY_Z_POS - world::PLAY_Z_NEG));
         let cx = x + mw / 2.;
         let cy = y + 157.;
         self.map_features(g, cx, cy, scale, true);

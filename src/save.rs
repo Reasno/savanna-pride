@@ -129,7 +129,7 @@ impl SaveData {
                 return Err("Invalid game state".into());
             }
             game.migrate_campaign();
-            game.relocate_saved_spring_animals();
+            game.relocate_saved_landmark_animals();
             game.sync_story();
             game.place_patrols();
             game.fit_boundaries();

@@ -301,8 +301,9 @@ mod tests {
         g.pride.recruited = true;
         g.campaign.nara_joined = true;
         g.sync_story();
-        g.player.pos = LOOKOUT;
-        g.pride.companions[0].pos = LOOKOUT + V2::new(3., 2.);
+        g.player.pos = NARA_SHADE;
+        g.pride.pos = NARA_SHADE + V2::new(-3., 2.);
+        g.pride.companions[0].pos = NARA_SHADE + V2::new(3., 2.);
         g.tick_narrative(0.05, &world);
         for _ in 0..4 {
             g.tick_narrative(4.1, &world);
@@ -623,14 +624,14 @@ impl Game {
             6 => CUB,
             7 if line < 2 => self.campaign.guide,
             7 => PAINTED_STONES,
-            8 => LOOKOUT,
+            8 => NARA_SHADE,
             9 => STONES[2],
             10 => STONES[1],
             11 => animal(crate::campaign::HERD_ID)?,
             12 => HERD_TRACKS[0],
             13 => self.campaign.guide,
             14 => PAINTED_STONES,
-            16 => SPRING_BANK,
+            16 => SPRING_SIGN,
             17 if self.campaign.pact == WaterPact::Separate && line >= 10 => STONES[2],
             17 => SPRING,
             18 => animal(crate::campaign::AMBUSH_ID)?,
@@ -995,11 +996,11 @@ impl Game {
             );
         }
         let gathering = match self.chapter {
-            8 => Some(LOOKOUT),
+            8 => Some(NARA_SHADE),
             9 => Some(STONES[2]),
             10 => Some(NACRE_FORD),
             12 => Some(HERD_TRACKS[0]),
-            16 => Some(SPRING_BANK),
+            16 => Some(SPRING_SIGN),
             _ => None,
         };
         if let Some(site) = gathering {

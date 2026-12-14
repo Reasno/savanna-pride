@@ -722,6 +722,9 @@ impl Game {
                     DISCOVERIES[3].0,
                     STONES[1] + V2::new(0., -9.),
                     V2::new(29., -38.),
+                    V2::new(-89., -17.),
+                    V2::new(14., 82.),
+                    V2::new(92., 12.),
                     LOOKOUT + V2::new(-12., -15.),
                     CUB + V2::new(0., 12.),
                 ];

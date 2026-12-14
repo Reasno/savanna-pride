@@ -22,7 +22,8 @@ def rebuild(Builder, uv_material, root, world):
         x, z = x+cx, z+cz
         ix, iz = math.floor(x/2), math.floor(z/2)
         u, v = x/2-ix, z/2-iz
-        sample = lambda i,j: points[(j+48)*97+i+48][1]
+        r = world["grid_radius"]
+        sample = lambda i,j: points[(j+r)*(2*r+1)+i+r][1]
         a, c = sample(ix,iz), sample(ix+1,iz+1)
         middle = sample(ix,iz+1) if v>=u else sample(ix+1,iz)
         major, minor = max(u,v), min(u,v)

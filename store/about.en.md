@@ -12,7 +12,7 @@ herd, a test at still water. He learns to stalk and pounce, marks the Jade
 Waterhole and earns a first territory.
 
 **Act II · Bloodline in flight**: a cub cries from the ravine. Drive the hyenas
-off, walk the wall road with the mother, scout the south slope and the shallows, and
+off, walk the wall road with the mother, scout the west slope and the shallows, and
 finally choose an elephant or giraffe hunt on open grass.
 
 **Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters

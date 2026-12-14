@@ -1,5 +1,17 @@
 # 狮群：旷野之心 1.1.4 本地验证
 
+## 西坡与裂石泉
+
+西坡领地石位于营地以西，与裂石泉相距 51.9 米。视线测试从领地石、彩绘岩与树下安抚点的地面以上 5 米分别望向泉心与水面两侧，均由地形遮挡；到达泉岸时，地面以上 1.65 米可见泉心。角色按兽迹步行的通行检查、两条本能路线的西坡宣示、读档与章节演出均通过。大小地图在亲自发现泉眼后显示水源位置。
+
+640×480 浏览器实景：[西坡领地石](previews/sheltered-spring-west.png)、[彩绘岩](previews/sheltered-spring-rocks.png)、[泉岸](previews/sheltered-spring-bank.png)。227 项逻辑测试、23 项原生应用测试和 41 项西坡手柄检查通过。R36S 实机画面尚未复核。
+
+## 旷野地图测试版 1.1.4-dev.121501
+
+地图外缘按碰撞边界多边形计算为 44,754 平方米。226 项逻辑测试与 23 项原生应用测试通过；覆盖二十四章和两种本能、两种猎物、两种用水选择。六段主线通路按每步不超过 0.25 米检查完整狮身的碰撞范围，包括浅滩至群猎点、群猎点至北岭、观察处经彩绘岩至裂石泉、离岸调查和树下安抚。读入第十五章既有存档时，已出现的姐妹保留位置和伤势，随后走向当前彩绘岩；已用最终浏览器包验证。
+
+浏览器手柄测试中，两种本能选择均可在彩绘岩旁安抚纳拉并读档继续，36 项中英文检查通过。[地图](previews/range-atlas.png)、[草原](previews/range-grassland.png)与[泉边兽迹](previews/range-spring-tracks.png)为 640×480 浏览器实景。掌机包 98 个文件、浏览器包 102 个文件通过包内校验和、运行格式、素材与敏感信息审计。[双端包校验和](dist/range-test/SHA256SUMS.txt)。手柄输入回归通过独立页面与沙箱播放器两种模式，地貌、季节和地图的 36 项浏览器检查通过。直接解包交付的浏览器包，640×480、1024×768 和 1280×720 的全部画面回归通过。商店资料检查为 0 错误、0 警告。R36S 帧率、远景闪烁与实机操作尚未验收。
+
 ## 当前内容
 
 平地按 B 最高离地约 0.87 米，腾空约 0.32 秒，横向移动 2.4 米；
@@ -48,7 +60,7 @@
 增加三只瞪羚、两只斑马、一只水牛，从画面外沿通路进入猎场，数量与状态随存档保留。
 
 主线穿插 5／10／20 份储备目标，现有食物计入，完成不扣除。
-南坡领地石按 Y 宣示、按 X 确认边界后直接播放剧情；休整由第四页叙述呈现。
+西坡领地石按 Y 宣示、按 X 确认边界后直接播放剧情；休整由第四页叙述呈现。
 狮群页面提供猎手排班和逐日食物账本。普通猎物错峰往返水源并低头饮水；
 三处敌对巢穴使用贴合地形的草甸、河石与裂纹石板地面。
 生命、体力位于左下角，任务信息位于右侧；Start 打开游戏菜单，FN 打开系统菜单。
@@ -71,7 +83,7 @@ Y 吼叫使 16 米内猎物在 6 秒内受到的伤害翻倍，覆盖主角与�
 | 北岭到彩绘岩重逢 | 两姐妹沿同一串蹄印找水，在彩绘岩暂歇；蹄印继续通向裂石泉。战斗中塞娜和纳拉协助主角，任一姐妹被逼退便进入相认过场。逻辑验证覆盖两名同伴命中、致命伤害转入停战和章节推进；中英文及两条本能路线的浏览器回归覆盖蹄印线索、旧交互不可跳过战斗、无击杀收束和重聚后读档。见[检查记录](previews/ridge-story-checks.json)、[遭遇战](previews/painted-stones-encounter.png)和[相认过场](previews/ridge-painted-stones-reunion.png)。双端包校验和见 [SHA256SUMS.txt](dist/painted-stones-encounter/SHA256SUMS.txt)。R36S 实机验收待完成。 |
 | 珍珠浅滩与季节水面 | 11 组浏览器场景通过，覆盖第十一、十五章双语 HUD、《浅滩重逢》四页叙述、世界冻结、已读状态，以及第十章、第十一章、第十五章、终章进行中与结局后的水面和 X 饮水判定、湖底行走与读档；无浏览器错误。Blender 导出验证湖底全部朝上并与碰撞地形吻合。记录为 [shallows-checks.json](previews/shallows-checks.json)，画面为 [旱季与雨季对照](previews/shallows-water-seasons.png) 和 [浅滩重逢](previews/shallows-reunion-zh.png)。12 项猎物饮水、受惊、狩猎与收集浏览器检查通过，记录为 [seasonal-prey-drinking-checks.json](previews/seasonal-prey-drinking-checks.json)。双端包分别审计 98／102 个文件，商店资料检查 0 错误、0 警告。 |
 | 纳拉安心留下与入群 | 212 项逻辑测试、24 项原生应用测试通过；八种主线组合全部走完二十四章。36 项手柄浏览器检查覆盖中英文和两条本能分支：安全护送完成后未入群，安抚前按 X 无法入群，收低身体与轻吼保留进度，最后交互正式加入并安排驻猎，中途和入群后读档均保持正确状态。记录为 [nara-timing-checks.json](previews/nara-timing-checks.json)。双端包位于 [dist/nara-timing](dist/nara-timing)，文件清单、内部校验和、ARM64 ELF／WASM 文件头及凭据和本机路径扫描通过，外部校验和见 [SHA256SUMS.txt](dist/nara-timing/SHA256SUMS.txt)。未部署到 R36S。 |
-| 南坡领地石 | 41 项手柄浏览器检查通过，覆盖中英文、两条本能分支、Y 宣示、X 确认、宣示后读档、原地即时播放四页剧情、演出冻结和已读存档。逻辑 210 项、原生应用 24 项通过；已确认边界的存档可直接完成，八种主线组合全部走完二十四章。记录为 [south-slope-checks.json](previews/south-slope-checks.json)，画面为 [边界确认提示](previews/south-slope-inspection.png) 与 [休整剧情](previews/south-slope-rest.png)。食物任务、猎物饮水、群体饮水关系、营地、生命周期、播放器集成和多尺寸画面共 132 项检查通过，记录为 [south-slope-regression.json](previews/south-slope-regression.json)。双端包位于 [dist/south-slope-review](dist/south-slope-review)，98／102 个文件通过清单、内部校验和、ARM64 ELF／WASM 文件头、凭据和本机路径扫描，外部校验和见 [SHA256SUMS.txt](dist/SHA256SUMS.txt)。尚未部署至 R36S。 |
+| 西坡领地石 | 41 项手柄浏览器检查通过，覆盖中英文、两条本能分支、Y 宣示、X 确认、宣示后读档、原地即时播放四页剧情、演出冻结和已读存档。逻辑 210 项、原生应用 24 项通过；已确认边界的存档可直接完成，八种主线组合全部走完二十四章。记录为 [south-slope-checks.json](previews/south-slope-checks.json)，画面为 [边界确认提示](previews/south-slope-inspection.png) 与 [休整剧情](previews/south-slope-rest.png)。食物任务、猎物饮水、群体饮水关系、营地、生命周期、播放器集成和多尺寸画面共 132 项检查通过，记录为 [south-slope-regression.json](previews/south-slope-regression.json)。双端包位于 [dist/south-slope-review](dist/south-slope-review)，98／102 个文件通过清单、内部校验和、ARM64 ELF／WASM 文件头、凭据和本机路径扫描，外部校验和见 [SHA256SUMS.txt](dist/SHA256SUMS.txt)。尚未部署至 R36S。 |
 | 跳跃高度 | 8 组确定性模拟覆盖 20／30／60／120 Hz 的空杆与方向跳跃，最高离地 0.867～0.870 米，位移均为 2.4 米，平地腾空 0.32 秒，落地缓冲 0.18 秒。9 项手柄浏览器检查通过，核对高度、位移、单次触发、落地、动作推进与无浏览器错误。记录为 [jump-checks.json](previews/jump-checks.json) 与 [jump-balance-checks.json](previews/jump-balance-checks.json)，画面为 [腾空](previews/jump-airborne.png) 与 [落地](previews/jump-landing.png)。22 项岩石跃下浏览器检查通过，覆盖两侧离场、连续下降、镜头与碰撞。整体浏览器回归结果尚未确认，跳跃包尚未部署至 R36S。 |
 | 大旱集体饮水 | 67 项中英文浏览器检查通过，覆盖四头雌狮连续步行、已有幼狮同行、没有幼狮时不出场、X 集体饮水、等全群到齐、饮水结束后离岸、四页群体剧情与后续泉岸勘察。记录为 [drought-water-checks.json](previews/drought-water-checks.json)，画面为 [有幼狮](previews/drought-pride-cub.png)、[成年狮群](previews/drought-pride-adults.png) 与 [大旱剧情](previews/drought-pride-story.png)。 |
 | 终章登顶 | 19 项手柄浏览器检查通过，覆盖共饮与分守、本能两条分支、中英文、X 相聚、读档继续、沿侧坡步行、坡顶未完成、石顶完成、结局正文和完成后读档。逻辑 208 项、原生应用 24 项通过；登顶前必须相聚，空中与侧坡不能完成，站稳石顶才解锁结局，八种主线组合全部完成二十四章。记录为 [summit-checks.json](previews/summit-checks.json)，画面为 [登顶引导](previews/summit-ascent.png)、[石顶归家](previews/summit-home.png) 与 [结局正文](previews/summit-ending.png)。 |
@@ -126,8 +138,8 @@ Y 吼叫使 16 米内猎物在 6 秒内受到的伤害翻倍，覆盖主角与�
 | --- | --- |
 | [营地避让掌机包](dist/camp-avoidance/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl) | `80f70a33f6d3700890ad4c2d41f4e7bc759c6bc78661e8d84cc500e3e3a1bc75` |
 | [营地避让浏览器包](dist/camp-avoidance/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `162d126d3c492eec5ba48fb9c33094e5b4280211bef41bf676255792b7d7f341` |
-| [南坡领地石掌机包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl) | `4fdc195264def93657e40a52bc38aab14318226d576cf3680aa5a7e783a76070` |
-| [南坡领地石浏览器包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `38b86cb9717ceb8b17957a1b22e8cbdbf50d224354f06ea5cf8c7b3053c9ddbd` |
+| [西坡领地石掌机包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl) | `4fdc195264def93657e40a52bc38aab14318226d576cf3680aa5a7e783a76070` |
+| [西坡领地石浏览器包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `38b86cb9717ceb8b17957a1b22e8cbdbf50d224354f06ea5cf8c7b3053c9ddbd` |
 | [掌机 ARM64](dist/chapter-performance/com.reasno.savanna-pride-1.1.4-aarch64-unknown-linux-gnu-lite.gzl) | `27bb897ef75555edf3a5e580e86aec9dc56fafa8a4eab002470e84dc0f7e7679` |
 | [浏览器 WebAssembly](dist/chapter-performance/com.reasno.savanna-pride-1.1.4-wasm32-unknown-emscripten-full.gzl) | `98b79f89f56d6bc98c326e80c70a631c6a4e1c31da43bd4f5dcb4490b70e8914` |
 

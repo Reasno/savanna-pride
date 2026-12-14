@@ -18,7 +18,9 @@ fn blend(a: u32, b: u32, t: f32) -> u32 {
 fn ground_color(p: V2) -> u32 {
     let mix = world::landscape(p);
     let patch = (1. + (p.x * 0.09).sin() * (p.z * 0.13).cos()) * 0.5;
-    let grassland = blend(0xbaaf70, 0xc7b97a, patch);
+    // Broad ochre grass runs and cooler olive swales remain readable in motion.
+    let sweep = 0.5 + 0.5 * (p.x * 0.078 + p.z * 0.032 + (p.z * 0.09).sin()).sin();
+    let grassland = blend(blend(0x9e9a55, 0xd7b66b, sweep), 0xc6ab65, patch * 0.4);
     let sandstone = blend(0xb58450, 0xbfa070, patch);
     let lakebank = blend(0xa5ab6d, 0xc2b780, patch);
     let base = blend(blend(grassland, sandstone, mix.ridge), lakebank, mix.shore);
@@ -48,9 +50,10 @@ fn cliff(from: V2, to: V2, rise: f32) -> serde_json::Value {
     })
 }
 fn main() {
-    let points: Vec<_> = (-48..=48)
+    let radius = world::TILE_RADIUS * 12;
+    let points: Vec<_> = (-radius..=radius)
         .flat_map(|z| {
-            (-48..=48).map(move |x| {
+            (-radius..=radius).map(move |x| {
                 let p = V2::new(x as f32 * 2., z as f32 * 2.);
                 let mix = world::landscape(p);
                 let rim = p - WATER;
@@ -102,7 +105,7 @@ fn main() {
         .collect();
     println!(
         "{}",
-        json!({"points": points, "cliffs": cliffs, "barriers": barriers,
+        json!({"grid_radius": radius,"points": points, "cliffs": cliffs, "barriers": barriers,
         "camp":[CAMP.x,world::height(CAMP),CAMP.z],
         "rival_dens":RIVAL_DENS.map(|den|[den.pos.x,den.pos.z]),
         "shelter":world::CAMP_SHELTER.map(|(p,radius,top)|json!({"offset":[p.x,p.z],"radius":radius,"top":top})),

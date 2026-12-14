@@ -12,7 +12,7 @@ const context = await browser.newContext({ viewport: { width: 640, height: 480 }
 await context.addInitScript(() => {
   window.testPad = { buttons: [] };
   Object.defineProperty(navigator, "getGamepads", { value: () => [{
-    id: "South slope controller", index: 0, mapping: "standard", connected: true,
+    id: "West slope controller", index: 0, mapping: "standard", connected: true,
     timestamp: performance.now(), axes: [0, 0, 0, 0],
     buttons: Array.from({ length: 17 }, (_, i) => ({
       pressed: testPad.buttons.includes(i), touched: false,
@@ -57,7 +57,7 @@ try {
       Object.assign(game.campaign, { screenplay: 2, steps: 0,
         scenes_seen: 65535 & ~(1 << 5), instinct, nara_joined: true,
         food_missions_done: 7, food_mission: null });
-      Object.assign(game.player, { pos: { x: -22, z: -48 }, health: 100, hunger: 100 });
+      Object.assign(game.player, { pos: { x: -24, z: 6 }, health: 100, hunger: 100 });
       game.pride.recruited = true; game.pride.stores = 10;
       game.animals = [];
       Object.assign(game.wild, { next_event: 600, raid_checked: true,
@@ -77,7 +77,7 @@ try {
       s = await inspect();
       check(`${label}: Y alone leaves inspection pending`, s.chapter === 9 && s.page === 1
         && s.game.campaign.steps === 1 && s.objective_hint.startsWith("X"), s.game.campaign.steps);
-      check(`${label}: marker stays at the stone`, s.objective.x === -26 && s.objective.z === -48, s.objective);
+      check(`${label}: marker stays at the stone`, s.objective.x === -28 && s.objective.z === 6, s.objective);
       if (instinct === "Restraint" && zh) await shot("south-slope-inspection");
       await tap(9); await resume();
       s = await inspect();
@@ -86,7 +86,7 @@ try {
       const position = { x: s.x, z: s.z };
       await tap(3);
       s = await inspect();
-      check(`${label}: X immediately opens the south slope story`, s.chapter === 10
+      check(`${label}: X immediately opens the west slope story`, s.chapter === 10
         && s.page === 7 && s.story[0] === 5 && s.story[1] === 0, { chapter: s.chapter, page: s.page, story: s.story });
       check(`${label}: no departure or repositioning`, Math.hypot(s.x - position.x, s.z - position.z) < .1,
         { before: position, after: { x: s.x, z: s.z } });

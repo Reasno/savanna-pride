@@ -62,8 +62,8 @@ impl Game {
                 (
                     Text("Claim the eastern ground", "东侧独占"),
                     Text(
-                        "Fight the south slope guard; victory brings eight portions.",
-                        "击退南坡守卫；胜利获得八份食物。",
+                        "Fight the west slope guard; victory brings eight portions.",
+                        "击退西坡守卫；胜利获得八份食物。",
                     ),
                 ),
             ],

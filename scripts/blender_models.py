@@ -150,10 +150,17 @@ def uv_material(obj):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.025)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if obj["asset"].startswith(("terrain_", "perimeter_", "barrier_")):
+        # World-space UVs do not depend on editor visibility or selection.
+        uv = obj.data.uv_layers.new(name="UVMap")
+        for loop in obj.data.loops:
+            p = CI @ obj.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = ((p.x+p.z)/12, p.y/12)
+    else:
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.025)
+        bpy.ops.object.mode_set(mode="OBJECT")
     default = {"lion":0,"lioness":0,"cub":0,"zebra":4,"giraffe":5,"elephant":6,"hyena":7,
                "buffalo":12,"gazelle":13,"warthog":14,"acacia":10,"bush":10,
                "grass":11,"flower":11,"bone":15,"den":8,"horizon":8,
@@ -329,8 +336,10 @@ def scenery(world):
 
 def terrain(world, *, ground_only=False):
     points = world["points"]
+    radius = world["grid_radius"]
+    tiles = radius // 12
     def point(x,z):
-        return points[(z+48)*97+x+48]
+        return points[(z+radius)*(2*radius+1)+x+radius]
     def crossing(a,b,level):
         if (a[0],a[2])>(b[0],b[2]):
             a,b = b,a
@@ -346,8 +355,8 @@ def terrain(world, *, ground_only=False):
                 out.append(crossing(a,b,level))
         return out
     waters = [Builder(),Builder()]
-    for iz in range(-4,4):
-        for ix in range(-4,4):
+    for iz in range(-tiles,tiles):
+        for ix in range(-tiles,tiles):
             b = Builder()
             for z in range(12):
                 for x in range(12):
@@ -381,7 +390,7 @@ def terrain(world, *, ground_only=False):
                         else:
                             ids = [b.vertex(p[:3],int(p[3])) for p in tri]
                             b.face(*ids)
-            name = f"terrain_{ix+4}_{iz+4}"
+            name = f"terrain_{ix+tiles}_{iz+tiles}"
             existing = bpy.data.objects.get(name) if ground_only else None
             obj = b.object(name,smooth=False)
             # Terrain geometry is locked to the collision sample grid.
@@ -407,7 +416,8 @@ def terrain(world, *, ground_only=False):
     for i in range(0,len(world["cliffs"]),16):
         cliffs(f"perimeter_{i//16}",world["cliffs"][i:i+16])
     for barrier in world["barriers"]:
-        cliffs("barrier_"+str(barrier["chapter"]),barrier["faces"])
+        if barrier["faces"]:
+            cliffs("barrier_"+str(barrier["chapter"]),barrier["faces"])
 
 
 def create():
@@ -596,10 +606,21 @@ elif MODE=="camp":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_camp
     savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
-elif MODE in ("water", "watershed"):
+elif MODE in ("water", "watershed", "range"):
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_water
     world = json.loads(Path(INPUT[0]).read_text())
+    if MODE == "range":
+        bpy.context.preferences.filepaths.save_version = 0
+        for coll in bpy.data.collections:
+            coll.hide_viewport = False
+        for obj in list(bpy.data.objects):
+            if obj.name.startswith(("terrain_", "perimeter_", "barrier_", "water_")):
+                bpy.data.objects.remove(obj, do_unlink=True)
+        terrain(world)
+        for obj in list(ASSETS):
+            if obj.name.startswith(("terrain_", "perimeter_", "barrier_")):
+                uv_material(obj)
     if MODE == "watershed":
         bpy.context.preferences.filepaths.save_version = 0
         visible = [(collection, collection.hide_viewport) for collection in bpy.data.collections]

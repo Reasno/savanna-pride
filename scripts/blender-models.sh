@@ -13,7 +13,7 @@ case "${1:-export}" in
   giraffe|drinking)
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- "$1" "$PWD"
     ;;
-  camp|dens|water|watershed)
+  camp|dens|water|watershed|range)
     cargo run --quiet --locked --no-default-features --example blender_world > "$cache/blender-world.json"
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- "$1" "$PWD" "$cache/blender-world.json"
     ;;

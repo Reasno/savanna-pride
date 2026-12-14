@@ -13,36 +13,6 @@
       "clips": []
     },
     {
-      "name": "barrier_0",
-      "triangles": [
-        654,
-        654,
-        654
-      ],
-      "bones": 0,
-      "clips": []
-    },
-    {
-      "name": "barrier_12",
-      "triangles": [
-        516,
-        516,
-        516
-      ],
-      "bones": 0,
-      "clips": []
-    },
-    {
-      "name": "barrier_6",
-      "triangles": [
-        516,
-        516,
-        516
-      ],
-      "bones": 0,
-      "clips": []
-    },
-    {
       "name": "bone",
       "triangles": [
         60,
@@ -402,9 +372,9 @@
     {
       "name": "perimeter_11",
       "triangles": [
-        30,
-        30,
-        30
+        96,
+        96,
+        96
       ],
       "bones": 0,
       "clips": []
@@ -560,6 +530,26 @@
       "clips": []
     },
     {
+      "name": "terrain_0_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_0_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_0_2",
       "triangles": [
         288,
@@ -620,6 +610,266 @@
       "clips": []
     },
     {
+      "name": "terrain_0_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_0_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_0",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_2",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_3",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_4",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_5",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_6",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_7",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_10_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_0",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_2",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_3",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_4",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_5",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_6",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_7",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_11_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_1_0",
       "triangles": [
         288,
@@ -640,11 +890,31 @@
       "clips": []
     },
     {
+      "name": "terrain_1_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_1_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_1_2",
       "triangles": [
-        338,
-        338,
-        338
+        288,
+        288,
+        288
       ],
       "bones": 0,
       "clips": []
@@ -700,6 +970,26 @@
       "clips": []
     },
     {
+      "name": "terrain_1_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_1_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_2_0",
       "triangles": [
         288,
@@ -720,11 +1010,31 @@
       "clips": []
     },
     {
+      "name": "terrain_2_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_2_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_2_2",
       "triangles": [
-        298,
-        298,
-        298
+        288,
+        288,
+        288
       ],
       "bones": 0,
       "clips": []
@@ -780,6 +1090,26 @@
       "clips": []
     },
     {
+      "name": "terrain_2_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_2_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_3_0",
       "triangles": [
         288,
@@ -791,6 +1121,26 @@
     },
     {
       "name": "terrain_3_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_3_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_3_11",
       "triangles": [
         288,
         288,
@@ -822,9 +1172,9 @@
     {
       "name": "terrain_3_4",
       "triangles": [
-        288,
-        288,
-        288
+        338,
+        338,
+        338
       ],
       "bones": 0,
       "clips": []
@@ -860,6 +1210,26 @@
       "clips": []
     },
     {
+      "name": "terrain_3_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_3_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_4_0",
       "triangles": [
         288,
@@ -871,6 +1241,26 @@
     },
     {
       "name": "terrain_4_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_4_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_4_11",
       "triangles": [
         288,
         288,
@@ -902,9 +1292,9 @@
     {
       "name": "terrain_4_4",
       "triangles": [
-        288,
-        288,
-        288
+        298,
+        298,
+        298
       ],
       "bones": 0,
       "clips": []
@@ -940,6 +1330,26 @@
       "clips": []
     },
     {
+      "name": "terrain_4_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_4_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_5_0",
       "triangles": [
         288,
@@ -951,6 +1361,26 @@
     },
     {
       "name": "terrain_5_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_5_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_5_11",
       "triangles": [
         288,
         288,
@@ -972,9 +1402,9 @@
     {
       "name": "terrain_5_3",
       "triangles": [
-        285,
-        285,
-        285
+        288,
+        288,
+        288
       ],
       "bones": 0,
       "clips": []
@@ -1020,6 +1450,26 @@
       "clips": []
     },
     {
+      "name": "terrain_5_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_5_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_6_0",
       "triangles": [
         288,
@@ -1031,6 +1481,26 @@
     },
     {
       "name": "terrain_6_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_6_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_6_11",
       "triangles": [
         288,
         288,
@@ -1052,9 +1522,9 @@
     {
       "name": "terrain_6_3",
       "triangles": [
-        285,
-        285,
-        285
+        288,
+        288,
+        288
       ],
       "bones": 0,
       "clips": []
@@ -1100,6 +1570,26 @@
       "clips": []
     },
     {
+      "name": "terrain_6_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_6_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "terrain_7_0",
       "triangles": [
         288,
@@ -1111,6 +1601,26 @@
     },
     {
       "name": "terrain_7_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_7_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_7_11",
       "triangles": [
         288,
         288,
@@ -1152,9 +1662,9 @@
     {
       "name": "terrain_7_5",
       "triangles": [
-        288,
-        288,
-        288
+        285,
+        285,
+        285
       ],
       "bones": 0,
       "clips": []
@@ -1171,6 +1681,266 @@
     },
     {
       "name": "terrain_7_7",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_7_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_7_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_0",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_2",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_3",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_4",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_5",
+      "triangles": [
+        285,
+        285,
+        285
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_6",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_7",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_8_9",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_0",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_1",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_10",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_11",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_2",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_3",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_4",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_5",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_6",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_7",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_8",
+      "triangles": [
+        288,
+        288,
+        288
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "terrain_9_9",
       "triangles": [
         288,
         288,
@@ -1250,6 +2020,6 @@
       ]
     }
   ],
-  "bytes": 18410832,
-  "sha256": "7e9f61a147066f1a9d1d1694805da7b8c32878bd1dc708de0d8bd19a56414dc0"
+  "bytes": 27881168,
+  "sha256": "c75caa921d25cb48df48c34b5777bcb32b60353bf01893ae724f872ca518a911"
 }

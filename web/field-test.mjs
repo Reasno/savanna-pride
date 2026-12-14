@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 export async function testFieldActions({ page, frame, output, schema, inspect, frames, input, tap, basis, check }) {
   const origin = new URL(page.url()).origin;
-  const stone = { x:-26, z:-48 };
+  const stone = { x:-28, z:6 };
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const guard = s => s.game.animals.find(a => a.id === 120 && a.health > 0);
   function steer(s, target) {

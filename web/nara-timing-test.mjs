@@ -57,12 +57,12 @@ try {
       let game = structuredClone(seed);
       game.chapter = 7; game.story.chapter = 7;
       Object.assign(game.campaign, { active: true, screenplay: 2, scenes_seen: 65535,
-        instinct, nara_joined: false, steps: 0, guide: { x: 4, z: -38 },
+        instinct, nara_joined: false, steps: 0, guide: { x: -34, z: -43 },
         food_mission: null, food_missions_done: 7 });
-      game.player.pos = { x: 4, z: -38 }; game.player.hunger = 100;
+      game.player.pos = { x: -34, z: -43 }; game.player.hunger = 100;
       game.pride.recruited = true; game.pride.cub = instinct === "Restraint";
-      game.pride.stores = 10; game.pride.pos = { x: 2, z: -36 };
-      game.pride.companions[0].pos = { x: 4, z: -38 };
+      game.pride.stores = 10; game.pride.pos = { x: -36, z: -41 };
+      game.pride.companions[0].pos = { x: -34, z: -43 };
       game.animals = []; game.wild.next_event = 600; game.wild.raid_checked = true;
       await load(game, zh);
       await press([3]);
@@ -70,7 +70,7 @@ try {
       check(`${instinct}/${zh}: safety advances to reassurance without membership`,
         s.game.chapter === 8 && !s.game.campaign.nara_joined);
       game = structuredClone(s.game);
-      game.player.pos = { x: -24, z: -5 };
+      game.player.pos = { x: -34, z: -36 };
       await load(game, zh);
       s = await inspect();
       check(`${instinct}/${zh}: Nara staged before recruitment`,

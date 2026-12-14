@@ -85,15 +85,15 @@ impl Game {
             8 => (
                 Text("Keep your distance from Nara", "与纳拉保持距离"),
                 Text(
-                    "Nara has reached safety but still keeps her distance. Crouch beneath the acacia, call softly, then leave room beside the food. She will stay with Sena before joining the pride.",
-                    "纳拉已到安全处，却仍与你保持距离。到古金合欢树收低身体、轻吼，再让出食物旁的位置；让她能安心留在塞娜身旁，再加入狮群。",
+                    "Nara has reached safety but still keeps her distance. Crouch beneath the acacia beside the painted stones, call softly, then leave room beside the food. She will stay with Sena before joining the pride.",
+                    "纳拉已到安全处，却仍与你保持距离。到彩绘岩旁的金合欢树下收低身体、轻吼，再让出食物旁的位置；让她能安心留在塞娜身旁，再加入狮群。",
                 ),
             ),
             9 if self.campaign.steps & 3 != 3 => (
-                Text("Secure the south slope for the pride", "为狮群守住南坡"),
+                Text("Secure the west slope for the pride", "为狮群守住西坡"),
                 Text(
-                    "Nara has stayed. An unfamiliar male's scent is already drifting down from the north ridge. The south slope is the trail between camp and the ridge; mark the stone and inspect its border to close that approach.",
-                    "纳拉已经留下。北岭方向已有陌生雄狮的气味。南坡是营地通往北岭的来路；到领地石留下气味、查看边界，先把这条路封住。",
+                    "Nara has stayed. An unfamiliar male's scent is already drifting down from the north ridge. The west slope holds the camp's western border; the scent drifts across the open ground toward camp. Mark the stone and inspect its border to close that flank.",
+                    "纳拉已经留下。北岭方向已有陌生雄狮的气味。西坡守着营地西面的边界，气味会顺着旷野压向营地；到领地石留下气味、查看边界，先把这片侧翼封住。",
                 ),
             ),
             22 => (
@@ -196,8 +196,8 @@ impl Game {
                 "等你退开，纳拉才靠近食物，决定随塞娜留下，加入狮群。",
             ),
             (8, 7) => Text(
-                "Next, secure the south slope for the pride.",
-                "下一步，要给狮群守住南坡的来路。",
+                "Next, secure the west slope for the pride.",
+                "下一步，要替狮群守住西坡的边界。",
             ),
             (22, 1) => Text(
                 "Nara scents the wind. She knows the way, but turns her head away.",

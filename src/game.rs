@@ -1174,8 +1174,8 @@ impl Game {
             && p.dodge_direction.is_none_or(|d| d.finite() && (0.99..=1.01).contains(&d.len()))
             && (0.0..=DODGE_DURATION).contains(&p.evade)
             && p.pos.finite()
-            && p.pos.x.abs() <= 90.
-            && p.pos.z.abs() <= 90.
+            && p.pos.x.abs() <= PLAY_X + 1.
+            && (PLAY_Z_NEG - 1. ..=PLAY_Z_POS + 1.).contains(&p.pos.z)
             && self.pride.pos.finite()
             && self.pride.pos.x.abs() < 150.
             && self.pride.pos.z.abs() < 150.
@@ -2086,7 +2086,10 @@ impl Game {
             if slot.is_none_or(|i| !self.animals[i].alive() && self.animals[i].respawn == 0.) {
                 let access = self.access();
                 for _ in 0..32 {
-                    let pos = V2::new(rng.range(-65., 65.), rng.range(-62., 52.));
+                    let pos = V2::new(
+                        rng.range(-PLAY_X * 0.9, PLAY_X * 0.9),
+                        rng.range(PLAY_Z_NEG * 0.85, PLAY_Z_POS * 0.9),
+                    );
                     let yaw = rng.range(0., 6.28);
                     if pos.dist(self.player.pos) < 66.
                         || pos.dist(CAMP) < species.camp_clearance()
@@ -4651,9 +4654,9 @@ mod tests {
             g.chapter = BOSS_CHAPTER;
             g.territories = [true; 3];
             g.campaign.pact = WaterPact::Shared;
-            g.player.pos = V2::new(-42.401, -60.121);
+            g.player.pos = BOSS + V2::new(5.599, 6.879);
             let mut king = Animal::new(40, Species::Rival, BOSS, 0.);
-            king.pos = V2::new(-53., -56.872);
+            king.pos = BOSS + V2::new(-5., 10.128);
             king.yaw = (g.player.pos - king.pos).angle();
             king.alert = 6.;
             king.health = 11.3;

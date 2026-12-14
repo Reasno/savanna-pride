@@ -299,7 +299,7 @@ mod tests {
                 assert_eq!(g.campaign.steps, 6);
                 assert!(!g.hunter_available(hunter));
                 assert_eq!(g.active_duty(hunter), Duty::Idle);
-                g.player.pos = crate::content::LOOKOUT;
+                g.player.pos = crate::content::NARA_SHADE;
                 assert!(g.story_interact());
                 assert_eq!(g.campaign.steps, 15);
             } else {

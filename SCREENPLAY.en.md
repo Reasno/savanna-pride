@@ -192,7 +192,7 @@ Nara and her cub rested beneath the rocks. The pursuers' calls faded, and she co
 
 ### Chapter 9: Wind and Tracks
 Goal: Help Nara feel safe staying
-Context: Nara has escaped the pursuers but still fears sharing a home with you. Crouch beneath the acacia, call softly and give her room to eat. Once she feels safe staying, she will join the pride.
+Context: Nara has escaped the pursuers but still fears sharing a home with you. Crouch beneath the acacia beside the painted stones, call softly and give her room to eat. Once she feels safe staying, she will join the pride.
 Hint: L2 lower your posture · Y call to Nara · X make room to eat
 [Dialogue]
 Narrator: Nara still watches you. Sena stays on your flank.
@@ -202,11 +202,11 @@ Nara: Leave a path for me. I still need to return to my cub.
 Narrator: You crouch and call softly. Nara turns and answers with a low sound.
 Narrator: Press X to give her room to eat.
 Narrator: Nara feels safe approaching the food. She chooses to stay and joins the pride.
-Narrator: Next, secure the south slope for mother and cub.
+Narrator: Next, secure the west slope for mother and cub.
 
-### Chapter 10: The South Slope Stone
-Goal: Secure the south slope
-Context: An unfamiliar male's scent is already drifting down from the north ridge. The south slope is the trail between camp and the ridge; mark the stone and inspect its border to close that approach.
+### Chapter 10: The West Slope Stone
+Goal: Secure the west slope
+Context: An unfamiliar male's scent is already drifting down from the north ridge. The west slope holds the camp's western border; the scent drifts across the open ground toward camp. Mark the stone and inspect its border to close that flank.
 Hint: Y mark the slope · X inspect the border
 [Dialogue]
 Narrator: Press Y to leave your scent.
@@ -217,7 +217,7 @@ Sena: Lie down first.
 Narrator: Once the border is checked, you can rest together in the shade.
 [Pages]
 Page 1:
-Old urine had dried pale on the south slope stone. You moved beside it and left a fresh scent. Sena and Nara stood in the wind, reading the approach behind it.
+Old urine had dried pale on the west slope stone. You moved beside it and left a fresh scent. Sena and Nara stood in the wind, looking across the open ground behind it.
 Page 2:
 Claw marks, urine and growls overlapped. You paced the boundary, and your shoulders grew heavy before the scent was laid. A border costs more than a single roar.
 Page 3:
@@ -227,7 +227,7 @@ You withdrew from the stone and crouched in shade. Sena stayed beside the path w
 
 ### Chapter 11: Battle for the Shallows
 Goal: Reach the shallows for water
-Context: The south slope bears your scent, but the dry river cannot feed the pride. Pearl Shallows is a natural river crossing worn by passing herds. Drive off its three guards and check for water.
+Context: The west slope bears your scent, but the dry river cannot feed the pride. Pearl Shallows is a natural river crossing worn by passing herds. Drive off its three guards and check for water.
 Hint: Defeat three guards · Y claim the shallows · X inspect the dry bed
 [Dialogue]
 Narrator: Unfamiliar pawprints cross your boundary.
@@ -276,7 +276,7 @@ Sena: Come back this way. We still need water.
 Narrator: You remember the ridge scent and follow Nara to the tracks that avoid it.
 [Pages]
 Page 1:
-The catch's blood scent reached the north ridge. The Ridge King's roar pressed down the narrow valley, closer than it had sounded on the south slope.
+The catch's blood scent reached the north ridge. The Ridge King's roar pressed down the narrow valley, closer than it had sounded on the west slope.
 Page 2:
 His urine covered older marks. Hoofprints scattered before it, and lioness pawprints turned aside too. The Ridge King held the northern route; both herds and displaced mothers were avoiding him.
 Page 3:
@@ -349,7 +349,7 @@ Hint: X inspect the shallows · Avoid guards · Withdraw from the bank
 [Dialogue]
 Narrator: Only a shallow pool remains in the rocks.
 Narrator: Fresh Ash pride scent lies on one side.
-Narrator: South slope guards scent the other.
+Narrator: West slope guards scent the other.
 Nara: Tracks reach here, then turn back.
 Narrator: Lion scent is too strong at the water.
 Narrator: Sena crouches by the grass and goes no closer.
@@ -360,7 +360,7 @@ Narrator: Guarding water can leave a hunting ground empty.
 Page 1:
 Only a small patch of dampness remained at Splitrock spring. At the bank, lion scent reached you first. Fresh urine covered old marks; no quiet gap remained beside the stones.
 Page 2:
-The Ash pride had marked one side while south slope guards patrolled the other. Growls continued near and far, but hoofprints turned back before the bank. No grazing herd bent over the reflection.
+The Ash pride had marked one side while west slope guards patrolled the other. Growls continued near and far, but hoofprints turned back before the bank. No grazing herd bent over the reflection.
 Page 3:
 Nara sniffed the returning tracks. Sena crouched along the grass instead of pressing toward the spring. You stopped too. Prey was nearby; repeated lion marks and growls on the bank kept it away.
 Page 4:
@@ -368,7 +368,7 @@ Four lionesses waited behind you. They needed grass to crouch in and prey willin
 
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
-Context: Rival scents block the bank. Share water with the Ash pride, or defeat the south slope guard to secure the eastern hunting ground.
+Context: Rival scents block the bank. Share water with the Ash pride, or defeat the west slope guard to secure the eastern hunting ground.
 Hint: Choose sharing or separate borders · Follow Nara · Y confirm
 [Dialogue]
 Narrator: Two scents block the spring bank.
@@ -394,7 +394,7 @@ You stopped between two scents. The lionesses behind you did not rush the bank. 
 Page 2:
 Sena and Nara left their scents at the spring. Sena crouched and kept room for either side to withdraw. The Ash pride carried a familiar maternal scent too. The pauses between distant growls grew longer.
 Page 3:
-The eastern trail led to the south slope stone, still held by a guard. Press closer, and your body would mark the boundary. Lower your posture, and the bank could keep a distance between both prides.
+The eastern trail led to the west slope stone, still held by a guard. Press closer, and your body would mark the boundary. Lower your posture, and the bank could keep a distance between both prides.
 Page 4:
 You scented the wind and held your forepaws. Share the spring, or hold separate ground along the eastern trail. Both paths lay beneath you. Neither required scattering the herd again.
 

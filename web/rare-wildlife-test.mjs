@@ -50,7 +50,11 @@ try {
     assert.equal(initial.animals[0].species,species);
     await page.locator("canvas").screenshot({path:resolve(output,`${species.toLowerCase()}-scene.png`)});
       const game = structuredClone(initial);
-      game.campaign.scenes_seen=255;
+      // Exercise free hunting: at the spring-drinking chapter the companions
+      // have an active story destination even when assigned to hunt.
+      game.chapter=game.story.chapter=24;
+      game.boss_dead=true;
+      game.campaign.scenes_seen=(1<<17)-1;
       game.wild.safe_for=[600,600,600];
       game.player.yaw=0;
       game.player.attack=0;

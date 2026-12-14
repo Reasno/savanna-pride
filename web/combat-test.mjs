@@ -6,7 +6,7 @@ export async function testCombatCues({ page, frame, output, schema, inspect, fra
   const ready = () => frame.waitForFunction(
     () => globalThis.savannaState?.frame > 12 && globalThis.savannaInspection,
   );
-  async function load(scene, faceAway = false) {
+  async function load(scene, faceAway = false, observe = false) {
     await page.goto(`${origin}/?playtest=1&scene=combat-${scene}`);
     await ready();
     const {game} = await inspect();
@@ -19,25 +19,45 @@ export async function testCombatCues({ page, frame, output, schema, inspect, fra
     }, {game,schema});
     await page.goto(`${origin}/?playtest=1`);
     await ready();
+    if (observe) await frame.evaluate(() => {
+      // Latch the short-lived parts of the attack as the game reports them.
+      // Capturing a screenshot can take longer than the whole charge.
+      let sample = globalThis.savannaInspection;
+      const trace = globalThis.combatTrace = {};
+      Object.defineProperty(globalThis, "savannaInspection", {
+        configurable: true,
+        get: () => sample,
+        set(next) {
+          sample = next;
+          const state = globalThis.savannaState;
+          if (state.page !== 1) return;
+          const king = next.game.animals.find(a => a.species === "Rival");
+          if (!king) return;
+          if (king.windup > 0) trace.warning ??= { ...state, ...next };
+          if (king.charge > 0) trace.charged = true;
+          if (trace.charged && king.charge === 0 && king.cooldown > 1.3) {
+            trace.recovery ??= { health: next.game.player.health };
+          }
+        },
+      });
+    });
     await tap(1);
     return inspect();
   }
-  const charged = () => frame.waitForFunction(() =>
-    globalThis.savannaInspection?.game.animals.some(a => a.species === "Rival" && a.charge > 0));
   const stopped = () => frame.waitForFunction(() =>
     globalThis.savannaInspection?.game.animals.some(a => a.species === "Rival" && a.charge === 0 && a.cooldown > 1.3));
 
-  let s = await load("charge", true);
+  await load("charge", true, true);
+  let s = await frame.evaluate(() => globalThis.combatTrace.warning);
   const {forward} = basis(s);
   check("the fixed warning works while the charging king is behind the camera",
     s.combat_prompt?.includes("侧闪冲锋") && s.combat_bearing === "身后来袭"
     && (boss(s).pos.x-s.x)*forward[0] + (boss(s).pos.z-s.z)*forward[1] < 0);
   await frame.locator("canvas").screenshot({path:resolve(output,"playtest-charge-offscreen.png")});
   const health = s.game.player.health;
-  await charged();
-  await stopped();
-  s = await inspect();
-  const standing = s.game.player.health;
+  const recovery = await frame.waitForFunction(() => globalThis.combatTrace.recovery);
+  const {health:standing} = await recovery.jsonValue();
+  await recovery.dispose();
   check("standing in the charge lane costs health", standing < health, { before:health, after:standing });
 
   s = await load("charge", true);

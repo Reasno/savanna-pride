@@ -191,7 +191,7 @@ file allowlist, checksums, permissions, executable format, Runtime ABI,
 embedded Blender assets and host-path / credential patterns. To audit a package again:
 
 ```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.1-aarch64-unknown-linux-gnu-lite.gzl
 ```
 
 To build the handheld and browser packages together:

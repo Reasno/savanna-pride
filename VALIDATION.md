@@ -1,4 +1,4 @@
-# Savanna Pride 1.1.0 validation
+# Savanna Pride 1.1.1 validation
 
 This release includes the 24-chapter campaign, both water
 choices, pride assignments, encounters, and rare wildlife. It runs on
@@ -13,7 +13,7 @@ Gizlet OS ARM64 and in the Gizlet browser player.
 | Modeling and motion | The lion's continuous head, mane and torso use the CC0 Grab3D sculpt as a source; `references/open-models/README.zh.md` records the modeling references for species and plants. `previews/blender/` contains gray and textured renders, in-game animals, and walk, gallop and jump captures. All ten animated animals pass Blender stance travel and height checks for walk, run and stalk. |
 | Large wildlife | Four controller trials cover giraffe and elephant encounters, both solo and with hunters. Players can damage either animal, receive damage when alone and get damage assistance from companions. |
 | Package audits | The ARM64 lite package contains 98 files; the WebAssembly full package contains 102. Both pass file allowlist, internal checksum, executable format, asset embedding and host-path and credential scans. `dist/SHA256SUMS.txt` records the archive hashes. |
-| Store configuration | Zero project checker errors and warnings. The Store workflow publishes both targets from the `v1.1.0` tag. |
+| Store configuration | Zero project checker errors and warnings. The Store workflow publishes both targets from the `v1.1.1` tag. |
 
 ## Rendering configuration
 

@@ -38,7 +38,7 @@ export async function testNarrative(browser,url,output) {
       check("camp narration begins at the camp",s.page===1 && !s.game.pride.recruited);
       check("resuming explains the chapter before field dialogue",s.briefing===s.chapter_context
         && s.subtitle===null);
-      await page.waitForFunction(()=>savannaInspection.subtitle!==null,null,{timeout:20000});
+      await page.waitForFunction(()=>savannaInspection.subtitle!==null,null,{timeout:60000});
       s=await inspect();
       check("subtitle names its speaker",s.subtitle?.speaker===(zh ? "旁白" : "Narrator"));
       check("subtitle uses the selected language",

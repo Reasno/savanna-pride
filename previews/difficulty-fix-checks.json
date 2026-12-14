@@ -1,0 +1,76 @@
+{
+  "difficultyNames": ["故事", "冒险", "荒野"],
+  "logic": {
+    "passed": 206,
+    "failed": 0,
+    "difficultySwitchCases": 36,
+    "remainingHealthFractions": [1.0, 0.5, 0.25, 0.001],
+    "preservesRemainingFraction": true,
+    "repeatedSyncPreservesHealth": true,
+    "defeatedRivalStaysDead": true,
+    "crossTierSaveCases": 3,
+    "loadsPerSaveCase": 2
+  },
+  "nativeApplication": {
+    "passed": 24,
+    "failed": 0,
+    "settingsUpdatesRivalBeforeResuming": true,
+    "settingsUpdatesRageBeforeResuming": true
+  },
+  "browserDifficulty": {
+    "passed": 11,
+    "failed": 0,
+    "storyToWild": {"health": 315.0, "maxHealth": 630.0, "rage": 1},
+    "wildToStory": {"health": 171.0, "maxHealth": 342.0, "rage": 0},
+    "checks": [
+      "settings opens from game menu",
+      "Story to Wild sets health ceiling to 630",
+      "Story to Wild preserves half health",
+      "Wild rage updates while still in Settings",
+      "reload preserves Wild difficulty",
+      "reload preserves Wild ceiling and wounds",
+      "settings opens from game menu",
+      "Wild to Story sets health ceiling to 342",
+      "Wild to Story preserves half health",
+      "Story rage updates while still in Settings",
+      "no browser errors"
+    ]
+  },
+  "browserFieldScenes": {"passed": 103, "failed": 0},
+  "browserRegression": {
+    "status": "passed_in_modules",
+    "verifiedModules": [
+      "controllers", "illustrated stories", "companions", "narrative",
+      "landscape", "music", "field actors", "task clarity", "food missions",
+      "drinking", "lifecycle", "host integration", "rendering"
+    ],
+    "moduleCheckCounts": {
+      "fieldActors": 103,
+      "taskClarity": 20,
+      "foodMissions": 18,
+      "drinking": 12,
+      "lifecycle": 10,
+      "hostIntegration": 16,
+      "renderingGroups": 3
+    }
+  },
+  "measuredSwitches": [
+    {"from": 0, "to": 2, "cap": 630.0, "loadedCap": 630.0},
+    {"from": 2, "to": 0, "cap": 342.0, "loadedCap": 342.0},
+    {"from": 1, "to": 2, "cap": 630.0, "loadedCap": 630.0}
+  ],
+  "storeMetadata": {"errors": 0, "warnings": 0},
+  "packages": [
+    {
+      "file": "../dist/difficulty-review/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl",
+      "auditedFiles": 98,
+      "sha256": "13b9b1f1588d542c96005592484ed4cdc3962b050beec045d2d5d1d00f046352"
+    },
+    {
+      "file": "../dist/difficulty-review/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl",
+      "auditedFiles": 102,
+      "sha256": "62a2747c168bd273bdd2358d9870eb8d1b50a92c5738e4f8da8601a5365f7391"
+    }
+  ],
+  "handheldDeploymentVerified": false
+}

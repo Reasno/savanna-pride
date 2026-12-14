@@ -1,0 +1,372 @@
+{
+  "method": "60 Hz deterministic Game.update, chapter 24, zero upgrades, full-health prey 5m ahead, flat arena. Hold A; hold L2 and press Y only on frame one in Y cases. Stop at kill, retreat or 20s. No repeated roar, damage shortcuts or invulnerability.",
+  "before": [
+    {
+      "Y": false,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 0,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 4.4666666984558105,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 0,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 3.933333396911621,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 81.0,
+      "defeated": false,
+      "hunters": 1,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 17.383333206176758,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 81.0,
+      "defeated": false,
+      "hunters": 1,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 17.83333396911621,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 5.050000190734863,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 4.933333396911621,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 286.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 78.0,
+      "seconds": 8.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 234.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 130.0,
+      "seconds": 8.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 107.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 131.0,
+      "seconds": 13.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 133.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 131.0,
+      "seconds": 13.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 235.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 13.816666603088379,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 235.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 13.733333587646484,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 286.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 338.0,
+      "seconds": 8.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 286.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 468.0,
+      "seconds": 6.2833333015441895,
+      "species": "Elephant"
+    },
+    {
+      "Y": false,
+      "damage_6s": 81.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 428.0,
+      "seconds": 13.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 81.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 454.0,
+      "seconds": 13.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": false,
+      "damage_6s": 235.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 127.0,
+      "seconds": 20.0,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 213.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 292.0,
+      "seconds": 20.0,
+      "species": "Elephant"
+    }
+  ],
+  "after": [
+    {
+      "Y": false,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 0,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 4.4666666984558105,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 0,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 2.3333332538604736,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 81.0,
+      "defeated": false,
+      "hunters": 1,
+      "player_hp": 75.0,
+      "prey_hp": 0.0,
+      "seconds": 17.383333206176758,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 110.0,
+      "defeated": false,
+      "hunters": 1,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 15.449999809265137,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 5.050000190734863,
+      "species": "Buffalo"
+    },
+    {
+      "Y": true,
+      "damage_6s": 180.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 2.450000047683716,
+      "species": "Buffalo"
+    },
+    {
+      "Y": false,
+      "damage_6s": 286.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 78.0,
+      "seconds": 8.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 468.0,
+      "defeated": false,
+      "hunters": 0,
+      "player_hp": 16.0,
+      "prey_hp": 0.0,
+      "seconds": 6.599999904632568,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 107.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 131.0,
+      "seconds": 13.866666793823242,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 318.0,
+      "defeated": false,
+      "hunters": 1,
+      "player_hp": 16.0,
+      "prey_hp": 0.0,
+      "seconds": 12.266666412353516,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 235.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 13.816666603088379,
+      "species": "Giraffe"
+    },
+    {
+      "Y": true,
+      "damage_6s": 492.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 6.150000095367432,
+      "species": "Giraffe"
+    },
+    {
+      "Y": false,
+      "damage_6s": 286.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 338.0,
+      "seconds": 8.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 572.0,
+      "defeated": true,
+      "hunters": 0,
+      "player_hp": 0.0,
+      "prey_hp": 182.0,
+      "seconds": 6.2833333015441895,
+      "species": "Elephant"
+    },
+    {
+      "Y": false,
+      "damage_6s": 81.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 428.0,
+      "seconds": 13.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 370.0,
+      "defeated": true,
+      "hunters": 1,
+      "player_hp": 0.0,
+      "prey_hp": 139.0,
+      "seconds": 13.866666793823242,
+      "species": "Elephant"
+    },
+    {
+      "Y": false,
+      "damage_6s": 235.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 127.0,
+      "seconds": 20.0,
+      "species": "Elephant"
+    },
+    {
+      "Y": true,
+      "damage_6s": 648.0,
+      "defeated": false,
+      "hunters": 4,
+      "player_hp": 100.0,
+      "prey_hp": 0.0,
+      "seconds": 7.666666507720947,
+      "species": "Elephant"
+    }
+  ],
+  "checks": {
+    "all_nine_without_Y_cases_unchanged": true,
+    "four_hunters_Y_giraffe_killed": true,
+    "four_hunters_Y_elephant_killed": true
+  }
+}

@@ -92,8 +92,8 @@ impl Game {
             9 if self.campaign.steps & 3 != 3 => (
                 Text("Secure the south slope for the pride", "为狮群守住南坡"),
                 Text(
-                    "Nara has stayed. The pride needs a safe approach. Mark the slope and inspect its border to secure the trail.",
-                    "纳拉已经留下，狮群需要安全的来路。到南坡留下气味、查看边界，守住这条来路。",
+                    "Nara has stayed. An unfamiliar male's scent is already drifting down from the north ridge. The south slope is the trail between camp and the ridge; mark the stone and inspect its border to close that approach.",
+                    "纳拉已经留下。北岭方向已有陌生雄狮的气味。南坡是营地通往北岭的来路；到领地石留下气味、查看边界，先把这条路封住。",
                 ),
             ),
             22 => (

@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "wasm_package_sha256": "38b86cb9717ceb8b17957a1b22e8cbdbf50d224354f06ea5cf8c7b3053c9ddbd",
+  "modules": [
+    {
+      "module": "food-missions",
+      "report": "south-slope-food-missions-regression.json",
+      "checks": 18,
+      "status": "passed"
+    },
+    {
+      "module": "drinking",
+      "report": "south-slope-drinking-regression.json",
+      "checks": 12,
+      "status": "passed"
+    },
+    {
+      "module": "water-relationships",
+      "report": "south-slope-water-relationships-regression.json",
+      "checks": 67,
+      "status": "passed"
+    },
+    {
+      "module": "camp",
+      "report": "south-slope-camp-regression.json",
+      "checks": 6,
+      "status": "passed"
+    },
+    {
+      "module": "lifecycle",
+      "report": "south-slope-lifecycle-regression.json",
+      "checks": 10,
+      "status": "passed"
+    },
+    {
+      "module": "integration",
+      "report": "south-slope-integration-regression.json",
+      "checks": 16,
+      "status": "passed"
+    },
+    {
+      "module": "screenshots",
+      "report": "south-slope-screenshots-regression.json",
+      "checks": 3,
+      "status": "passed"
+    }
+  ]
+}

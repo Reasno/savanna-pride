@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "name": "close stalking does not attack before Y",
+      "pass": true
+    },
+    {
+      "name": "Y starts six-second damage exposure",
+      "pass": true,
+      "detail": {
+        "exposure": 5.860600471496582
+      }
+    },
+    {
+      "name": "roar displays group ambush feedback",
+      "pass": true,
+      "detail": [
+        "彩绘岩",
+        "狮群合围！猎物受伤害×2，持续6秒。"
+      ]
+    },
+    {
+      "name": "both hunters converge and deal doubled bites",
+      "pass": true,
+      "detail": {
+        "health": 136,
+        "sena": {
+          "x": 2.9445385932922363,
+          "z": -32.66884994506836
+        },
+        "nara": {
+          "x": -1.9623236656188965,
+          "z": -32.57366943359375
+        }
+      }
+    },
+    {
+      "name": "forage and guard members do not attack",
+      "pass": true
+    },
+    {
+      "name": "damage window ends",
+      "pass": true
+    },
+    {
+      "name": "save reload retains remaining exposure",
+      "pass": true
+    },
+    {
+      "name": "English controller roar shows localized ambush feedback",
+      "pass": true,
+      "detail": [
+        "Surround the prey! Damage ×2 for 6 seconds."
+      ]
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

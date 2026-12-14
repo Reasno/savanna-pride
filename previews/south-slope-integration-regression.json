@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    }
+  ]
+}

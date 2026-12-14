@@ -1,4 +1,4 @@
-# 狮群：旷野之心 1.1.3 本地验证
+# 狮群：旷野之心 1.1.4 本地验证
 
 ## 当前内容
 
@@ -64,7 +64,9 @@ Y 吼叫使 16 米内猎物在 6 秒内受到的伤害翻倍，覆盖主角与�
 
 | 范围 | 结果 |
 | --- | --- |
+| 裂石泉岸线 | 水面位于泉池内，近岸步道沿地形连续铺设。已复核 640×480 的[旱季画面](previews/splitrock-northwest.png)和[雨季画面](previews/splitrock-rainy-shore.png)。36 项浏览器景观检查通过，覆盖季节水位、近岸饮水与 WebGL；224 项逻辑测试及 23 项原生应用测试通过。1.1.4 双端包通过审计，R36S 实机画面待验收。 |
 | 第 19–20 章：泉边对峙 | 赤岩之王走到裂石泉对岸先吼，玩家在近岸按 Y 回吼后进入四页插画。离开插画后触发回营防卫，防卫计时在玩家接近营地后开始。13 项手柄浏览器检查覆盖行进时读档、无首领伤害、回吼入画、插画读档与回营防卫。见[检查记录](previews/spring-standoff-checks.json)和[插画画面](previews/spring-standoff-illustration.png)。R36S 实机验收待完成。 |
+| 第 16 章：饮水与食物储备 | 中英文手柄检查确认，饮水完成后先显示四页插画，读完后进入「为全群准备食物」目标。见[检查记录](previews/story-food-handoff-checks.json)。 |
 | 北岭蹄印 | 《查清北岭的威胁》与随后的循迹章节显示贴合地形的成对蹄印，查看标记位于同一线索处。17 项中英文浏览器检查通过，覆盖地面蹄印像素、X 查看、读档保留进度、Y 留下气味与进入循迹章节；记录为 [hoofprints-checks.json](previews/hoofprints-checks.json)，画面为 [查看蹄印](previews/ridge-hoofprints-zh.png) 与 [继续循迹](previews/ridge-hoofprints-follow-zh.png)。217 项逻辑测试、24 项原生应用测试通过。1.1.3 双端包文件清单、内部校验和、ARM64 ELF／WASM 文件头及凭据和本机路径扫描通过；校验和见 [SHA256SUMS.txt](dist/SHA256SUMS.txt)。R36S 部署与实机画面验收待完成。 |
 | 北岭到彩绘岩重逢 | 两姐妹沿同一串蹄印找水，在彩绘岩暂歇；蹄印继续通向裂石泉。战斗中塞娜和纳拉协助主角，任一姐妹被逼退便进入相认过场。逻辑验证覆盖两名同伴命中、致命伤害转入停战和章节推进；中英文及两条本能路线的浏览器回归覆盖蹄印线索、旧交互不可跳过战斗、无击杀收束和重聚后读档。见[检查记录](previews/ridge-story-checks.json)、[遭遇战](previews/painted-stones-encounter.png)和[相认过场](previews/ridge-painted-stones-reunion.png)。双端包校验和见 [SHA256SUMS.txt](dist/painted-stones-encounter/SHA256SUMS.txt)。R36S 实机验收待完成。 |
 | 珍珠浅滩与季节水面 | 11 组浏览器场景通过，覆盖第十一、十五章双语 HUD、《浅滩重逢》四页叙述、世界冻结、已读状态，以及第十章、第十一章、第十五章、终章进行中与结局后的水面和 X 饮水判定、湖底行走与读档；无浏览器错误。Blender 导出验证湖底全部朝上并与碰撞地形吻合。记录为 [shallows-checks.json](previews/shallows-checks.json)，画面为 [旱季与雨季对照](previews/shallows-water-seasons.png) 和 [浅滩重逢](previews/shallows-reunion-zh.png)。12 项猎物饮水、受惊、狩猎与收集浏览器检查通过，记录为 [seasonal-prey-drinking-checks.json](previews/seasonal-prey-drinking-checks.json)。双端包分别审计 98／102 个文件，商店资料检查 0 错误、0 警告。 |
@@ -87,7 +89,7 @@ Y 吼叫使 16 米内猎物在 6 秒内受到的伤害翻倍，覆盖主角与�
 | 原生应用 | 24 项通过。覆盖全部图文节点与回看、保存、菜单、对白冻结、镜头、跳跃、幼崽倒地渲染、模型与音频解码，并验证任务投影的左右方向、镜头后方、抬高缩近、宽屏及头部旋转和饮水动画。 |
 | 任务感叹号 | 36 项浏览器检查通过，覆盖 640×480、1024×768、1280×720 的左右方向、转镜头、移动目标、画面后方与侧边、俯视角度、大象、长颈鹿和地点任务。目标动物使用头部动画定位，画面外提示沿镜头投影方向贴边；名称、血条与标记分开显示。记录为 [objective-marker-checks.json](previews/objective-marker-checks.json)，画面为 [objective-markers.png](previews/objective-markers.png)。 |
 | 裂石泉 | 69 项水边剧情与手柄检查通过，覆盖沿蹄印从彩绘岩抵达泉岸、中英文集体饮水、幼狮随行与退离泉岸。地形专项核对早期、旱季和雨季的水面与饮水判定。共饮与独占的北岭归途均沿泉边通路通过实际地形导航检查。640×480 画面见 [西北坡裂石泉](previews/splitrock-northwest.png)。 |
-| 完整浏览器回归 | 425 项检查通过。覆盖独立／沙箱手柄、十六场图文、同伴合猎、现场对白与角色出场、早期／旱季／结局地形、音乐、行动缘由、主线食物任务、猎物饮水与营地避让、集体饮水、保存生命周期、宿主集成和多尺寸渲染。 |
+| 完整浏览器回归 | 合并运行在食物任务场景加载时超时，未完成。食物任务模块单独运行通过 20 项检查，含第 16 章中英文插画与储备目标衔接。 |
 | 插图内选择浏览器 | 12 组通过，覆盖第七、十二、十八章的三处抉择 × 两项选择 × 中英文。手柄验证逐页阅读、B 跳至选择页、确认、存档恢复与两种猎物满库存完成；未确认时世界保持冻结。记录为 [drought-choice-checks.json](previews/drought-choice-checks.json)。 |
 | 任务与经营浏览器 | 50 项通过，包含 20 项双语任务说明与日志恢复、18 项食物储备任务及 12 项猎物饮水和岸边收集。记录为 [cutscene-gameplay-checks.json](previews/cutscene-gameplay-checks.json)。 |
 | 群猎操作浏览器 | 37 项通过，覆盖真实攻击、重踏侧闪、兽群行走与存档恢复、满库存猎获和任务完成。站定生命由 122 降至 74，侧闪保持 122。记录为 [cutscene-hunt-checks.json](previews/cutscene-hunt-checks.json)。 |
@@ -126,8 +128,8 @@ Y 吼叫使 16 米内猎物在 6 秒内受到的伤害翻倍，覆盖主角与�
 | [营地避让浏览器包](dist/camp-avoidance/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `162d126d3c492eec5ba48fb9c33094e5b4280211bef41bf676255792b7d7f341` |
 | [南坡领地石掌机包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl) | `4fdc195264def93657e40a52bc38aab14318226d576cf3680aa5a7e783a76070` |
 | [南坡领地石浏览器包](dist/south-slope-review/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `38b86cb9717ceb8b17957a1b22e8cbdbf50d224354f06ea5cf8c7b3053c9ddbd` |
-| [掌机 ARM64](dist/com.reasno.savanna-pride-1.1.3-aarch64-unknown-linux-gnu-lite.gzl) | `1df7d518d5b725a63a1507d427994326da79c9ed3508bf51d41ca90321bd1542` |
-| [浏览器 WebAssembly](dist/com.reasno.savanna-pride-1.1.3-wasm32-unknown-emscripten-full.gzl) | `c18617a6e7d60879e90fa4021b0f9ded9b8fc9fffbb87082fbac008dc542fbaf` |
+| [掌机 ARM64](dist/chapter-performance/com.reasno.savanna-pride-1.1.4-aarch64-unknown-linux-gnu-lite.gzl) | `27bb897ef75555edf3a5e580e86aec9dc56fafa8a4eab002470e84dc0f7e7679` |
+| [浏览器 WebAssembly](dist/chapter-performance/com.reasno.savanna-pride-1.1.4-wasm32-unknown-emscripten-full.gzl) | `98b79f89f56d6bc98c326e80c70a631c6a4e1c31da43bd4f5dcb4490b70e8914` |
 
 外部校验和见 `dist/SHA256SUMS.txt`。
 

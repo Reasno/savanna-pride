@@ -1,0 +1,178 @@
+{
+  "checks": [
+    {
+      "name": "Restraint: ending remains locked before reunion",
+      "pass": true
+    },
+    {
+      "name": "Restraint: X reunites without completing",
+      "pass": true,
+      "detail": {
+        "active": true,
+        "cub_food_clock": 0.0012037500169956024,
+        "dry_previous": false,
+        "dry_today": false,
+        "flagged": true,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "guide": {
+          "x": 1,
+          "z": 8
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Restraint",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 7,
+        "instinct_performance": 0,
+        "meals": 0,
+        "nara_joined": true,
+        "pact": "Shared",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "scenes_seen": 49151,
+        "screenplay": 1,
+        "sisters_joined": true,
+        "site": 3,
+        "steps": 2,
+        "supply_clock": 0.8667000122368336,
+        "supply_cost": 0.009630000135964819,
+        "supply_income": 0.019260000271929638
+      }
+    },
+    {
+      "name": "Restraint: slope marker appears",
+      "pass": true,
+      "detail": {
+        "label": "沿侧坡走上石顶",
+        "x": 5.199999809265137,
+        "z": 5.5
+      }
+    },
+    {
+      "name": "Restraint: reload retains reunion and route",
+      "pass": true
+    },
+    {
+      "name": "Restraint: upper slope does not finish",
+      "pass": true,
+      "detail": 4.877514362335205
+    },
+    {
+      "name": "Restraint: summit completes and opens ending",
+      "pass": true,
+      "detail": {
+        "chapter": 24,
+        "page": 7
+      }
+    },
+    {
+      "name": "Restraint: final page tells summit homecoming",
+      "pass": true,
+      "detail": {
+        "next": "沿着新的足迹探索旷野",
+        "title": "归家",
+        "words": "你沿石块侧坡走上顶端，停在晚风里。脚下是同伴们安歇的营地，远处的水光连着猎场。初来时，你只想找到下一餐；如今，那些熟悉的气味都有了可以返回的地方。你抬起头，低沉的狮吼越过干河，传向荒原。旱季和流浪，都结束了。"
+      }
+    },
+    {
+      "name": "Restraint: exploration resumes",
+      "pass": true
+    },
+    {
+      "name": "Restraint: completed ending survives reload",
+      "pass": true
+    },
+    {
+      "name": "Threat: ending remains locked before reunion",
+      "pass": true
+    },
+    {
+      "name": "Threat: X reunites without completing",
+      "pass": true,
+      "detail": {
+        "active": true,
+        "cub_food_clock": 0,
+        "dry_previous": false,
+        "dry_today": false,
+        "flagged": true,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "guide": {
+          "x": 3.573969841003418,
+          "z": 10.573968887329102
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Threat",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 7,
+        "instinct_performance": 0,
+        "meals": 0,
+        "nara_joined": true,
+        "pact": "Separate",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "scenes_seen": 49151,
+        "screenplay": 1,
+        "sisters_joined": true,
+        "site": 3,
+        "steps": 2,
+        "supply_clock": 0.8667000122368336,
+        "supply_cost": 0.009630000135964819,
+        "supply_income": 0.019260000271929638
+      }
+    },
+    {
+      "name": "Threat: slope marker appears",
+      "pass": true,
+      "detail": {
+        "label": "Walk up the side slope · Reach the summit",
+        "x": 5.199999809265137,
+        "z": 5.5
+      }
+    },
+    {
+      "name": "Threat: reload retains reunion and route",
+      "pass": true
+    },
+    {
+      "name": "Threat: upper slope does not finish",
+      "pass": true,
+      "detail": 4.877514362335205
+    },
+    {
+      "name": "Threat: summit completes and opens ending",
+      "pass": true,
+      "detail": {
+        "chapter": 24,
+        "page": 7
+      }
+    },
+    {
+      "name": "Threat: final page tells summit homecoming",
+      "pass": true,
+      "detail": {
+        "next": "Follow new tracks into the wild",
+        "title": "Home",
+        "words": "You walked up the rock's side slope and stood in the evening wind. Below lay the camp where your companions rested; distant water shone beside your hunting grounds. When you first arrived, you only wanted another meal. Now every familiar scent had a place to return to. You lifted your head, and a low roar crossed the dry river toward the wild. The dry season and your wandering were both over."
+      }
+    },
+    {
+      "name": "Threat: exploration resumes",
+      "pass": true
+    },
+    {
+      "name": "Threat: completed ending survives reload",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

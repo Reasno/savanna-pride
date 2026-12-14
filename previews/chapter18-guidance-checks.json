@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "chapter": 5,
+      "language": "zh",
+      "hint": "L2 沿标记接近 · Y 驱向塞娜"
+    },
+    {
+      "chapter": 5,
+      "language": "en",
+      "hint": "L2 approach the marker · Y drive toward Sena"
+    },
+    {
+      "chapter": 18,
+      "language": "zh",
+      "hint": "L2 沿标记接近 · Y 驱向同伴伏击位"
+    },
+    {
+      "chapter": 18,
+      "language": "en",
+      "hint": "L2 approach the marker · Y drive toward the pride's ambush"
+    }
+  ],
+  "errors": []
+}

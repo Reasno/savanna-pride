@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    "Chinese chapter 11: titles, task tables, 640x480 rendering",
+    "Chinese chapter 15: titles, task tables, 640x480 rendering",
+    "Chinese chapter 16: titles, task tables, 640x480 rendering, four pages, world freeze and read checkpoint",
+    "English chapter 11: titles, task tables, 640x480 rendering",
+    "English chapter 15: titles, task tables, 640x480 rendering",
+    "English chapter 16: titles, task tables, 640x480 rendering, four pages, world freeze and read checkpoint",
+    "Chapter 10: eastern water present, X matches water, spring remains available, reload keeps state",
+    "Chapter 11: eastern water dry, X matches water, spring remains available, reload keeps state",
+    "Chapter 15: eastern water dry, X matches water, spring remains available, reload keeps state",
+    "Chapter 24: eastern water dry, X matches water, spring remains available, reload keeps state",
+    "After the ending: eastern water present, X matches water, spring remains available, reload keeps state"
+  ],
+  "errors": []
+}

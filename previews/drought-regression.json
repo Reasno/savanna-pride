@@ -1,0 +1,290 @@
+{
+  "status": "passed",
+  "registered_modules": [
+    "controllers",
+    "16 screenplay scenes",
+    "companions",
+    "narrative",
+    "landscape",
+    "music",
+    "field actors",
+    "chapter clarity"
+  ],
+  "results": [
+    {
+      "mode": "pride food missions",
+      "checks": [
+        "5 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (zh): 5 existing completes without spending",
+        "5 portions (zh): 7 existing completes without spending",
+        "10 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (zh): 10 existing completes without spending",
+        "10 portions (zh): 12 existing completes without spending",
+        "20 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (zh): 20 existing completes without spending",
+        "20 portions (zh): 22 existing completes without spending",
+        "5 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (en): 5 existing completes without spending",
+        "5 portions (en): 7 existing completes without spending",
+        "10 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (en): 10 existing completes without spending",
+        "10 portions (en): 12 existing completes without spending",
+        "20 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (en): 20 existing completes without spending",
+        "20 portions (en): 22 existing completes without spending"
+      ]
+    },
+    {
+      "mode": "common prey drinking",
+      "checks": [
+        "Gazelle: walk, lower head, drink, raise head, return",
+        "Gazelle: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Gazelle: controller bite and food collection at bank",
+        "Zebra: walk, lower head, drink, raise head, return",
+        "Zebra: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Zebra: controller bite and food collection at bank",
+        "Warthog: walk, lower head, drink, raise head, return",
+        "Warthog: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Warthog: controller bite and food collection at bank",
+        "Buffalo: walk, lower head, drink, raise head, return",
+        "Buffalo: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Buffalo: controller bite and food collection at bank"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    },
+    {
+      "mode": "rendering",
+      "checks": [
+        "seven 1024×768 scenes",
+        "Chinese story, combat cues, encounters and den pages at 640×480",
+        "wide 1280×720"
+      ]
+    },
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.0250001123693395,
+            "after": [
+              -2.0035159587860107,
+              2.2941925525665283
+            ],
+            "position": [
+              -2.0035159587860107,
+              2.2941925525665283
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.2500001101907623,
+            "saved": {
+              "x": -2.2261288,
+              "z": 2.3268807
+            },
+            "position": [
+              -2.2261288166046143,
+              2.326880693435669
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "water relationships",
+      "checks": [
+        "chapter three: Sena alone (true)",
+        "chapter three: not recruited (true)",
+        "chapter three: current goal names Sena (true)",
+        "chapter three: Y leaves scent (true)",
+        "chapter three: retreat completes chapter (true)",
+        "Sena illustrated scene selected (true)",
+        "Sena page 1 has no cub parentage (true)",
+        "Sena page 2 has no cub parentage (true)",
+        "Sena page 3 has no cub parentage (true)",
+        "Sena page 4 has no cub parentage (true)",
+        "drought: four adult lionesses (true,true)",
+        "drought: exact existing cub count (true,true)",
+        "drought: X is collective drinking (true,true)",
+        "drought: goal concerns the pride (true,true)",
+        "drought: companions walk continuously (true,true)",
+        "drought: X starts drinking (true,true)",
+        "drought: all arrive before completion (true,true)",
+        "drought: drinking alone does not advance (true,true)",
+        "drought: cub drinks beside its mother (true)",
+        "drought: leave bank to inspect spring (true,true)",
+        "drought illustrated scene selected (true,true)",
+        "drought story expresses group survival (true,true)",
+        "drought: four adult lionesses (false,true)",
+        "drought: exact existing cub count (false,true)",
+        "drought: X is collective drinking (false,true)",
+        "drought: goal concerns the pride (false,true)",
+        "drought: companions walk continuously (false,true)",
+        "drought: X starts drinking (false,true)",
+        "drought: all arrive before completion (false,true)",
+        "drought: drinking alone does not advance (false,true)",
+        "drought: leave bank to inspect spring (false,true)",
+        "drought illustrated scene selected (false,true)",
+        "drought story expresses group survival (false,true)",
+        "chapter three: Sena alone (false)",
+        "chapter three: not recruited (false)",
+        "chapter three: current goal names Sena (false)",
+        "chapter three: Y leaves scent (false)",
+        "chapter three: retreat completes chapter (false)",
+        "Sena illustrated scene selected (false)",
+        "Sena page 1 has no cub parentage (false)",
+        "Sena page 2 has no cub parentage (false)",
+        "Sena page 3 has no cub parentage (false)",
+        "Sena page 4 has no cub parentage (false)",
+        "drought: four adult lionesses (true,false)",
+        "drought: exact existing cub count (true,false)",
+        "drought: X is collective drinking (true,false)",
+        "drought: goal concerns the pride (true,false)",
+        "drought: companions walk continuously (true,false)",
+        "drought: X starts drinking (true,false)",
+        "drought: all arrive before completion (true,false)",
+        "drought: drinking alone does not advance (true,false)",
+        "drought: cub drinks beside its mother (false)",
+        "drought: leave bank to inspect spring (true,false)",
+        "drought illustrated scene selected (true,false)",
+        "drought story expresses group survival (true,false)",
+        "drought: four adult lionesses (false,false)",
+        "drought: exact existing cub count (false,false)",
+        "drought: X is collective drinking (false,false)",
+        "drought: goal concerns the pride (false,false)",
+        "drought: companions walk continuously (false,false)",
+        "drought: X starts drinking (false,false)",
+        "drought: all arrive before completion (false,false)",
+        "drought: drinking alone does not advance (false,false)",
+        "drought: leave bank to inspect spring (false,false)",
+        "drought illustrated scene selected (false,false)",
+        "drought story expresses group survival (false,false)",
+        "no browser errors"
+      ]
+    }
+  ],
+  "choices": {
+    "status": "passed",
+    "checks": [
+      "chapter 7, choice 1, zh: read/skip, explicit choice, save and reload",
+      "chapter 7, choice 2, zh: read/skip, explicit choice, save and reload",
+      "chapter 12, choice 1, zh: read/skip, explicit choice, save and reload",
+      "chapter 12, choice 2, zh: read/skip, explicit choice, save and reload",
+      "chapter 18, choice 1, zh: read/skip, explicit choice, save and reload",
+      "chapter 18, choice 2, zh: read/skip, explicit choice, save and reload",
+      "chapter 7, choice 1, en: read/skip, explicit choice, save and reload",
+      "chapter 7, choice 2, en: read/skip, explicit choice, save and reload",
+      "chapter 12, choice 1, en: read/skip, explicit choice, save and reload",
+      "chapter 12, choice 2, en: read/skip, explicit choice, save and reload",
+      "chapter 18, choice 1, en: read/skip, explicit choice, save and reload",
+      "chapter 18, choice 2, en: read/skip, explicit choice, save and reload"
+    ],
+    "errors": []
+  }
+}

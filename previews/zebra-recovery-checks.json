@@ -1,0 +1,123 @@
+{
+  "checks": [
+    {
+      "name": "chapter 5: checkpoint loads"
+    },
+    {
+      "name": "chapter 5: startled zebra is directly marked before roar",
+      "detail": {
+        "objective": {
+          "label": "L2 沿标记接近 · Y 驱向塞娜",
+          "x": -29.835956573486328,
+          "z": 9
+        },
+        "position": {
+          "x": -29.835956573486328,
+          "z": 9
+        }
+      }
+    },
+    {
+      "name": "chapter 5: checkpoint loads"
+    },
+    {
+      "name": "chapter 5: distant target remains marked after reload"
+    },
+    {
+      "name": "chapter 5: distant zebra returns to the hunting ground",
+      "detail": {
+        "initialDistance": 48.76871715817298,
+        "finalDistance": 16.666057361667516,
+        "seconds": 8.097199767827988
+      }
+    },
+    {
+      "name": "chapter 5: controller can pursue and pounce after recovery",
+      "detail": {
+        "player": [
+          -29.228437423706055,
+          8.816922187805176
+        ],
+        "zebra": {
+          "x": -25.53384780883789,
+          "z": 9.238421440124512
+        },
+        "health": 0
+      }
+    },
+    {
+      "name": "chapter 5: recovered catch can be collected",
+      "detail": {
+        "interaction": "X  收集食物",
+        "distance": 2.2040793353040944
+      }
+    },
+    {
+      "name": "chapter 5: collection completes the chapter",
+      "detail": {
+        "chapter": 5,
+        "steps": 0
+      }
+    },
+    {
+      "name": "chapter 18: checkpoint loads"
+    },
+    {
+      "name": "chapter 18: startled zebra is directly marked before roar",
+      "detail": {
+        "objective": {
+          "label": "L2 沿标记接近 · Y 驱向同伴伏击位",
+          "x": -19.205318450927734,
+          "z": -36
+        },
+        "position": {
+          "x": -19.205318450927734,
+          "z": -36
+        }
+      }
+    },
+    {
+      "name": "chapter 18: checkpoint loads"
+    },
+    {
+      "name": "chapter 18: distant target remains marked after reload"
+    },
+    {
+      "name": "chapter 18: distant zebra returns to the hunting ground",
+      "detail": {
+        "initialDistance": 48.03672124640119,
+        "finalDistance": 17.426351120439207,
+        "seconds": 7.6526002287864685
+      }
+    },
+    {
+      "name": "chapter 18: controller can pursue and pounce after recovery",
+      "detail": {
+        "player": [
+          -22.134838104248047,
+          -35.48497009277344
+        ],
+        "zebra": {
+          "x": -18.81283950805664,
+          "z": -35.788211822509766
+        },
+        "health": 0
+      }
+    },
+    {
+      "name": "chapter 18: recovered catch can be collected",
+      "detail": {
+        "interaction": "X  收集食物",
+        "distance": 1.4576354409719305
+      }
+    },
+    {
+      "name": "chapter 18: collection completes the chapter",
+      "detail": {
+        "chapter": 18,
+        "steps": 0
+      }
+    }
+  ],
+  "errors": []
+}

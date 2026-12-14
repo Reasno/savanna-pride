@@ -1,0 +1,111 @@
+{
+  "status": "passed",
+  "checks": [
+    "zh-Restraint: saved journey opens the correct illustrated chapter",
+    "zh-Restraint: page 1 renders the right story and freezes the world",
+    "zh-Restraint: page 2 renders the right story and freezes the world",
+    "zh-Restraint: page 3 renders the right story and freezes the world",
+    "zh-Restraint: page 4 renders the right story and freezes the world",
+    "zh-Restraint: reading returns to gameplay and survives save reload",
+    "zh-Threat: saved journey opens the correct illustrated chapter",
+    "zh-Threat: page 1 renders the right story and freezes the world",
+    "zh-Threat: page 2 renders the right story and freezes the world",
+    "zh-Threat: page 3 renders the right story and freezes the world",
+    "zh-Threat: page 4 renders the right story and freezes the world",
+    "zh-Threat: reading returns to gameplay and survives save reload",
+    "en-Restraint: saved journey opens the correct illustrated chapter",
+    "en-Restraint: page 1 renders the right story and freezes the world",
+    "en-Restraint: page 2 renders the right story and freezes the world",
+    "en-Restraint: page 3 renders the right story and freezes the world",
+    "en-Restraint: page 4 renders the right story and freezes the world",
+    "en-Restraint: reading returns to gameplay and survives save reload",
+    "en-Threat: saved journey opens the correct illustrated chapter",
+    "en-Threat: page 1 renders the right story and freezes the world",
+    "en-Threat: page 2 renders the right story and freezes the world",
+    "en-Threat: page 3 renders the right story and freezes the world",
+    "en-Threat: page 4 renders the right story and freezes the world",
+    "en-Threat: reading returns to gameplay and survives save reload"
+  ],
+  "pages": [
+    {
+      "name": "zh-Restraint",
+      "page": 1,
+      "words": "旱季让原本一起生活的雌狮分散。伊玛妮与科拉留在渡口，水却已经干了。北岭雄狮的新鲜尿迹延伸到岸边；你们走近时，她们仍盯着北方。"
+    },
+    {
+      "name": "zh-Restraint",
+      "page": 2,
+      "words": "塞娜伏低身体，先靠近伊玛妮。纳拉停在科拉鼻端，轻轻擦过她的脸颊。四头雌狮来自同一母系狮群；认出旧日同伴后，两姐妹紧绷的肩背慢慢松开。"
+    },
+    {
+      "name": "zh-Restraint",
+      "page": 3,
+      "words": "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉留在科拉身侧，没有催她上前。"
+    },
+    {
+      "name": "zh-Restraint",
+      "page": 4,
+      "words": "渡口没有水，北方也已不安全。纳拉转向裂石泉的方向，塞娜与你并肩迈出几步。伊玛妮和科拉跟了上来。你们先回彩绘岩集合，再一起找水；五头成年狮有了共同的去处。"
+    },
+    {
+      "name": "zh-Threat",
+      "page": 1,
+      "words": "旱季让原本一起生活的雌狮分散。伊玛妮与科拉留在渡口，水却已经干了。北岭雄狮的新鲜尿迹延伸到岸边；你们走近时，她们仍盯着北方。"
+    },
+    {
+      "name": "zh-Threat",
+      "page": 2,
+      "words": "塞娜伏低身体，先靠近伊玛妮。纳拉停在科拉鼻端，轻轻擦过她的脸颊。四头雌狮来自同一母系狮群；认出旧日同伴后，两姐妹紧绷的肩背慢慢松开。"
+    },
+    {
+      "name": "zh-Threat",
+      "page": 3,
+      "words": "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。"
+    },
+    {
+      "name": "zh-Threat",
+      "page": 4,
+      "words": "渡口没有水，北方也已不安全。纳拉转向裂石泉的方向，塞娜与你并肩迈出几步。伊玛妮和科拉跟了上来。你们先回彩绘岩集合，再一起找水；五头成年狮有了共同的去处。"
+    },
+    {
+      "name": "en-Restraint",
+      "page": 1,
+      "words": "The dry season scattered the lionesses who once lived together. Imani and Kora stayed at the ford, but its water had dried up. The northern male's fresh urine marks reached the bank. As you approached, they still watched the north."
+    },
+    {
+      "name": "en-Restraint",
+      "page": 2,
+      "words": "Sena crouched and approached Imani first. Nara stopped at Kora's muzzle and gently brushed her cheek. The four lionesses came from the same maternal pride. Once the sisters recognized their old companions, their tense shoulders slowly relaxed."
+    },
+    {
+      "name": "en-Restraint",
+      "page": 3,
+      "words": "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara stayed beside Kora without urging her forward."
+    },
+    {
+      "name": "en-Restraint",
+      "page": 4,
+      "words": "The ford had no water; the north was no longer safe. Nara turned toward Splitrock. Sena walked a few paces beside you, and Imani and Kora followed. First the painted stones, then water together. Five adults now had somewhere to go."
+    },
+    {
+      "name": "en-Threat",
+      "page": 1,
+      "words": "The dry season scattered the lionesses who once lived together. Imani and Kora stayed at the ford, but its water had dried up. The northern male's fresh urine marks reached the bank. As you approached, they still watched the north."
+    },
+    {
+      "name": "en-Threat",
+      "page": 2,
+      "words": "Sena crouched and approached Imani first. Nara stopped at Kora's muzzle and gently brushed her cheek. The four lionesses came from the same maternal pride. Once the sisters recognized their old companions, their tense shoulders slowly relaxed."
+    },
+    {
+      "name": "en-Threat",
+      "page": 3,
+      "words": "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you."
+    },
+    {
+      "name": "en-Threat",
+      "page": 4,
+      "words": "The ford had no water; the north was no longer safe. Nara turned toward Splitrock. Sena walked a few paces beside you, and Imani and Kora followed. First the painted stones, then water together. Five adults now had somewhere to go."
+    }
+  ]
+}

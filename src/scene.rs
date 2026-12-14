@@ -8,7 +8,7 @@ use savanna_pride::{
     content::*,
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
-    narrative::{FieldRole, WATER_OUTLET},
+    narrative::FieldRole,
     save::VIEW_PITCH,
     wild::{DenState, EncounterKind, RIVAL_DENS},
     world::*,
@@ -324,26 +324,6 @@ mod camera_tests {
             camera.update(p, 0., 0., 1. / 30.);
         }
         assert!((camera.y - ground - 1.1).abs() < 0.01);
-    }
-    #[test]
-    fn spring_flow_faces_up_and_stays_on_the_walkable_surface() {
-        let mut game = Game::new(31);
-        game.chapter = 19;
-        game.narrative.water_scene = Some(12.);
-        let mut geometry = Geometry::default();
-        spring_outlet(&mut geometry, &game);
-        assert!(!geometry.vertices.is_empty());
-        for triangle in geometry.vertices.chunks_exact(9) {
-            let ab = [triangle[3] - triangle[0], triangle[5] - triangle[2]];
-            let ac = [triangle[6] - triangle[0], triangle[8] - triangle[2]];
-            assert!(
-                ab[1] * ac[0] - ab[0] * ac[1] > 0.,
-                "water must face the camera above ground"
-            );
-        }
-        for vertex in geometry.vertices.chunks_exact(3) {
-            assert!((vertex[1] - height(V2::new(vertex[0], vertex[2])) - 0.07).abs() < 0.001);
-        }
     }
     #[test]
     fn orbit_never_forces_camera_back_inside_a_blocker() {
@@ -950,9 +930,6 @@ impl Scene {
         let shadows = &mut self.shadows;
         shadows.clear();
         let field_actors = game.field_actors();
-        if game.chapter >= 13 && camera.focus.dist(WATER_OUTLET) < 38. {
-            spring_outlet(g, game);
-        }
         if !game.pride.cub
             && (CUB_RESCUE_CHAPTER - 1..=CUB_RESCUE_CHAPTER).contains(&game.chapter)
             && camera.focus.dist(CUB_TRACK) < 30.
@@ -1465,54 +1442,6 @@ fn charge_marks(g: &mut Geometry, lane: ChargeLane, world: &World, access: Acces
     }
 }
 
-fn spring_outlet(g: &mut Geometry, game: &Game) {
-    g.transform = Transform::default();
-    let elapsed = game
-        .narrative
-        .water_scene
-        .unwrap_or(if game.chapter >= 19 { 18. } else { 0. });
-    let silt = (1. - elapsed / 6.).clamp(0., 1.);
-    // Sediment on the bank is a surface effect, with no blocking collision.
-    for i in (0..5).filter(|_| silt > 0.) {
-        let p = WATER_OUTLET + V2::new(i as f32 * 0.36 - 0.7, -0.4);
-        g.blob(
-            [p.x, height(p) + 0.08 * silt, p.z],
-            [0.3 * silt, 0.18 * silt, 0.32 * silt],
-            0x947452,
-        );
-    }
-    let flow = ((elapsed - 3.) / 6.).clamp(0., 1.);
-    if flow > 0. {
-        let from = WATER_OUTLET + V2::new(0., -1.);
-        let to = SPRING_BANK + V2::new(4.5, 1.);
-        let direction = (to - from).unit();
-        let side = V2::new(direction.z, -direction.x) * (0.16 + flow * 0.16);
-        let end = from + (to - from) * flow;
-        let ground = |p: V2| [p.x, height(p) + 0.07, p.z];
-        for i in 0..24 {
-            let a = from + (end - from) * (i as f32 / 24.);
-            let b = from + (end - from) * ((i + 1) as f32 / 24.);
-            g.quad(
-                ground(a + side),
-                ground(a - side),
-                ground(b - side),
-                ground(b + side),
-                0x608f88,
-            );
-        }
-        for i in 0..4 {
-            let t = (game.time * 0.4 + i as f32 * 0.25).fract() * flow;
-            let p = from + (to - from) * t;
-            g.quad(
-                ground(p + side * 0.55),
-                ground(p - side * 0.55),
-                ground(p - side * 0.55 + V2::new(0.1, 0.08)),
-                ground(p + side * 0.55 + V2::new(0.1, 0.08)),
-                0x9fbbb0,
-            );
-        }
-    }
-}
 fn cub_tracks(g: &mut Geometry) {
     g.transform = Transform::default();
     let forward = (CUB - CUB_TRACK).unit();
@@ -1604,20 +1533,26 @@ fn water_side_trail(g: &mut Geometry) {
     for pair in EAST_WATER_TRAIL.windows(2) {
         let delta = pair[1] - pair[0];
         let side = V2::new(-delta.z, delta.x).unit();
-        let segments = (delta.len() / 0.55).ceil() as usize;
-        let edge = |i, sign: f32| {
+        // Sample across the trail as well as along it: a single wide quad
+        // can cut through the terrain ridge between its two edges.
+        let segments = (delta.len() / 0.20).ceil() as usize;
+        let edge = |i, across: f32| {
             let t = i as f32 / segments as f32;
-            let p = pair[0] + delta * t + side * (0.63 + 0.11 * (t * 16.).sin()) * sign;
+            let p = pair[0] + delta * t + side * (0.63 + 0.11 * (t * 16.).sin()) * across;
             [p.x, height(p) + 0.065, p.z]
         };
         for i in 0..segments {
-            g.quad(
-                edge(i, -1.),
-                edge(i, 1.),
-                edge(i + 1, 1.),
-                edge(i + 1, -1.),
-                0xa8825b,
-            );
+            for band in 0..8 {
+                let left = -1. + band as f32 * 0.25;
+                let right = left + 0.25;
+                g.quad(
+                    edge(i, left),
+                    edge(i, right),
+                    edge(i + 1, right),
+                    edge(i + 1, left),
+                    0xa8825b,
+                );
+            }
         }
     }
 }

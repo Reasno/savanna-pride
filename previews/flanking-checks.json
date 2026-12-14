@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "name": "two hunters reach opposite sides",
+      "pass": true,
+      "detail": {
+        "prey": {
+          "x": 2.769692897796631,
+          "z": -22.969409942626953
+        },
+        "sena": {
+          "x": 9.878243446350098,
+          "z": -21.795612335205078
+        },
+        "nara": {
+          "x": -5.620469093322754,
+          "z": -21.837265014648438
+        }
+      }
+    },
+    {
+      "name": "quiet staging does not damage prey",
+      "pass": true
+    },
+    {
+      "name": "forage and guard duties remain assigned",
+      "pass": true
+    },
+    {
+      "name": "roar triggers both hunters to attack",
+      "pass": true,
+      "detail": {
+        "health": 158
+      }
+    },
+    {
+      "name": "hunters converge within striking range",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

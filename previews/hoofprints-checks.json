@@ -1,0 +1,96 @@
+{
+  "checks": [
+    {
+      "name": "zh: threat chapter resumes at the clue",
+      "pass": true,
+      "detail": 12
+    },
+    {
+      "name": "zh: marker matches ground clue",
+      "pass": true,
+      "detail": {
+        "label": "X 查看蹄印",
+        "x": -24,
+        "z": -62
+      }
+    },
+    {
+      "name": "zh: inspect prompt",
+      "pass": true,
+      "detail": "X 查看蹄印"
+    },
+    {
+      "name": "zh: geometry submitted without WebGL error",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "zh: hoof pairs are visible on the ground",
+      "pass": true,
+      "detail": 87
+    },
+    {
+      "name": "zh: X inspects and offers scent marking",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "zh: reload retains inspected clue",
+      "pass": true
+    },
+    {
+      "name": "zh: marking progresses to follow the tracks",
+      "pass": true,
+      "detail": 13
+    },
+    {
+      "name": "en: threat chapter resumes at the clue",
+      "pass": true,
+      "detail": 12
+    },
+    {
+      "name": "en: marker matches ground clue",
+      "pass": true,
+      "detail": {
+        "label": "X · Inspect the tracks",
+        "x": -24,
+        "z": -62
+      }
+    },
+    {
+      "name": "en: inspect prompt",
+      "pass": true,
+      "detail": "X · Inspect the tracks"
+    },
+    {
+      "name": "en: geometry submitted without WebGL error",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "en: hoof pairs are visible on the ground",
+      "pass": true,
+      "detail": 87
+    },
+    {
+      "name": "en: X inspects and offers scent marking",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "en: reload retains inspected clue",
+      "pass": true
+    },
+    {
+      "name": "en: marking progresses to follow the tracks",
+      "pass": true,
+      "detail": 13
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

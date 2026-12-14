@@ -1,0 +1,174 @@
+{
+  "method": "Game.update, 20/30/60/120 Hz, empty arena, no enemies, full health. Tap B once; test empty stick and rightward input. Sample height until touchdown.",
+  "before": [
+    {
+      "air_seconds": 0.3499999940395355,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 20,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.21675002574920654,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3499999940395355,
+      "distance_m": 2.4000000953674316,
+      "dodges": 1,
+      "hz": 20,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.21675002574920654,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.3999977111816406,
+      "dodges": 1,
+      "hz": 30,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.21722197532653809,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.399998903274536,
+      "dodges": 1,
+      "hz": 30,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.21722197532653809,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 60,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.21722209453582764,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.3999996185302734,
+      "dodges": 1,
+      "hz": 60,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.21722209453582764,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.32500001788139343,
+      "distance_m": 2.3999977111816406,
+      "dodges": 1,
+      "hz": 120,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.2175767421722412,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.32500001788139343,
+      "distance_m": 2.4000020027160645,
+      "dodges": 1,
+      "hz": 120,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.2175767421722412,
+      "player_hp": 100.0
+    }
+  ],
+  "after": [
+    {
+      "air_seconds": 0.3499999940395355,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 20,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.8669998645782471,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3499999940395355,
+      "distance_m": 2.4000000953674316,
+      "dodges": 1,
+      "hz": 20,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.8669999837875366,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 30,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.8688889145851135,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.3999998569488525,
+      "dodges": 1,
+      "hz": 30,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.8688887357711792,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 60,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.8688886761665344,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.3333333432674408,
+      "distance_m": 2.4000000953674316,
+      "dodges": 1,
+      "hz": 60,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.8688888549804688,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.32500001788139343,
+      "distance_m": 2.4000015258789062,
+      "dodges": 1,
+      "hz": 120,
+      "landing_seconds": 0.18000000715255737,
+      "moving": false,
+      "peak_m": 0.8703062534332275,
+      "player_hp": 100.0
+    },
+    {
+      "air_seconds": 0.32500001788139343,
+      "distance_m": 2.400001049041748,
+      "dodges": 1,
+      "hz": 120,
+      "landing_seconds": 0.18000000715255737,
+      "moving": true,
+      "peak_m": 0.8703059554100037,
+      "player_hp": 100.0
+    }
+  ],
+  "checks": {
+    "height_four_times": true,
+    "distance_unchanged": true,
+    "airtime_unchanged": true,
+    "landing_time_unchanged": true,
+    "one_launch_and_full_health": true
+  }
+}

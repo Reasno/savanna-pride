@@ -206,7 +206,7 @@ Narrator: Next, secure the south slope for mother and cub.
 
 ### Chapter 10: The South Slope Stone
 Goal: Secure the south slope
-Context: Nara and her cub need a safe approach to camp. Mark the south slope and inspect the border to secure the trail.
+Context: An unfamiliar male's scent is already drifting down from the north ridge. The south slope is the trail between camp and the ridge; mark the stone and inspect its border to close that approach.
 Hint: Y mark the slope · X inspect the border
 [Dialogue]
 Narrator: Press Y to leave your scent.

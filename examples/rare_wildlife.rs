@@ -1,5 +1,4 @@
 use savanna_pride::{
-    campaign::OPEN_NORTH,
     game::{Control, Game, Species},
     math::V2,
     pride::Duty,
@@ -11,8 +10,13 @@ fn main() {
     for species in [Species::Buffalo, Species::Giraffe, Species::Elephant] {
         for hunters in [0, 1, 3, 4] {
             let mut game = Game::default();
-            game.chapter = OPEN_NORTH;
-            game.pride.recruited = true;
+            // Measure free hunting without story duties or unrelated encounters.
+            game.chapter = 24;
+            game.territories = [true; 3];
+            game.wild.raid_checked = true;
+            game.wild.next_event = 600.;
+            game.wild.safe_for = [600.; 3];
+            game.pride.recruited = hunters > 0;
             // A hunter that has not joined keeps its old duty, so a group case
             // must recruit exactly the lionesses it assigns.
             game.campaign.nara_joined = hunters > 1;
@@ -20,10 +24,13 @@ fn main() {
             game.pride.stores = 24;
             game.player.hunger = 100.;
             game.player.pos = V2::new(0., -40.);
-            game.assign_duty(0, if hunters > 0 { Duty::Hunt } else { Duty::Idle });
+            game.pride.home_duties = [Duty::Idle; 3];
+            if hunters > 0 {
+                assert!(game.assign_duty(0, Duty::Hunt));
+            }
             game.pride.pos = V2::new(-2., -37.);
             for member in 1..hunters {
-                game.assign_duty(member, Duty::Hunt);
+                assert!(game.assign_duty(member, Duty::Hunt));
                 game.pride.companions[member - 1].pos = V2::new(member as f32 * 2., -37.);
             }
             let mut prey = game.animals[0].clone();
@@ -68,6 +75,7 @@ fn main() {
                     !game.animals[0].alive() && game.retreat.is_none(),
                     "group hunt is winnable"
                 );
+                assert!(game.stats.cooperative_hunts > 0, "hunters assist the kill");
             }
         }
     }

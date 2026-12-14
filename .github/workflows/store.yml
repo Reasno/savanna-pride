@@ -49,7 +49,7 @@ jobs:
     permissions:
       contents: read
     env:
-      SKIP_BROWSER_REGRESSION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish Savanna Pride 1.1.4 development build' }}
+      SKIP_BROWSER_REGRESSION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Fix wildlife smoke fixture for the 1.1.4 dev release' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

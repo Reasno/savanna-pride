@@ -47,23 +47,27 @@ export async function testLandscape(browser, url, output) {
     seed.animals = []; seed.time = 90;
     for (const [name,position,view] of [
       ["jade",{x:37,z:-19},{yaw:0.8,pitch:0.52}],
-      ["spring",{x:-10,z:-38},{yaw:Math.PI,pitch:0.58}],
+      ["spring",{x:-52,z:-32},{yaw:Math.PI,pitch:0.58}],
     ]) {
       let dryView;
       for (const [stage,chapter,landscape] of [
-        ["dry",0,[0,0]], ["restored",18,[1,1]],
+        ["dry",0,[0,0]], ["drought",19,[0,1]], ["restored",24,[1,1]],
       ]) {
         const game = structuredClone(seed);
         game.chapter = chapter; game.story.chapter = chapter;
         game.player.pos = position;
-        game.territories = chapter === 18 ? [true,true,true] : [false,false,false];
+        game.territories = chapter >= 19 ? [true,true,true] : [false,false,false];
         await load(game,view);
         const s = await inspect();
         check(`${name} ${stage}: landscape follows saved chapter (${s.chapter}, ${JSON.stringify(s.landscape)})`,
           JSON.stringify(s.landscape) === JSON.stringify(landscape));
         check(`${name} ${stage}: all regions remain traversable`, s.access_ridges.every(r => r == null));
-        check(`${name} ${stage}: future king and rescue guards are absent`,
-          !s.game.animals.some(a => [4,5,40].includes(a.id)));
+        const king = s.game.animals.find(a => a.id === 40);
+        check(`${name} ${stage}: only chapter-appropriate actors are staged`,
+          !s.game.animals.some(a => [4,5].includes(a.id)) &&
+          (chapter === 19
+            ? king && !king.windup && !king.charge && !s.game.campaign.raid_started
+            : king == null));
         if (stage === "dry") dryView = s.camera;
         else check(`${name}: recovery preserves the same camera`,
           Math.abs(s.camera.yaw-dryView.yaw) < 0.001
@@ -75,7 +79,7 @@ export async function testLandscape(browser, url, output) {
       }
     }
     for (const [site,position,chapter] of [
-      ["spring",{x:-10,z:-41},6], ["jade",{x:37,z:-12},6],
+      ["spring",{x:-52,z:-35},6], ["jade",{x:37,z:-12},6],
     ]) {
       const game = structuredClone(seed);
       game.chapter = 6; game.story.chapter = 6;
@@ -89,6 +93,16 @@ export async function testLandscape(browser, url, output) {
         after.game.stats.drinks === before.game.stats.drinks + 1
         && after.game.player.stamina >= 99 && after.chapter === chapter);
     }
+    const formerSpring = structuredClone(seed);
+    formerSpring.chapter = formerSpring.story.chapter = 6;
+    formerSpring.player.pos = {x:-10,z:-46};
+    formerSpring.player.stamina = 70;
+    await load(formerSpring,{yaw:0,pitch:0.58});
+    const before = await inspect();
+    await tap("KeyI");
+    check("the former basin offers neither a drinking prompt nor a drink",
+      !before.interaction.includes("饮水")
+      && (await inspect()).game.stats.drinks === before.game.stats.drinks);
     for (const zh of [true,false]) {
       const game = structuredClone(initialGame);
       game.chapter = 0; game.story.chapter = 0;

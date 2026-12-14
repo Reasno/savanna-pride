@@ -99,7 +99,7 @@ try {
   ].filter(([name])=>!process.env.SAVANNA_CONTINUITY_SCENE || name===process.env.SAVANNA_CONTINUITY_SCENE)){
     const game=structuredClone(seed);
     game.chapter=chapter;game.story.chapter=999;
-    game.campaign.screenplay=1;game.campaign.scenes_seen=32767;
+    game.campaign.screenplay=2;game.campaign.scenes_seen=32767;
     game.campaign.food_missions_done=7;game.campaign.food_mission=null;
     game.campaign.nara_joined=chapter!==7;
     game.campaign.sisters_joined=chapter>=14;

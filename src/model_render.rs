@@ -159,6 +159,39 @@ pub fn actor(g: &mut Geometry, p: &Pose, name: &str, coat: u32) {
     actor_with_contact(g, p, name, coat, false);
 }
 pub fn actor_with_contact(g: &mut Geometry, p: &Pose, name: &str, coat: u32, terrain: bool) {
+    let matrices = palette(p, name);
+    let contact = if terrain {
+        let strength = if matches!(p.jump_pose, JumpPose::Airborne(_)) {
+            if !savanna_pride::world::camp_support_clear(
+                p.pos,
+                p.yaw,
+                savanna_pride::world::Body::LION.scaled(p.scale),
+            ) {
+                0.
+            } else {
+                (1. - p.jump / 0.65).clamp(0., 1.)
+            }
+        } else {
+            1.
+        };
+        (strength > 0.).then_some((savanna_pride::world::height(p.pos), strength))
+    } else {
+        None
+    };
+    // Collapse and carcass callers reshape the resulting CPU geometry.
+    append(
+        g,
+        name,
+        p.detail,
+        Some(&matrices),
+        [1.; 3],
+        coat,
+        contact,
+        terrain,
+    );
+}
+
+fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
     let model = models::get(name);
     let mut matrices = [IDENTITY; MAX_BONES];
     let phase = p.phase / TAU;
@@ -202,35 +235,58 @@ pub fn actor_with_contact(g: &mut Geometry, p: &Pose, name: &str, coat: u32, ter
     } else if p.stalk && movement == 0. {
         model.sample("stalk", 0., &mut matrices);
     }
-    let contact = if terrain {
-        let strength = if matches!(p.jump_pose, JumpPose::Airborne(_)) {
-            if !savanna_pride::world::camp_support_clear(
-                p.pos,
-                p.yaw,
-                savanna_pride::world::Body::LION.scaled(p.scale),
-            ) {
-                0.
-            } else {
-                (1. - p.jump / 0.65).clamp(0., 1.)
-            }
-        } else {
-            1.
-        };
-        (strength > 0.).then_some((savanna_pride::world::height(p.pos), strength))
-    } else {
-        None
-    };
-    // Collapse and carcass callers reshape the resulting CPU geometry.
-    append(
-        g,
-        name,
-        p.detail,
-        Some(&matrices),
-        [1.; 3],
-        coat,
-        contact,
-        terrain,
+    matrices
+}
+
+/// The exported quadruped rig places the skull at bone 4. Cache the crown
+/// of its bind mesh, then use the same blended action as the visible actor.
+pub(crate) fn head_anchor(p: &Pose, name: &str) -> P {
+    static CROWNS: std::sync::OnceLock<HashMap<String, P>> = std::sync::OnceLock::new();
+    let crowns = CROWNS.get_or_init(|| {
+        models::library()
+            .models
+            .iter()
+            .filter(|(_, model)| model.bones > 4)
+            .map(|(name, model)| {
+                let mut lo = [f32::INFINITY; 3];
+                let mut hi = [f32::NEG_INFINITY; 3];
+                for vertex in &model.mesh(2).vertices {
+                    let skull_weight: u16 = vertex
+                        .bones
+                        .iter()
+                        .zip(vertex.weights)
+                        .filter(|(bone, _)| **bone == 4)
+                        .map(|(_, weight)| weight as u16)
+                        .sum();
+                    if skull_weight < 128 {
+                        continue;
+                    }
+                    for i in 0..3 {
+                        lo[i] = lo[i].min(vertex.position[i]);
+                        hi[i] = hi[i].max(vertex.position[i]);
+                    }
+                }
+                assert!(lo.iter().chain(&hi).all(|v| v.is_finite()));
+                (
+                    name.clone(),
+                    [(lo[0] + hi[0]) * 0.5, hi[1], (lo[2] + hi[2]) * 0.5],
+                )
+            })
+            .collect()
+    });
+    let crown = models::transform(&palette(p, name)[4], crowns[name], false);
+    let transform = crate::geometry::Transform::new(
+        [
+            p.pos.x,
+            savanna_pride::world::height(p.pos) + p.jump,
+            p.pos.z,
+        ],
+        p.yaw,
+        p.scale,
     );
+    let mut world = transform.point(crown);
+    world[1] += 0.25 * p.scale;
+    world
 }
 pub fn prop(g: &mut Geometry, name: &str, scale: P) {
     append(g, name, 2, None, scale, 0, None, false);
@@ -329,4 +385,36 @@ fn append(
             g.texcoords.extend_from_slice(&uv);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use savanna_pride::math::V2;
+    #[test]
+    fn head_markers_follow_species_animation_and_actor_rotation() {
+        for name in [
+            "lion", "lioness", "cub", "gazelle", "zebra", "hyena", "buffalo", "warthog",
+            "elephant", "giraffe",
+        ] {
+            let mut pose = Pose::still(V2::new(0., 8.), 0., 1.);
+            let idle = head_anchor(&pose, name);
+            assert!(idle.iter().all(|v| v.is_finite()));
+            pose.yaw = std::f32::consts::FRAC_PI_2;
+            let turned = head_anchor(&pose, name);
+            assert!((turned[0] - pose.pos.x - (idle[2] - pose.pos.z)).abs() < 0.001);
+            assert!((turned[2] - pose.pos.z + (idle[0] - pose.pos.x)).abs() < 0.001);
+            pose.yaw = 0.;
+            if !models::get(name).clips.contains_key("drink") {
+                continue;
+            }
+            pose.drinking = 1.;
+            pose.drink_phase = 0.5;
+            let drinking = head_anchor(&pose, name);
+            assert!(
+                drinking[1] < idle[1] - 0.1,
+                "{name} marker must lower with the head"
+            );
+        }
+    }
 }

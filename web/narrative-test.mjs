@@ -20,7 +20,7 @@ export async function testNarrative(browser,url,output) {
       await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
       const game=structuredClone((await inspect()).game);
       game.chapter=0;game.story.chapter=0;
-      game.campaign.screenplay=1;game.campaign.scenes_seen=32767;
+      game.campaign.screenplay=2;game.campaign.scenes_seen=32767;
       game.campaign.steps=0;game.pride.recruited=false;
       game.player.pos={x:0,z:8};game.player.hunger=100;game.pride.stores=0;
       game.animals=[];game.narrative={learned:0};

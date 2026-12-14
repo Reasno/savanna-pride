@@ -4,6 +4,7 @@ import { resolve, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const webRoot = resolve(process.env.SAVANNA_WEB_ROOT || resolve(root, "dist/web"));
 const metadata = JSON.parse(execFileSync("cargo", ["metadata", "--locked", "--offline", "--format-version", "1"], { cwd:root, encoding:"utf8" }));
 const input = resolve(dirname(metadata.packages.find(p => p.name === "gizlet-device-input").manifest_path), "web/src");
 const prefix = "/play/github.com/example/savanna-pride/v1/";
@@ -13,7 +14,7 @@ export function serve(port=0) {
     const server = http.createServer(async (req,res) => {
       const pathname = new URL(req.url, "http://localhost").pathname;
       if (pathname === "/favicon.ico") { res.writeHead(204); res.end(); return; }
-      let base = resolve(root, "dist/web"), relative = pathname.slice(1);
+      let base = webRoot, relative = pathname.slice(1);
       if (pathname === "/host.html") { base = resolve(root,"web"); relative = "host.html"; }
       else if (pathname.startsWith("/sdk/input/")) { base = input; relative = pathname.slice(11); if (relative === "1.js") relative = "index.js"; }
       else if (pathname.startsWith(prefix)) { relative = pathname.slice(prefix.length); }

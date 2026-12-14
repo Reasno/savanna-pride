@@ -23,6 +23,139 @@ const TEAL: u32 = 0x142f31;
 const EDGE: u32 = 0x4a6154;
 const GREEN: u32 = 0xb4ce98;
 const MISSION_WIDTH: f32 = 214.;
+
+#[derive(serde::Serialize)]
+pub(crate) struct ObjectiveMarker {
+    world: [f32; 3],
+    screen: V2,
+    overhead: bool,
+    behind: bool,
+    distance: f32,
+    animal: Option<u32>,
+}
+
+pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
+    let g = &a.game;
+    let pos = g.objective()?.0;
+    let animal = g.animals.iter().find(|animal| animal.pos.dist(pos) < 0.001);
+    let mut world = [pos.x, height(pos) + 0.7, pos.z];
+    if let Some(animal) = animal.filter(|animal| animal.alive()) {
+        world = crate::model_render::head_anchor(
+            &crate::animals::Pose::animal(animal, 2),
+            animal.species.model_name(),
+        );
+    } else if let Some(actor) = g
+        .field_actors()
+        .iter()
+        .find(|actor| actor.pos.dist(pos) < 0.001)
+    {
+        use savanna_pride::narrative::FieldRole;
+        let scale = match actor.role {
+            FieldRole::Cub => 0.35,
+            FieldRole::Nara | FieldRole::Imani => 0.8,
+            FieldRole::Kora => 0.99,
+            _ => 0.86,
+        };
+        let mut pose = crate::animals::Pose::still(actor.pos, actor.yaw, scale);
+        pose.phase = actor.phase;
+        pose.speed = actor.speed;
+        pose.stalk = actor.scrape;
+        pose.attack = if actor.scrape && actor.role != FieldRole::Cub {
+            (a.clock * 1.6).fract() * 0.25
+        } else {
+            0.
+        };
+        if g.campaign.instinct_performance > 0. && actor.role == FieldRole::Nara {
+            pose.stalk = true;
+            pose.yaw = (CUB + V2::new(1.4, -1.) - pose.pos).angle();
+        }
+        if actor.role == FieldRole::Sena && g.campaign.instinct_performance > 2.6 {
+            pose.attack = 0.3;
+        }
+        world = crate::model_render::head_anchor(
+            &pose,
+            if actor.role == FieldRole::Cub {
+                "cub"
+            } else {
+                "lioness"
+            },
+        );
+    } else if let Some((from, to)) = g.story_guide().filter(|(from, _)| from.dist(pos) < 0.001) {
+        let mut pose = crate::animals::Pose::still(from, (to - from).angle(), 0.8);
+        pose.phase = a.clock * 6.;
+        pose.speed = if g.guide_walking() { 4.2 } else { 0. };
+        world = crate::model_render::head_anchor(&pose, "lioness");
+    } else if g.pride.recruited && g.pride.pos.dist(pos) < 0.001 {
+        let mut pose = crate::animals::Pose::still(pos, g.pride.yaw, 0.86);
+        pose.phase = g.pride.stride_phase
+            + if g.pride.speed < 0.2 {
+                a.clock * 0.5
+            } else {
+                0.
+            };
+        pose.speed = g.pride.speed;
+        pose.attack = g.pride.strike_timer();
+        pose.stalk = g.sneaking_to_cub();
+        if g.narrative.subtitle.as_ref().is_some_and(|s| {
+            savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
+                .speaker
+                .0
+                == "塞娜"
+        }) && pos.dist(g.player.pos) < 12.
+            && pose.speed < 0.2
+        {
+            pose.yaw = (g.player.pos - pos).angle();
+        }
+        world = crate::model_render::head_anchor(&pose, "lioness");
+    } else if let Some((i, companion)) = g
+        .pride
+        .companions
+        .iter()
+        .enumerate()
+        .find(|(i, companion)| g.hunter_available(i + 1) && companion.pos.dist(pos) < 0.001)
+    {
+        let mut pose = crate::animals::Pose::still(pos, companion.yaw, Companion::scale(i + 1));
+        pose.phase = companion.stride_phase
+            + if companion.speed < 0.2 {
+                a.clock * 0.5
+            } else {
+                0.
+            };
+        pose.speed = companion.speed;
+        pose.attack = companion.strike_timer();
+        pose.stalk = g.sneaking_to_cub();
+        world = crate::model_render::head_anchor(&pose, "lioness");
+    }
+    let (projected, depth) = a.camera.project(world, width);
+    let overhead = depth > 0.01
+        && (24.0..=width - 24.).contains(&projected.x)
+        && (24.0..=375.).contains(&projected.z);
+    let screen = if overhead {
+        projected
+    } else {
+        let center = V2::new(width * 0.5, 240.);
+        let mut direction = projected - center;
+        if depth <= 0.01 {
+            // Behind-camera targets must never mirror into the forward view.
+            direction.z = direction.z.abs().max(80.);
+        }
+        if direction.len() < 0.001 {
+            direction.z = -1.;
+        }
+        let vertical_room = if direction.z > 0. { 135. } else { 216. };
+        let factor = ((width * 0.5 - 24.) / direction.x.abs().max(0.001))
+            .min(vertical_room / direction.z.abs().max(0.001));
+        center + direction * factor
+    };
+    Some(ObjectiveMarker {
+        world,
+        screen,
+        overhead,
+        behind: depth <= 0.01,
+        distance: pos.dist(g.player.pos),
+        animal: animal.map(|a| a.id),
+    })
+}
 pub fn rect(x: f32, y: f32, w: f32, h: f32) -> r::Rectangle {
     r::Rectangle {
         x,
@@ -515,64 +648,31 @@ impl Ui {
         }
         let objective = g.objective();
         let mission_bottom = self.mission(g, Some(g.objective_hint()));
-        let marker_x = |pos: V2| {
-            let delta = pos - p.pos;
-            let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
-                .rem_euclid(std::f32::consts::TAU)
-                - std::f32::consts::PI;
-            w / 2. - (bearing / 1.3).clamp(-1., 1.) * (w / 2. - 48.)
-        };
-        let target_marker = |objective: V2, marker_x: f32, label: Option<Text>| {
-            let delta = objective - p.pos;
-            let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
-                .rem_euclid(std::f32::consts::TAU)
-                - std::f32::consts::PI;
-            let overhead = (delta.len() < 38. && delta.dot(V2::from_angle(a.camera.yaw)) > -2.)
-                .then(|| unsafe {
-                    r::GetWorldToScreenEx(
-                        crate::geometry::v([objective.x, height(objective) + 3.8, objective.z]),
-                        a.camera.raylib(),
-                        w as i32,
-                        480,
-                    )
-                })
-                .filter(|screen| {
-                    screen.x > 24.
-                        && screen.x < w - 24.
-                        && screen.y > 80.
-                        && screen.y < 350.
-                        && (screen.y < 328. || screen.x > 238.)
-                        && (screen.y > mission_bottom + 12.
-                            || screen.x < w - 15. - MISSION_WIDTH - 12.)
-                });
-            if let Some(label) = label {
-                let text = label.get(self.zh);
-                let width = self.width(text, 15.) + 15.;
-                panel(marker_x - width / 2., 26., width, 20.);
-                self.center(text, marker_x, 28., 15., GOLD);
-            } else if overhead.is_none() {
-                self.quest_mark(marker_x, 35., 10.);
-            }
-            let distance = if bearing.abs() > std::f32::consts::FRAC_PI_2 {
-                format!("{}  {:.0}m", Text("Turn", "回身").get(self.zh), delta.len())
+        let marker = objective_marker(a, w);
+        self.world_labels(g, &a.camera, marker.as_ref());
+        if let Some(marker) = marker {
+            self.quest_mark(marker.screen.x, marker.screen.z, 11.);
+            let distance = if marker.behind {
+                format!(
+                    "{}  {:.0}m",
+                    Text("Turn", "回身").get(self.zh),
+                    marker.distance
+                )
             } else {
-                format!("{:.0}m", delta.len())
+                format!("{:.0}m", marker.distance)
             };
-            self.center(&distance, marker_x, 50., 15., GOLD);
-            if let Some(screen) = overhead {
-                self.quest_mark(screen.x, screen.y, 11.);
-                if let Some(label) = label {
-                    let text = label.get(self.zh);
-                    let width = self.width(text, 15.) + 14.;
-                    panel(screen.x - width / 2., screen.y + 13., width, 21.);
-                    self.center(text, screen.x, screen.y + 15., 15., GOLD);
-                }
-            }
-        };
-        if let Some((pos, _)) = objective {
-            target_marker(pos, marker_x(pos), None);
+            self.center(
+                &distance,
+                marker.screen.x.clamp(52., w - 52.),
+                if marker.screen.z > 350. {
+                    marker.screen.z - 32.
+                } else {
+                    marker.screen.z + 14.
+                },
+                15.,
+                GOLD,
+            );
         }
-        self.world_labels(g, &a.camera);
         self.radar(g, objective.map(|(pos, _)| pos));
         if let Some(i) = g.danger_den() {
             if let Some(DenState::Guarded(guards)) = g.den_state(i) {
@@ -704,15 +804,19 @@ impl Ui {
             .subtitle
             .as_ref()
             .filter(|_| a.field_subtitle_visible());
-        let spoken = briefing.map(|words| (None, words)).or_else(|| {
-            field_line.map(|subtitle| {
-                let speaker = g.dialogue_speaker(subtitle.dialogue, subtitle.line);
-                (
-                    (speaker.1 != "旁白").then_some(speaker),
-                    g.dialogue_words(subtitle.dialogue, subtitle.line),
-                )
-            })
-        });
+        let spoken = (!a.photo)
+            .then(|| g.mainline_scene_caption())
+            .flatten()
+            .or_else(|| briefing.map(|words| (None, words)))
+            .or_else(|| {
+                field_line.map(|subtitle| {
+                    let speaker = g.dialogue_speaker(subtitle.dialogue, subtitle.line);
+                    (
+                        (speaker.1 != "旁白").then_some(speaker),
+                        g.dialogue_words(subtitle.dialogue, subtitle.line),
+                    )
+                })
+            });
         if let Some((speaker, words)) = spoken {
             let sw = (w - 278.).min(520.);
             let x = 20.;
@@ -876,6 +980,7 @@ impl Ui {
             15 => include_bytes!("../assets/screenplay/bereaved-reunion.png"),
             16 => include_bytes!("../assets/screenplay/own-way.png"),
             17 => include_bytes!("../assets/screenplay/bereaved-home.png"),
+            18 => include_bytes!("../assets/screenplay/splitrock-standoff.png"),
             _ => include_bytes!("../assets/screenplay/14.png"),
         };
         if self.story.is_none_or(|c| c.0 != idx) {
@@ -1012,7 +1117,7 @@ impl Ui {
         dot(x, y, radius, color);
         self.center("!", x, y - radius * 1.04, radius * 1.9, TEAL);
     }
-    fn world_labels(&self, g: &Game, c: &Camera) {
+    fn world_labels(&self, g: &Game, c: &Camera, marker: Option<&ObjectiveMarker>) {
         for a in &g.animals {
             if !a.alive() || a.departure.is_some() || a.pos.dist(g.player.pos) > 15. {
                 continue;
@@ -1026,25 +1131,48 @@ impl Ui {
             if delta.dot(V2::from_angle(c.yaw)) < -3. {
                 continue;
             }
-            let p = unsafe {
-                r::GetWorldToScreenEx(
-                    crate::geometry::v([a.pos.x, height(a.pos) + 2.8, a.pos.z]),
-                    c.raylib(),
-                    self.width as i32,
-                    480,
-                )
+            let target_marker = marker.filter(|m| m.overhead && m.animal == Some(a.id));
+            let p = if let Some(marker) = target_marker {
+                point(marker.screen.x, marker.screen.z + 51.)
+            } else {
+                unsafe {
+                    r::GetWorldToScreenEx(
+                        crate::geometry::v([a.pos.x, height(a.pos) + 2.8, a.pos.z]),
+                        c.raylib(),
+                        self.width as i32,
+                        480,
+                    )
+                }
             };
-            if p.x < 10. || p.x > self.width - 10. || p.y < 90. || p.y > 382. {
+            if p.x < 10.
+                || p.x > self.width - 10.
+                || (target_marker.is_none() && p.y < 90.)
+                || p.y > 382.
+            {
                 continue;
             }
-            if a.health < a.species.health()
+            let sister = savanna_pride::campaign::REUNION_SISTERS
+                .iter()
+                .position(|&id| id == a.id);
+            if sister.is_some() && p.x + 30. > self.width - 15. - MISSION_WIDTH && p.y < 150. {
+                continue;
+            }
+            let max_health = if sister.is_some() {
+                a.max_health
+            } else {
+                a.species.health()
+            };
+            if a.health < max_health
+                || a.roar_exposure > 0.
                 || g.target == Some(a.id)
                 || a.windup > 0.
                 || a.species.large()
             {
-                let label = match a.species {
-                    Species::Giraffe => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
-                    Species::Elephant => Text("Elephant · Group hunt", "大象 · 群猎"),
+                let label = match (sister, a.species) {
+                    (Some(0), _) => Text("Imani", "伊玛妮"),
+                    (Some(1), _) => Text("Kora", "科拉"),
+                    (_, Species::Giraffe) => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
+                    (_, Species::Elephant) => Text("Elephant · Group hunt", "大象 · 群猎"),
                     _ => a.species.name(),
                 };
                 self.center(
@@ -1059,13 +1187,26 @@ impl Ui {
                     p.y,
                     54.,
                     5.,
-                    a.health / a.species.health(),
+                    a.health / max_health,
                     if a.species.predator() {
                         0xe59c75
                     } else {
                         GREEN
                     },
                 );
+                if a.roar_exposure > 0. {
+                    self.center(
+                        &format!(
+                            "{} {:.0}s",
+                            Text("Damage ×2", "受伤害×2").get(self.zh),
+                            a.roar_exposure.ceil()
+                        ),
+                        p.x,
+                        p.y + 8.,
+                        15.,
+                        GOLD,
+                    );
+                }
             }
         }
     }
@@ -1280,40 +1421,6 @@ impl Ui {
     fn map_dot(&self, p: V2, x: f32, y: f32, scale: f32, c: u32, radius: f32) {
         diamond(x + p.x * scale, y + p.z * scale, radius, c);
     }
-    fn map_region(&self, center: V2, scale: f32, bounds: [f32; 4], color: u32, alpha: u8) {
-        let mut polygon = world::perimeter().to_vec();
-        for (normal, limit) in [
-            (V2::new(-1., 0.), -bounds[0]),
-            (V2::new(1., 0.), bounds[1]),
-            (V2::new(0., -1.), -bounds[2]),
-            (V2::new(0., 1.), bounds[3]),
-        ] {
-            let mut clipped = Vec::new();
-            for (i, &a) in polygon.iter().enumerate() {
-                let b = polygon[(i + 1) % polygon.len()];
-                let da = a.dot(normal) - limit;
-                let db = b.dot(normal) - limit;
-                if da <= 0. {
-                    clipped.push(a);
-                }
-                if (da <= 0.) != (db <= 0.) {
-                    clipped.push(a + (b - a) * (da / (da - db)));
-                }
-            }
-            polygon = clipped;
-        }
-        let project = |p: V2| point(center.x + p.x * scale, center.z + p.z * scale);
-        for i in 1..polygon.len().saturating_sub(1) {
-            unsafe {
-                r::DrawTriangle(
-                    project(polygon[0]),
-                    project(polygon[i + 1]),
-                    project(polygon[i]),
-                    rgba(color, alpha),
-                );
-            }
-        }
-    }
     fn map_patch(&self, center: V2, scale: f32, points: [V2; 4], color: u32, alpha: u8) {
         let mut polygon = points.to_vec();
         for (i, &p) in world::perimeter().iter().enumerate() {
@@ -1495,13 +1602,6 @@ impl Ui {
         let scale = ((mw - 28.) / 180.).min(1.6);
         let cx = x + mw / 2.;
         let cy = y + 157.;
-        self.map_region(
-            V2::new(cx, cy),
-            scale,
-            [-world::PLAY_X, world::PLAY_X, world::PLAY_Z_NEG, -33.],
-            0x685844,
-            150,
-        );
         self.map_features(g, cx, cy, scale, true);
         for (p, name) in [
             (CAMP, Text("DEN", "营地")),
@@ -2005,7 +2105,7 @@ impl Ui {
         self.text(warning, x + 11., 355., 13., SOFT);
 
         if g.pride.cub {
-            self.text(Text("Cub growth", "幼狮成长"), x + 11., 392., 15., SOFT);
+            self.text(Text("Nara's cub", "纳拉的幼狮"), x + 11., 392., 15., SOFT);
             self.right(
                 &format!("{}/18", g.pride.cub_fed.min(18)),
                 x + left - 11.,
@@ -2065,7 +2165,7 @@ impl Ui {
                 } else {
                     match i {
                         0 => Text("Meet at the acacia", "在古树旁结识"),
-                        1 => Text("Escort home from the ford", "护送纳拉归猎后加入"),
+                        1 => Text("Escort home from the shallows", "护送纳拉归猎后加入"),
                         _ => Text("Connect both springs", "连通双泉后加入"),
                     }
                     .get(self.zh)
@@ -2435,8 +2535,8 @@ impl Ui {
             (
                 Text("04  Leave your mark", "04  留下足迹"),
                 Text(
-                    "Y roars to frighten enemies and claim cleared stones. Select opens your map, journey and growth.",
-                    "Y吼叫驱散敌人、宣示领地。Select打开地图、旅程与成长页。",
+                    "Y frightens enemies and exposes prey to double damage for 6s. Roar close while stalking to call a group ambush; roar at cleared stones to claim them.",
+                    "Y驱离敌人，让猎物6秒内受伤害翻倍；近距离潜行吼叫召集狮群合围，在领地石前吼叫宣示。",
                 ),
             ),
         ];

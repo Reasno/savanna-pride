@@ -50,7 +50,7 @@ try {
       const game = structuredClone(seed);
       game.chapter = chapter;
       game.story.chapter = chapter;
-      game.campaign.screenplay = 1;
+      game.campaign.screenplay = 2;
       game.campaign.scenes_seen = 65535;
       game.campaign.hunt_target = "Elephant";
       game.campaign.instinct = "Restraint";
@@ -87,7 +87,7 @@ try {
     const game = structuredClone(seed);
     game.chapter = 8;
     game.story.chapter = 8;
-    game.campaign.screenplay = 1;
+    game.campaign.screenplay = 2;
     game.campaign.scenes_seen = 65535 & ~(1 << 4);
     game.campaign.instinct = "Threat";
     game.pride.stores = 10;

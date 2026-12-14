@@ -16,10 +16,10 @@ export async function testFieldScenes(browser,url,output){
     await page.keyboard.down(key);await frames();
     await page.keyboard.up(key);await frames();
   }
-  async function load(game){
+  async function load(game,view={yaw:0,pitch:0.4}){
     await page.goto(`${url}/?scene=pride&playtest=1`);await ready();
-    await page.evaluate(game=>gizletInput.storage.setItem("savanna.journey",
-      JSON.stringify({schema:2,game,settings:{zh:true}})),game);
+    await page.evaluate(({game,view})=>gizletInput.storage.setItem("savanna.journey",
+      JSON.stringify({schema:2,game,settings:{zh:true},view})),{game,view});
     await page.goto(`${url}/?playtest=1`);await ready();
     await page.locator("canvas").click();await tap("Enter");
     await page.evaluate(() => {
@@ -33,30 +33,72 @@ export async function testFieldScenes(browser,url,output){
   try{
     await page.goto(`${url}/?playtest=1`);await ready();
     const seed=structuredClone((await inspect()).game);
-    const sites=[[2,{x:30,z:-12},"Keeper",2],[6,{x:55,z:-26},"Nara",1],
+    for(const chapter of [0,1,2,3,5,6,13,14]){
+      const game=structuredClone(seed);
+      game.chapter=chapter;game.story.chapter=999;
+      game.campaign.screenplay=2;game.campaign.scenes_seen=65535;
+      game.player.pos={x:42,z:20};game.player.hunger=100;game.pride.stores=10;
+      game.wild.next_event=600;game.wild.raid_checked=true;
+      await load(game);
+      let s=await inspect();
+      check(`chapter ${chapter+1}: no separate water family`,!s.field_actors.some(a=>a.role==="Keeper"));
+      for(const [role,first] of [["Sena",2],["Nara",6],["Imani",14],["Kora",14]]){
+        check(`chapter ${chapter+1}: ${role} respects story entry`,s.field_actors.some(a=>a.role===role)===(chapter>=first));
+      }
+      check(`chapter ${chapter+1}: cubs respect both rescue chapters`,
+        s.field_actors.filter(a=>a.role==="Cub").length===(chapter<6 ? 0 : 1));
+      if(chapter===0 || chapter===14){
+        await page.locator("canvas").screenshot({path:resolve(output,`field-entry-${chapter+1}.png`)});
+      }
+      await page.reload();await ready();
+      await page.locator("canvas").click();await tap("Enter");
+      s=await inspect();
+      check(`chapter ${chapter+1}: reload keeps entry restrictions`,
+        s.field_actors.every(a=>a.role!=="Imani" && a.role!=="Kora" || chapter>=14));
+    }
+    const sites=[[2,{x:30,z:-12},"Sena",0],[3,{x:-24,z:-5},"Sena",0],[6,{x:55,z:-26},"Nara",1],
       [7,{x:65,z:-26},"Nara",1],[14,{x:42,z:20},"Imani",1]];
     for(const [chapter,pos,role,cubs] of sites){
       const game=structuredClone(seed);
       game.chapter=chapter;game.story.chapter=999;
-      game.campaign.screenplay=1;game.campaign.scenes_seen=32767;
+      game.campaign.screenplay=2;game.campaign.scenes_seen=32767;
       game.player.pos=pos;game.player.hunger=100;game.pride.stores=5;
-      game.pride.recruited=chapter>=3;game.pride.cub=chapter>=6;
+      game.pride.recruited=chapter>3;game.pride.cub=chapter>=6;
       game.campaign.nara_joined=chapter>=8;
       game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
       const s=await inspect();
       check(`chapter ${chapter+1}: ${role} exists`,s.field_actors.some(a=>a.role===role));
-      check(`chapter ${chapter+1}: cub count`,s.field_actors.filter(a=>a.role==="Cub").length===3);
+      check(`chapter ${chapter+1}: cub count`,s.field_actors.filter(a=>a.role==="Cub").length===(chapter<6 ? 0 : 1));
       check("performers are separate from damageable animals",
         s.field_actors.every(a=>!s.game.animals.some(b=>b.pos.x===a.pos.x && b.pos.z===a.pos.z)));
       const gl=await page.locator("canvas").evaluate(c=>(c.getContext("webgl2")??c.getContext("webgl")).getError());
       check("field geometry renders",gl===0);
       await page.locator("canvas").screenshot({path:resolve(output,`screenplay-field-${chapter+1}.png`)});
     }
+    {
+      const game=structuredClone(seed);
+      game.chapter=24;game.story.chapter=999;
+      game.campaign.screenplay=2;game.campaign.scenes_seen=65535;
+      game.pride.recruited=true;game.pride.cub=true;
+      game.campaign.nara_joined=true;game.campaign.instinct="Restraint";
+      game.player.pos={x:-5,z:12};game.player.hunger=100;game.pride.stores=12;
+      game.pride.pos={x:-3,z:10};game.pride.companions[0].pos={x:-8,z:4};
+      game.pride.command="Idle";game.pride.home_duties=["Idle","Idle","Idle"];
+      game.narrative.actors[0].pos={x:1.8,z:6};
+      game.wild.next_event=600;game.wild.raid_checked=true;
+      await load(game,{yaw:Math.PI,pitch:0.52});await frames(240);
+      const s=await inspect(),cub=s.field_actors.find(a=>a.role==="Cub");
+      const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+      check("saved camp cub moves to Nara's resting site",distance(cub.pos,{x:-6,z:4})<0.2);
+      check("camp cub stays closer to Nara than Sena",
+        distance(cub.pos,s.game.pride.companions[0].pos)<distance(cub.pos,s.game.pride.pos));
+      await page.locator("canvas").screenshot({path:resolve(output,"naras-cub-camp.png")});
+    }
     for(const pact of ["Shared","Separate"]){
       const game=structuredClone(seed);
       game.chapter=22;game.story.chapter=999;
-      game.campaign.screenplay=1;game.campaign.scenes_seen=32767;game.campaign.pact=pact;
+      game.campaign.screenplay=2;game.campaign.scenes_seen=32767;game.campaign.pact=pact;
       game.pride.recruited=true;game.pride.cub=true;game.campaign.nara_joined=true;
       game.pride.stores=12;game.player.hunger=100;game.player.pos={x:0,z:8};
       game.wild.next_event=600;game.wild.raid_checked=true;

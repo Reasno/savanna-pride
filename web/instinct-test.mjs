@@ -54,7 +54,7 @@ try {
   function gameAt(chapter, instinct = "Threat", pact = "Shared") {
     const game = structuredClone(seed);
     game.chapter = chapter; game.story.chapter = chapter;
-    Object.assign(game.campaign, {screenplay: 1, scenes_seen: 65535,
+    Object.assign(game.campaign, {screenplay: 2, scenes_seen: 65535,
       instinct, pact, hunt_target: "Elephant",
       nara_joined: chapter >= 8, sisters_joined: chapter >= 15,
       food_missions_done: 7, food_mission: null});
@@ -107,7 +107,7 @@ try {
     for (const [chapter, scene, field, values] of [
       [6, 3, "instinct", ["Restraint", "Threat"]],
       [11, 15, "hunt_target", ["Elephant", "Giraffe"]],
-      [16, 9, "pact", ["Shared", "Separate"]],
+      [17, 10, "pact", ["Shared", "Separate"]],
     ]) {
       for (let selectedChoice = 0; selectedChoice < 2; selectedChoice++) {
         if (chapter === 6 && selectedChoice === 1) continue; // Death performance verified above.
@@ -157,7 +157,7 @@ try {
     assert.equal(s.wet_season, chapter === 24);
     await tap("Photo");
     await shot(`season-${chapter === 24 ? "green" : "dry"}-jade`);
-    game.player.pos = {x: -2, z: -36};
+    game.player.pos = {x: -44, z: -30};
     await load(game, true, -2.4);
     await tap("Photo");
     await shot(`season-${chapter === 24 ? "green" : "dry"}-spring`);

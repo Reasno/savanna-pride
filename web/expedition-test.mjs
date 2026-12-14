@@ -530,13 +530,13 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
       position: [s.x, s.z], visited: ridgeVisits });
   check("the first clue is the painted rock and the second is the wet trail",
     ridgeVisits[0].label.includes("彩绘岩") && ridgeVisits[1].label.includes("水痕"));
-  s = await followRidge(13, state => state.interaction.includes("观察守泉者"));
+  s = await followRidge(13, state => state.interaction.includes("查看蹄印"));
   check("the overlook gives the observation prompt outside the spring bank",
-    s.chapter === 13 && s.interaction.includes("观察守泉者") && s.body_clear,
+    s.chapter === 13 && s.interaction.includes("查看蹄印") && s.body_clear,
     { chapter: s.chapter, hp: s.game.player.health, position: [s.x, s.z], prompt: s.interaction });
   await tap(3);
   s = await inspect();
-  check("observing the spring keeper opens the illustrated choice setup",
+  check("inspecting the fresh tracks opens the illustrated choice setup",
     s.chapter === 14 && s.page === 7 && s.game.campaign.pact === "Undecided");
   await tap(0);
   s = await followRidge(14);

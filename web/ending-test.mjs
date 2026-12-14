@@ -75,7 +75,7 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
     return after;
   }
   if (s.chapter === 16) {
-    s = await follow(16, state => state.interaction === "X  选择分时共饮", () => ({x:-10,z:-46}));
+    s = await follow(16, state => state.interaction === "X  选择分时共饮", () => ({x:-52,z:-40}));
     check("the fresh expedition can choose shared water", s.interaction === "X  选择分时共饮", summary(s));
     await tap(3);
     s = await follow(17, state => state.interaction === "Y  吼叫宣示领地");

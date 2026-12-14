@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
 export async function testStories(browser, url, output) {
-  const chapters = [0,2,3,6,7,9,12,14,15,16,17,19,21,22,23,11];
+  const chapters = [0,2,3,6,7,9,12,14,15,16,17,18,21,22,23,11,19];
   const context = await browser.newContext({ viewport: { width:640, height:480 } });
   const page = await context.newPage();
   const errors = [], checks = [];
@@ -26,10 +26,15 @@ export async function testStories(browser, url, output) {
         await ready();
         const game = structuredClone(seed);
         // All other scenes are read; this scene is eligible for replay.
-        game.chapter = chapter + Number(![11,16,21,22].includes(chapter));
+        game.chapter = chapter + Number(![11,17,21,22].includes(chapter));
+        if (chapter === 19) {
+          game.chapter = 19;
+          game.campaign.steps = 32;
+          game.campaign.spring_standoff_clock = 1.2;
+        }
         game.story.chapter = game.chapter;
-        game.campaign.screenplay = 1;
-        game.campaign.scenes_seen = 65535 & ~(1 << scene);
+        game.campaign.screenplay = 2;
+        game.campaign.scenes_seen = 131071 & ~(1 << scene);
         game.campaign.hunt_target = "Elephant";
         game.campaign.instinct = "Restraint";
         game.campaign.pact = "Shared";
@@ -55,7 +60,8 @@ export async function testStories(browser, url, output) {
           assert.deepEqual(current.story, [scene,line]);
           assert.deepEqual(current.game, initial.game);
           assert.ok(current.story_text.title.length > 0 && current.story_text.words.length > 0);
-          assert.equal(current.story_text.next, current.objective_hint,
+          assert.equal(current.story_text.next,
+            chapter === 19 ? (zh ? "返回营地防守" : "Return to defend camp") : current.objective_hint,
             "live story continues with the actual current action");
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.title), zh);
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.words), zh);
@@ -78,7 +84,7 @@ export async function testStories(browser, url, output) {
       const game = structuredClone(seed);
       game.chapter = 6;
       game.story.chapter = 6;
-      game.campaign.screenplay = 1;
+      game.campaign.screenplay = 2;
       game.campaign.steps = 1;
       game.campaign.scenes_seen = unread;
       game.campaign.instinct = "Undecided";
@@ -118,6 +124,6 @@ export async function testStories(browser, url, output) {
         : "premature future read flags are cleared on load without replaying future art");
     }
     assert.deepEqual(errors,[]);
-    return {mode:"16 screenplay scenes",checks};
+    return {mode:"17 screenplay scenes",checks};
   } finally { await context.close(); }
 }

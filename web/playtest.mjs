@@ -16,6 +16,8 @@ import { testSlope } from "./slope-test.mjs";
 import { testClarity } from "./clarity-test.mjs";
 import { testFoodMissions } from "./food-mission-test.mjs";
 import { testDrinking } from "./drinking-test.mjs";
+import { testWaterRelationships } from "./water-relationships-test.mjs";
+import { testCampAvoidance } from "./camp-test.mjs";
 
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/browser";
 await mkdir(output, { recursive:true });
@@ -55,7 +57,11 @@ async function checkGraphics(canvas, scene) {
 }
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
-  if (process.argv.includes("--drinking")) {
+  if (process.argv.includes("--camp")) {
+    results.push(await testCampAvoidance(browser, url, output));
+  } else if (process.argv.includes("--water-relationships")) {
+    results.push(await testWaterRelationships(browser,url,output));
+  } else if (process.argv.includes("--drinking")) {
     results.push(await testDrinking(browser, url, output));
   } else if (process.argv.includes("--food-missions")) {
     results.push(await testFoodMissions(browser, url, output));
@@ -88,6 +94,8 @@ try {
       results.push(await testClarity(browser, url, output));
       results.push(await testFoodMissions(browser, url, output));
       results.push(await testDrinking(browser, url, output));
+      results.push(await testWaterRelationships(browser, url, output));
+      results.push(await testCampAvoidance(browser, url, output));
       console.log("Gameplay modules passed:", results.map(r => r.mode).join(", "));
     }
   }

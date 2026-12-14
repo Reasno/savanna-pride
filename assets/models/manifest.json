@@ -183,6 +183,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -309,6 +310,16 @@
       ]
     },
     {
+      "name": "lakebed_0",
+      "triangles": [
+        82,
+        82,
+        82
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
       "name": "lion",
       "triangles": [
         10028,
@@ -319,6 +330,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -338,6 +350,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -629,9 +642,9 @@
     {
       "name": "terrain_1_2",
       "triangles": [
-        288,
-        288,
-        288
+        338,
+        338,
+        338
       ],
       "bones": 0,
       "clips": []
@@ -709,9 +722,9 @@
     {
       "name": "terrain_2_2",
       "triangles": [
-        288,
-        288,
-        288
+        298,
+        298,
+        298
       ],
       "bones": 0,
       "clips": []
@@ -779,9 +792,9 @@
     {
       "name": "terrain_3_1",
       "triangles": [
-        294,
-        294,
-        294
+        288,
+        288,
+        288
       ],
       "bones": 0,
       "clips": []
@@ -1209,9 +1222,9 @@
     {
       "name": "water_1",
       "triangles": [
-        55,
-        55,
-        55
+        54,
+        54,
+        54
       ],
       "bones": 0,
       "clips": []
@@ -1237,6 +1250,6 @@
       ]
     }
   ],
-  "bytes": 18233297,
-  "sha256": "63e2c47dc913dc7d8d74eef98fa5cbd00cf1546894f748282f0ddea574871fa9"
+  "bytes": 18410832,
+  "sha256": "7e9f61a147066f1a9d1d1694805da7b8c32878bd1dc708de0d8bd19a56414dc0"
 }

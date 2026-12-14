@@ -47,11 +47,11 @@ try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const seed = structuredClone((await inspect()).game);
   for (const zh of [true,false]) {
-    for (const [chapter,scene] of [[6,3],[11,15],[16,9]]) {
+    for (const [chapter,scene] of [[6,3],[11,15],[17,10]]) {
       for (const choice of [0,1]) {
         const game = structuredClone(seed);
         game.chapter=chapter;game.story.chapter=999;
-        Object.assign(game.campaign,{screenplay:1,scenes_seen:65535,steps:chapter===6?1:0,
+        Object.assign(game.campaign,{screenplay:2,scenes_seen:65535,steps:chapter===6?1:0,
           instinct:chapter===6?"Undecided":"Restraint",hunt_target:"Undecided",
           pact:"Undecided",food_missions_done:7,food_mission:null,
           nara_joined:chapter>=8,sisters_joined:chapter>=15});

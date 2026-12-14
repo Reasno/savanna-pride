@@ -85,15 +85,15 @@ impl Game {
             8 => (
                 Text("Keep your distance from Nara", "与纳拉保持距离"),
                 Text(
-                    "Nara stays with Sena and stocks the den. Crouch beneath the acacia, call softly, then leave room beside the food.",
-                    "纳拉随塞娜留在狮群，负责驻猎供食。到古金合欢树收低身体、轻吼，再让出食物旁的位置。",
+                    "Nara has reached safety but still keeps her distance. Crouch beneath the acacia, call softly, then leave room beside the food. She will stay with Sena before joining the pride.",
+                    "纳拉已到安全处，却仍与你保持距离。到古金合欢树收低身体、轻吼，再让出食物旁的位置；让她能安心留在塞娜身旁，再加入狮群。",
                 ),
             ),
             9 if self.campaign.steps & 3 != 3 => (
                 Text("Secure the south slope for the pride", "为狮群守住南坡"),
                 Text(
-                    "Nara has stayed. The pride needs a safe approach. Mark the slope, inspect its border and withdraw to rest.",
-                    "纳拉已经留下，狮群需要安全的来路。到南坡留下气味、查看边界，再退开休整。",
+                    "Nara has stayed. The pride needs a safe approach. Mark the slope and inspect its border to secure the trail.",
+                    "纳拉已经留下，狮群需要安全的来路。到南坡留下气味、查看边界，守住这条来路。",
                 ),
             ),
             22 => (
@@ -107,10 +107,10 @@ impl Game {
                 ),
             ),
             23 => (
-                Text("Reunite at camp", "回营与狮群相聚"),
+                Text("Reunite and climb the camp rock", "回营相聚，登上营地石顶"),
                 Text(
-                    "The ridge is behind you. Follow the dry river trail yourself, return to camp and reunite with your companions.",
-                    "你们已走出北岭，水源和猎场都留住了。沿干河的通路返回营地，与同伴相聚，结束这段流浪。",
+                    "The ridge is behind you. Follow the dry river trail yourself, reunite at camp, then climb the rock's side slope to look over your shared home.",
+                    "你们已走出北岭，水源和猎场都留住了。沿干河通路回营相聚，再沿石块侧坡登顶，望向共同守住的家。",
                 ),
             ),
             _ => return None,
@@ -139,8 +139,8 @@ impl Game {
                 "天暗了，鬣狗的叫声还在远处。纳拉在塞娜身旁卧下，留住一段与你的距离。岩壁前容下了第三头成年狮。你一动，她便抬头。",
             ),
             (14, 2) => Text(
-                "Cheek brushed cheek, old scents mingling with new. Sena returned to your side and Imani approached along her scent. You held still while they recognized each other. Nara stayed beside Kora, her muzzle against her sister's neck.",
-                "脸颊擦过脸颊，旧气味叠上新气味。塞娜退到你身侧，伊玛妮顺着她留下的气味靠近。你停住前爪，等她们辨认。纳拉留在科拉身旁，鼻端贴着姊妹的颈侧。",
+                "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
+                "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
             ),
             (22, 1) => Text(
                 "Nara raised her head and scented the ridge wind. She knew this way. You growled, waiting for her to lead as she had when seeking water. She glanced at you, then turned to stand beside Kora.",
@@ -192,8 +192,8 @@ impl Game {
                 "你收低身体，轻吼了一声。纳拉仍盯着你。",
             ),
             (8, 6) => Text(
-                "Only when you withdraw does Nara approach the food.",
-                "等你退开，纳拉才靠近食物。",
+                "Only when you withdraw does Nara approach the food. She stays with Sena and joins the pride.",
+                "等你退开，纳拉才靠近食物，决定随塞娜留下，加入狮群。",
             ),
             (8, 7) => Text(
                 "Next, secure the south slope for the pride.",
@@ -261,12 +261,12 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         ),
     },
     FoodMission {
-        chapter: 15,
+        chapter: 16,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "Five adult lions now eat together. Build a reserve of 20 portions before seeking Splitrock. Stored food and foraging count; nothing is spent.",
-            "五头成年狮聚在一起，每天都要进食。前往裂石泉之前，先备好二十份食物。现有储备与驻猎所得都算，食物不会被收走。",
+            "The five adults have drunk at Splitrock. Build a reserve of 20 portions before scouting the bank for a hunting ground. Stored food and foraging count; nothing is spent.",
+            "五头成年狮已经在裂石泉喝过水。备好 20 份食物，再勘察泉岸、寻找猎场。现有储备和驻猎所得都算，食物不会被扣除。",
         ),
     },
 ];
@@ -317,7 +317,7 @@ mod tests {
                 .iter()
                 .filter(|a| a.role == crate::narrative::FieldRole::Cub)
                 .count(),
-            2
+            0
         );
         while g.campaign.instinct_performance > 0. {
             g.update(0.05, Control::default(), &world);
@@ -364,7 +364,11 @@ mod tests {
                 } else {
                     g.player.pos = CAMP;
                     assert!(g.story_interact());
-                    assert_eq!(g.progress(), (1, 1));
+                    assert_eq!(g.progress(), (1, 2));
+                    g = reload(g);
+                    assert_eq!(g.progress(), (1, 2));
+                    g.player.pos = crate::world::CAMP_SUMMIT;
+                    assert_eq!(g.progress(), (2, 2));
                 }
             }
         }
@@ -399,7 +403,7 @@ mod tests {
         g.player.pos = CAMP;
         g.campaign.instinct = Instinct::Threat;
         g.campaign.nara_joined = true;
-        for (chapter, seen) in [(8, 1), (15, 3), (24, 7)] {
+        for (chapter, seen) in [(9, 1), (15, 3), (24, 7)] {
             g.chapter = chapter;
             g.campaign.sisters_joined = chapter >= 15;
             assert!(g.tick_instinct_camp(0.05));

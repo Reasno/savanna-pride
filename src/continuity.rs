@@ -26,16 +26,46 @@ pub(crate) fn unseen_relocation(
 
 /// New animals enter beyond the largest scene draw radius.
 pub(crate) fn wildlife_entry(world: &World, observer: V2, home: V2, yaw: f32, body: Body) -> V2 {
+    wildlife_entry_where(world, observer, home, yaw, body, |_| true)
+}
+
+pub(crate) fn animal_entry(
+    world: &World,
+    observer: V2,
+    home: V2,
+    yaw: f32,
+    species: Species,
+) -> V2 {
+    wildlife_entry_where(
+        world,
+        observer,
+        species.camp_target(home),
+        yaw,
+        species.body(),
+        |p| species.predator() || p.dist(crate::content::CAMP) >= species.camp_clearance(),
+    )
+}
+
+fn wildlife_entry_where(
+    world: &World,
+    observer: V2,
+    home: V2,
+    yaw: f32,
+    body: Body,
+    allowed: impl Fn(V2) -> bool,
+) -> V2 {
     let home = world.resolve_body(home, yaw, body);
-    if home.dist(observer) > VISIBLE_WILDLIFE_RADIUS {
+    if home.dist(observer) > VISIBLE_WILDLIFE_RADIUS && allowed(home) {
         return home;
     }
     (-7..=7)
         .flat_map(|x| (-7..=7).map(move |z| V2::new(x as f32 * 10., z as f32 * 10.)))
         .filter_map(|p| {
             let p = world.resolve_body(p, yaw, body);
-            (p.dist(observer) > VISIBLE_WILDLIFE_RADIUS && world.body_clear(p, yaw, body))
-                .then_some(p)
+            (p.dist(observer) > VISIBLE_WILDLIFE_RADIUS
+                && world.body_clear(p, yaw, body)
+                && allowed(p))
+            .then_some(p)
         })
         .min_by(|a, b| a.dist(home).total_cmp(&b.dist(home)))
         .unwrap_or(home)
@@ -232,20 +262,23 @@ mod tests {
 
 impl Game {
     pub(crate) fn summon_animal(&mut self, id: u32, species: Species, home: V2, yaw: f32) {
+        let home = species.camp_target(home);
         if let Some(a) = self.animals.iter_mut().find(|a| a.id == id) {
             if a.alive() && a.species == species {
                 if a.home.dist(home) > 0.1 || a.departure.is_some() {
                     a.home = home;
                     a.departure = None;
                     a.arrival = Some(home);
-                    if let Some(pos) = unseen_relocation(
-                        &World::new(),
-                        self.player.pos,
-                        a.pos,
-                        home,
-                        a.yaw,
-                        a.species.body(),
-                    ) {
+                    if !(self.chapter == 19 && matches!(id, 150 | 151))
+                        && let Some(pos) = unseen_relocation(
+                            &World::new(),
+                            self.player.pos,
+                            a.pos,
+                            home,
+                            a.yaw,
+                            a.species.body(),
+                        )
+                    {
                         a.pos = pos;
                         a.arrival = None;
                     }
@@ -259,7 +292,7 @@ impl Game {
             }
         }
         let world = World::new();
-        let start = wildlife_entry(&world, self.player.pos, home, yaw, species.body());
+        let start = animal_entry(&world, self.player.pos, home, yaw, species);
         let home = world.resolve_body(home, yaw, species.body());
         let mut animal = Animal::new(id, species, start, yaw);
         animal.home = home;
@@ -277,7 +310,7 @@ impl Game {
         };
         if a.alive() && a.departure.is_none() {
             let world = World::new();
-            let to = wildlife_entry(&world, self.player.pos, a.pos, a.yaw, a.species.body());
+            let to = animal_entry(&world, self.player.pos, a.pos, a.yaw, a.species);
             a.arrival = None;
             a.begin_departure(to);
         }

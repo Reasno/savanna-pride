@@ -13,7 +13,7 @@ case "${1:-export}" in
   giraffe|drinking)
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- "$1" "$PWD"
     ;;
-  camp|dens|water)
+  camp|dens|water|watershed)
     cargo run --quiet --locked --no-default-features --example blender_world > "$cache/blender-world.json"
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- "$1" "$PWD" "$cache/blender-world.json"
     ;;
@@ -24,5 +24,5 @@ case "${1:-export}" in
   export)
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- export "$PWD"
     ;;
-  *) printf '%s\n' 'Usage: scripts/blender-models.sh {create|export|camp|dens|giraffe|drinking}' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: scripts/blender-models.sh {create|export|camp|dens|water|watershed|giraffe|drinking}' >&2; exit 2 ;;
 esac

@@ -23,28 +23,28 @@ fn screenplay() {
     let hints = [
         "L2 靠近瞪羚 · A 扑击 · X 收集、进食 · 回营",
         "接近水边 · 侧推摇杆 + B 练习闪避 · A 反击 · 退离巡猎范围",
-        "Y 留下气味 · 退开，让母狮安心",
+        "Y 留下气味 · 退开，让塞娜饮水",
         "X 让出残肉 · 收集猎获 · 与塞娜回营",
-        "L2 接近斑马 · 上风口 Y · A 扑击 · X 收集",
+        "L2 沿标记接近斑马 · Y 驱向塞娜 · A 扑击 · X 收集",
         "回营防卫 · B 侧闪 · A 反击 · Y 吼退重伤鬣狗",
         "沿爪印 L2 潜行 · X 接近纳拉 · 选择本能反应",
         "沿通路到彩绘岩 · 吼退追兵 · X 共享猎物",
         "L2 收低身体 · Y 向纳拉轻吼 · X 留出进食位置",
-        "Y 宣示南坡 · X 查看边界 · 退开休整",
+        "Y 宣示南坡 · X 查看边界",
         "击退三只守卫 · Y 宣示 · X 查看干河床",
         "插图中选择猎物 · B 避开重击 · A 攻击侧身 · X 收集",
         "到北岭前沿 · X 查看气味 · Y 回应低吼",
         "跟随纳拉 · X 查看蹄印 · 到达观察位置",
-        "到渡口边缘 · L2 伏低 · X 确认气味 · 返回集合处",
+        "到浅滩边缘 · L2 伏低 · X 确认气味 · 返回集合处",
+        "全群到裂石泉 · 驱散鬣狗 · X 一起饮水 · 离开近岸",
         "X 查看浅洼 · 避开守卫 · 退离近岸",
         "选择共饮或独占 · 跟随纳拉 · Y 确认边界",
         "L2 接近 · Y 驱赶 · A 扑击 · X 收集",
-        "击退越界雄狮 · 回营赶走鬣狗 · 补充饱腹",
-        "到碧水潭 · 驱散鬣狗 · X 接近守泉者 · 退开",
+        "到泉岸等候 · 听见鬣狗后回营防卫",
         "沿兽道到北岭 · Y 留下气味 · 与雌狮进入窄谷",
         "B 侧闪冲锋 · A 反击 · 留出侧闪空间",
         "沿通路跟随纳拉 · 落后时回到等候的同伴身边",
-        "跟随纳拉回营 · X 相聚 · Start 回看旅程",
+        "回营 · X 相聚 · 沿侧坡登上石顶",
     ];
     let mut output = String::from("pub const CHAPTERS: [Chapter; 24] = [\n");
     let mut scenes = Vec::new();
@@ -123,16 +123,7 @@ fn screenplay() {
                 gate = 0;
             }
             if let Some((speaker, words)) = line.split_once('：') {
-                if [
-                    "旁白",
-                    "塞娜",
-                    "纳拉",
-                    "守泉者",
-                    "伊玛妮",
-                    "科拉",
-                    "赤岩之王",
-                ]
-                .contains(&speaker)
+                if ["旁白", "塞娜", "纳拉", "伊玛妮", "科拉", "赤岩之王"].contains(&speaker)
                 {
                     let gate = if line.contains("残肉守住了") {
                         6
@@ -170,7 +161,6 @@ fn screenplay() {
                     "旁白" => "Narrator",
                     "塞娜" => "Sena",
                     "纳拉" => "Nara",
-                    "守泉者" => "Spring Keeper",
                     "伊玛妮" => "Imani",
                     "科拉" => "Kora",
                     "赤岩之王" => "Ridge King",
@@ -187,7 +177,7 @@ fn screenplay() {
             })
             .collect();
         dialogues.push(translated);
-        if let Some(pages) = section.split("【插画剧情 ").nth(1) {
+        if let Some((_, pages)) = section.split_once("【插画剧情") {
             let pages = pages.split("【现场台词】").next().unwrap();
             let mut lines = Vec::new();
             for page in pages.split("\n第 ").skip(1) {
@@ -240,12 +230,27 @@ fn screenplay() {
             );
         }
     }
-    output.push_str("];\npub const STORY_SCENES: [StoryScene; 16] = [\n");
-    assert_eq!(scenes.len(), 16);
+    output.push_str("];\npub const STORY_SCENES: [StoryScene; 17] = [\n");
+    assert_eq!(scenes.len(), 17);
     // Keep published scene indices and save bits stable.
-    scenes.sort_by_key(|scene| if scene.0 == 11 { usize::MAX } else { scene.0 });
+    scenes.sort_by_key(|scene| match scene.0 {
+        11 => 24,
+        19 => 25,
+        chapter => chapter,
+    });
     for (id, (chapter, title, english_title, lines, english_pages)) in scenes.iter().enumerate() {
-        let illustration = if *chapter == 11 { 5 } else { id };
+        let illustration = if *chapter == 11 {
+            5
+        } else {
+            match id {
+                8 => 11,
+                9 => 8,
+                10 => 9,
+                11 => 10,
+                16 => 18,
+                _ => id,
+            }
+        };
         writeln!(output, "StoryScene {{ chapter: {chapter}, id: {id}, illustration: {illustration}, title: Text({english_title:?}, {title:?}), lines: &[").unwrap();
         for (line, english_line) in lines.iter().zip(english_pages) {
             writeln!(output, "Text({english_line:?}, {line:?}),").unwrap();

@@ -15,11 +15,11 @@ pub struct StoryScene {
     pub lines: &'static [Text],
 }
 impl StoryScene {
-    pub const fn bit(&self) -> u16 {
+    pub const fn bit(&self) -> u32 {
         1 << self.id
     }
     pub const fn before_action(&self) -> bool {
-        matches!(self.chapter, 11 | 16 | 21 | 22)
+        matches!(self.chapter, 11 | 17 | 21 | 22)
     }
 }
 pub struct Chapter {
@@ -81,15 +81,16 @@ pub const REGION_NAMES: [Text; 3] = [
 pub const CAMP: V2 = V2::new(0., 8.);
 pub const LOOKOUT: V2 = V2::new(-24., -5.);
 pub const WATER: V2 = V2::new(48., -12.);
-pub const SPRING: V2 = V2::new(-10., -46.);
+pub const SPRING: V2 = V2::new(-52., -40.);
 pub const PAINTED_STONES: V2 = V2::new(4., -38.);
 pub const SPRING_BANK: V2 = V2::new(SPRING.x + 1.5, SPRING.z + 6.);
+pub const SPRING_STANDOFF: V2 = V2::new(SPRING.x - 3., SPRING.z - 7.);
 pub const NACRE_FORD: V2 = V2::new(42., 20.);
 pub const NARA: V2 = V2::new(63., 3.);
 pub const CUB_TRACK: V2 = V2::new(55., -21.);
 pub const OVERLOOK: V2 = V2::new(-7., -39.);
-pub const SIDE_SPRING: V2 = V2::new(3., -46.);
-pub const HERD_BEND: V2 = V2::new(-3., -52.);
+pub const SIDE_SPRING: V2 = V2::new(SPRING.x + 13., SPRING.z);
+pub const HERD_BEND: V2 = V2::new(SPRING.x + 7., SPRING.z - 6.);
 pub const NORTH_TRAIL_START: V2 = V2::new(-21., -48.);
 pub const HERD_TRACKS: [V2; 2] = [V2::new(-24., -62.), V2::new(-31., -72.)];
 pub const RIDGE_RENDEZVOUS: V2 = V2::new(-38., -70.);
@@ -99,7 +100,7 @@ pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), V2::new(-26.
 pub const DISCOVERIES: [(V2, Text); 6] = [
     (LOOKOUT, Text("Old acacia", "古金合欢树")),
     (WATER, Text("Jade Waterhole", "碧水潭")),
-    (NACRE_FORD, Text("Pearl ford", "珍珠渡口")),
+    (NACRE_FORD, Text("Pearl Shallows", "珍珠浅滩")),
     (PAINTED_STONES, Text("Painted stones", "彩绘岩")),
     (SPRING, Text("Splitrock spring", "裂石泉")),
     (HERD_TRACKS[0], Text("Northern ridge", "北岭山脊")),

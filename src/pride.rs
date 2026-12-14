@@ -46,7 +46,7 @@ impl Game {
         let (hunter, duty) = match self.chapter {
             4 => (0, Duty::Hunt),
             8 => (1, Duty::Forage),
-            17 => (2, Duty::Forage),
+            18 => (2, Duty::Forage),
             _ => return,
         };
         if !self.hunter_available(hunter) {
@@ -110,14 +110,23 @@ impl Game {
     }
     pub fn hunter_on_mission(&self, i: usize) -> bool {
         match i {
-            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 17 | 20 | 21),
-            1 => self.story_guide().is_some() || matches!(self.chapter, 11 | 17 | 20 | 21),
-            2 | 3 => matches!(self.chapter, 14 | 17 | 20 | 21),
+            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 18 | 20 | 21) || self.spring_escort(),
+            1 => {
+                self.story_guide().is_some()
+                    || matches!(self.chapter, 11 | 14 | 18 | 20 | 21)
+                    || self.spring_escort()
+            }
+            2 | 3 => matches!(self.chapter, 14 | 18 | 20 | 21) || self.spring_escort(),
             _ => false,
         }
     }
     pub fn mission_hunt(&self, i: usize) -> bool {
-        self.hunter_available(i) && matches!(self.chapter, 11 | 17 | 20 | 21)
+        self.hunter_available(i)
+            && (matches!(self.chapter, 11 | 18 | 20 | 21) || self.spring_escort())
+            || i < 2
+                && self.hunter_available(i)
+                && self.chapter == 14
+                && !self.campaign.sisters_joined
             || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
@@ -215,11 +224,9 @@ mod tests {
 
     #[test]
     fn story_assignments_complete_without_food_or_menu_and_resume_after_a_catch() {
-        for (chapter, hunter, duty, name) in [
-            (4, 0, Duty::Hunt, "塞娜"),
-            (8, 1, Duty::Forage, "纳拉"),
-            (17, 2, Duty::Forage, "伊玛妮"),
-        ] {
+        for (chapter, hunter, duty, name) in
+            [(4, 0, Duty::Hunt, "塞娜"), (18, 2, Duty::Forage, "伊玛妮")]
+        {
             let mut g = recruited();
             g.chapter = chapter;
             g.pride.recruited = true;
@@ -272,7 +279,7 @@ mod tests {
         for (chapter, hunter, duty) in [
             (4, 0, Duty::Hunt),
             (8, 1, Duty::Forage),
-            (17, 2, Duty::Forage),
+            (18, 2, Duty::Forage),
         ] {
             let mut g = recruited();
             g.chapter = chapter;
@@ -288,7 +295,16 @@ mod tests {
                 .unwrap()
                 .game
                 .unwrap();
-            assert_eq!(g.campaign.steps, 7);
+            if chapter == 8 {
+                assert_eq!(g.campaign.steps, 6);
+                assert!(!g.hunter_available(hunter));
+                assert_eq!(g.active_duty(hunter), Duty::Idle);
+                g.player.pos = crate::content::LOOKOUT;
+                assert!(g.story_interact());
+                assert_eq!(g.campaign.steps, 15);
+            } else {
+                assert_eq!(g.campaign.steps, 7);
+            }
             assert_eq!(g.duty(hunter), duty);
             let count = g.notices.len();
             g.sync_story();

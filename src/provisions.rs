@@ -32,12 +32,12 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         ),
     },
     FoodMission {
-        chapter: 15,
+        chapter: 16,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "Imani and Kora have joined you: five adult lions and a cub now share meals. Build a reserve of 20 food portions before searching for water. Hunt and collect with X; foraging and existing stores count. The food is kept.",
-            "伊玛妮和科拉加入后，五头成年狮和幼崽都要进食。先为全群备好 20 份食物，再继续找水。狩猎后按 X 收集，驻猎所得和现有食物都算；凑够数目即可，食物不会被收走。",
+            "The pride has drunk at Splitrock. Build a reserve of 20 portions for the five adults and the cub before scouting the bank for a hunting ground. Press X to collect a catch. Existing stores and foraging count, and the food is kept.",
+            "狮群已经在裂石泉喝过水。为五头成年狮和幼崽备好 20 份食物，再勘察泉岸、寻找猎场。狩猎后按 X 收集，现有储备和驻猎所得都算，食物不会被扣除。",
         ),
     },
 ];

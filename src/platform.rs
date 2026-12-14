@@ -114,10 +114,33 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "invert_y": app.settings.invert_y,
                 "photo": app.photo,
             });
+            data["field_prompt"] = app.game.context().get(app.settings.zh).into();
+            data["notices"] = serde_json::json!(
+                app.game
+                    .notices
+                    .iter()
+                    .map(|n| n.text.get(app.settings.zh))
+                    .collect::<Vec<_>>()
+            );
+            data["objective_marker"] = serde_json::json!(crate::ui::objective_marker(
+                app,
+                raylib_sys::GetScreenWidth() as f32 * 480. / raylib_sys::GetScreenHeight() as f32
+            ));
             data["wet_season"] = serde_json::json!(app.game.wet_season());
+            data["mainline_scene_caption"] = serde_json::json!(
+                app.game
+                    .mainline_scene_caption()
+                    .filter(|_| !app.photo && app.page == crate::app::Page::Play)
+                    .map(|(speaker, words)| (
+                        speaker.map(|text| text.get(app.settings.zh)),
+                        words.get(app.settings.zh)
+                    ))
+            );
+            data["jump_landing"] = serde_json::json!(app.game.player.landing);
             data["story_choice_active"] = serde_json::json!(app.story_choice_active());
             data["water_offset"] =
                 serde_json::json!([app.game.water_offset(0), app.game.water_offset(1)]);
+            data["water_levels"] = serde_json::json!(app.game.water_levels());
             data["instinct_performance_text"] = serde_json::json!(
                 app.game
                     .instinct_performance_text()

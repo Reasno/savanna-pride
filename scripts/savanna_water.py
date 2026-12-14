@@ -7,6 +7,7 @@ RISE = (0.12, 0.10)
 def rebuild(Builder, mix, root, world):
     points = world["points"]
     waters = [Builder(), Builder()]
+    lakebed = Builder()
 
     def point(x, z):
         return points[(z + 48) * 97 + x + 48]
@@ -34,6 +35,13 @@ def rebuild(Builder, mix, root, world):
             level = levels[0] + RISE[pool]
             builder = waters[pool]
             for face in ((0, 1, 2), (0, 2, 3)):
+                if pool == 0:
+                    # Fill the terrain removed below the original waterline.
+                    # Its height stays identical to the collision triangles.
+                    dry_bed = clip([corners[i] for i in face], levels[0])
+                    ids = [lakebed.vertex(p, 0xb69a70) for p in dry_bed]
+                    for i in range(1, len(ids) - 1):
+                        lakebed.face(ids[0], ids[i], ids[i + 1])
                 wet = clip([corners[i] for i in face], level)
                 ids = []
                 for p in wet:
@@ -49,4 +57,10 @@ def rebuild(Builder, mix, root, world):
         obj = builder.object(f"water_{i}", smooth=False)
         obj["collision_heightfield"] = True
         obj["seasonal_rise"] = RISE[i]
+    old = bpy.data.objects.get("lakebed_0")
+    if old:
+        bpy.data.objects.remove(old, do_unlink=True)
+    obj = lakebed.object("lakebed_0", smooth=False)
+    assert all(face.normal.z > 0 for face in obj.data.polygons), "Lakebed faces must point upward"
+    obj["collision_heightfield"] = True
     bpy.ops.wm.save_as_mainfile(filepath=str(root / "assets/blender/savanna.blend"))

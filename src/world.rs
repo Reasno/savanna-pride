@@ -1,5 +1,8 @@
 use crate::{
-    campaign::{CAMP_APPROACH, CUB_PATH, EAST_BANK_TRAIL, EAST_WATER_TRAIL, FORD_PATH, HERD_START},
+    campaign::{
+        CAMP_APPROACH, CUB_PATH, EAST_BANK_TRAIL, EAST_WATER_TRAIL, FORD_PATH, HERD_START,
+        SPRING_NORTH_APPROACH,
+    },
     content::*,
     math::*,
 };
@@ -239,7 +242,7 @@ fn terrain_sample(p: V2) -> f32 {
     let bank = terrain.max(SPRING_WATER_LEVEL + 0.3);
     let influence = ease((1.65 - radius) / 0.65);
     let local = bank + (basin - bank) * influence;
-    terrain + (local - terrain) * ease((2.4 - radius) / 0.6)
+    terrain + (local - terrain) * ease((3.15 - radius) / 1.65)
 }
 
 const GRID_ORIGIN: f32 = -128.;
@@ -335,6 +338,9 @@ pub const CAMP_ROCK_FACES: [[usize; 3]; 35] = [
     [24, 4, 15],
 ];
 pub const CAMP_ROCK_OUTLINE: [usize; 14] = [0, 1, 2, 3, 4, 24, 23, 22, 20, 18, 17, 19, 21, 7];
+pub const CAMP_SUMMIT: V2 = V2::new(CAMP.x, CAMP.z + 10.5);
+pub const CAMP_ASCENT_BASE: V2 = V2::new(CAMP.x + 5.2, CAMP.z - 2.5);
+pub const CAMP_ASCENT_CREST: V2 = V2::new(CAMP.x + 5.2, CAMP.z + 10.5);
 pub fn camp_rock_vertices() -> &'static [[f32; 3]; 25] {
     static VERTICES: std::sync::OnceLock<[[f32; 3]; 25]> = std::sync::OnceLock::new();
     VERTICES.get_or_init(|| {
@@ -771,6 +777,9 @@ impl World {
         let trails = [
             (V2::new(0., -8.), PAINTED_STONES),
             (PAINTED_STONES, SPRING_BANK),
+            (BOSS, SPRING_NORTH_APPROACH),
+            (SPRING_NORTH_APPROACH, SPRING_BANK),
+            (SPRING_NORTH_APPROACH, EAST_WATER_TRAIL[1]),
             (EAST_WATER_TRAIL[0], EAST_WATER_TRAIL[1]),
             (EAST_WATER_TRAIL[1], EAST_WATER_TRAIL[2]),
             (NARA, NACRE_FORD),
@@ -788,6 +797,9 @@ impl World {
             (BOSS, DISCOVERIES[5].0),
         ];
         props.retain(|p| {
+            if spring_distance(p.pos) < 1.15 {
+                return false;
+            }
             let gap = east_bank_trail_gap(p.pos);
             if matches!(p.kind, PropKind::Grass | PropKind::Flower | PropKind::Bush)
                 && EAST_WATER_TRAIL

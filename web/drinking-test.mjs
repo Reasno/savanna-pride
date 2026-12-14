@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 
-export async function testDrinking(browser, url, output) {
+export async function testDrinking(browser, url, output, {species: selectedSpecies = ["Gazelle", "Zebra", "Warthog", "Buffalo"]} = {}) {
   const context = await browser.newContext({viewport: {width: 640, height: 480}});
   await context.addInitScript(() => {
     window.testPad = {buttons: [], axes: [0, 0, 0, 0]};
@@ -58,7 +58,7 @@ export async function testDrinking(browser, url, output) {
   try {
     await page.goto(`${url}/?playtest=1`); await ready();
     const seed = structuredClone((await inspect()).game);
-    for (const species of ["Gazelle", "Zebra", "Warthog", "Buffalo"]) {
+    for (const species of selectedSpecies) {
       const game = structuredClone(seed);
       game.chapter = 24;
       game.story.chapter = 24;

@@ -26,6 +26,38 @@ pub struct Pose {
     pub detail: u8,
 }
 impl Pose {
+    pub(crate) fn animal(a: &savanna_pride::game::Animal, detail: u8) -> Self {
+        Self {
+            pos: a.pos,
+            yaw: a.yaw,
+            scale: if a.species == Species::Rival {
+                1.28
+            } else if a.id == savanna_pride::wild::CACHE_REMAINS_ID {
+                0.84
+            } else {
+                1.
+            },
+            phase: a.phase,
+            speed: a.speed,
+            drinking: if a.alive() && a.alert == 0. && a.stun == 0. {
+                a.drinking.weight()
+            } else {
+                0.
+            },
+            drink_phase: a.drinking.elapsed / 1.8,
+            jump: a.strike_lift(),
+            jump_pose: JumpPose::None,
+            attack: if a.charge > 0. {
+                (a.charge * 0.75).min(0.52)
+            } else {
+                a.strike_timer()
+            },
+            stalk: a.windup > 0. && a.strike_timer() == 0.,
+            roar: false,
+            dead: !a.alive(),
+            detail,
+        }
+    }
     pub fn still(pos: V2, yaw: f32, scale: f32) -> Self {
         Self {
             pos,

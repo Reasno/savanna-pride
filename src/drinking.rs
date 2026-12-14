@@ -4,7 +4,7 @@ use crate::{
     content::{SPRING, WATER},
     game::{Animal, Species},
     math::V2,
-    world::{Navigation, SPRING_WATER_LEVEL, World, height},
+    world::{Navigation, World, height},
 };
 use serde::{Deserialize, Serialize};
 
@@ -67,11 +67,19 @@ impl Animal {
         }
     }
 
-    fn drinking_bank(&self, world: &World, access: Access) -> Option<(V2, f32)> {
+    fn drinking_bank(
+        &self,
+        world: &World,
+        access: Access,
+        levels: [Option<f32>; 2],
+    ) -> Option<(V2, f32)> {
         let body = self.species.body();
         let mut best = None;
         let mut cost = f32::INFINITY;
-        for (center, level, radius) in [(WATER, -0.72, 14.), (SPRING, SPRING_WATER_LEVEL, 9.)] {
+        for ((center, radius), level) in [(WATER, 14.), (SPRING, 9.)].into_iter().zip(levels) {
+            let Some(level) = level else {
+                continue;
+            };
             if self.home.dist(center) > 32. || !access.contains(center) {
                 continue;
             }
@@ -98,7 +106,7 @@ impl Animal {
                 let candidate = self.pos.dist(bank) + i.min(24 - i) as f32 * 0.15;
                 if candidate < cost
                     && bank.dist(self.home) < 32.
-                    && bank.dist(crate::content::CAMP) > 9.
+                    && bank.dist(crate::content::CAMP) >= self.species.camp_clearance()
                     && access.body_clear(bank, facing, body)
                     && world.body_clear(bank, facing, body)
                 {
@@ -111,13 +119,30 @@ impl Animal {
     }
 
     /// Returns true when the water visit owns this frame's movement.
-    pub(crate) fn update_drinking(&mut self, dt: f32, world: &World, access: Access) -> bool {
+    pub(crate) fn update_drinking(
+        &mut self,
+        dt: f32,
+        world: &World,
+        access: Access,
+        levels: [Option<f32>; 2],
+    ) -> bool {
+        if matches!(
+            self.drinking.phase,
+            DrinkPhase::Going | DrinkPhase::Drinking
+        ) {
+            let pool =
+                usize::from(self.drinking.bank.dist(SPRING) < self.drinking.bank.dist(WATER));
+            let (center, reach) = [(WATER, 16.), (SPRING, 11.)][pool];
+            if levels[pool].is_none() || self.drinking.bank.dist(center) > reach {
+                self.stop_drinking();
+            }
+        }
         if self.drinking.phase == DrinkPhase::Grazing {
             self.drinking.cooldown = (self.drinking.cooldown - dt).max(0.);
             if self.drinking.cooldown > 0. {
                 return false;
             }
-            let Some((bank, facing)) = self.drinking_bank(world, access) else {
+            let Some((bank, facing)) = self.drinking_bank(world, access, levels) else {
                 self.drinking.cooldown = 60.;
                 return false;
             };
@@ -146,7 +171,7 @@ impl Animal {
         }
         let returning = self.drinking.phase == DrinkPhase::Returning;
         let target = if returning {
-            self.home
+            self.species.camp_target(self.home)
         } else {
             self.drinking.bank
         };
@@ -164,7 +189,7 @@ impl Animal {
                     self.drinking.facing,
                     self.species.body(),
                 );
-                self.pos = pos;
+                self.pos = self.species.camp_position(self.pos, pos);
                 self.yaw = yaw;
                 if (crate::math::angle_lerp(self.yaw, self.drinking.facing, 1.) - self.yaw).abs()
                     < 0.02
@@ -181,6 +206,7 @@ impl Animal {
             return false;
         }
         let before = self.pos;
+        let species = self.species;
         (self.pos, self.yaw) = world.navigate(
             access,
             &mut self.navigation,
@@ -194,7 +220,7 @@ impl Animal {
             },
             self.species.body(),
             dt,
-            |p| p.dist(crate::content::CAMP) > 7.,
+            |p| species.camp_step(before, p),
         );
         self.speed = self.pos.dist(before) / dt;
         self.species.stride_phase(&mut self.phase, self.speed, dt);

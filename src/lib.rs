@@ -7,6 +7,8 @@ mod food;
 pub use food::FoodDay;
 pub mod gait;
 pub mod game;
+mod habitat;
+mod hunting;
 pub mod instinct;
 mod interaction;
 mod mainline;

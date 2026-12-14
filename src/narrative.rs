@@ -18,6 +18,150 @@ pub struct Line {
 mod tests {
     use super::*;
     #[test]
+    fn field_animals_appear_in_their_chapters_and_keep_saved_positions() {
+        for chapter in 0..=24 {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            let wildlife = serde_json::to_vec(&g.animals).unwrap();
+            let actors = g.field_actors();
+            for (role, first_chapter) in [
+                (FieldRole::Sena, 2),
+                (FieldRole::Nara, 6),
+                (FieldRole::Imani, 14),
+                (FieldRole::Kora, 14),
+            ] {
+                assert_eq!(
+                    actors.iter().any(|a| a.role == role),
+                    chapter >= first_chapter,
+                    "chapter {chapter}, {role:?}"
+                );
+            }
+            assert_eq!(
+                actors.iter().filter(|a| a.role == FieldRole::Cub).count(),
+                usize::from(chapter >= 6 && chapter != 15),
+                "chapter {chapter}"
+            );
+            let saved = crate::save::SaveData {
+                game: Some(g.clone()),
+                ..Default::default()
+            };
+            let restored = crate::save::SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(
+                serde_json::to_vec(&restored.field_actors()).unwrap(),
+                serde_json::to_vec(&actors).unwrap(),
+                "reload chapter {chapter}"
+            );
+            assert_eq!(serde_json::to_vec(&g.animals).unwrap(), wildlife);
+        }
+        let mut g = Game::new(1);
+        let positions: Vec<_> = g.narrative.actors.iter().map(|a| a.pos).collect();
+        assert!(g.field_actors().is_empty());
+        g.chapter = 6;
+        assert_eq!(
+            g.field_actors()
+                .iter()
+                .filter(|a| a.role == FieldRole::Cub)
+                .map(|a| a.pos)
+                .collect::<Vec<_>>(),
+            positions
+        );
+    }
+    #[test]
+    fn naras_cub_uses_her_camp_site_and_never_follows_sena() {
+        let mut g = Game::new(1);
+        g.chapter = 9;
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.campaign.nara_joined = true;
+        let camp_site = CAMP + V2::new(-6., -4.);
+        let targets = g.field_targets();
+        let cub = targets
+            .iter()
+            .filter(|a| a.role == FieldRole::Cub)
+            .next()
+            .unwrap();
+        assert_eq!(cub.pos, camp_site);
+        g.pride.pos = WATER;
+        g.player.pos = LOOKOUT;
+        let targets = g.field_targets();
+        assert_eq!(
+            targets
+                .iter()
+                .filter(|a| a.role == FieldRole::Cub)
+                .next()
+                .unwrap()
+                .pos,
+            camp_site
+        );
+        g.pride.cub = false;
+        assert_eq!(
+            g.field_targets()
+                .iter()
+                .filter(|a| a.role == FieldRole::Cub)
+                .next()
+                .unwrap()
+                .pos,
+            CUB + V2::new(1.4, -1.)
+        );
+        g.campaign.instinct = Instinct::Threat;
+        assert_eq!(
+            g.field_actors()
+                .iter()
+                .filter(|a| a.role == FieldRole::Cub)
+                .count(),
+            0
+        );
+    }
+    #[test]
+    fn saved_water_family_keeps_only_naras_cub() {
+        let mut g = Game::new(1);
+        g.chapter = 15;
+        g.pride.cub = true;
+        let cub = g.narrative.actors[0].clone();
+        let mut keeper = cub.clone();
+        keeper.role = FieldRole::Keeper;
+        g.narrative.actors = vec![keeper, cub.clone(), cub.clone(), cub.clone()];
+        let saved = crate::save::SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let restored = crate::save::SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(restored.narrative.actors.len(), 1);
+        assert!(
+            restored
+                .field_actors()
+                .iter()
+                .all(|a| a.role != FieldRole::Keeper)
+        );
+        assert_eq!(
+            restored
+                .field_actors()
+                .iter()
+                .filter(|a| a.role == FieldRole::Cub)
+                .count(),
+            1
+        );
+    }
+    #[test]
+    fn water_reactions_wait_for_the_approach_in_both_instinct_branches() {
+        for instinct in [Instinct::Restraint, Instinct::Threat] {
+            let mut g = Game::new(1);
+            g.chapter = 15;
+            g.campaign.instinct = instinct;
+            g.animals.clear();
+            assert_eq!(g.next_dialogue_line(15, 4), None);
+            g.campaign.steps = 2;
+            assert_eq!(g.next_dialogue_line(15, 4), Some(4));
+            assert!(g.dialogue_words(15, 5).1.contains("狮群"));
+        }
+    }
+    #[test]
     fn hidden_narration_keeps_its_place_until_it_can_be_read() {
         let world = World::with_solids(vec![]);
         let mut g = Game::new(1);
@@ -75,7 +219,7 @@ mod tests {
         let retreat = g.chapter_brief();
         assert_ne!(arrival.1, retreat.1);
         assert!(retreat.1.0.contains("Step back"));
-        g.chapter = 16;
+        g.chapter = 17;
         g.campaign.steps = 0;
         g.campaign.pact = WaterPact::Undecided;
         let choice = g.chapter_brief();
@@ -110,13 +254,13 @@ mod tests {
         g.campaign.instinct = Instinct::Threat;
         let i = g.next_dialogue_line(6, 4).unwrap();
         assert_eq!(DIALOGUES[6].lines[i].gate, 2);
-        g.chapter = 16;
+        g.chapter = 17;
         g.campaign.steps = 0;
         g.campaign.pact = WaterPact::Shared;
-        assert_eq!(g.next_dialogue_line(16, 9), None);
+        assert_eq!(g.next_dialogue_line(17, 9), None);
         g.campaign.steps = 4;
-        assert_eq!(g.next_dialogue_line(16, 9), Some(9));
-        assert_eq!(g.next_dialogue_line(16, 10), None);
+        assert_eq!(g.next_dialogue_line(17, 9), Some(9));
+        assert_eq!(g.next_dialogue_line(17, 10), None);
     }
     #[test]
     fn field_lines_wait_for_the_site_and_pause_when_the_player_leaves() {
@@ -216,7 +360,7 @@ mod tests {
                 assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
                 continue;
             }
-            if matches!(chapter, 4 | 8 | 17) {
+            if matches!(chapter, 4 | 8 | 18) {
                 assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
                 g.tick_narrative(4.1, &world);
                 assert_eq!(g.narrative.next_line, 1);
@@ -224,7 +368,11 @@ mod tests {
             assert!(g.narrative.subtitle.is_none(), "chapter {}", chapter + 1);
             assert_eq!(
                 g.narrative.next_line,
-                usize::from(matches!(chapter, 4 | 8 | 17))
+                if chapter == 19 {
+                    5
+                } else {
+                    usize::from(matches!(chapter, 4 | 8 | 18))
+                }
             );
         }
     }
@@ -277,8 +425,8 @@ pub const LANDMARK_LORE: [Text; 6] = [
         "爪沟间叠着旧气味。新水痕伸向裂石泉，岩壁让身体稍歇。",
     ),
     Text(
-        "Wait downwind of the water.",
-        "泉岸越安静，低头饮水的猎物越近。伏击的位置，在下风口。",
+        "Wait in the grass beside the water.",
+        "泉岸越安静，低头饮水的猎物越近。伏击的位置，在岸边草丛。",
     ),
     Text(
         "Follow the scent along the ridge.",
@@ -339,24 +487,18 @@ pub struct FieldActor {
     pub navigation: Navigation,
 }
 pub(crate) fn initial_field_actors() -> Vec<FieldActor> {
-    let mother = WATER + V2::new(-12., -3.);
-    [
-        (FieldRole::Keeper, mother),
-        (FieldRole::Cub, mother + V2::new(-1.4, -1.4)),
-        (FieldRole::Cub, mother + V2::new(-3., -1.8)),
-        (FieldRole::Cub, CUB + V2::new(1.4, -1.)),
-    ]
-    .into_iter()
-    .map(|(role, pos)| FieldActor {
-        role,
-        pos,
-        yaw: 0.,
-        speed: 0.,
-        phase: 0.,
-        scrape: false,
-        navigation: Navigation::default(),
-    })
-    .collect()
+    [(FieldRole::Cub, CUB + V2::new(1.4, -1.))]
+        .into_iter()
+        .map(|(role, pos)| FieldActor {
+            role,
+            pos,
+            yaw: 0.,
+            speed: 0.,
+            phase: 0.,
+            scrape: false,
+            navigation: Navigation::default(),
+        })
+        .collect()
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Subtitle {
@@ -411,13 +553,7 @@ impl Game {
                         "塞娜已安排为打猎。食物储备为零：一起狩猎，按 X 收集食物。",
                     );
                 }
-                8 => {
-                    return Text(
-                        "Nara is assigned to stock the den. Food is empty: collect a catch to resume foraging.",
-                        "纳拉已安排为驻猎供食。食物储备为零：先狩猎收集；补回食物后，驻猎随即恢复。",
-                    );
-                }
-                17 => {
+                18 => {
                     return Text(
                         "Imani is assigned to stock the den. Food is empty: collect a catch to resume foraging.",
                         "伊玛妮已安排为驻猎供食。食物储备为零：先狩猎收集；补回食物后，驻猎随即恢复。",
@@ -429,7 +565,7 @@ impl Game {
         DIALOGUES[id].lines[line].words
     }
     pub fn water_recovery(&self) -> f32 {
-        if self.chapter >= 18 { 1. } else { 0. }
+        if self.chapter >= 19 { 1. } else { 0. }
     }
     pub fn water_scene_active(&self) -> bool {
         false
@@ -493,14 +629,14 @@ impl Game {
             11 => animal(crate::campaign::HERD_ID)?,
             12 => HERD_TRACKS[0],
             13 => self.campaign.guide,
-            14 => NACRE_FORD,
+            14 => PAINTED_STONES,
+            16 => SPRING_BANK,
+            17 if self.campaign.pact == WaterPact::Separate && line >= 10 => STONES[2],
+            17 => SPRING,
+            18 => animal(crate::campaign::AMBUSH_ID)?,
+            19 if line < 5 => SPRING_BANK,
+            19 => CAMP,
             15 => SPRING_BANK,
-            16 if self.campaign.pact == WaterPact::Separate && line >= 10 => STONES[2],
-            16 => SPRING,
-            17 => animal(crate::campaign::AMBUSH_ID)?,
-            18 if line < 3 => CAMP + V2::new(0., -22.),
-            18 => CAMP,
-            19 => WATER + V2::new(-12., 0.),
             20 if line == 0 => HERD_TRACKS[0],
             20 => RIDGE_RENDEZVOUS,
             21 => self.boss_clue(),
@@ -515,7 +651,7 @@ impl Game {
         if id != self.chapter || self.retreat.is_some() || self.food_mission().is_some() {
             return false;
         }
-        if matches!(id, 4 | 8 | 17) && line == 0 {
+        if matches!(id, 4 | 8 | 18) && line == 0 {
             return self.campaign.steps & 1 != 0;
         }
         let Some(_row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
@@ -532,7 +668,6 @@ impl Game {
             "纳拉" => FieldRole::Nara,
             "伊玛妮" => FieldRole::Imani,
             "科拉" => FieldRole::Kora,
-            "守泉者" => FieldRole::Keeper,
             "赤岩之王" if self.chapter == 12 => return true,
             "赤岩之王" => {
                 return self
@@ -583,8 +718,9 @@ impl Game {
             (5, _) => self.campaign.raid_started && steps & 16 != 0,
             (6, 2..=3) => steps & 1 != 0,
             (6, 4..) => self.campaign.instinct != Instinct::Undecided,
-            (7, 10..) => self.campaign.nara_joined,
+            (7, 10..) => steps & 2 != 0,
             (7, 3..) => self.campaign.guide.dist(PAINTED_STONES) < 12.,
+            (8, 6..) => steps & 8 != 0,
             (8, 4..) => steps & 6 == 6,
             (9, 1..=3) => steps & 1 != 0,
             (9, 4..) => steps & 2 != 0,
@@ -594,35 +730,46 @@ impl Game {
             (12, 1..=2) => steps & 2 != 0,
             (12, 3..) => steps & 1 != 0,
             (13, 1..) => self.campaign.flagged,
-            (14, 4..) => self.campaign.sisters_joined,
-            (15, 3..) => steps & 2 != 0,
-            (16, 9 | 16) => steps & 4 != 0,
-            (16, _) => true,
-            (17, 7..) => steps & 4 != 0,
-            (18, 3..) => steps & 1 != 0,
-            (19, 4..) => self.mainline_enemies_clear(&[140, 141]),
+            (14, 3..) => self.campaign.sisters_joined,
+            (16, 3..) => steps & 2 != 0,
+            (17, 9 | 16) => steps & 4 != 0,
+            (17, _) => true,
+            (18, 7..) => steps & 4 != 0,
+            (19, 1..=4) => false, // The standoff and warning are part of the illustrated scene.
+            (19, 5..) => steps & 1 != 0,
+            (15, 4..=5) => steps & 2 != 0 && self.mainline_enemies_clear(&[140, 141]),
+            (15, 6..) => steps & 4 != 0,
             (20, 1..) => steps & 1 != 0,
             (23, 2..) => self.campaign.flagged,
             _ => true,
         }
     }
+    fn field_role_unlocked(&self, role: FieldRole) -> bool {
+        match role {
+            FieldRole::Keeper => false,
+            FieldRole::Cub => {
+                (self.chapter >= 6 || self.pride.cub)
+                    && !self.cub_killed()
+                    && (self.chapter != 15 || self.pride.cub)
+            }
+            FieldRole::Sena => self.chapter >= 2 || self.pride.recruited,
+            FieldRole::Nara => self.chapter >= 6 || self.hunter_available(1),
+            FieldRole::Imani | FieldRole::Kora => self.chapter >= 14 || self.hunter_available(2),
+            FieldRole::Stranger => true,
+        }
+    }
     /// Field actors have no health or combat collision.
     pub fn field_actors(&self) -> Vec<FieldActor> {
-        let mut actors = self.narrative.actors.clone();
-        if self.cub_killed() && actors.len() > 3 {
-            actors.remove(3);
-        }
-        if actors.is_empty() {
-            actors = self
-                .field_targets()
-                .into_iter()
-                .filter(|a| matches!(a.role, FieldRole::Cub | FieldRole::Keeper))
-                .collect();
-        }
+        let mut actors: Vec<_> = self
+            .nara_cub_actor()
+            .into_iter()
+            .filter(|a| self.field_role_unlocked(a.role))
+            .collect();
         for mut a in self
             .field_targets()
             .into_iter()
             .filter(|a| a.role != FieldRole::Cub && a.role != FieldRole::Keeper)
+            .filter(|a| self.field_role_unlocked(a.role))
         {
             let (pos, yaw, speed, phase) = match a.role {
                 FieldRole::Sena => (
@@ -660,6 +807,28 @@ impl Game {
         }
         actors
     }
+    fn nara_cub_actor(&self) -> Option<FieldActor> {
+        self.narrative
+            .actors
+            .iter()
+            .rev()
+            .find(|a| a.role == FieldRole::Cub)
+            .cloned()
+            .or_else(|| initial_field_actors().pop())
+    }
+    pub(crate) fn normalize_field_actors(&mut self) {
+        self.narrative.actors = self.nara_cub_actor().into_iter().collect();
+    }
+    pub(crate) fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
+        match (self.chapter, role) {
+            (2, FieldRole::Sena) => Some(WATER + V2::new(-8., -3.)),
+            (15, FieldRole::Sena) => Some(SPRING_BANK + V2::new(-3., 0.)),
+            (15, FieldRole::Nara) => Some(SPRING_BANK + V2::new(0., 1.)),
+            (15, FieldRole::Imani) => Some(SPRING_BANK + V2::new(-5., 2.)),
+            (15, FieldRole::Kora) => Some(SPRING_BANK + V2::new(3., 2.)),
+            _ => None,
+        }
+    }
     pub(crate) fn field_destination(&self, role: FieldRole) -> Option<V2> {
         self.field_targets()
             .into_iter()
@@ -677,19 +846,14 @@ impl Game {
             })
     }
     pub(crate) fn move_field_actors(&mut self, dt: f32, world: &World) {
+        self.normalize_field_actors();
         let targets: Vec<_> = self
             .field_targets()
             .into_iter()
-            .filter(|a| matches!(a.role, FieldRole::Cub | FieldRole::Keeper))
+            .filter(|a| a.role == FieldRole::Cub)
             .collect();
         if self.narrative.actors.is_empty() {
-            let mother = WATER + V2::new(-12., -3.);
-            for (role, pos) in [
-                (FieldRole::Keeper, mother),
-                (FieldRole::Cub, mother + V2::new(-1.4, -1.4)),
-                (FieldRole::Cub, mother + V2::new(-3., -1.8)),
-                (FieldRole::Cub, CUB + V2::new(1.4, -1.)),
-            ] {
+            for (role, pos) in [(FieldRole::Cub, CUB + V2::new(1.4, -1.))] {
                 self.narrative.actors.push(FieldActor {
                     role,
                     pos: world.resolve_body(
@@ -747,12 +911,19 @@ impl Game {
                 navigation: Navigation::default(),
             });
         };
-        {
-            let mother = WATER + V2::new(-12., -3.);
-            add(FieldRole::Keeper, mother, self.player.pos, 0.);
-            for offset in [V2::new(-1.4, -1.4), V2::new(-3., -1.8)] {
-                add(FieldRole::Cub, mother + offset, mother, 0.);
+        for role in [
+            FieldRole::Sena,
+            FieldRole::Nara,
+            FieldRole::Imani,
+            FieldRole::Kora,
+        ] {
+            if let Some(site) = self.water_actor_site(role) {
+                add(role, site, self.player.pos, 0.);
             }
+        }
+        if self.chapter == 15 && self.pride.cub && !self.cub_killed() {
+            let mother = self.pride.companions[0].pos;
+            add(FieldRole::Cub, mother + V2::new(1.4, -1.), mother, 0.);
         }
         if matches!(self.chapter, 6 | 7) {
             let mother = if self.chapter == 6 {
@@ -800,24 +971,25 @@ impl Game {
                 );
             }
         }
-        if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 23) {
+        if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 8 | 15 | 23) {
             let site = if self.pride.cub {
-                CAMP + V2::new(1.8, -2.)
+                // Nara's home is west of camp; Sena has a separate camp site.
+                CAMP + V2::new(-6., -4.)
             } else {
                 CUB + V2::new(1.4, -1.)
             };
             add(FieldRole::Cub, site, site, 0.);
         }
-        if self.chapter == 14 {
+        if self.chapter == 14 && self.campaign.sisters_joined {
             add(
                 FieldRole::Imani,
-                NACRE_FORD + V2::new(-2., 1.),
+                PAINTED_STONES + V2::new(-2., 1.),
                 self.player.pos,
                 0.,
             );
             add(
                 FieldRole::Kora,
-                NACRE_FORD + V2::new(2., 1.),
+                PAINTED_STONES + V2::new(2., 1.),
                 self.player.pos,
                 0.,
             );
@@ -825,9 +997,9 @@ impl Game {
         let gathering = match self.chapter {
             8 => Some(LOOKOUT),
             9 => Some(STONES[2]),
-            10 | 14 => Some(NACRE_FORD),
+            10 => Some(NACRE_FORD),
             12 => Some(HERD_TRACKS[0]),
-            15 => Some(SPRING_BANK),
+            16 => Some(SPRING_BANK),
             _ => None,
         };
         if let Some(site) = gathering {
@@ -839,10 +1011,14 @@ impl Game {
                     0.,
                 );
             }
-            if self.campaign.nara_joined {
+            if self.campaign.nara_joined || self.chapter == 8 {
                 add(FieldRole::Nara, site + V2::new(3., 2.), self.player.pos, 0.);
+                if self.chapter == 8 && self.pride.cub && !self.cub_killed() {
+                    let mother = site + V2::new(3., 2.);
+                    add(FieldRole::Cub, mother + V2::new(1.4, -1.), mother, 0.);
+                }
             }
-            if self.chapter == 15 && self.campaign.sisters_joined {
+            if self.chapter == 16 && self.campaign.sisters_joined {
                 add(
                     FieldRole::Imani,
                     site + V2::new(-5., 4.),
@@ -882,12 +1058,12 @@ impl Game {
             (
                 FieldRole::Imani,
                 self.hunter_available(2),
-                NACRE_FORD + V2::new(-2., 1.),
+                PAINTED_STONES + V2::new(-2., 1.),
             ),
             (
                 FieldRole::Kora,
                 self.hunter_available(3),
-                NACRE_FORD + V2::new(2., 1.),
+                PAINTED_STONES + V2::new(2., 1.),
             ),
         ] {
             if !available && !actors.iter().any(|a| a.role == role) {
@@ -941,6 +1117,9 @@ impl Game {
             return;
         }
         self.narrative_chapter(false);
+        if self.chapter == 19 && self.campaign.steps & 1 != 0 {
+            self.narrative.next_line = self.narrative.next_line.max(5);
+        }
         // Existing saves may have completed lines beyond an earlier blocked
         // line. Continue after that point rather than inserting it afterward.
         let completed = (64 - self.narrative.spoken.leading_zeros()) as usize;

@@ -58,7 +58,7 @@ try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const game = structuredClone((await inspect()).game);
   game.chapter=11;game.story.chapter=999;game.campaign.steps=0;
-  game.campaign.screenplay=1;game.campaign.scenes_seen=65535;
+  game.campaign.screenplay=2;game.campaign.scenes_seen=65535;
   game.campaign.hunt_target="Elephant";
   game.campaign.nara_joined=true;game.campaign.sisters_joined=false;
   game.pride.recruited=true;game.pride.cub=true;game.pride.stores=18;

@@ -13,12 +13,17 @@ pub struct RivalDen {
     pub pos: V2,
     pub name: Text,
     pub members: u32,
+    driven_out_notice: Text,
 }
 pub const RIVAL_DENS: [RivalDen; 3] = [
     RivalDen {
         pos: V2::new(-64., -8.),
         name: Text("Thorn pride", "荆棘狮群"),
         members: 2,
+        driven_out_notice: Text(
+            "The Thorn pride has been driven from the territory.",
+            "荆棘狮群已从领地驱离",
+        ),
     },
     RivalDen {
         // Reeds on the east bank. The ford's claim stone stands 16 m from
@@ -27,11 +32,19 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
         pos: V2::new(56., 0.),
         name: Text("Reed pride", "芦苇狮群"),
         members: 3,
+        driven_out_notice: Text(
+            "The Reed pride has been driven from the territory.",
+            "芦苇狮群已从领地驱离",
+        ),
     },
     RivalDen {
         pos: V2::new(14., -58.),
         name: Text("Ash pride", "灰烬狮群"),
         members: 3,
+        driven_out_notice: Text(
+            "The Ash pride has been driven from the territory.",
+            "灰烬狮群已从领地驱离",
+        ),
     },
 ];
 const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
@@ -606,10 +619,7 @@ impl Game {
                 self.wild.safe_for[i] = 600.;
                 self.emit(Event::Quest, den.pos);
                 if self.player.pos.dist(den.pos) <= 28. {
-                    self.notice(Text(
-                        "Guards driven off. Mark the outpost with Y.",
-                        "守卫已退走。到据点按 Y 宣示。",
-                    ));
+                    self.notice(den.driven_out_notice);
                 }
                 self.save_due = true;
             }

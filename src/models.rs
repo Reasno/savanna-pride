@@ -330,7 +330,10 @@ mod tests {
             let mut clips = vec![
                 "idle", "walk", "run", "stalk", "bite", "roar", "air", "land",
             ];
-            if matches!(name, "gazelle" | "zebra" | "warthog" | "buffalo") {
+            if matches!(
+                name,
+                "gazelle" | "zebra" | "warthog" | "buffalo" | "lioness" | "cub"
+            ) {
                 clips.push("drink");
             }
             for clip in clips {

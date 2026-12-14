@@ -34,7 +34,7 @@ impl FieldAction {
             Self::RescueCub => CubRescue::Ready.prompt(),
             Self::Drink => Text("X  Drink", "X  饮水"),
             Self::Eat => Text("X  Eat", "X  进食"),
-            Self::Talk(_) => Text("X  Talk at camp", "X  营地交谈"),
+            Self::Talk(_) => Text("X  View camp", "X  查看营地"),
         }
     }
 }
@@ -50,7 +50,7 @@ impl Game {
         if self.needs_dodge_practice() {
             return FieldAction::Hint(self.objective_hint());
         }
-        if self.chapter == 16 && self.campaign.pact != WaterPact::Undecided {
+        if self.chapter == 17 && self.campaign.pact != WaterPact::Undecided {
             let target = if self.campaign.pact == WaterPact::Shared {
                 SPRING + crate::math::V2::new(-8., 4.)
             } else {
@@ -77,8 +77,8 @@ impl Game {
                 10 => Text("X  Inspect dry bed", "X  查看干河床"),
                 12 | 13 => Text("X  Inspect tracks", "X  查看蹄印"),
                 14 => Text("X  Recognize scent", "X  确认同群气味"),
-                15 => Text("X  Observe the shallows", "X  查看浅洼"),
-                19 => Text("X  Approach keeper", "X  接近守泉者"),
+                16 => Text("X  Observe the shallows", "X  查看浅洼"),
+                15 => Text("X  Drink together", "X  一起饮水"),
                 23 => Text("X  Reunite at home", "X  营地相聚"),
                 _ => Text("X  Continue story", "X  推进主线"),
             });
@@ -123,13 +123,14 @@ impl Game {
         if self.at_den() && self.cub_needs_food() && !self.work_paused() {
             return FieldAction::FeedCub;
         }
-        let at_jade = p.dist(WATER) < 15.;
-        let near_water = at_jade || p.dist(SPRING) < 8.;
+        let levels = self.water_levels();
+        let near_water = levels[0].is_some() && p.dist(WATER) < 18.
+            || levels[1].is_some() && p.dist(SPRING) < 11.;
         if near_water && self.player.stamina < self.player.max_stamina() - 1. {
             return FieldAction::Drink;
         }
         for (i, point) in STONES.iter().enumerate() {
-            if self.chapter != [2, 10, 16][i] || self.territories[i] || p.dist(*point) >= 6. {
+            if self.chapter != [2, 10, 17][i] || self.territories[i] || p.dist(*point) >= 6. {
                 continue;
             }
             return FieldAction::Hint(if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
@@ -255,6 +256,27 @@ mod tests {
     };
 
     #[test]
+    fn eastern_water_drinking_follows_drought_and_rains_after_reload() {
+        for (chapter, present) in [(9, true), (10, false), (14, false), (23, false), (24, true)] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.player.pos = WATER;
+            g.player.stamina = 50.;
+            g.player.hunger = 100.;
+            let encoded = serde_json::to_string(&g).unwrap();
+            let mut loaded: Game = serde_json::from_str(&encoded).unwrap();
+            assert_eq!(loaded.water_levels()[0].is_some(), present);
+            assert_eq!(matches!(loaded.field_action(), FieldAction::Drink), present);
+            loaded.interact();
+            assert_eq!(loaded.stats.drinks, u32::from(present));
+            loaded.player.pos = SPRING;
+            loaded.player.stamina = 50.;
+            assert!(loaded.water_levels()[1].is_some());
+            assert!(matches!(loaded.field_action(), FieldAction::Drink));
+        }
+    }
+
+    #[test]
     fn water_only_claims_x_when_it_restores_stamina() {
         let mut g = Game::new(1);
         g.chapter = 7;
@@ -311,9 +333,54 @@ mod tests {
     }
 
     #[test]
+    fn banks_share_drinking_prompts_and_preserve_nearby_food_priority() {
+        for (center, bank, inland) in [
+            (WATER, V2::new(-17., 0.), V2::new(-20., 0.)),
+            (SPRING, V2::new(0., 10.), V2::new(0., 13.)),
+        ] {
+            let mut g = Game::new(1);
+            g.chapter = 24;
+            g.player.pos = center + bank;
+            g.player.stamina = 50.;
+            g.player.hunger = 40.;
+            g.pride.stores = 2;
+            g.animals.clear();
+            let mut restored: Game =
+                serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+            assert_eq!(restored.context().1, "X  饮水");
+            restored.interact();
+            assert_eq!(
+                (
+                    restored.stats.drinks,
+                    restored.player.stamina,
+                    restored.pride.stores
+                ),
+                (1, restored.player.max_stamina(), 2)
+            );
+            assert_eq!(restored.context().1, "X  进食");
+            restored.interact();
+            assert_eq!((restored.stats.drinks, restored.pride.stores), (1, 1));
+
+            let mut prey = Animal::new(50, Species::Gazelle, g.player.pos + V2::new(1., 0.), 0.);
+            prey.health = 0.;
+            prey.food = 1;
+            prey.corpse = 30.;
+            g.animals.push(prey);
+            assert_eq!(g.context().1, "X  收集食物");
+            g.interact();
+            assert_eq!((g.stats.drinks, g.pride.stores), (0, 3));
+            assert_eq!(g.context().1, "X  饮水");
+            g.player.pos = center + inland;
+            assert!(!matches!(g.field_action(), FieldAction::Drink));
+            g.interact();
+            assert_eq!(g.stats.drinks, 0);
+        }
+    }
+
+    #[test]
     fn overlapping_water_choices_never_trigger_the_other_pact() {
         let mut g = Game::new(1);
-        g.chapter = 16;
+        g.chapter = 17;
         g.pride.stores = 2;
         g.player.pos = SIDE_SPRING + V2::new(-5.5, 0.);
         assert!(g.player.pos.dist(SPRING) < 8.);
@@ -322,9 +389,9 @@ mod tests {
         assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Undecided, 2));
         g.mainline_roar();
         assert_eq!(g.campaign.pact, WaterPact::Undecided);
-        assert!(g.choose_story_route(16, 1));
+        assert!(g.choose_story_route(17, 1));
         assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Separate, 2));
-        assert!(!g.choose_story_route(16, 0));
+        assert!(!g.choose_story_route(17, 0));
         g.interact();
         assert_eq!(g.campaign.pact, WaterPact::Separate);
     }

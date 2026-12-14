@@ -105,7 +105,7 @@ class Builder:
         obj.select_set(True)
         # Closed solids have an outside. Open terrain and ridge strips retain
         # the explicit winding of the collision-aligned source faces.
-        if not name.startswith(("terrain_","water_","perimeter_","barrier_")):
+        if not name.startswith(("terrain_","water_","lakebed_","perimeter_","barrier_")):
             bpy.ops.object.mode_set(mode="EDIT")
             bpy.ops.mesh.select_all(action="SELECT")
             bpy.ops.mesh.normals_make_consistent(inside=False)
@@ -327,7 +327,7 @@ def scenery(world):
     b.object("horizon")
 
 
-def terrain(world):
+def terrain(world, *, ground_only=False):
     points = world["points"]
     def point(x,z):
         return points[(z+48)*97+x+48]
@@ -364,6 +364,13 @@ def terrain(world):
                                    for p in dry]
                             for j in range(1,len(ids)-1):
                                 b.face(ids[0],ids[j],ids[j+1])
+                            # 泉水低于岸线时，露出的岸底仍与碰撞地形一致。
+                            if level > 0:
+                                ids = [b.vertex(p[:3],mix(int(p[3]),0x849881,.7)) for p in wet]
+                                for j in range(1,len(ids)-1):
+                                    b.face(ids[0],ids[j],ids[j+1])
+                            if ground_only:
+                                continue
                             water = waters[1 if level>0 else 0]
                             ids = []
                             for p in wet:
@@ -374,9 +381,20 @@ def terrain(world):
                         else:
                             ids = [b.vertex(p[:3],int(p[3])) for p in tri]
                             b.face(*ids)
-            obj = b.object(f"terrain_{ix+4}_{iz+4}",smooth=False)
+            name = f"terrain_{ix+4}_{iz+4}"
+            existing = bpy.data.objects.get(name) if ground_only else None
+            obj = b.object(name,smooth=False)
             # Terrain geometry is locked to the collision sample grid.
             obj["collision_heightfield"] = True
+            if ground_only:
+                uv_material(obj)
+                if existing:
+                    mesh = existing.data
+                    existing.data = obj.data
+                    bpy.data.objects.remove(obj, do_unlink=True)
+                    bpy.data.meshes.remove(mesh)
+    if ground_only:
+        return
     for i,b in enumerate(waters):
         b.object(f"water_{i}",smooth=False)["collision_heightfield"] = True
     def cliffs(name, faces):
@@ -578,10 +596,19 @@ elif MODE=="camp":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_camp
     savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
-elif MODE=="water":
+elif MODE in ("water", "watershed"):
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_water
-    savanna_water.rebuild(Builder, mix, ROOT, json.loads(Path(INPUT[0]).read_text()))
+    world = json.loads(Path(INPUT[0]).read_text())
+    if MODE == "watershed":
+        bpy.context.preferences.filepaths.save_version = 0
+        visible = [(collection, collection.hide_viewport) for collection in bpy.data.collections]
+        for collection, _ in visible:
+            collection.hide_viewport = False
+        terrain(world, ground_only=True)
+        for collection, hidden in visible:
+            collection.hide_viewport = hidden
+    savanna_water.rebuild(Builder, mix, ROOT, world)
 elif MODE=="dens":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_dens
@@ -592,5 +619,5 @@ elif MODE=="create":
     import savanna_dens
     savanna_dens.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE!="export":
-    raise ValueError("Expected create, giraffe, drinking, camp, water, dens or export")
+    raise ValueError("Expected create, giraffe, drinking, camp, water, watershed, dens or export")
 export()

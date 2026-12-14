@@ -76,6 +76,34 @@ impl Camera {
             projection: r::CameraProjection::CAMERA_PERSPECTIVE as i32,
         }
     }
+    /// Projection in the HUD's 480-pixel coordinate space, using the actual
+    /// camera after terrain clearance and lift have been applied.
+    pub(crate) fn project(&self, world: P, width: f32) -> (V2, f32) {
+        let cam = self.raylib();
+        let eye = [cam.position.x, cam.position.y, cam.position.z];
+        let target = [cam.target.x, cam.target.y, cam.target.z];
+        let delta = std::array::from_fn(|i| world[i] - eye[i]);
+        let mut forward: P = std::array::from_fn(|i| target[i] - eye[i]);
+        let length = dot3(forward, forward).sqrt();
+        forward = forward.map(|v| v / length);
+        let side_length = forward[0].hypot(forward[2]);
+        let right = [-forward[2] / side_length, 0., forward[0] / side_length];
+        let up = [
+            -right[2] * forward[1],
+            right[2] * forward[0] - right[0] * forward[2],
+            right[0] * forward[1],
+        ];
+        let depth = dot3(delta, forward);
+        let focal = 240. / (cam.fovy.to_radians() * 0.5).tan();
+        let distance = depth.abs().max(0.01);
+        (
+            V2::new(
+                width * 0.5 + dot3(delta, right) * focal / distance,
+                240. - dot3(delta, up) * focal / distance,
+            ),
+            depth,
+        )
+    }
     fn view_pitch(&self) -> f32 {
         self.pitch + self.lift
     }
@@ -257,6 +285,32 @@ impl View {
 mod camera_tests {
     use super::*;
     #[test]
+    fn hud_projection_uses_camera_depth_and_screen_right() {
+        let mut camera = Camera::new(V2::new(0., 0.));
+        camera.y = 2.;
+        camera.pitch = 0.;
+        let (center, depth) = camera.project([0., 2., 10.], 640.);
+        assert_eq!(center, V2::new(320., 240.));
+        assert!(depth > 0.);
+        let (left, _) = camera.project([3., 2., 10.], 640.);
+        let (right, _) = camera.project([-3., 2., 10.], 640.);
+        assert!(left.x < center.x && right.x > center.x);
+        assert!(camera.project([0., 2., -30.], 640.).1 < 0.);
+        camera.yaw = std::f32::consts::FRAC_PI_2;
+        assert!((camera.project([10., 2., 0.], 640.).0.x - 320.).abs() < 0.001);
+        // A camera lifted or shortened by obstacles still projects its focus
+        // onto the center of both the handheld and wide HUD.
+        camera.pitch = 0.65;
+        camera.lift = 0.4;
+        camera.clearance = 3.;
+        for width in [640., 853.3333] {
+            let (screen, depth) = camera.project([0., 2., 0.], width);
+            assert!((screen.x - width * 0.5).abs() < 0.001);
+            assert!((screen.z - 240.).abs() < 0.001);
+            assert!((depth - 3.).abs() < 0.001);
+        }
+    }
+    #[test]
     fn camera_follows_airborne_altitude_and_settles_at_landing() {
         let p = CAMP + V2::new(-7., 10.5);
         let ground = height(p);
@@ -274,7 +328,7 @@ mod camera_tests {
     #[test]
     fn spring_flow_faces_up_and_stays_on_the_walkable_surface() {
         let mut game = Game::new(31);
-        game.chapter = 18;
+        game.chapter = 19;
         game.narrative.water_scene = Some(12.);
         let mut geometry = Geometry::default();
         spring_outlet(&mut geometry, &game);
@@ -375,11 +429,11 @@ mod camera_tests {
         );
     }
     #[test]
-    fn herding_camera_clears_the_foreground_acacia_canopy() {
+    fn camera_clears_the_foreground_acacia_canopy_on_the_foothill() {
         let world = World::new();
-        let game = Game::showcase("journey-herd");
-        let mut camera = Camera::new(game.player.pos);
-        camera.yaw = (game.objective_pos() - camera.focus).angle();
+        let access = Access::FULL;
+        let mut camera = Camera::new(V2::new(6., -47.));
+        camera.yaw = (V2::new(-8.5, -40.) - camera.focus).angle();
         let yaw = camera.yaw;
         let uncorrected = camera.raylib();
         let cast = |eye: r::Vector3, target: r::Vector3| {
@@ -389,15 +443,14 @@ mod camera_tests {
                     target.x + (eye.x - target.x) * t,
                     target.z + (eye.z - target.z) * t,
                 );
-                game.access()
-                    .camera_clear(&world, pos, target.y + (eye.y - target.y) * t)
+                access.camera_clear(&world, pos, target.y + (eye.y - target.y) * t)
             })
         };
         assert!(
             !cast(uncorrected.position, uncorrected.target),
             "initial view misses the fixture"
         );
-        camera.avoid_obstacles(&world, game.access(), 1. / 30.);
+        camera.avoid_obstacles(&world, access, 1. / 30.);
         let corrected = camera.raylib();
         assert!(cast(corrected.position, corrected.target));
         assert!(camera.clearance >= 3.8);
@@ -473,6 +526,9 @@ impl Scene {
         }
         crate::model_render::prop(&mut water, "water_0", [1.; 3]);
         crate::model_render::prop(&mut spring_water, "water_1", [1.; 3]);
+        let mut lakebed = Geometry::default();
+        crate::model_render::prop(&mut lakebed, "lakebed_0", [1.; 3]);
+        chunks.push(Chunk::new(&lakebed, WATER, 16., true));
         let mut perimeter_models: Vec<_> = savanna_pride::models::library()
             .models
             .keys()
@@ -651,7 +707,7 @@ impl Scene {
                 vec4 c = texel * colDiffuse * fragColor;
                 if (terrainPass > 0.0) {
                     float jade = 1.0 - smoothstep(11.0, 24.0, distance(worldXZ, vec2(48.0, -12.0)));
-                    float spring = 1.0 - smoothstep(7.0, 19.0, distance(worldXZ, vec2(-10.0, -46.0)));
+                    float spring = 1.0 - smoothstep(7.0, 19.0, distance(worldXZ, SPRING_CENTER));
                     float green = max(jade * recovery.x, spring * recovery.y);
                     c.rgb = mix(c.rgb, c.rgb * vec3(0.70, 1.19, 0.69), green * 0.68);
                     // The ended dry season leaves the whole plain green.
@@ -678,7 +734,12 @@ impl Scene {
         unsafe {
             let shader = r::LoadShaderFromMemory(
                 vertex_shader.as_ptr(),
-                CString::new(glsl).unwrap().as_ptr(),
+                CString::new(glsl.replace(
+                    "SPRING_CENTER",
+                    &format!("vec2({:.2}, {:.2})", SPRING.x, SPRING.z),
+                ))
+                .unwrap()
+                .as_ptr(),
             );
             let mut material = r::LoadMaterialDefault();
             material.shader = shader;
@@ -842,6 +903,9 @@ impl Scene {
                 }
             }
             for (i, surface) in self.water.iter().enumerate() {
+                if game.water_levels()[i].is_none() {
+                    continue;
+                }
                 let offset = game.water_offset(i);
                 let mut bounds = Bounds {
                     center: surface.bounds.center,
@@ -895,8 +959,14 @@ impl Scene {
         {
             cub_tracks(g);
         }
-        if (18..=20).contains(&game.chapter) && camera.focus.dist(HERD_TRACKS[0]) < 37. {
+        if matches!(game.chapter, 12 | 13 | 19 | 20) && camera.focus.dist(HERD_TRACKS[0]) < 37. {
             ridge_hoofprints(g);
+        }
+        if matches!(game.chapter, 13 | 14) {
+            trail_hoofprints(g, [[HERD_TRACKS[1], PAINTED_STONES]], Some(camera.focus));
+        }
+        if matches!(game.chapter, 13 | 14) || game.chapter == 15 && game.campaign.steps & 2 == 0 {
+            trail_hoofprints(g, [[PAINTED_STONES, SPRING_BANK]], Some(camera.focus));
         }
         if let Some((behind, zebra, bend)) = game.herd_route() {
             if camera.focus.dist(zebra) < 34. {
@@ -961,10 +1031,7 @@ impl Scene {
             if !game.access().contains(a.pos) || opacity <= 0. {
                 continue;
             }
-            if a.species == Species::Rival
-                && (a.alive() && game.boss_dead
-                    || game.chapter < savanna_pride::campaign::BOSS_CHAPTER)
-            {
+            if a.species == Species::Rival && (a.alive() && game.boss_dead || game.chapter < 18) {
                 continue;
             }
             if let Some(strike) = a.melee_telegraph(world, game.access()) {
@@ -982,36 +1049,8 @@ impl Scene {
             } else {
                 2
             };
-            let p = Pose {
-                pos: a.pos,
-                yaw: a.yaw,
-                scale: if a.species == Species::Rival {
-                    1.28
-                } else if a.id == savanna_pride::wild::CACHE_REMAINS_ID {
-                    0.84
-                } else {
-                    1.
-                },
-                phase: a.phase,
-                speed: a.speed,
-                drinking: if a.alive() && a.alert == 0. && a.stun == 0. {
-                    a.drinking.weight()
-                } else {
-                    0.
-                },
-                drink_phase: a.drinking.elapsed / 1.8,
-                jump: a.strike_lift(),
-                jump_pose: JumpPose::None,
-                attack: if a.charge > 0. {
-                    (a.charge * 0.75).min(0.52)
-                } else {
-                    a.strike_timer()
-                },
-                stalk: a.windup > 0. && a.strike_timer() == 0.,
-                roar: false,
-                dead: !a.alive(),
-                detail,
-            };
+            let mut p = Pose::animal(a, detail);
+            p.roar = a.id == 40 && game.spring_king_roaring();
             let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, d);
             let g = if opacity < 1. {
@@ -1025,6 +1064,11 @@ impl Scene {
             let start = g.colors.len();
             if a.picked_clean() {
                 animals::skeleton(g, &p, a.species);
+            } else if let Some(i) = savanna_pride::campaign::REUNION_SISTERS
+                .iter()
+                .position(|&id| id == a.id)
+            {
+                animals::lion(g, &p, false, i as u32 + 2);
             } else {
                 animals::animal(g, &p, a.species);
             }
@@ -1060,7 +1104,7 @@ impl Scene {
             }
         }
         let lion = &game.player;
-        let pose = Pose {
+        let mut pose = Pose {
             drinking: 0.,
             drink_phase: 0.,
             pos: lion.pos,
@@ -1085,6 +1129,16 @@ impl Scene {
             dead: false,
             detail: 2,
         };
+        if game.chapter == 15
+            && game.campaign.steps & 2 != 0
+            && game.campaign.steps & 4 == 0
+            && lion.speed < 0.1
+            && lion.pos.dist(savanna_pride::content::SPRING_BANK) < 8.
+        {
+            pose.drinking = 1.;
+            pose.drink_phase = clock / 1.8;
+            pose.yaw = (savanna_pride::content::SPRING - lion.pos).angle();
+        }
         animals::shadow(shadows, &pose, 0.);
         // A tight wall or lintel can still leave the camera inside the lion.
         // Keep the view clear while the lion's shadow marks its position.
@@ -1145,6 +1199,29 @@ impl Scene {
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
+            if (game.chapter == 2 && actor.role == FieldRole::Sena && game.campaign.steps & 1 != 0
+                || game.chapter == 15
+                    && matches!(
+                        actor.role,
+                        FieldRole::Sena
+                            | FieldRole::Nara
+                            | FieldRole::Imani
+                            | FieldRole::Kora
+                            | FieldRole::Cub
+                    )
+                    && game.campaign.steps & 2 != 0)
+                && actor.speed < 0.1
+            {
+                p.drinking = 1.;
+                p.drink_phase = clock / 1.8;
+                p.stalk = false;
+                p.yaw = (if game.chapter == 15 {
+                    savanna_pride::content::SPRING
+                } else {
+                    WATER
+                } - p.pos)
+                    .angle();
+            }
             if game.campaign.instinct_performance > 0. {
                 if actor.role == FieldRole::Nara {
                     p.stalk = true;
@@ -1171,7 +1248,12 @@ impl Scene {
                     actor_geometry,
                     &p,
                     false,
-                    if actor.role == FieldRole::Sena { 0 } else { 1 },
+                    match actor.role {
+                        FieldRole::Sena => 0,
+                        FieldRole::Imani => 2,
+                        FieldRole::Kora => 3,
+                        _ => 1,
+                    },
                 );
             }
             if opacity < 1. {
@@ -1388,7 +1470,7 @@ fn spring_outlet(g: &mut Geometry, game: &Game) {
     let elapsed = game
         .narrative
         .water_scene
-        .unwrap_or(if game.chapter >= 18 { 18. } else { 0. });
+        .unwrap_or(if game.chapter >= 19 { 18. } else { 0. });
     let silt = (1. - elapsed / 6.).clamp(0., 1.);
     // Sediment on the bank is a surface effect, with no blocking collision.
     for i in (0..5).filter(|_| silt > 0.) {
@@ -1459,13 +1541,24 @@ fn cub_tracks(g: &mut Geometry) {
     }
 }
 fn ridge_hoofprints(g: &mut Geometry) {
+    trail_hoofprints(
+        g,
+        [
+            [NORTH_TRAIL_START, HERD_TRACKS[0]],
+            HERD_TRACKS,
+            [HERD_TRACKS[1], RIDGE_RENDEZVOUS],
+        ],
+        None,
+    );
+}
+fn trail_hoofprints(
+    g: &mut Geometry,
+    segments: impl IntoIterator<Item = [V2; 2]>,
+    focus: Option<V2>,
+) {
     g.transform = Transform::default();
     let ground = |p: V2| [p.x, height(p) + 0.035, p.z];
-    for [a, b] in [
-        [NORTH_TRAIL_START, HERD_TRACKS[0]],
-        HERD_TRACKS,
-        [HERD_TRACKS[1], RIDGE_RENDEZVOUS],
-    ] {
+    for [a, b] in segments {
         let forward = (b - a).unit();
         let side = V2::new(forward.z, -forward.x);
         let count = (a.dist(b) / 1.9).round() as usize;
@@ -1473,6 +1566,9 @@ fn ridge_hoofprints(g: &mut Geometry) {
             let step = a
                 + forward * ((i as f32 + 0.5) * a.dist(b) / count as f32)
                 + side * if i % 2 == 0 { 0.36 } else { -0.36 };
+            if focus.is_some_and(|p| p.dist(step) > 34.) {
+                continue;
+            }
             for sign in [-1., 1.] {
                 let hoof = step + side * (sign * 0.11);
                 g.quad(

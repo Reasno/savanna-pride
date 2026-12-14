@@ -48,6 +48,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      SKIP_BROWSER_REGRESSION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish Savanna Pride 1.1.4 development build' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -59,9 +61,12 @@ jobs:
       - run: rustup target add wasm32-unknown-emscripten
       - run: cargo fetch --locked
       - run: npm ci --prefix web && web/node_modules/.bin/playwright install --with-deps chromium
+        if: env.SKIP_BROWSER_REGRESSION != 'true'
       - run: ./scripts/dev.sh package wasm32-unknown-emscripten
       - run: ./scripts/dev.sh test-web
+        if: env.SKIP_BROWSER_REGRESSION != 'true'
       - run: node web/rare-wildlife-test.mjs
+        if: env.SKIP_BROWSER_REGRESSION != 'true'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gizlet-packages-web

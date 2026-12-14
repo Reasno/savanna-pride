@@ -588,7 +588,7 @@ impl App {
                         _ => {
                             self.settings.difficulty =
                                 (self.settings.difficulty as i32 + dir).rem_euclid(3) as u32;
-                            self.game.difficulty = self.settings.difficulty;
+                            self.game.set_difficulty(self.settings.difficulty);
                         }
                     }
                     self.settings_dirty = true;
@@ -639,7 +639,8 @@ impl App {
                     || ok && self.story_line + 1 == STORY_SCENES[self.story_scene].lines.len()
                 {
                     if self.story_return == Page::Play {
-                        self.game.campaign.scenes_seen |= STORY_SCENES[self.story_scene].bit();
+                        self.game
+                            .finish_story_scene(&STORY_SCENES[self.story_scene]);
                         self.save();
                     }
                     self.page = self.story_return;
@@ -716,6 +717,14 @@ impl App {
     }
     pub fn story_next(&self) -> Text {
         if self.story_return == Page::Play {
+            if STORY_SCENES[self.story_scene].chapter == 19 {
+                return Text("Return to defend camp", "返回营地防守");
+            }
+            if STORY_SCENES[self.story_scene].chapter == 15
+                && let Some(mission) = self.game.food_mission()
+            {
+                return mission.title;
+            }
             self.game.objective_hint()
         } else {
             Text(
@@ -807,12 +816,40 @@ mod tests {
     use super::*;
     use std::fs;
     #[test]
+    fn difficulty_menu_updates_a_wounded_rival_before_resuming() {
+        let mut app = App::load();
+        app.game = Game::new(0);
+        app.game.chapter = savanna_pride::campaign::BOSS_CHAPTER;
+        app.game.update(0.016, Control::default(), &app.world);
+        let king = app.game.animals.iter_mut().find(|a| a.id == 40).unwrap();
+        king.health = king.max_health * 0.5;
+        app.settings.difficulty = 0;
+        app.page = Page::Settings;
+        app.choice = 6;
+        for button in [B::Left, B::Right] {
+            let mut controls = Controls {
+                pressed: button.bit(),
+                ..Default::default()
+            };
+            app.update(0.016, &mut controls);
+            let tier = if button == B::Left { 2 } else { 0 };
+            assert_eq!(app.settings.difficulty, tier);
+            assert_eq!(app.game.difficulty, tier);
+            let king = app.game.animals.iter().find(|a| a.id == 40).unwrap();
+            assert_eq!(king.max_health, app.game.rival_max_health());
+            assert!((king.health_fraction() - 0.5).abs() < 0.00001);
+            assert_eq!(king.rage, if tier == 2 { 1 } else { 0 });
+            assert_eq!(app.page, Page::Settings);
+            assert!(app.settings_dirty && app.game.save_due);
+        }
+    }
+    #[test]
     fn resume_explains_the_current_phase_and_menus_preserve_reading_time() {
         let mut app = App::load();
         app.game = Game::new(1);
         app.game.chapter = 2;
         app.game.campaign.steps = 1;
-        app.game.campaign.scenes_seen = u16::MAX;
+        app.game.campaign.scenes_seen = u32::from(u16::MAX);
         app.game.animals.clear();
         app.game.player.pos = CAMP;
         app.briefing = None;
@@ -986,11 +1023,18 @@ mod tests {
             app.game.campaign.pact = savanna_pride::campaign::WaterPact::Shared;
             app.has_save = true;
             app.game.chapter = scene.chapter + usize::from(!scene.before_action());
+            if scene.chapter == 19 {
+                app.game.chapter = 19;
+                app.game.campaign.steps = 32;
+                app.game.campaign.spring_standoff_clock = 1.2;
+            }
             let preceding = if scene.before_action() {
                 STORY_SCENES
                     .iter()
                     .filter(|s| !s.before_action() && s.chapter + 1 == scene.chapter)
                     .fold(0, |mask, s| mask | s.bit())
+            } else if scene.chapter == 19 {
+                STORY_SCENES.iter().find(|s| s.chapter == 18).unwrap().bit()
             } else {
                 0
             };

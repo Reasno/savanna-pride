@@ -37,13 +37,15 @@ def animate(name,rig,legs,spec,gait,only=None):
     rig.animation_data_create()
     actions=[("idle",24,True),("walk",32,True),("run",40,True),("stalk",32,True),
              ("bite",21,False),("roar",17,False),("air",25,False),("land",17,False)]
-    if name in ("gazelle","zebra","warthog","buffalo"):
+    if name in ("gazelle","zebra","warthog","buffalo","lion","lioness","cub"):
         actions.append(("drink",32,True))
     # Fit the lowered muzzle while the support limbs flex under the chest.
-    compression={"gazelle":.35,"zebra":.25,"buffalo":.50,"warthog":.12}.get(name,0)
+    compression={"gazelle":.35,"zebra":.25,"buffalo":.50,"warthog":.12,
+                 "lion":.48,"lioness":.38,"cub":.30}.get(name,0)
     if compression:
         mouth={"gazelle":(-.14,.49),"zebra":(-.38,.68),
-               "buffalo":(-.22,.61),"warthog":(-.27,.67)}[name]
+               "buffalo":(-.22,.61),"warthog":(-.27,.67),
+               "lion":(-.20,.62),"lioness":(-.20,.62),"cub":(-.20,.62)}[name]
         head=V(spec[6]); shoulder=V((0,sh,fr))
         delta=head-shoulder
         def muzzle(a,b):
@@ -239,7 +241,7 @@ def add_drinking(root):
     gaits=json.loads((root/"assets/models/gaits.json").read_text())
     def game(v):
         return V((v.x,v.z,-v.y))
-    for name in ("gazelle","zebra","warthog","buffalo"):
+    for name in ("gazelle","zebra","warthog","buffalo","lion","lioness","cub"):
         rig=bpy.data.objects[name+" rig"]
         legs=[]
         for fore in (True,False):

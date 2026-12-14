@@ -12,7 +12,7 @@ impl Game {
             && match chapter {
                 6 => self.campaign.steps & 1 != 0 && self.campaign.instinct == Instinct::Undecided,
                 11 => self.campaign.hunt_target == HuntTarget::Undecided,
-                16 => self.campaign.pact == WaterPact::Undecided,
+                17 => self.campaign.pact == WaterPact::Undecided,
                 _ => false,
             }
     }
@@ -23,15 +23,15 @@ impl Game {
                 (
                     Text("Restrain claws", "收敛利爪"),
                     Text(
-                        "Let the cub live. Nara can lead you home.",
-                        "让幼崽活下来；纳拉能为你引路。",
+                        "Lower your claws and step back. Let the cub live.",
+                        "收住利爪，退开，让幼崽活下来。",
                     ),
                 ),
                 (
                     Text("Kill the cub", "杀死幼崽"),
                     Text(
-                        "Nara stays with Sena, but will not lead you home.",
-                        "纳拉随塞娜留下，但不再为你引路。",
+                        "Pounce on the cub behind Nara and kill it.",
+                        "扑向纳拉身后的幼崽，杀死它。",
                     ),
                 ),
             ],
@@ -51,7 +51,7 @@ impl Game {
                     ),
                 ),
             ],
-            16 => [
+            17 => [
                 (
                     Text("Share the spring", "泉边共饮"),
                     Text(
@@ -113,7 +113,7 @@ impl Game {
                 }
                 self.sync_story();
             }
-            16 => {
+            17 => {
                 self.campaign.pact = if choice == 0 {
                     WaterPact::Shared
                 } else {
@@ -146,7 +146,7 @@ impl Game {
                 HuntTarget::Giraffe => 1,
                 _ => return None,
             },
-            16 => match self.campaign.pact {
+            17 => match self.campaign.pact {
                 WaterPact::Shared => 0,
                 WaterPact::Separate => 1,
                 _ => return None,

@@ -12,7 +12,7 @@ herd, a test at still water. He learns to stalk and pounce, marks the Jade
 Waterhole and earns a first territory.
 
 **Act II · Bloodline in flight**: a cub cries from the ravine. Drive the hyenas
-off, walk the wall road with the mother, scout the south slope and the ford, and
+off, walk the wall road with the mother, scout the south slope and the shallows, and
 finally choose an elephant or giraffe hunt on open grass.
 
 **Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters
@@ -23,7 +23,7 @@ each choice has its price.
 valley, and the last fight with the ridge king. The story ends at the dry-river
 camp: the drought and his wandering are both over.
 
-Twenty-four chapters, sixteen illustrated scenes of four pages each, and field
+Twenty-four chapters, seventeen illustrated scenes of four pages each, and field
 dialogue that unlocks as you act. Instinct, prey and water choices are confirmed
 on the final illustrated page. Sparing or killing the cub, sharing the water or
 claiming the eastern ground, changes what is said and how it closes.

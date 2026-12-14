@@ -124,14 +124,17 @@ impl SaveData {
             value.schema = SAVE_SCHEMA;
         }
         if let Some(game) = &mut value.game {
+            game.migrate_drought();
             if !game.validate() {
                 return Err("Invalid game state".into());
             }
             game.migrate_campaign();
+            game.relocate_saved_spring_animals();
             game.sync_story();
             game.place_patrols();
             game.fit_boundaries();
             game.normalize_duties();
+            game.normalize_field_actors();
             game.sync_food_log();
         }
         Ok(value)
@@ -249,6 +252,39 @@ mod tests {
             twice.animals.iter().find(|a| a.id == 11).unwrap().pos,
             patrol.pos
         );
+    }
+    #[test]
+    fn spring_chapter_save_redirects_live_guards_without_moving_them() {
+        use crate::{
+            content::SPRING_BANK,
+            game::{Animal, Species},
+            math::V2,
+        };
+        let mut game = Game::new(1);
+        game.chapter = 15;
+        game.story.chapter = 15;
+        let previous_bank = V2::new(-8.5, -40.);
+        let live_pos = previous_bank + V2::new(3., 1.);
+        let mut live = Animal::new(140, Species::Hyena, previous_bank + V2::new(0., -4.), 0.);
+        live.pos = live_pos;
+        let mut defeated = Animal::new(141, Species::Hyena, previous_bank + V2::new(0., 4.), 0.);
+        defeated.health = 0.;
+        defeated.corpse = 30.;
+        game.animals.extend([live, defeated.clone()]);
+        let save = SaveData {
+            game: Some(game),
+            ..SaveData::default()
+        };
+        let game = SaveData::decode(&serde_json::to_vec(&save).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        let live = game.animals.iter().find(|a| a.id == 140).unwrap();
+        assert_eq!(live.pos, live_pos);
+        assert_eq!(live.arrival, Some(SPRING_BANK + V2::new(0., -4.)));
+        let corpse = game.animals.iter().find(|a| a.id == 141).unwrap();
+        assert_eq!(corpse.pos, defeated.pos);
+        assert_eq!(corpse.corpse, defeated.corpse);
     }
     #[test]
     fn malformed_and_future_saves_are_rejected() {

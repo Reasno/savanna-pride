@@ -61,7 +61,7 @@ impl Game {
                     if self.campaign.pact == WaterPact::Separate
                         && !self.mainline_enemies_clear(&[120])
                     {
-                        Text("Drive off the guard", "先击退西坡守卫")
+                        Text("Drive off the Ash pride guard", "先击退灰烬狮群守卫")
                     } else {
                         Text("Y Confirm border", "Y 确认边界")
                     },

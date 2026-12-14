@@ -787,7 +787,10 @@ impl World {
                 kind,
                 tint: rng.float(),
             };
-            if !near_camp_rock(pos) && pos.dist(STONES[2]) >= 5. {
+            if !near_camp_rock(pos)
+                && pos.dist(WEST_BOUNDARY) >= 5.
+                && pos.dist(ASH_HUNT_GROUND) >= 10.
+            {
                 props.push(prop);
             }
         }
@@ -797,7 +800,9 @@ impl World {
             (V2::new(35., -24.), V2::new(8., -24.)),
             (V2::new(8., -24.), PAINTED_STONES),
             (PAINTED_STONES, NARA_SHADE),
-            (NARA_SHADE, STONES[2]),
+            (NARA_SHADE, WEST_BOUNDARY),
+            (SPRING_BANK, SPRING_NORTH_APPROACH),
+            (SPRING_NORTH_APPROACH, ASH_HUNT_GROUND),
             (STONES[1] + V2::new(-4., -4.), MIGRATION_HUNT),
             (MIGRATION_HUNT, HERD_TRACKS[0]),
             (HERD_TRACKS[1], PAINTED_STONES),
@@ -888,7 +893,7 @@ impl World {
         }
         for i in 0..5 {
             props.push(Prop {
-                pos: DISCOVERIES[2].0 + V2::new(i as f32 * 1.2 - 2., 0.),
+                pos: NACRE_FORD + V2::new(i as f32 * 1.2 - 2., 0.),
                 scale: 1.,
                 yaw: 0.3,
                 kind: PropKind::Bone,
@@ -896,7 +901,7 @@ impl World {
             });
         }
         let mut solids = den_solids();
-        solids.extend(STONES.iter().map(|&pos| Solid {
+        solids.extend(STONES.iter().chain([&WEST_BOUNDARY]).map(|&pos| Solid {
             pos,
             radius: 1.75,
             top: 3.3,
@@ -1455,8 +1460,8 @@ mod tests {
                 terrain_height(from + (target - from) * t) > y + (SPRING_WATER_LEVEL - y) * t
             })
         };
-        assert!(STONES[2].dist(SPRING) > 50.);
-        for from in [STONES[2], NARA_SHADE, PAINTED_STONES] {
+        assert!(WEST_BOUNDARY.dist(SPRING) > 50.);
+        for from in [WEST_BOUNDARY, NARA_SHADE, PAINTED_STONES] {
             for target in [SPRING, SPRING + V2::new(3., 0.), SPRING + V2::new(0., 2.)] {
                 assert!(
                     blocked(from, target, 5.),
@@ -1476,6 +1481,7 @@ mod tests {
             (PAINTED_STONES, SPRING_BANK),
             (SPRING_BANK, SPRING_SIGN),
             (PAINTED_STONES, NARA_SHADE),
+            (SPRING_NORTH_APPROACH, ASH_HUNT_GROUND + V2::new(0., 5.)),
         ] {
             let delta = b - a;
             let steps = (delta.len() * 4.).ceil() as usize;

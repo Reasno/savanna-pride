@@ -1169,6 +1169,7 @@ impl Ui {
                 || a.species.large()
             {
                 let label = match (sister, a.species) {
+                    _ if a.id == 120 => Text("Ash pride guard", "灰烬狮群守卫"),
                     (Some(0), _) => Text("Imani", "伊玛妮"),
                     (Some(1), _) => Text("Kora", "科拉"),
                     (_, Species::Giraffe) => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
@@ -1359,6 +1360,16 @@ impl Ui {
             }
         };
         mark(CAMP, 4., 0xeee1b3, false);
+        mark(
+            WEST_BOUNDARY,
+            3.,
+            if g.chapter > 9 || g.chapter == 9 && g.campaign.steps & 1 != 0 {
+                GREEN
+            } else {
+                GOLD
+            },
+            false,
+        );
         for (i, &stone) in STONES.iter().enumerate() {
             mark(
                 stone,
@@ -1612,6 +1623,8 @@ impl Ui {
             (LOOKOUT, Text("ACACIA", "古树")),
             (BOSS, Text("RIDGE", "赤岩")),
             (CUB, Text("RAVINE", "沟谷")),
+            (WEST_BOUNDARY, Text("WEST BORDER", "西坡")),
+            (ASH_HUNT_GROUND, Text("ASH HUNT", "灰烬猎场")),
         ] {
             if !g.access().contains(p) {
                 continue;
@@ -1638,6 +1651,18 @@ impl Ui {
                 6.,
             );
         }
+        self.map_dot(
+            WEST_BOUNDARY,
+            cx,
+            cy,
+            scale,
+            if g.chapter > 9 || g.chapter == 9 && g.campaign.steps & 1 != 0 {
+                GREEN
+            } else {
+                GOLD
+            },
+            6.,
+        );
         for (i, (p, _)) in DISCOVERIES.iter().enumerate() {
             if g.discoveries[i] && g.access().contains(*p) {
                 dot(cx + p.x * scale, cy + p.z * scale, 2., GREEN);

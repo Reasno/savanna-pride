@@ -60,10 +60,10 @@ impl Game {
                     ),
                 ),
                 (
-                    Text("Claim the eastern ground", "东侧独占"),
+                    Text("Claim the hunting ground", "独占猎场"),
                     Text(
-                        "Fight the west slope guard; victory brings eight portions.",
-                        "击退西坡守卫；胜利获得八份食物。",
+                        "Fight the Ash pride guard; victory brings eight portions.",
+                        "击退灰烬狮群守卫；胜利获得八份食物。",
                     ),
                 ),
             ],

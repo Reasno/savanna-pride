@@ -249,7 +249,7 @@ mod tests {
             let mut g = setup(id, 1);
             let steps = g.campaign.steps;
             g.player.pos = if id == 1 {
-                crate::content::STONES[2]
+                crate::content::WEST_BOUNDARY
             } else {
                 CAMP
             };

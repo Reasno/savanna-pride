@@ -92,8 +92,8 @@ impl Game {
             9 if self.campaign.steps & 3 != 3 => (
                 Text("Secure the west slope for the pride", "为狮群守住西坡"),
                 Text(
-                    "Nara has stayed. An unfamiliar male's scent is already drifting down from the north ridge. The west slope holds the camp's western border; the scent drifts across the open ground toward camp. Mark the stone and inspect its border to close that flank.",
-                    "纳拉已经留下。北岭方向已有陌生雄狮的气味。西坡守着营地西面的边界，气味会顺着旷野压向营地；到领地石留下气味、查看边界，先把这片侧翼封住。",
+                    "Nara has stayed. The west slope guards the camp's western border. An unfamiliar male's scent drifts down through the windward gap along its crest. Mark the stone and inspect its border to close that flank.",
+                    "纳拉已经留下。西坡守着营地西面的边界，陌生雄狮气味会沿这片坡顶的上风口压下来。到领地石留下气味、查看边界，先把这片侧翼封住。",
                 ),
             ),
             22 => (

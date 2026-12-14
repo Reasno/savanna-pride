@@ -188,6 +188,71 @@ impl SaveData {
 mod tests {
     use super::*;
     #[test]
+    fn geography_migration_merges_water_discoveries_once_and_preserves_rewards() {
+        for known in [[true, false], [false, true], [true, true]] {
+            let mut game = Game::new(1);
+            game.discoveries[1] = known[0];
+            game.discoveries[2] = known[1];
+            game.achievements[4] = true;
+            let mut json = serde_json::to_value(SaveData {
+                game: Some(game),
+                ..Default::default()
+            })
+            .unwrap();
+            json["game"]["campaign"]
+                .as_object_mut()
+                .unwrap()
+                .remove("geography");
+            let mut save = SaveData::decode(&serde_json::to_vec(&json).unwrap()).unwrap();
+            let game = save.game.as_mut().unwrap();
+            assert!(game.discoveries[1]);
+            assert!(!game.discoveries[2]);
+            assert!(game.achievements[4]);
+            game.discoveries[2] = true;
+            let again = SaveData::decode(&serde_json::to_vec(&save).unwrap()).unwrap();
+            assert!(again.game.unwrap().discoveries[2]);
+        }
+    }
+
+    #[test]
+    fn saved_ash_guard_moves_north_without_healing_or_repaying_food() {
+        use crate::{
+            campaign::WaterPact,
+            content::*,
+            game::{Animal, Species},
+            math::V2,
+        };
+        for old in [V2::new(-21., -45.), WEST_BOUNDARY + V2::new(5., 3.)] {
+            let mut game = Game::new(1);
+            game.chapter = 17;
+            game.sync_story();
+            game.campaign.pact = WaterPact::Separate;
+            game.campaign.food_missions_done = 7;
+            let mut guard = Animal::new(120, Species::Nomad, old, 0.);
+            guard.health = 61.;
+            game.animals.push(guard);
+            let stock = game.pride.stores;
+            let save = SaveData {
+                game: Some(game),
+                ..Default::default()
+            };
+            let loaded = SaveData::decode(&serde_json::to_vec(&save).unwrap()).unwrap();
+            let game = loaded.game.as_ref().unwrap();
+            let guard = game.animals.iter().find(|a| a.id == 120).unwrap();
+            assert!(guard.pos.dist(ASH_HUNT_GROUND) < 8.);
+            assert!(guard.pos.z < SPRING.z - 25.);
+            assert_eq!(guard.health, 61.);
+            assert_eq!(game.pride.stores, stock);
+            let again = SaveData::decode(&serde_json::to_vec(&loaded).unwrap()).unwrap();
+            let second = again.game.unwrap();
+            assert_eq!(
+                second.animals.iter().find(|a| a.id == 120).unwrap().pos,
+                guard.pos
+            );
+        }
+    }
+
+    #[test]
     fn round_trip_preserves_campaign_and_pride() {
         let mut save = SaveData {
             game: Some(Game::showcase("pride")),

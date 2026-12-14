@@ -1061,6 +1061,7 @@ impl Game {
             campaign: Campaign {
                 active: true,
                 screenplay: 2,
+                geography: 1,
                 hunt_target: HuntTarget::Undecided,
                 ..Campaign::default()
             },
@@ -2052,7 +2053,12 @@ impl Game {
         self.separate_bodies(world);
         self.move_field_actors(dt, world);
         for (i, (pos, name)) in DISCOVERIES.iter().enumerate() {
-            if !self.discoveries[i] && access.contains(*pos) && self.player.pos.dist(*pos) < 10. {
+            let near = if i == 1 {
+                crate::world::distance_to_segment(self.player.pos, WATER, NACRE_FORD) < 10.
+            } else {
+                self.player.pos.dist(*pos) < 10.
+            };
+            if !self.discoveries[i] && access.contains(*pos) && near {
                 self.discoveries[i] = true;
                 self.notice(*name);
                 self.gain_xp(25);
@@ -3449,7 +3455,7 @@ impl Game {
             LOOKOUT,
             CUB,
             PAINTED_STONES,
-            STONES[2],
+            WEST_BOUNDARY,
             HERD_TRACKS[0],
             PAINTED_STONES,
             SPRING,

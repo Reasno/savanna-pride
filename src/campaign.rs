@@ -31,7 +31,7 @@ const SUNGRASS_GUARD: u32 = 105;
 pub const HERD_ID: u32 = 118;
 pub const REUNION_SISTERS: [u32; 2] = [154, 155];
 pub(crate) const REUNION_RETREAT_HEALTH: f32 = 32.;
-const SLOPE_GUARD: u32 = 120;
+const ASH_GUARD: u32 = 120;
 pub(crate) const SPRING_ZEBRA: V2 = V2::new(SPRING.x + 8., SPRING.z + 13.);
 const SPRING_GUARDS: [(u32, V2); 2] = [
     (140, V2::new(SPRING_BANK.x, SPRING_BANK.z - 4.)),
@@ -98,8 +98,8 @@ impl WaterPact {
         match self {
             Self::Shared => Text("Share the spring · Ally", "泉边共饮 · 结盟"),
             Self::Separate => Text(
-                "Eastern ground · Guard fight, +8 food",
-                "东侧独占 · 战守卫，胜利+8份",
+                "Claim hunting ground · Guard fight, +8 food",
+                "独占猎场 · 战守卫，胜利+8份",
             ),
             Self::Undecided => Text("Choose a water agreement", "选择用水协议"),
         }
@@ -135,6 +135,7 @@ pub struct Campaign {
     pub guide_navigation: Navigation,
     pub scenes_seen: u32,
     pub screenplay: u8,
+    pub geography: u8,
     pub steps: u32,
     pub group_drink_clock: f32,
     pub spring_standoff_clock: f32,
@@ -442,11 +443,14 @@ impl Campaign {
 
 impl Game {
     pub(crate) fn relocate_saved_landmark_animals(&mut self) {
-        // Actors already spawned in a checkpoint keep their wounds and walk to
-        // the current landmark. Completed fights and collected food stay settled.
+        // Preserve wounds and settled rewards while aligning checkpoint actors
+        // with their current landmarks.
         for animal in self.animals.iter_mut().filter(|a| a.alive()) {
             let home = match (self.chapter, animal.id) {
-                (17, SLOPE_GUARD) if animal.home.dist(V2::new(-21., -45.)) < 6. => {
+                (17, ASH_GUARD)
+                    if animal.home.dist(V2::new(-21., -45.)) < 6.
+                        || animal.home.dist(WEST_BOUNDARY + V2::new(5., 3.)) < 6. =>
+                {
                     STONES[2] + V2::new(5., 3.)
                 }
                 (14, id)
@@ -469,7 +473,17 @@ impl Game {
             };
             let home = World::new().resolve_body(home, animal.yaw, animal.species.body());
             animal.home = home;
-            animal.arrival = Some(home);
+            if animal.id == ASH_GUARD {
+                animal.pos = home;
+                animal.arrival = None;
+                animal.alert = 0.;
+                animal.windup = 0.;
+                animal.charge = 0.;
+                animal.strike_path = None;
+                animal.speed = 0.;
+            } else {
+                animal.arrival = Some(home);
+            }
             animal.navigation = Navigation::default();
             self.save_due = true;
         }
@@ -577,13 +591,23 @@ impl Game {
             13..=17 => player.dist(SPRING) < 18. || player.dist(HERD_BEND) < 11.,
             19 => {
                 player.dist(SPRING) < 20.
-                    || [STONES[2], HERD_TRACKS[0], HERD_TRACKS[1], RIDGE_RENDEZVOUS]
-                        .windows(2)
-                        .any(|pair| distance_to_segment(player, pair[0], pair[1]) < 9.)
+                    || [
+                        SPRING_NORTH_APPROACH,
+                        HERD_TRACKS[0],
+                        HERD_TRACKS[1],
+                        RIDGE_RENDEZVOUS,
+                    ]
+                    .windows(2)
+                    .any(|pair| distance_to_segment(player, pair[0], pair[1]) < 9.)
             }
-            20 => [STONES[2], HERD_TRACKS[0], HERD_TRACKS[1], RIDGE_RENDEZVOUS]
-                .windows(2)
-                .any(|pair| distance_to_segment(player, pair[0], pair[1]) < 9.),
+            20 => [
+                SPRING_NORTH_APPROACH,
+                HERD_TRACKS[0],
+                HERD_TRACKS[1],
+                RIDGE_RENDEZVOUS,
+            ]
+            .windows(2)
+            .any(|pair| distance_to_segment(player, pair[0], pair[1]) < 9.),
             _ => false,
         }
     }
@@ -613,7 +637,7 @@ impl Game {
             Some(SPRING_WATER_LEVEL + 0.10 + self.water_offset(1)),
         ]
     }
-    /// Surface recovery at Jade and Splitrock; secured supply is counted by waters().
+    /// Surface recovery at Pearl and Splitrock; secured supply is counted by waters().
     pub fn landscape(&self) -> [f32; 2] {
         let mut recovery = if self.chapter >= 19 {
             let progress = self.water_recovery();
@@ -706,6 +730,12 @@ impl Game {
         }
     }
     pub(crate) fn migrate_campaign(&mut self) {
+        if self.campaign.geography == 0 {
+            self.discoveries[1] |= self.discoveries[2];
+            self.discoveries[2] = false;
+            self.campaign.geography = 1;
+            self.save_due = true;
+        }
         self.migrate_drought();
         if self.chapter < 11 {
             self.campaign.hunt_target = HuntTarget::Undecided;
@@ -830,7 +860,7 @@ impl Game {
                 AMBUSH_ID => matches!(self.chapter, 4 | 18),
                 SUNGRASS_GUARD => self.chapter == 1,
                 HERD_ID => self.chapter == 11,
-                SLOPE_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
+                ASH_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
                 130 => false,
                 140 | 141 => self.chapter == 15,
                 150 | 151 => matches!(self.chapter, 5 | 19),
@@ -926,7 +956,7 @@ impl Game {
                     || self
                         .animals
                         .iter()
-                        .any(|a| a.id == SLOPE_GUARD && !a.active()))
+                        .any(|a| a.id == ASH_GUARD && !a.active()))
             {
                 self.mainline_guard_victory();
             }
@@ -953,9 +983,9 @@ impl Game {
             if self.chapter == 17
                 && self.campaign.pact == WaterPact::Separate
                 && self.campaign.steps & 256 == 0
-                && !self.animals.iter().any(|a| a.id == SLOPE_GUARD)
+                && !self.animals.iter().any(|a| a.id == ASH_GUARD)
             {
-                self.summon_animal(SLOPE_GUARD, Species::Nomad, STONES[2] + V2::new(5., 3.), 2.);
+                self.summon_animal(ASH_GUARD, Species::Nomad, STONES[2] + V2::new(5., 3.), 2.);
             }
             return;
         }
@@ -1114,7 +1144,7 @@ impl Game {
                         .any(|a| CUB_PURSUERS.contains(&a.id) && a.active() && a.pos.dist(p) < 12.)
             }
             8 => p.dist(NARA_SHADE) < 6. && self.campaign.steps & 6 == 6,
-            9 => self.campaign.steps & 1 != 0 && p.dist(STONES[2]) < 6.,
+            9 => self.campaign.steps & 1 != 0 && p.dist(WEST_BOUNDARY) < 6.,
             10 => self.territories[1] && p.dist(STONES[1]) < 7.,
             12 => self.campaign.steps & 2 == 0 && p.dist(HERD_TRACKS[0]) < 6.,
             13 => {
@@ -1390,7 +1420,7 @@ impl Game {
         match stone {
             0 => a.id == SUNGRASS_GUARD,
             1 => (210..220).contains(&a.id),
-            2 => self.campaign.pact == WaterPact::Separate && a.id == SLOPE_GUARD,
+            2 => self.campaign.pact == WaterPact::Separate && a.id == ASH_GUARD,
             _ => false,
         }
     }

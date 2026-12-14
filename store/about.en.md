@@ -8,15 +8,15 @@ rival prides and the king of Ember Ridge.
 ## Four acts
 
 **Act I · A landscape of fear**: the first night at the dry river, a scattered
-herd, a test at still water. He learns to stalk and pounce, marks the Jade
-Waterhole and earns a first territory.
+herd, a test at still water. He learns to stalk and pounce, marks Pearl
+Shallows and earns a first territory.
 
 **Act II · Bloodline in flight**: a cub cries from the ravine. Drive the hyenas
 off, walk the wall road with the mother, scout the west slope and the shallows, and
 finally choose an elephant or giraffe hunt on open grass.
 
 **Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters
-split at a drying seam in the rock. Sharing the spring or claiming the eastern ground,
+split at a drying seam in the rock. Sharing the spring or claiming the Ash hunting ground,
 each choice has its price.
 
 **Act IV · Heart of the wild**: patience at the bank, the road into the narrow
@@ -26,7 +26,7 @@ camp: the drought and his wandering are both over.
 Twenty-four chapters, seventeen illustrated scenes of four pages each, and field
 dialogue that unlocks as you act. Instinct, prey and water choices are confirmed
 on the final illustrated page. Sparing or killing the cub, sharing the water or
-claiming the eastern ground, changes what is said and how it closes.
+claiming the hunting ground, changes what is said and how it closes.
 
 ## Survival and hunting
 

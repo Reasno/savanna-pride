@@ -64,7 +64,7 @@ Narrator: The water remains. The prey has not returned.
 Page 1:
 The water remained, but hoofprints stopped far from it. The herd remembered your charge. It would rather take the long way than lower its head here.
 Page 2:
-You caught a lioness's scent. Sena drank alone by the bank, lifting her head at your footsteps. She did not approach; she only turned her body toward you.
+You caught a lioness's scent. Sena drank alone at Pearl Shallows, where water gathered north of the herd's crossing. She lifted her head at your footsteps but did not approach; she only turned her body toward you.
 Page 3:
 You did not approach her directly. After leaving your scent, you withdrew to the edge. A waterhole gathers grazers; fill it only with fear, and it becomes still water without prey.
 Page 4:
@@ -206,7 +206,7 @@ Narrator: Next, secure the west slope for mother and cub.
 
 ### Chapter 10: The West Slope Stone
 Goal: Secure the west slope
-Context: An unfamiliar male's scent is already drifting down from the north ridge. The west slope holds the camp's western border; the scent drifts across the open ground toward camp. Mark the stone and inspect its border to close that flank.
+Context: The west slope guards the camp's western border. An unfamiliar male's scent drifts down through the windward gap along its crest. Mark the stone and inspect its border to close that flank.
 Hint: Y mark the slope · X inspect the border
 [Dialogue]
 Narrator: Press Y to leave your scent.
@@ -349,7 +349,7 @@ Hint: X inspect the shallows · Avoid guards · Withdraw from the bank
 [Dialogue]
 Narrator: Only a shallow pool remains in the rocks.
 Narrator: Fresh Ash pride scent lies on one side.
-Narrator: West slope guards scent the other.
+Narrator: The Ash pride guard's scent follows the tracks on the other side.
 Nara: Tracks reach here, then turn back.
 Narrator: Lion scent is too strong at the water.
 Narrator: Sena crouches by the grass and goes no closer.
@@ -360,7 +360,7 @@ Narrator: Guarding water can leave a hunting ground empty.
 Page 1:
 Only a small patch of dampness remained at Splitrock spring. At the bank, lion scent reached you first. Fresh urine covered old marks; no quiet gap remained beside the stones.
 Page 2:
-The Ash pride had marked one side while west slope guards patrolled the other. Growls continued near and far, but hoofprints turned back before the bank. No grazing herd bent over the reflection.
+The Ash pride had marked the bank and the tracks leading north. Its guard held the Ash hunting ground farther upstream, but its scent reached the spring. Hoofprints turned back before the bank. No grazing herd bent over the reflection.
 Page 3:
 Nara sniffed the returning tracks. Sena crouched along the grass instead of pressing toward the spring. You stopped too. Prey was nearby; repeated lion marks and growls on the bank kept it away.
 Page 4:
@@ -368,10 +368,10 @@ Four lionesses waited behind you. They needed grass to crouch in and prey willin
 
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
-Context: Rival scents block the bank. Share water with the Ash pride, or defeat the west slope guard to secure the eastern hunting ground.
+Context: Ash pride scent keeps the herd from the bank. Share water with them, or follow the tracks north and defeat their guard to claim the Ash hunting ground.
 Hint: Choose sharing or separate borders · Follow Nara · Y confirm
 [Dialogue]
-Narrator: Two scents block the spring bank.
+Narrator: Ash pride scent fills the spring bank.
 Narrator: You stop and hold your forepaws.
 Narrator: Sena crouches beside you. Nara scents the trail.
 Narrator: You lower your body and leave part of the bank open.
@@ -381,22 +381,22 @@ Narrator: Neither pride presses closer.
 Narrator: Both sides have places to ambush beside the spring.
 Narrator: Nara scents the bank and walks ahead.
 Narrator: Each pride holds its hunting ground, leaving the bank open for the herd.
-Narrator: You follow Nara toward the eastern trail.
+Narrator: You follow Nara north along the herd trail.
 Nara: The guard is beside the boundary stone.
 Narrator: Drive off the guard before leaving claw marks.
-Narrator: Your growl covers the scent along the bank.
+Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
 Narrator: Nara waits ahead on the trail.
 Narrator: The guard retreats. Your pride collects eight portions from its hunting ground.
 [Pages]
 Page 1:
-You stopped between two scents. The lionesses behind you did not rush the bank. Water was scarce, but hoofprints were plentiful nearby. The herd still sought somewhere to lower its head.
+You stopped before the Ash pride's scent marks. The lionesses behind you did not rush the bank. Water was scarce, but hoofprints were plentiful nearby. The herd still sought somewhere to lower its head.
 Page 2:
 Sena and Nara left their scents at the spring. Sena crouched and kept room for either side to withdraw. The Ash pride carried a familiar maternal scent too. The pauses between distant growls grew longer.
 Page 3:
-The eastern trail led to the west slope stone, still held by a guard. Press closer, and your body would mark the boundary. Lower your posture, and the bank could keep a distance between both prides.
+The herd trail led north to the Ash hunting ground's boundary stone. An Ash pride guard held the herd's route to water. Claim the ground, and you would have to fight there. Lower your posture, and both prides could share the spring.
 Page 4:
-You scented the wind and held your forepaws. Share the spring, or hold separate ground along the eastern trail. Both paths lay beneath you. Neither required scattering the herd again.
+You scented the wind and held your forepaws. Share the spring, or claim the hunting ground. Both paths lay beneath you. Neither required scattering the herd again.
 
 ### Chapter 19: The Springbank Ambush
 Goal: Hunt beside the spring

@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 export async function testFieldActions({ page, frame, output, schema, inspect, frames, input, tap, basis, check }) {
   const origin = new URL(page.url()).origin;
-  const stone = { x:-28, z:6 };
+  const stone = { x:-18, z:-81 };
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const guard = s => s.game.animals.find(a => a.id === 120 && a.health > 0);
   function steer(s, target) {
@@ -109,7 +109,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
     s.chapter === 16 && s.game.campaign.pact === "Undecided" && s.game.pride.stores === 2);
   await tap(2);
   s = await inspect();
-  check("Y confirms separate water and brings a guard to the south stone",
+  check("Y confirms separate water and brings a guard to the Ash hunting ground",
     s.chapter === 17 && s.game.campaign.pact === "Separate" && Boolean(guard(s)));
   await claim(s, "Separate", 18);
 
@@ -121,7 +121,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
     s.chapter === 16 && s.game.campaign.pact === "Undecided");
   await tap(3);
   s = await inspect();
-  check("X confirms shared water and the south stone has no guard",
+  check("X confirms shared water and the Ash hunting ground has no guard",
     s.chapter === 17 && s.game.campaign.pact === "Shared" && !guard(s));
   await claim(s, "Shared", 14);
 }

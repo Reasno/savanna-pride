@@ -565,9 +565,9 @@ impl Scene {
             crate::model_render::prop(&mut g, &format!("rival_den_ground_{i}"), [1.; 3]);
             chunks.push(Chunk::new(&g, den.pos, 7., false));
         }
-        for (i, p) in STONES.iter().enumerate() {
+        for (i, p) in STONES.iter().chain([&WEST_BOUNDARY]).enumerate() {
             g.clear();
-            g.transform = Transform::new([p.x, height(*p), p.z], i as f32, 1.);
+            g.transform = Transform::new([p.x, height(*p), p.z], i.min(2) as f32, 1.);
             crate::model_render::prop(&mut g, "territory_stone", [1.; 3]);
             chunks.push(Chunk::new(&g, *p, 4., false));
         }
@@ -962,19 +962,15 @@ impl Scene {
                 herd_arrows(g, zebra, bend);
             }
         }
-        for (i, p) in STONES.iter().enumerate() {
+        for (i, p) in STONES.iter().chain([&WEST_BOUNDARY]).enumerate() {
+            let claimed = if i == 3 {
+                game.chapter > 9 || game.chapter == 9 && game.campaign.steps & 1 != 0
+            } else {
+                game.territories[i]
+            };
             g.transform = Transform::default();
-            g.ground_ring(
-                *p,
-                2.8,
-                0.12,
-                if game.territories[i] {
-                    0xaee4b5
-                } else {
-                    0xeed094
-                },
-            );
-            if game.territories[i] {
+            g.ground_ring(*p, 2.8, 0.12, if claimed { 0xaee4b5 } else { 0xeed094 });
+            if claimed {
                 g.blob(
                     [p.x, height(*p) + 3.5 + (clock * 2.).sin() * 0.15, p.z],
                     [0.16, 0.3, 0.16],

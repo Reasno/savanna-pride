@@ -286,10 +286,10 @@ impl Game {
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Separate => (
-                Text("Secure the eastern ground", "守住东侧猎场"),
+                Text("Secure the Ash hunting ground", "守住灰烬猎场"),
                 Text(
-                    "You chose to claim the eastern hunting ground. Follow Nara to the west slope, defeat its guard and mark your border.",
-                    "你选择独占东侧猎场。跟纳拉到西坡，击退占据领地石的守卫，再宣示这一侧的猎场。",
+                    "You chose to claim the hunting ground. Follow Nara north to the Ash hunting ground, defeat the Ash pride guard and mark your border.",
+                    "你选择独占猎场。跟纳拉向北走到灰烬猎场，击退灰烬狮群守卫，再宣示猎场。",
                 ),
             ),
             19 if steps & 1 != 0 && !self.campaign.raid_done => (
@@ -455,7 +455,7 @@ impl Game {
                 }
             }
             8 if p.dist(NARA_SHADE) < 20. && self.campaign.steps & 2 != 0 => self.mark_mainline(4),
-            9 if p.dist(STONES[2]) < 6. => self.mark_mainline(1),
+            9 if p.dist(WEST_BOUNDARY) < 6. => self.mark_mainline(1),
             12 if p.dist(HERD_TRACKS[0]) < 8. && self.campaign.steps & 2 != 0 => {
                 self.mark_mainline(1)
             }
@@ -854,7 +854,7 @@ impl Game {
                 },
             ),
             9 => at(
-                STONES[2],
+                WEST_BOUNDARY,
                 if steps & 1 == 0 {
                     Text("Y · Mark the stone", "Y 在领地石留下气味")
                 } else {
@@ -1339,16 +1339,16 @@ mod tests {
             g.campaign.food_missions_done = 7;
             g.wild.next_event = 600.;
             g.wild.raid_checked = true;
-            g.player.pos = STONES[2];
+            g.player.pos = WEST_BOUNDARY;
             assert!(!g.story_interact(), "inspection alone cannot finish");
-            act(&mut g, &world, STONES[2], false, true);
+            act(&mut g, &world, WEST_BOUNDARY, false, true);
             assert_eq!(g.chapter, 9);
             assert_eq!(g.progress(), (0, 1));
-            assert_eq!(g.objective_pos(), STONES[2]);
+            assert_eq!(g.objective_pos(), WEST_BOUNDARY);
             checkpoint(&mut g, 9);
-            act(&mut g, &world, STONES[2], true, false);
+            act(&mut g, &world, WEST_BOUNDARY, true, false);
             assert_eq!(g.chapter, 10);
-            assert!(g.player.pos.dist(STONES[2]) < 1.);
+            assert!(g.player.pos.dist(WEST_BOUNDARY) < 1.);
             assert!(g.story_due(&STORY_SCENES[5]));
             checkpoint(&mut g, 10);
         }
@@ -1381,13 +1381,13 @@ mod tests {
             g.sync_story();
             g.campaign.steps = steps;
             g.campaign.food_missions_done = 7;
-            g.player.pos = STONES[2];
+            g.player.pos = WEST_BOUNDARY;
             g.wild.next_event = 600.;
             g.wild.raid_checked = true;
             checkpoint(&mut g, 9);
             g.update(0.05, Control::default(), &World::with_solids(vec![]));
             assert_eq!(g.chapter, 10);
-            assert!(g.player.pos.dist(STONES[2]) < 1.);
+            assert!(g.player.pos.dist(WEST_BOUNDARY) < 1.);
             assert!(g.story_due(&STORY_SCENES[5]));
         }
     }
@@ -1921,8 +1921,8 @@ mod tests {
                     assert_eq!(g.members(), 3);
                     assert_eq!(g.duty(1), Duty::Forage);
                     supply_pride(&mut g, &world);
-                    act(&mut g, &world, STONES[2], false, true);
-                    act(&mut g, &world, STONES[2], true, false);
+                    act(&mut g, &world, WEST_BOUNDARY, false, true);
+                    act(&mut g, &world, WEST_BOUNDARY, true, false);
                     checkpoint(&mut g, 10);
                     g.update(0.01, Control::default(), &world);
                     defeat(&mut g, &[210, 211, 212]);

@@ -414,12 +414,12 @@ pub const LANDMARK_LORE: [Text; 6] = [
         "树下的旧卧处，离开的脚印伸向干河。阴影能留住体力，留不住空腹。",
     ),
     Text(
-        "Scent can drive prey from water.",
-        "水塘把猎物聚近。过浓的狮味，又把它们赶远。",
+        "This river bend offers water and a crossing, until drought exposes its bed.",
+        "同一段河湾，北侧积水，南侧是兽群过河的浅滩。旱季水退，河床露出。",
     ),
     Text(
-        "A dry crossing cannot feed a pride.",
-        "干透的河床，蹄印没有停留。守住一条路，未必守得住一餐。",
+        "The Ash pride marks the herd's route toward the spring.",
+        "灰烬猎场扼住兽群南下饮水的通路。灰烬狮群的气味，沿蹄印一直伸向裂石泉。",
     ),
     Text(
         "Rest beside the painted stones.",
@@ -625,7 +625,7 @@ impl Game {
             7 if line < 2 => self.campaign.guide,
             7 => PAINTED_STONES,
             8 => NARA_SHADE,
-            9 => STONES[2],
+            9 => WEST_BOUNDARY,
             10 => STONES[1],
             11 => animal(crate::campaign::HERD_ID)?,
             12 => HERD_TRACKS[0],
@@ -997,7 +997,7 @@ impl Game {
         }
         let gathering = match self.chapter {
             8 => Some(NARA_SHADE),
-            9 => Some(STONES[2]),
+            9 => Some(WEST_BOUNDARY),
             10 => Some(NACRE_FORD),
             12 => Some(HERD_TRACKS[0]),
             16 => Some(SPRING_SIGN),

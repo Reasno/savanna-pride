@@ -75,7 +75,7 @@ mod localization_tests {
 
 pub const REGION_NAMES: [Text; 3] = [
     Text("Sungrass Plains", "日辉草原"),
-    Text("Jade Waterhole", "碧水潭"),
+    Text("Pearl Shallows", "珍珠浅滩"),
     Text("Ember Ridge", "赤岩岭"),
 ];
 pub const CAMP: V2 = V2::new(0., 8.);
@@ -99,11 +99,13 @@ pub const HERD_TRACKS: [V2; 2] = [V2::new(-24., -62.), V2::new(-31., -72.)];
 pub const RIDGE_RENDEZVOUS: V2 = V2::new(-45., -83.);
 pub const CUB: V2 = V2::new(65., -30.);
 pub const BOSS: V2 = V2::new(-62., -91.);
-pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), V2::new(-28., 6.)];
+pub const WEST_BOUNDARY: V2 = V2::new(-28., 6.);
+pub const ASH_HUNT_GROUND: V2 = V2::new(-18., -81.);
+pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), ASH_HUNT_GROUND];
 pub const DISCOVERIES: [(V2, Text); 6] = [
     (LOOKOUT, Text("Old acacia", "古金合欢树")),
-    (WATER, Text("Jade Waterhole", "碧水潭")),
-    (NACRE_FORD, Text("Pearl Shallows", "珍珠浅滩")),
+    (WATER, Text("Pearl Shallows", "珍珠浅滩")),
+    (ASH_HUNT_GROUND, Text("Ash hunting ground", "灰烬猎场")),
     (PAINTED_STONES, Text("Painted stones", "彩绘岩")),
     (SPRING, Text("Splitrock spring", "裂石泉")),
     (HERD_TRACKS[0], Text("Northern ridge", "北岭山脊")),

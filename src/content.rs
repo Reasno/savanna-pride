@@ -29,8 +29,8 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         title: Text("The last hunter", "最后一个猎手"),
         lines: &[
             Text(
-                "The river has dried. The others followed the herds; you stayed beside the den. Leaving would mean admitting that you could not keep this place alive.",
-                "河床干了。其他狮子跟着兽群离开，你还守在空巢旁。你一直觉得，走了，就算承认自己守不住这里。",
+                "The river has dried. Herds follow the water north, and the other lions have gone with them. You stayed beside the empty den. Keeping a home alive means finding water and prey.",
+                "河床干了，兽群沿着水痕北上。其他狮子也跟着离开，你还守在空巢旁。要让这里重新成为家，就得找到水和猎物。",
             ),
             Text(
                 "You lift your head to roar. Nothing comes out but a dry breath. You glance toward the empty sleeping places, glad no one heard.",
@@ -42,12 +42,12 @@ pub const STORY_SCENES: [StoryScene; 8] = [
             ),
             Text(
                 "A lone gazelle grazes beyond the grass. You lower yourself into cover. For now, one meal is enough to give you another chance.",
-                "草丛那头，一只落单的瞪羚正在吃草。你伏低身体。先捉住这一餐，才有力气想明天的事。",
+                "草丛那头，一只落单的瞪羚正在吃草。你伏低身体。先捉住今天的猎物，才有力气想明天的事。",
             ),
         ],
         next: Text(
             "Follow the ! and hunt the gazelle.",
-            "跟着感叹号，猎取第一餐。",
+            "跟着感叹号，猎取今天的第一只猎物。",
         ),
     },
     StoryScene {
@@ -117,8 +117,8 @@ pub const STORY_SCENES: [StoryScene; 8] = [
                 "离开沟谷后，你刚伸爪，幼狮就往后缩。你停住了。塞娜在旁边卧下，给他留出自己靠过来的空地。",
             ),
             Text(
-                "You: He's safe now. Why is he still afraid? Sena: He doesn't know us yet. Give him time. After a while, he falls asleep against her flank.",
-                "你：已经安全了，他怎么还怕？塞娜：他还不认识我们。等一等。过了好一会儿，幼狮才挨着她的肋侧睡着。",
+                "The cub whispers his name: Tavi. You: He's safe. Why is he still afraid? Sena: He doesn't know us yet. Give him time. After a while, he falls asleep against her flank.",
+                "幼狮小声说自己叫塔维。你：已经安全了，他怎么还怕？塞娜：他还不认识我们。等一等。过了好一会儿，塔维才挨着她的肋侧睡着。",
             ),
             Text(
                 "You think about the food back at the den. You could carry him out of danger today; tomorrow he will need food again. You: I don't know if I can feed three.",
@@ -142,7 +142,7 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         lines: &[
             Text(
                 "Nara brings five meals along the secured ford route. You move to take the load. Nara: Let me put it down first. I've carried it this far.",
-                "纳拉沿守下的渡口带回五餐肉。你迎上去想接。纳拉：先让我放下吧。这一路，我已经带回来了。",
+                "纳拉沿守下的渡口带回五份肉。你迎上去想接。纳拉：先让我放下吧。这一路，我已经带回来了。",
             ),
             Text(
                 "She counts the meals before resting. Nara: I can hunt or guard the den. Choose what we need, but don't count me in two places at once.",
@@ -181,8 +181,8 @@ pub const STORY_SCENES: [StoryScene; 8] = [
                 "你：我们也需要水。先看清两条路，再商量。塞娜：可以轮流喝，也可以各守一条。选了，就得守得住答应的事。",
             ),
             Text(
-                "You step back from the bank. It costs you nothing to listen, but it feels harder than a roar. First learn how the herd crosses, then choose.",
-                "你从岸边退开一步。听她把话说完并不损失什么，却比吼一声更难。先勘察兽道，把斑马引过河湾，再作决定。",
+                "Keeper: The ridge king guards water for his own cubs, but he attacks the herds at the northern pass. You step back and listen. First learn how the herd crosses, then choose.",
+                "守泉者：赤岩之王守着自己幼崽的水，却在北方谷口袭击迁徙的兽群。你从岸边退开，听她说完。先勘察兽道，把斑马引过河湾，再作决定。",
             ),
         ],
         next: Text(
@@ -198,7 +198,7 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         lines: &[
             Text(
                 "The scout takes the two meals for the neighboring cubs. Once, you watched every scrap until it was eaten. You watch the scout leave, then turn to Tavi.",
-                "探路的同伴接过给邻群幼崽的两餐肉。以前，你总盯着每一口肉，直到它被吃掉。你目送同伴离开，转身看向塔维。",
+                "探路的同伴接过给邻群幼崽的两份肉。以前，你总盯着每一口肉，直到它被吃掉。你目送同伴离开，转身看向塔维。",
             ),
             Text(
                 "Tavi: The king is at the narrow pass. The herd has nowhere else to turn. You: Stay behind me. He looks down at the tracks he found, then back at you.",
@@ -225,8 +225,8 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         title: Text("He knows the way", "他认得回家的路"),
         lines: &[
             Text(
-                "The young lion has led you home past the acacia. At a bend, you nearly called him back. He checked the wind, found the den's scent, and waited for you.",
-                "年轻的狮子带你经过古树，回到家。刚才转弯时，你差点喊他回来。他试过风，找到了巢的气味，还停下来等了你。",
+                "Tavi, the cub you rescued in the ravine, has led you home past the acacia. At a bend you nearly called him back. He found the den's scent and waited for you.",
+                "塔维，就是你们从沟谷救回的幼狮，带你经过古树回到家。刚才转弯时，你差点喊他回来。他找到了巢的气味，还停下来等了你。",
             ),
             Text(
                 "Sena: He took the right path. You: I know. You say it without looking back to check. She presses her shoulder against yours and settles beside you.",
@@ -259,7 +259,7 @@ pub const CHAPTERS: [Chapter; 24] = [
         title: Text("Tracks in dry mud", "干泥上的足迹"),
         description: Text(
             "Follow fresh tracks. Hunt for a first meal.",
-            "循着新鲜蹄印，猎取第一餐。",
+            "循着新鲜蹄印，猎取今天的第一只猎物。",
         ),
         hint: Text(
             "L2 stalk · A strike · X collect",
@@ -271,9 +271,9 @@ pub const CHAPTERS: [Chapter; 24] = [
         title: Text("The scent of blood", "血味"),
         description: Text(
             "Eat a meal before looking for the other hunter.",
-            "先吃一餐，再去寻找另一位猎手。",
+            "先吃一份食物，再去寻找另一位猎手。",
         ),
-        hint: Text("Eat one meal · X", "吃一餐 · X"),
+        hint: Text("Eat one meal · X", "吃一份食物 · X"),
         xp: 55,
     },
     Chapter {
@@ -318,8 +318,8 @@ pub const CHAPTERS: [Chapter; 24] = [
     Chapter {
         title: Text("Where reeds stir", "芦苇在动"),
         description: Text(
-            "Cross the opened trail and drink at Jade Waterhole.",
-            "穿过新打开的浅道，到碧水潭饮水。",
+            "Follow the reeds and drink at Jade Waterhole.",
+            "沿芦苇寻找水源，到碧水潭饮水。",
         ),
         hint: Text("Follow the reed bank · X drinks", "沿芦苇岸前进 · X 饮水"),
         xp: 105,
@@ -472,11 +472,11 @@ pub const CHAPTERS: [Chapter; 24] = [
         title: Text("Enough to share", "分享食物"),
         description: Text(
             "Meet the scout on the ridge and send two meals to the cubs.",
-            "到山脊上与探路的同伴会合，捎两餐肉给邻群的幼崽。",
+            "到山脊上与探路的同伴会合，捎两份肉给邻群的幼崽。",
         ),
         hint: Text(
             "Meet the scout and share two meals · X",
-            "到山脊会合，按 X 分享两餐",
+            "到山脊会合，按 X 分享两份食物",
         ),
         xp: 155,
     },

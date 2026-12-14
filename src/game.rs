@@ -732,6 +732,8 @@ pub struct Game {
     #[serde(default)]
     pub wild: crate::wild::Wild,
     #[serde(default)]
+    pub narrative: crate::narrative::Narrative,
+    #[serde(default)]
     pub campaign: Campaign,
     #[serde(default)]
     pub(crate) food_ledger: FoodLedger,
@@ -779,8 +781,6 @@ impl Game {
             (Species::Gazelle, V2::new(9., 26.)),
             (Species::Gazelle, V2::new(-17., 18.)),
             (Species::Warthog, V2::new(16., 37.)),
-            (Species::Hyena, CUB + V2::new(-4., -2.)),
-            (Species::Hyena, CUB + V2::new(4., 2.)),
         ] {
             animals.push(Animal::new(
                 animals.len() as u32,
@@ -788,6 +788,10 @@ impl Game {
                 pos,
                 rng.range(0., 6.28),
             ));
+        }
+        // Keep the ordinary wildlife layout stable while story guards enter later.
+        for _ in 0..2 {
+            rng.range(0., 6.28);
         }
         for i in 0..34 {
             let species = match i % 7 {
@@ -801,14 +805,8 @@ impl Game {
             if pos.dist(CAMP) < 20. || pos.dist(WATER) < 14. {
                 pos.x += 28.;
             }
-            animals.push(Animal::new(
-                animals.len() as u32,
-                species,
-                pos,
-                rng.range(0., 6.28),
-            ));
+            animals.push(Animal::new(i + 6, species, pos, rng.range(0., 6.28)));
         }
-        animals.push(Animal::new(animals.len() as u32, Species::Rival, BOSS, 3.));
         let mut game = Self {
             player: Player::default(),
             pride: Pride::default(),
@@ -816,6 +814,7 @@ impl Game {
             stats: Stats::default(),
             story: StoryState::default(),
             wild: crate::wild::Wild::default(),
+            narrative: crate::narrative::Narrative::default(),
             campaign: Campaign {
                 active: true,
                 ..Campaign::default()
@@ -1064,7 +1063,7 @@ impl Game {
     }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
-            return Some(Text("Finish your meal first.", "先吃完这一餐。"));
+            return Some(Text("Finish your meal first.", "先吃完这份食物。"));
         }
         if self.pride.stores == 0 {
             return Some(Text(
@@ -1451,6 +1450,7 @@ impl Game {
         let dt = dt.min(0.05);
         self.sync_story();
         self.events.clear();
+        self.tick_narrative(dt, world);
         if self.resolve_empty_stomach() {
             return;
         }
@@ -1654,6 +1654,18 @@ impl Game {
             self.start_bite();
         }
         self.player.bite_held = input.attack;
+        if input.attack
+            && aim.is_none()
+            && self.player.attack > BITE_CYCLE - 0.06
+            && self.animals.iter().any(|a| {
+                a.alive()
+                    && !a.species.predator()
+                    && a.alert > 0.
+                    && a.pos.dist(self.player.pos) < 22.
+            })
+        {
+            self.missed_hunt_line();
+        }
         if input.roar {
             self.roar();
         }
@@ -1682,9 +1694,6 @@ impl Game {
         self.update_achievements();
     }
     fn update_rare_wildlife(&mut self, dt: f32, world: &World) {
-        if self.chapter < OPEN_EAST {
-            return;
-        }
         self.rare_wildlife_timer += dt;
         if self.rare_wildlife_timer < 120. {
             return;
@@ -1748,7 +1757,7 @@ impl Game {
         let encounter_site = self.wild.encounter.as_ref().map(|e| e.pos);
         let raid_defender = self.raid_defender();
         let mut pack_turn = [false; 3];
-        // 动物走出视野后离场，倒下的动物留到倒计时结束。
+        // 动物走到远处后离场，倒下的动物留到倒计时结束。
         self.animals.retain(|a| {
             (a.departure.is_none() || a.pos.dist(player) < 66.)
                 && (!(100..200).contains(&a.id)
@@ -2164,12 +2173,14 @@ impl Game {
         let rendezvous = escort && self.territories[2];
         let cover_cub = self.sneaking_to_cub();
         let first_hunt = self.chapter == 3;
+        let clearing_water = self.water_scene_active();
         let ambush = self.ambush_zebra().filter(|(_, a)| a.alive());
         // A claimed stone is a safe story meeting, even if Sena's duties are paused.
         let with_player = rendezvous
+            || clearing_water
             || self.pride.health > 10.
                 && (first_hunt || !self.work_paused() && (duty == Duty::Hunt || escort));
-        let target = if escort || cover_cub {
+        let target = if escort || cover_cub || clearing_water {
             None
         } else if first_hunt && with_player {
             ambush
@@ -2200,6 +2211,7 @@ impl Game {
                 .map(|(i, _)| i)
         };
         let follow = match target {
+            _ if clearing_water => crate::narrative::WATER_OUTLET + V2::new(-1.8, 1.3),
             _ if rendezvous => STONES[2],
             Some(i) => self.animals[i].pos,
             None if ambush.is_some_and(|(_, a)| a.alert == 0.)
@@ -2572,6 +2584,7 @@ impl Game {
         }
         self.story_reward(self.chapter - 1);
         self.sync_story();
+        self.narrative_chapter(true);
     }
     fn update_achievements(&mut self) {
         let flags = [
@@ -2829,6 +2842,7 @@ impl Game {
                 g.player.stamina = g.player.max_stamina();
                 g.pride.recruited = true;
                 g.pride.pos = g.player.pos + V2::new(-3., 0.);
+                g.sync_story();
                 if let Some(rival) = g.animals.iter_mut().find(|a| a.species == Species::Rival) {
                     rival.yaw = (g.player.pos - rival.pos).angle();
                     rival.windup = 0.7;
@@ -2859,9 +2873,6 @@ mod tests {
     fn rare_wildlife_is_scarce_safe_and_saved_without_duplicates() {
         let world = World::default();
         let mut g = Game::default();
-        g.update_rare_wildlife(120., &world);
-        assert!(!g.animals.iter().any(|a| a.species.large()));
-        g.chapter = OPEN_NORTH;
         let mut appeared = [false; 2];
         for _ in 0..1000 {
             g.update_rare_wildlife(120., &world);
@@ -3558,7 +3569,7 @@ mod tests {
         check(&mut g, &w, 4);
         action(&mut g, &w, CAMP, true, false);
         check(&mut g, &w, 5);
-        assert!(!g.access().contains(WATER));
+        assert!(g.access().contains(WATER));
         defeat(&mut g, |a| a.id == 105);
         action(&mut g, &w, STONES[0] + V2::new(3., 0.), false, true);
         check(&mut g, &w, 6);
@@ -3587,7 +3598,7 @@ mod tests {
             g.player.pos.dist(STONES[1])
         );
         check(&mut g, &w, 11);
-        assert!(!g.access().contains(SPRING));
+        assert!(g.access().contains(SPRING));
         escort(&mut g, &w);
         action(&mut g, &w, CAMP_APPROACH, true, false);
         check(&mut g, &w, 12);
@@ -3622,7 +3633,7 @@ mod tests {
             }
             check(&mut g, &w, 17);
             assert_eq!(g.campaign.pact, pact);
-            assert!(!g.access().contains(HERD_TRACKS[0]));
+            assert!(g.access().contains(HERD_TRACKS[0]));
             assert_eq!(
                 g.animals.iter().any(|a| a.id == 120 && a.alive()),
                 pact == WaterPact::Separate
@@ -3914,6 +3925,7 @@ mod tests {
         g.interact();
         assert!(g.pride.recruited);
         g.chapter = 8;
+        g.sync_story();
         g.player.stalking = false;
         g.player.pos = CUB;
         g.interact();

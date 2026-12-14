@@ -237,6 +237,72 @@ mod tests {
     use super::*;
 
     #[test]
+    fn camp_keeps_the_meeting_ground_open_and_the_soil_above_terrain() {
+        use crate::{content::CAMP, math::V2, world::height};
+        let mesh = get("den").mesh(2);
+        assert!(mesh.indices.len() / 3 <= 3000);
+        assert!(
+            mesh.vertices.iter().any(|v| {
+                v.position[0].abs() < 3.1 && v.position[2] >= 6. && v.position[1] > 4.8
+            }),
+            "the panorama deck must remain an elevated camp landmark"
+        );
+        let base = height(CAMP);
+        let mut soil_triangles = 0;
+        for triangle in mesh.indices.chunks_exact(3) {
+            let vertices: [&Vertex; 3] =
+                std::array::from_fn(|i| &mesh.vertices[triangle[i] as usize]);
+            for vertex in vertices {
+                let [x, y, z] = vertex.position;
+                assert!(x.abs() <= 9.3 && z.abs() <= 15. && y.is_finite());
+                assert!(
+                    !(x.abs() < 1.5 && z < 1.5 && (0.4..3.5).contains(&y)),
+                    "the meeting ground must have no overhead rock"
+                );
+            }
+            let on_soil = vertices.iter().all(|v| {
+                let [x, y, z] = v.position;
+                let offset = y + base - height(CAMP + V2::new(x, z));
+                (0.035..0.095).contains(&offset)
+            });
+            if on_soil {
+                soil_triangles += 1;
+                assert!(vertices.iter().all(|v| v.normal[1] > 0.8));
+            }
+        }
+        assert!(
+            soil_triangles > 30,
+            "the three resting patches must be present"
+        );
+    }
+    #[test]
+    fn camp_deck_and_ramp_meshes_match_the_walkable_surface() {
+        use crate::{content::CAMP, world};
+        let mesh = get("den").mesh(2);
+        let base = world::terrain_height(CAMP);
+        for face in world::CAMP_ROCK_FACES {
+            let points = face.map(|i| {
+                let p = world::camp_rock_vertices()[i];
+                [p[0] - CAMP.x, p[1] - base, p[2] - CAMP.z]
+            });
+            assert!(
+                mesh.indices.chunks_exact(3).any(|triangle| {
+                    points.iter().all(|p| {
+                        triangle.iter().any(|&i| {
+                            mesh.vertices[i as usize]
+                                .position
+                                .iter()
+                                .zip(p)
+                                .all(|(a, b)| (a - b).abs() < 0.0001)
+                        })
+                    })
+                }),
+                "the support triangle must be drawn at the same height"
+            );
+        }
+    }
+
+    #[test]
     fn archive_rejects_truncated_or_unknown_data() {
         let bytes = include_bytes!("../assets/models/savanna.spm");
         for end in [0, 3, 8, bytes.len() / 2, bytes.len() - 1] {
@@ -287,7 +353,7 @@ mod tests {
         }
     }
     #[test]
-    fn blender_terrain_and_barriers_match_game_collision() {
+    fn blender_terrain_matches_game_collision_and_regions_remain_open() {
         use crate::{game::Game, math::V2, world};
         for (name, model) in &library().models {
             if name.starts_with("terrain_") {
@@ -296,7 +362,10 @@ mod tests {
                     if (x / 2. - (x / 2.).round()).abs() < 0.0001
                         && (z / 2. - (z / 2.).round()).abs() < 0.0001
                     {
-                        assert!((y - world::height(V2::new(x, z))).abs() < 0.0001, "{name}");
+                        assert!(
+                            (y - world::terrain_height(V2::new(x, z))).abs() < 0.0001,
+                            "{name}"
+                        );
                     }
                 }
             }
@@ -304,19 +373,7 @@ mod tests {
         for chapter in [0, 6, 12] {
             let mut game = Game::new(1);
             game.chapter = chapter;
-            let mesh = get(&format!("barrier_{chapter}")).mesh(2);
-            for (a, b) in game.access().ridge_segments() {
-                for p in [a, b] {
-                    assert!(
-                        mesh.vertices.iter().any(|v| {
-                            (v.position[0] - p.x).abs() < 0.0001
-                                && (v.position[2] - p.z).abs() < 0.0001
-                                && (v.position[1] - world::height(p) + 0.7).abs() < 0.0001
-                        }),
-                        "barrier {chapter} must use the collision boundary at {p:?}"
-                    );
-                }
-            }
+            assert!(game.access().ridge_segments().is_empty());
         }
     }
 

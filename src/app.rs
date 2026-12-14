@@ -15,6 +15,7 @@ pub enum Page {
     Confirm,
     Story,
     Retreat,
+    Dialogue,
 }
 
 pub const PAUSE_OPTIONS: &[Text] = &[
@@ -121,6 +122,10 @@ pub struct App {
     pub food_book_open: bool,
     pub retreat_clock: f32,
     pub retreat_card: Option<Retreat>,
+    pub memories_open: bool,
+    pub dialogue_id: usize,
+    pub dialogue_line: usize,
+    dialogue_return: Page,
     story_return: Page,
     #[cfg(not(target_os = "emscripten"))]
     path: PathBuf,
@@ -178,6 +183,10 @@ impl App {
             food_book_open: false,
             retreat_clock: 0.,
             retreat_card: None,
+            memories_open: false,
+            dialogue_id: 0,
+            dialogue_line: 0,
+            dialogue_return: Page::Play,
             story_return: Page::Play,
             #[cfg(not(target_os = "emscripten"))]
             path,
@@ -212,7 +221,7 @@ impl App {
         self.toast = Some((t, 3.));
     }
     pub fn focus_lost(&mut self) {
-        let was_playing = self.page == Page::Play;
+        let was_playing = matches!(self.page, Page::Play | Page::Dialogue);
         if was_playing {
             self.page = Page::Pause;
             self.choice = 0;
@@ -225,7 +234,9 @@ impl App {
     #[cfg(not(target_os = "emscripten"))]
     pub fn checkpoint_on_exit(&mut self) {
         if !self.quit
-            && (self.page == Page::Play || self.settings_dirty || self.save_error && self.has_save)
+            && (matches!(self.page, Page::Play | Page::Dialogue)
+                || self.settings_dirty
+                || self.save_error && self.has_save)
         {
             self.save();
         }
@@ -317,6 +328,11 @@ impl App {
                 self.save();
                 return;
             }
+            if let Some(id) = self.game.narrative.requested.take() {
+                self.open_dialogue(id, Page::Play);
+                self.save();
+                return;
+            }
             if !raid_checked && self.game.wild.raid_checked
                 || self.game.save_due && self.save_clock > 3.
                 || self.save_clock > 25.
@@ -326,6 +342,12 @@ impl App {
             return;
         }
         let nav = c.navigate(dt);
+        if self.page == Page::Journal && self.tab == 1 && c.hit(B::X) {
+            self.memories_open = !self.memories_open;
+            self.choice = 0;
+            self.menu_sound = true;
+            return;
+        }
         if self.page == Page::Journal && self.tab == 3 {
             if self.food_book_open {
                 if [B::X, B::B, B::Start, B::Select]
@@ -365,6 +387,7 @@ impl App {
             Page::Pause => PAUSE_OPTIONS.len(),
             Page::Journal => match self.tab {
                 0 => 1,
+                1 if self.memories_open => self.game.field_memories().len().max(1),
                 1 => STORY_SCENES
                     .iter()
                     .take_while(|s| s.chapter <= self.game.chapter)
@@ -484,6 +507,11 @@ impl App {
                 }
                 if ok {
                     match self.tab {
+                        1 if self.memories_open => {
+                            if let Some(id) = self.game.memory_dialogue(self.choice) {
+                                self.open_dialogue(id, Page::Journal);
+                            }
+                        }
                         1 => self.open_story(self.choice, Page::Journal),
                         2 => {
                             if self.game.upgrade(self.choice) {
@@ -579,8 +607,39 @@ impl App {
                     self.story_line += 1;
                 }
             }
+            Page::Dialogue => {
+                if back
+                    || ok
+                        && self.dialogue_line + 1
+                            == savanna_pride::narrative::DIALOGUES[self.dialogue_id]
+                                .lines
+                                .len()
+                {
+                    self.page = self.dialogue_return;
+                    self.save();
+                } else if ok || c.hit(B::X) {
+                    if self.dialogue_line + 1
+                        < savanna_pride::narrative::DIALOGUES[self.dialogue_id]
+                            .lines
+                            .len()
+                    {
+                        self.dialogue_line += 1;
+                    } else {
+                        self.page = self.dialogue_return;
+                        self.save();
+                    }
+                }
+            }
             Page::Play | Page::Retreat => {}
         }
+    }
+    fn open_dialogue(&mut self, id: usize, return_to: Page) {
+        self.dialogue_id = id;
+        self.dialogue_line = 0;
+        self.dialogue_return = return_to;
+        self.page = Page::Dialogue;
+        self.photo = false;
+        self.game.narrative.subtitle = None;
     }
     pub fn resume(&mut self) {
         if self.game.retreat.is_some() {
@@ -589,6 +648,18 @@ impl App {
         }
         self.page = Page::Play;
         self.maybe_story();
+    }
+    pub fn story_words(&self) -> Text {
+        if self.story_scene == 7 && self.story_line == 3 {
+            let id = if self.game.campaign.pact == savanna_pride::campaign::WaterPact::Shared {
+                12
+            } else {
+                13
+            };
+            savanna_pride::narrative::DIALOGUES[id].lines[1].words
+        } else {
+            STORY_SCENES[self.story_scene].lines[self.story_line]
+        }
     }
     fn start_retreat(&mut self) {
         self.page = Page::Retreat;
@@ -650,6 +721,37 @@ impl App {
 mod tests {
     use super::*;
     use std::fs;
+    #[test]
+    fn conversations_freeze_the_world_and_return_to_their_origin() {
+        let dir =
+            std::env::temp_dir().join(format!("savanna-dialogue-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut app = App::load();
+        app.path = dir.join("journey.json");
+        app.game = Game::new(1);
+        app.has_save = true;
+        app.camera.yaw = 1.2;
+        for origin in [Page::Play, Page::Journal] {
+            app.open_dialogue(3, origin);
+            let before = serde_json::to_value(&app.game).unwrap();
+            let mut c = Controls {
+                pressed: B::X.bit(),
+                ..Default::default()
+            };
+            for line in 0..savanna_pride::narrative::DIALOGUES[3].lines.len() {
+                assert_eq!((app.page, app.dialogue_line), (Page::Dialogue, line));
+                app.update(0.05, &mut c);
+                assert_eq!(serde_json::to_value(&app.game).unwrap(), before);
+                assert_eq!(app.camera.yaw, 1.2);
+            }
+            assert_eq!(app.page, origin);
+        }
+        app.open_dialogue(3, Page::Play);
+        app.focus_lost();
+        assert_eq!(app.page, Page::Pause);
+        assert!(!app.save_error);
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn illustrated_scenes_finish_and_replay_without_advancing_the_journey() {

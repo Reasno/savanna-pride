@@ -10,6 +10,10 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/savanna-pride-build/native}"
 cache="${GIZLET_BUILD_CACHE:-/tmp/savanna-pride-build}"
 mkdir -p "$cache" assets/blender assets/models
 case "${1:-export}" in
+  camp)
+    cargo run --quiet --locked --no-default-features --example blender_world > "$cache/blender-world.json"
+    "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- camp "$PWD" "$cache/blender-world.json"
+    ;;
   create)
     cargo run --quiet --locked --no-default-features --example blender_world > "$cache/blender-world.json"
     "$blender" --background --factory-startup --python-exit-code 1 --python scripts/blender_models.py -- create "$PWD" "$cache/blender-world.json"
@@ -17,5 +21,5 @@ case "${1:-export}" in
   export)
     "$blender" --background assets/blender/savanna.blend --python-exit-code 1 --python scripts/blender_models.py -- export "$PWD"
     ;;
-  *) printf '%s\n' 'Usage: scripts/blender-models.sh {create|export}' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: scripts/blender-models.sh {create|export|camp}' >&2; exit 2 ;;
 esac

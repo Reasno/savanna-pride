@@ -193,9 +193,9 @@
     {
       "name": "den",
       "triangles": [
-        208,
-        208,
-        208
+        2444,
+        2444,
+        2444
       ],
       "bones": 0,
       "clips": []
@@ -1203,6 +1203,6 @@
       ]
     }
   ],
-  "bytes": 16841347,
-  "sha256": "169f47e0ed2faf59a7c7161402a6f2df2a943cbca715cd636f5a5b01fa31cb59"
+  "bytes": 17472943,
+  "sha256": "025b7596a3d0b0bb6c926b2c684b02e9fac494eb299c79e957a72dde52a3bb38"
 }

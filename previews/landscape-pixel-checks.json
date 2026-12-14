@@ -1,0 +1,26 @@
+[
+  {
+    "site": "jade",
+    "region": [
+      40,
+      120,
+      405,
+      285
+    ],
+    "changed_pixels": 46403,
+    "total_pixels": 60225,
+    "threshold": 8
+  },
+  {
+    "site": "spring",
+    "region": [
+      40,
+      120,
+      405,
+      285
+    ],
+    "changed_pixels": 50375,
+    "total_pixels": 60225,
+    "threshold": 8
+  }
+]

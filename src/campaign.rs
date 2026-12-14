@@ -31,7 +31,7 @@ pub const DAY_SECONDS: f32 = 720.;
 pub const CAMP_APPROACH: V2 = V2::new(0., 4.);
 pub const EAST_BANK_TRAIL: [V2; 3] = [
     V2::new(STONES[0].x + 3.5, STONES[0].z - 3.),
-    V2::new(EAST_GATE, 15.),
+    V2::new(EAST_GATE, 20.),
     V2::new(WATER.x - 5., WATER.z + 11.),
 ];
 const EAST_BANK_APPROACH_RADIUS: f32 = 2.;
@@ -217,21 +217,8 @@ impl Access {
         east: PLAY_X,
         north: PLAY_Z_NEG,
     };
-    pub fn for_chapter(chapter: usize) -> Self {
-        Self {
-            east: if chapter >= OPEN_EAST {
-                PLAY_X
-            } else {
-                EAST_GATE
-            },
-            north: if chapter >= OPEN_NORTH {
-                PLAY_Z_NEG
-            } else if chapter >= OPEN_SLOPE {
-                NORTH_GATE
-            } else {
-                SOUTH_SLOPE
-            },
-        }
+    pub fn for_chapter(_chapter: usize) -> Self {
+        Self::FULL
     }
     pub fn contains(self, p: V2) -> bool {
         p.x <= self.east_at(p.z) + 0.001 && p.z >= self.north_at(p.x) - 0.001
@@ -422,6 +409,18 @@ impl Game {
             u32::from(self.chapter >= OPEN_SLOPE)
         }
     }
+    /// Surface recovery at Jade and Splitrock; secured supply is counted by waters().
+    pub fn landscape(&self) -> [f32; 2] {
+        if self.chapter >= 18 {
+            let progress = self.water_recovery();
+            [0.55 + 0.45 * progress, 0.5 + 0.5 * progress]
+        } else {
+            [
+                if self.chapter >= 7 { 0.55 } else { 0. },
+                if self.chapter >= 17 { 0.5 } else { 0. },
+            ]
+        }
+    }
     pub fn members(&self) -> u32 {
         1 + u32::from(self.pride.recruited)
             + u32::from(self.pride.cub)
@@ -485,6 +484,37 @@ impl Game {
         }
     }
     pub(crate) fn sync_story(&mut self) {
+        // Story actors enter with their chapter, including when loading a save.
+        self.animals.retain(|a| match a.id {
+            4 | 5 => self.chapter >= CUB_RESCUE_CHAPTER,
+            40 => self.chapter >= BOSS_CHAPTER,
+            AMBUSH_ID => self.chapter >= 3,
+            SUNGRASS_GUARD => self.chapter >= 5,
+            HERD_ID => self.chapter >= 15,
+            SLOPE_GUARD => self.chapter >= 17 && self.campaign.pact == WaterPact::Separate,
+            _ => true,
+        });
+        if self.chapter < BOSS_CHAPTER {
+            self.boss_dead = false;
+        }
+        if self.chapter == CUB_RESCUE_CHAPTER && !self.pride.cub {
+            for (id, offset) in CUB_PURSUERS
+                .into_iter()
+                .zip([V2::new(-4., -2.), V2::new(4., 2.)])
+            {
+                if !self.animals.iter().any(|a| a.id == id) {
+                    self.animals
+                        .push(Animal::new(id, Species::Hyena, CUB + offset, id as f32));
+                }
+            }
+        }
+        if self.chapter == BOSS_CHAPTER
+            && !self.boss_dead
+            && !self.animals.iter().any(|a| a.id == 40)
+        {
+            self.animals
+                .push(Animal::new(40, Species::Rival, self.boss_clue(), 3.));
+        }
         if self.story.chapter == self.chapter {
             if self.chapter == 15 && !self.animals.iter().any(|a| a.id == HERD_ID) {
                 self.animals
@@ -847,7 +877,7 @@ impl Game {
             2 => flag(self.pride.recruited),
             3 => flag(self.stats.cooperative_hunts > self.story.start.cooperative_hunts),
             5 => flag(self.territories[0]),
-            6 => flag(self.stats.drinks > self.story.start.drinks),
+            6 => flag(self.story.visited & 1 != 0),
             8 => flag(self.pride.cub),
             9 => flag(
                 self.campaign.flagged
@@ -874,6 +904,12 @@ impl Game {
         }
     }
     pub fn objective(&self) -> Option<(V2, Text)> {
+        if self.water_scene_active() {
+            return Some((
+                crate::narrative::WATER_OUTLET,
+                Text("See the spring outlet", "去泉岸看疏通水路"),
+            ));
+        }
         let p = self.player.pos;
         let at = |p, text| Some((p, text));
         let hunt = || {
@@ -1020,7 +1056,7 @@ impl Game {
             18 => at(HERD_TRACKS[0], CHAPTERS[18].hint),
             20 if self.pride.stores < 2 => hunt().or(at(
                 RIDGE_RENDEZVOUS,
-                Text("Collect two meals", "收集两餐食物"),
+                Text("Collect two meals", "收集两份食物"),
             )),
             20 => at(RIDGE_RENDEZVOUS, CHAPTERS[20].hint),
             21 => at(
@@ -1073,8 +1109,8 @@ impl Game {
     pub(crate) fn story_reward(&mut self, chapter: usize) {
         match chapter {
             5 => self.notice(Text(
-                "Sena: Follow the reeds. The east bank is open.",
-                "塞娜：沿芦苇走，东岸的路通了。",
+                "Sena: Follow the reeds to find water for our home.",
+                "塞娜：沿芦苇走，找能养活新家的水。",
             )),
             8 => self.notice(Text(
                 "Small paws, a place by the den.",
@@ -1083,17 +1119,19 @@ impl Game {
             11 => {
                 self.add_food(FoodIn::Gift, 5);
                 self.notice(Text(
-                    "Nara brought five meals home. The ridge trail is open.",
-                    "纳拉带回五餐。通往南坡的路开了。",
+                    "Nara brought five portions home. Look for water at the painted rocks.",
+                    "纳拉带回五份食物。去彩绘岩寻找水痕。",
                 ));
             }
             17 => {
+                self.narrative.water_scene = Some(0.);
+                self.remember_dialogue(20, true);
                 let reserve = self.campaign.pact.opening_reserve();
                 self.add_food(FoodIn::Gift, reserve.saturating_sub(self.pride.stores));
                 self.pride.cub_fed = self.pride.cub_fed.max(6);
                 self.notice(Text(
-                    "Two springs feed the pride. The northern trails are open.",
-                    "双泉养活了狮群。北岭与天际兽道开放了。",
+                    "Sena is clearing the spring outlet. Follow her to the bank.",
+                    "塞娜正在疏通泉口。去泉岸看水流恢复。",
                 ));
             }
             18 => self.notice(Text(
@@ -1294,7 +1332,25 @@ mod tests {
                     break;
                 }
             }
-            assert_eq!(g.chapter, OPEN_EAST + 1, "start clock {time}");
+            assert_eq!(
+                g.chapter,
+                OPEN_EAST + 1,
+                "start clock {time}, pos {:?}, goal {:?}, flag {}, hp {}, speed {}, yaw {}, pride {:?}, clear {}, solid {:?}, threats {:?}",
+                g.player.pos,
+                g.objective_pos(),
+                g.campaign.flagged,
+                g.player.health,
+                g.player.speed,
+                g.player.yaw,
+                g.pride.pos,
+                terrain.body_clear(g.player.pos, g.player.yaw, Body::LION),
+                terrain.nearest_gap(g.player.pos),
+                g.animals
+                    .iter()
+                    .filter(|a| a.pos.dist(g.player.pos) < 5.)
+                    .map(|a| (a.id, a.pos, a.alert))
+                    .collect::<Vec<_>>()
+            );
             assert_eq!(g.player.health, 66., "start clock {time}");
             assert_eq!(g.stats.drinks, 1);
             assert_eq!(g.pride.stores, 2);
@@ -1461,7 +1517,7 @@ mod tests {
     }
 
     #[test]
-    fn gates_are_physical_and_open_permanently_across_save() {
+    fn all_regions_are_accessible_from_the_start_and_across_save() {
         let world = World::with_solids(vec![]);
         let body = Body::LION;
         for (before, after, start, destination, yaw) in [
@@ -1471,17 +1527,81 @@ mod tests {
         ] {
             let mut g = Game::new(1);
             g.chapter = before;
-            let (locked, _) = g
+            let (explored, _) = g
                 .access()
                 .move_body(&world, start, yaw, destination, yaw, body);
-            assert!(!g.access().contains(destination));
-            assert!(locked.dist(destination) > 5. && g.access().contains(locked));
+            assert!(g.access().contains(destination));
+            assert!(explored.dist(destination) < 0.01);
+            assert!(g.access().ridges().iter().all(Option::is_none));
             g.chapter = after;
             let g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
             let (opened, _) = g
                 .access()
-                .move_body(&world, locked, yaw, destination, yaw, body);
+                .move_body(&world, explored, yaw, destination, yaw, body);
             assert!(opened.dist(destination) < 0.01);
+        }
+    }
+
+    #[test]
+    fn story_actors_enter_only_when_needed_and_old_saves_are_protected() {
+        let mut g = Game::new(1);
+        assert!(
+            !g.animals
+                .iter()
+                .any(|a| CUB_PURSUERS.contains(&a.id) || a.id == 40)
+        );
+        g.animals.push(Animal::new(40, Species::Rival, BOSS, 0.));
+        g.animals.push(Animal::new(4, Species::Hyena, CUB, 0.));
+        g.boss_dead = true;
+        let mut g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+        g.sync_story();
+        assert!(!g.boss_dead);
+        assert!(!g.animals.iter().any(|a| a.id == 40 || a.id == 4));
+        g.chapter = CUB_RESCUE_CHAPTER;
+        g.sync_story();
+        assert_eq!(
+            g.animals
+                .iter()
+                .filter(|a| CUB_PURSUERS.contains(&a.id))
+                .count(),
+            2
+        );
+        g.animals
+            .iter_mut()
+            .filter(|a| CUB_PURSUERS.contains(&a.id))
+            .for_each(|a| a.health = 0.);
+        g.sync_story();
+        assert!(
+            g.animals
+                .iter()
+                .filter(|a| CUB_PURSUERS.contains(&a.id))
+                .all(|a| !a.alive())
+        );
+        g.chapter = BOSS_CHAPTER;
+        g.sync_story();
+        assert_eq!(
+            g.animals.iter().filter(|a| a.id == 40 && a.alive()).count(),
+            1
+        );
+        g.sync_story();
+        assert_eq!(g.animals.iter().filter(|a| a.id == 40).count(), 1);
+    }
+
+    #[test]
+    fn landscape_recovers_with_story_and_survives_save() {
+        let mut g = Game::new(1);
+        for (chapter, visual, supplies) in [
+            (0, [0., 0.], 0),
+            (7, [0.55, 0.], 0),
+            (16, [0.55, 0.], 1),
+            (17, [0.55, 0.5], 1),
+            (18, [1., 1.], 2),
+        ] {
+            g.chapter = chapter;
+            assert_eq!(g.landscape(), visual);
+            assert_eq!(g.waters(), supplies);
+            let loaded: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            assert_eq!(loaded.landscape(), visual);
         }
     }
 

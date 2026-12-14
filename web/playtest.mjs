@@ -7,6 +7,10 @@ import { testControllers } from "./controller-test.mjs";
 import { testLifecycle } from "./lifecycle-test.mjs";
 import { testStories } from "./story-test.mjs";
 import { testCompanions } from "./companion-test.mjs";
+import { testNarrative } from "./narrative-test.mjs";
+import { testLandscape } from "./landscape-test.mjs";
+import { testMusic } from "./music-test.mjs";
+import { testFieldScenes } from "./field-scene-test.mjs";
 
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/browser";
 await mkdir(output, { recursive:true });
@@ -46,7 +50,13 @@ async function checkGraphics(canvas, scene) {
 }
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
-  if (process.argv.includes("--companions")) {
+  if (process.argv.includes("--field-scenes")) {
+    results.push(await testFieldScenes(browser, url, output));
+  } else if (process.argv.includes("--landscape")) {
+    results.push(await testLandscape(browser, url, output));
+  } else if (process.argv.includes("--narrative")) {
+    results.push(await testNarrative(browser, url, output));
+  } else if (process.argv.includes("--companions")) {
     results.push(await testCompanions(browser, url, output));
   } else if (process.argv.includes("--story")) {
     results.push(await testStories(browser, url, output));
@@ -56,6 +66,10 @@ try {
     if (!["--controls", "--probe-controls"].some(arg => process.argv.includes(arg))) {
       results.push(await testStories(browser, url, output));
       results.push(await testCompanions(browser, url, output));
+      results.push(await testNarrative(browser, url, output));
+      results.push(await testLandscape(browser, url, output));
+      results.push(await testMusic(browser, url));
+      results.push(await testFieldScenes(browser, url, output));
     }
   }
   if (!["--screenshots","--controls","--probe-controls"].some(arg => process.argv.includes(arg))) {

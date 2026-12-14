@@ -88,16 +88,29 @@ impl Runtime {
         self.app.game.events.clear();
         self.app.menu_sound = false;
         platform::resize();
+        let fighting = self.app.game.animals.iter().any(|a| {
+            a.alive()
+                && a.alert > 0.
+                && a.species.dangerous()
+                && a.pos.dist(self.app.game.player.pos) < 12.
+        });
+        let music_scene = if matches!(self.app.page, Page::Story | Page::Dialogue | Page::Retreat) {
+            audio::MusicScene::Story
+        } else if fighting {
+            audio::MusicScene::Battle
+        } else if self.app.page == Page::Title || self.app.game.at_den() {
+            audio::MusicScene::Camp
+        } else {
+            audio::MusicScene::Wild
+        };
         self.audio.update(
             dt,
             active && self.app.settings.music,
-            self.app.page != Page::Play,
-            self.app.game.animals.iter().any(|a| {
-                a.alive()
-                    && a.alert > 0.
-                    && a.species.dangerous()
-                    && a.pos.dist(self.app.game.player.pos) < 12.
-            }),
+            matches!(
+                self.app.page,
+                Page::Pause | Page::Journal | Page::Settings | Page::Guide | Page::Confirm
+            ),
+            music_scene,
         );
         let (w, h) = unsafe { (r::GetScreenWidth(), r::GetScreenHeight()) };
         let updated = unsafe { r::GetTime() };
@@ -108,8 +121,10 @@ impl Runtime {
         if let Some(studio) = &self.model_view {
             studio.draw();
         } else {
-            if matches!(self.app.page, Page::Play | Page::Pause | Page::Retreat)
-                && self.app.retreat_darkness() < 1.
+            if matches!(
+                self.app.page,
+                Page::Play | Page::Pause | Page::Retreat | Page::Dialogue
+            ) && self.app.retreat_darkness() < 1.
             {
                 self.app
                     .camera
@@ -141,7 +156,7 @@ impl Runtime {
             }
         }
         self.frames += 1;
-        platform::observe(&self.app, self.frames);
+        platform::observe(&self.app, self.frames, &self.audio);
         if self.frames == 10 {
             if let Some(path) = &self.capture {
                 unsafe {
@@ -210,7 +225,9 @@ fn main() {
         if name.starts_with("model-") {
             model_view = Some(name.clone());
         }
-        app.game = Game::showcase(if name == "spring" || name == "spring-wide" {
+        app.game = Game::showcase(if name.starts_with("camp-") {
+            "pride"
+        } else if name == "spring" || name == "spring-wide" {
             "field-pact"
         } else {
             name
@@ -221,6 +238,33 @@ fn main() {
         app.camera.yaw = -0.48;
         app.settings.zh = args.iter().any(|a| a == "--zh");
         app.game.player.yaw = 0.4;
+        if name.starts_with("camp-") {
+            app.game.player.pos = CAMP + V2::new(0., -3.8);
+            app.camera = scene::Camera::new(CAMP + V2::new(0., 1.));
+            app.camera.yaw = if name == "camp-side" { 0.8 } else { 0. };
+            app.camera.pitch = if name == "camp-overview" { 0.68 } else { 0.38 };
+            app.camera.distance = if name == "camp-far" { 38. } else { 17. };
+            if name == "camp-summit" {
+                app.game.player.pos = CAMP + V2::new(0., 9.5);
+                app.game.player.yaw = std::f32::consts::PI;
+                app.camera = scene::Camera::new(app.game.player.pos);
+                app.camera.yaw = 0.45;
+                app.camera.pitch = 0.16;
+                app.camera.distance = 10.5;
+                app.game.chapter = 23;
+                app.game.pride.cub = true;
+                app.game.pride.pos = CAMP + V2::new(1.6, 10.2);
+                app.game.pride.yaw = std::f32::consts::PI;
+                app.game.campaign.guide = CAMP + V2::new(-1.1, 9.4);
+            }
+            if name == "camp-ramp" {
+                app.game.player.pos = CAMP + V2::new(5., 5.);
+                app.game.player.yaw = 0.;
+                app.camera = scene::Camera::new(app.game.player.pos);
+                app.camera.yaw = 0.55;
+                app.camera.pitch = 0.32;
+            }
+        }
         if name == "spring" || name == "spring-wide" {
             app.game.player.pos = SPRING + V2::new(2., 6.);
             app.camera = scene::Camera::new(SPRING + V2::new(0., 1.));

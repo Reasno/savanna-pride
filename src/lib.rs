@@ -7,6 +7,7 @@ pub mod game;
 mod interaction;
 pub mod math;
 pub mod models;
+pub mod narrative;
 pub mod pride;
 pub mod save;
 pub mod wild;

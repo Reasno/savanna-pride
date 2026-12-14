@@ -100,8 +100,8 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   s = await follow(19);
   check("the hoofprints lead to a meeting on the ridge", s.chapter === 20 && !s.game.stats.defeats,
     summary(s));
-  s = await follow(20, state => state.interaction.includes("分享两餐"));
-  check("the two-meal handoff is visible at the scout", s.interaction.includes("分享两餐"), summary(s));
+  s = await follow(20, state => state.interaction.includes("分享两份食物"));
+  check("the two-meal handoff is visible at the scout", s.interaction.includes("分享两份食物"), summary(s));
   await capture("playtest-ridge-rendezvous.png");
 
   s = await inspect();

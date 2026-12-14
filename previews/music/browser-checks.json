@@ -1,0 +1,20 @@
+{
+  "mode": "music",
+  "checks": [
+    "all four Ogg streams load in the browser",
+    "saved scene enters play",
+    "camp plays the warm home cue",
+    "music produces nonzero PCM at the Web Audio output",
+    "pause lowers music and preserves its scene",
+    "camp conversation opens",
+    "dialogue crossfades to the sparse story cue",
+    "saved scene enters play",
+    "leaving camp plays the exploration cue",
+    "loss of focus stops every music stream",
+    "threat plays combat music below exploration volume",
+    "saved scene enters play",
+    "disabled music stops every stream",
+    "disabled music produces silent PCM",
+    "no browser runtime errors"
+  ]
+}

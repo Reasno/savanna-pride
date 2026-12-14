@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "narrative",
+      "checks": [
+        "loaded campaign enters play",
+        "grown rescued Tavi offers camp conversation",
+        "field subtitle names the rescued cub",
+        "X opens a multi-line conversation",
+        "reading freezes hunger, food and world time",
+        "confirm advances the speaker line",
+        "closing returns to play with the same view",
+        "journey X opens saved field memories",
+        "journal replays an unlocked conversation",
+        "conversation replay returns to the journal",
+        "Tavi's memory survives reload",
+        "loaded campaign enters play",
+        "grown rescued Tavi offers camp conversation",
+        "field subtitle names the rescued cub",
+        "X opens a multi-line conversation",
+        "reading freezes hunger, food and world time",
+        "confirm advances the speaker line",
+        "closing returns to play with the same view",
+        "journey X opens saved field memories",
+        "journal replays an unlocked conversation",
+        "conversation replay returns to the journal",
+        "Tavi's memory survives reload",
+        "no browser runtime errors"
+      ]
+    }
+  ]
+}

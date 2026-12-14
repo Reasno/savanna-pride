@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "natural flank raises the lion to the rock shoulder",
+      "pass": true,
+      "detail": {
+        "base": 0.6704851984977722,
+        "top": 4.797626495361328
+      }
+    },
+    {
+      "name": "the lion stands on the rounded summit",
+      "pass": true,
+      "detail": {
+        "position": [
+          -0.05701650679111481,
+          18.49966812133789
+        ],
+        "height": 5.21682596206665
+      }
+    },
+    {
+      "name": "the camera follows the summit height",
+      "pass": true,
+      "detail": {
+        "pitch": 0.36000001430511475,
+        "position": [
+          -0.055909011512994766,
+          10.015369415283203,
+          8.672757148742676
+        ],
+        "target": [
+          -0.055909011512994766,
+          6.3164896965026855,
+          18.49967384338379
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "name": "looking around the summit preserves support and camera clearance",
+      "pass": true
+    },
+    {
+      "name": "B still jumps on the rock",
+      "pass": true
+    },
+    {
+      "name": "landing returns to the summit surface",
+      "pass": true
+    },
+    {
+      "name": "the side ramp descends back to ground",
+      "pass": true,
+      "detail": {
+        "ground": 0.6699866652488708
+      }
+    },
+    {
+      "name": "the climb and descent do not hurt the lion",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

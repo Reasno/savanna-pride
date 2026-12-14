@@ -128,6 +128,7 @@ impl SaveData {
                 return Err("Invalid game state".into());
             }
             game.migrate_campaign();
+            game.sync_story();
             game.place_patrols();
             game.fit_boundaries();
             game.normalize_duties();
@@ -204,9 +205,21 @@ mod tests {
 
         let mut g = Game::default();
         g.chapter = 9;
+        g.animals.push(crate::game::Animal::new(
+            4,
+            crate::game::Species::Hyena,
+            CUB + V2::new(-4., -2.),
+            0.,
+        ));
+        g.animals.push(crate::game::Animal::new(
+            5,
+            crate::game::Species::Hyena,
+            CUB + V2::new(4., 2.),
+            0.,
+        ));
         g.pride.cub = true;
         g.pride.stores = 2;
-        let original_guards = [g.animals[4].home, g.animals[5].home];
+        let original_guards = [4, 5].map(|id| g.animals.iter().find(|a| a.id == id).unwrap().home);
         let patrol = g.animals.iter_mut().find(|a| a.id == 11).unwrap();
         patrol.home = V2::new(70.68, -24.89);
         patrol.pos = patrol.home;
@@ -221,13 +234,19 @@ mod tests {
         let patrol = g.animals.iter().find(|a| a.id == 11).unwrap();
         assert!(patrol.home.dist(CUB) > 14. && patrol.pos == patrol.home);
         assert_eq!((patrol.health, patrol.alert), (72., 0.));
-        assert_eq!([g.animals[4].home, g.animals[5].home], original_guards);
+        assert_eq!(
+            [4, 5].map(|id| g.animals.iter().find(|a| a.id == id).unwrap().home),
+            original_guards
+        );
         assert_eq!((g.chapter, g.pride.cub, g.pride.stores), (9, true, 2));
         let twice = SaveData::decode(&serde_json::to_vec(&decoded).unwrap())
             .unwrap()
             .game
             .unwrap();
-        assert_eq!(twice.animals[11].pos, patrol.pos);
+        assert_eq!(
+            twice.animals.iter().find(|a| a.id == 11).unwrap().pos,
+            patrol.pos
+        );
     }
     #[test]
     fn malformed_and_future_saves_are_rejected() {

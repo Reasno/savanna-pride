@@ -77,7 +77,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
       s = await inspect();
     }
     await input();
-    check(`${pact}: controller claims the second spring and opens the north`,
+    check(`${pact}: controller claims the second spring and restores its supply`,
       s.chapter === 18 && !s.game.stats.defeats && s.game.territories[2] && claimed
       && (pact === "Shared" ? !attacked : attacked && lastDodge > -Infinity),
       { chapter:s.chapter, prompt:s.interaction, hp:s.game.player.health, guard:guard(s)?.health,
@@ -99,7 +99,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
   s = await inspect();
   check("at full stamina X consumes exactly one meal without leaving the shore",
     s.game.stats.drinks === 1 && s.game.campaign.meals === 1 && s.game.pride.stores === 1
-    && s.interaction === "先吃完这一餐。");
+    && s.interaction === "先吃完这份食物。");
 
   s = await load("pact", () => {});
   check("the overlap nearest the side trail offers Y only", s.interaction === "Y  标记分守水道");

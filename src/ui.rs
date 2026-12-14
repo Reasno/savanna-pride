@@ -92,7 +92,8 @@ impl Ui {
             include_str!("content.rs"),
             include_str!("campaign.rs"),
             include_str!("wild.rs"),
-            include_str!("pride.rs")
+            include_str!("pride.rs"),
+            include_str!("narrative.rs")
         );
         let mut chars: Vec<i32> = text
             .chars()
@@ -249,6 +250,7 @@ impl Ui {
             Page::Guide => self.guide(),
             Page::Story => self.story(app),
             Page::Retreat => self.retreat(app),
+            Page::Dialogue => self.dialogue(app),
             Page::Confirm => {
                 self.cover_background();
                 fill(0., 0., w, 480., 0x0d2225, 195);
@@ -336,8 +338,14 @@ impl Ui {
             ),
         };
         let penalty = match result.meals_lost {
-            1 => Text("One meal lost · progress kept", "损失一餐 · 旅程进度保留"),
-            2 => Text("Two meals lost · progress kept", "损失两餐 · 旅程进度保留"),
+            1 => Text(
+                "One meal lost · progress kept",
+                "损失一份食物 · 旅程进度保留",
+            ),
+            2 => Text(
+                "Two meals lost · progress kept",
+                "损失两份食物 · 旅程进度保留",
+            ),
             _ => Text("Journey progress kept", "旅程进度保留"),
         };
         let x = self.width * 0.5;
@@ -611,7 +619,7 @@ impl Ui {
                 EncounterKind::Rescue if ready => Text("Approach the lioness", "靠近受困雌狮"),
                 EncounterKind::Rescue => Text("Sneak in · L2  or  fight", "L2 潜入，或击退鬣狗"),
                 EncounterKind::Carcass if ready => {
-                    Text("Approach the carcass", "靠近猎物 · 最多三餐")
+                    Text("Approach the carcass", "靠近猎物 · 最多三份")
                 }
                 EncounterKind::Carcass => Text("Drive off the scavengers", "击退猎物旁的鬣狗"),
                 EncounterKind::Raid => Text("Repel the raiders", "击退来袭狮群"),
@@ -697,7 +705,25 @@ impl Ui {
             13.,
             SOFT,
         );
-        for (i, notice) in g.notices.iter().rev().take(1).enumerate() {
+        if let Some(subtitle) = g.narrative.subtitle.as_ref().filter(|_| hint.is_none()) {
+            let row = savanna_pride::narrative::DIALOGUES[subtitle.dialogue].lines[subtitle.line];
+            let sw = (w - 278.).min(520.);
+            let x = 20.;
+            let rows = self.wrapped_lines(row.words.get(self.zh), 17., sw - 24.);
+            let h = 31. + rows.len() as f32 * 23.8;
+            let y = 343. - h;
+            panel(x, y, sw, h);
+            self.text(row.speaker, x + 12., y + 5., 15., GOLD);
+            self.wrap(row.words.get(self.zh), x + 12., y + 27., 17., sw - 24., INK);
+        }
+        for (i, notice) in g
+            .notices
+            .iter()
+            .rev()
+            .take(1)
+            .filter(|_| g.narrative.subtitle.is_none())
+            .enumerate()
+        {
             let tw = (self.width(notice.text.get(self.zh), 15.) + 28.).min(w - 40.);
             let x = (w - tw) / 2.;
             let y = 216. + i as f32 * 49.;
@@ -853,7 +879,7 @@ impl Ui {
         );
         panel(x, 341., imgw, 74.);
         self.wrap(
-            scene.lines[a.story_line].get(self.zh),
+            a.story_words().get(self.zh),
             x + 12.,
             349.,
             17.,
@@ -1020,7 +1046,8 @@ impl Ui {
         }
         self.chip("L1 / R1", Text("Pages", "翻页"), 28., 451.);
         if a.tab == 1 {
-            self.chip("A", Text("Replay scene", "回看章节插画"), 190., 451.);
+            self.chip("A", Text("Replay", "回看"), 177., 451.);
+            self.chip("X", Text("Field memories", "旷野见闻"), 282., 451.);
         } else if a.tab == 3 {
             self.chip("A", Text("Set duty", "安排任务"), 190., 451.);
             self.chip("X", Text("Food ledger", "食物账本"), 338., 451.);
@@ -1467,23 +1494,12 @@ impl Ui {
             g.objective_hint()
         };
         self.wrap(hint.get(self.zh), tx, 214., 16., 180., SOFT);
-        let gate = match g.chapter {
-            0..OPEN_EAST => Text(
-                "Claim Sungrass to open the east bank.",
-                "宣示日辉草原后打开东岸。",
-            ),
-            OPEN_EAST..OPEN_SLOPE => Text(
-                "Nara's return opens the ridge trail.",
-                "护送纳拉归猎后打开南坡。",
-            ),
-            OPEN_SLOPE..OPEN_NORTH => Text(
-                "Link both springs to open the north.",
-                "连通双泉后打开北岭。",
-            ),
-            _ => Text("", ""),
-        };
+        let map_hint = Text(
+            "Map open · Secure water for the pride.",
+            "全图可探索 · 守住水源供养狮群",
+        );
         if g.chapter < OPEN_NORTH {
-            self.wrap(gate.get(self.zh), tx, 266., 13., 178., GOLD);
+            self.wrap(map_hint.get(self.zh), tx, 266., 13., 178., GOLD);
         } else {
             let mut total = 0;
             let mut secured = 0;
@@ -1533,6 +1549,10 @@ impl Ui {
         }
     }
     fn journey(&self, a: &App) {
+        if a.memories_open {
+            self.memories(a);
+            return;
+        }
         let g = &a.game;
         let w = self.width;
         let chapter = CHAPTERS.get(g.chapter);
@@ -1588,6 +1608,62 @@ impl Ui {
                 unlocked && a.choice == i,
             );
         }
+    }
+    fn memories(&self, a: &App) {
+        let memories = a.game.field_memories();
+        self.text(Text("FIELD MEMORIES", "旷野见闻"), 34., 121., 26., GOLD);
+        let start = a.choice.saturating_sub(2);
+        for (i, (title, _)) in memories.iter().enumerate().skip(start).take(3) {
+            self.option(
+                *title,
+                None,
+                34.,
+                166. + (i - start) as f32 * 38.,
+                self.width - 68.,
+                i == a.choice,
+            );
+        }
+        if let Some((_, text)) = memories.get(a.choice) {
+            self.wrap(text.get(self.zh), 46., 291., 17., self.width - 92., INK);
+        } else {
+            self.wrap(
+                Text(
+                    "Conversations and discovered landmarks are recorded here.",
+                    "交谈和发现地标后，见闻会记录在这里。",
+                )
+                .get(self.zh),
+                46.,
+                175.,
+                17.,
+                self.width - 92.,
+                SOFT,
+            );
+        }
+    }
+    fn dialogue(&self, a: &App) {
+        fill(0., 0., self.width, 480., 0x0d2225, 110);
+        let dialogue = &savanna_pride::narrative::DIALOGUES[a.dialogue_id];
+        let row = dialogue.lines[a.dialogue_line];
+        panel(24., 264., self.width - 48., 191.);
+        self.text(dialogue.title, 40., 277., 15., SOFT);
+        self.right(
+            &format!("{} / {}", a.dialogue_line + 1, dialogue.lines.len()),
+            self.width - 40.,
+            277.,
+            15.,
+            SOFT,
+        );
+        self.text(row.speaker, 40., 309., 21., GOLD);
+        self.wrap(
+            row.words.get(self.zh),
+            40.,
+            345.,
+            19.,
+            self.width - 80.,
+            INK,
+        );
+        self.chip("A / X", Text("Continue", "继续"), 40., 424.);
+        self.chip("B", Text("Close", "结束交谈"), self.width - 161., 424.);
     }
     fn growth(&self, a: &App) {
         let g = &a.game;
@@ -1698,7 +1774,7 @@ impl Ui {
             self.text(
                 Text(
                     "Daily estimate includes 3 player meals",
-                    "预计日耗含主角三餐",
+                    "预计日耗含主角三份",
                 ),
                 x,
                 144.,
@@ -1816,7 +1892,7 @@ impl Ui {
         } else if raid == 0 {
             Text("No nearby rivals", "附近没有敌对狮群")
         } else {
-            Text("If missed: up to 2 meals lost", "超时最多损失 2 餐")
+            Text("If missed: up to 2 meals lost", "超时最多损失 2 份")
         };
         self.text(warning, x + 11., 355., 13., SOFT);
 
@@ -1921,7 +1997,7 @@ impl Ui {
         let width = (self.width - 84.) * 0.5;
         self.text(Text("FOOD LEDGER", "食物账本"), 34., 121., 25., GOLD);
         self.right(
-            Text("Units: meals", "单位：餐").get(self.zh),
+            Text("Units: meals", "单位：份").get(self.zh),
             self.width - 34.,
             129.,
             14.,
@@ -2093,7 +2169,7 @@ impl Ui {
                     |(_, meals)| {
                         format!(
                             "+{meals} {}",
-                            Text("meals / day", "餐／生态日").get(self.zh)
+                            Text("meals / day", "份／生态日").get(self.zh)
                         )
                     },
                 );
@@ -2102,7 +2178,7 @@ impl Ui {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),
             Duty::Guard if g.pride.cub && g.pride.cub_fed < 18 => Text(
                 "Defends raids · risk / 3 · 2 growth",
-                "自主迎战 · 突袭率1/3 · 每餐成长2点",
+                "自主迎战 · 突袭率1/3 · 每次喂食成长2点",
             ),
             Duty::Guard => Text("Defends raids · risk / 3", "自主迎战 · 突袭率1/3"),
             Duty::Idle => Text("Available for assignment", "可随时改派"),

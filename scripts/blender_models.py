@@ -184,6 +184,10 @@ def uv_material(obj):
                 choice=3
             if face_range[0]<=face.index<obj.get("skull_end",0):
                 choice=2
+        if name=="den":
+            choice = 10 if color[1]>color[0]*1.03 else 9 if max(color)<.48 else 8
+            if face.index>=obj.get("floor_first_face",2**30):
+                choice=-1
         if name=="acacia" and color[0]>color[1]:
             choice = 9
         if obj.get("surface_color"):
@@ -535,7 +539,11 @@ def export():
     print("Exported",len(objs),"models;",len(out),"bytes",flush=True)
 
 
-if MODE=="create":
+if MODE=="camp":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import savanna_camp
+    savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
+elif MODE=="create":
     create()
 elif MODE!="export":
     raise ValueError("Expected create or export")

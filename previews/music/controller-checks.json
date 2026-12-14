@@ -1,0 +1,450 @@
+[
+  {
+    "mode": "standalone gamepad",
+    "checks": [
+      {
+        "name": "new game opens the chapter CG",
+        "pass": true
+      },
+      {
+        "name": "A advances the scene with gameplay paused",
+        "pass": true
+      },
+      {
+        "name": "controller starts a new journey",
+        "pass": true
+      },
+      {
+        "name": "left stick right moves screen-right",
+        "pass": true,
+        "detail": {
+          "projection": 1.177649974822998,
+          "displacement": [
+            -1.177649974822998,
+            0
+          ]
+        }
+      },
+      {
+        "name": "left stick left moves screen-left",
+        "pass": true,
+        "detail": {
+          "projection": 1.1344500333070755,
+          "displacement": [
+            1.1344500333070755,
+            0
+          ]
+        }
+      },
+      {
+        "name": "left stick up moves into the view",
+        "pass": true,
+        "detail": {
+          "projection": 1.1456995010375977,
+          "displacement": [
+            0,
+            1.1456995010375977
+          ]
+        }
+      },
+      {
+        "name": "left stick down moves out of the view",
+        "pass": true,
+        "detail": {
+          "projection": 1.2217512130737305,
+          "displacement": [
+            0,
+            -1.2217512130737305
+          ]
+        }
+      },
+      {
+        "name": "right stick right turns view right",
+        "pass": true,
+        "detail": -0.620919942855835
+      },
+      {
+        "name": "rotated camera: left stick right",
+        "pass": true,
+        "detail": {
+          "projection": 1.1956500190270227,
+          "displacement": [
+            -0.9339676201343536,
+            -0.7465142011642456
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick left",
+        "pass": true,
+        "detail": {
+          "projection": 1.1722488062264023,
+          "displacement": [
+            0.9156886339187622,
+            0.7319027185440063
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick up",
+        "pass": true,
+        "detail": {
+          "projection": 1.1857505053334478,
+          "displacement": [
+            -0.7403330728411674,
+            0.9262349605560303
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick down",
+        "pass": true,
+        "detail": {
+          "projection": 1.170450629239724,
+          "displacement": [
+            0.7307803332805634,
+            -0.9142837524414062
+          ]
+        }
+      },
+      {
+        "name": "right stick left turns view left",
+        "pass": true
+      },
+      {
+        "name": "right stick up looks up",
+        "pass": true
+      },
+      {
+        "name": "right stick down looks down",
+        "pass": true
+      },
+      {
+        "name": "R1 turns view right",
+        "pass": true
+      },
+      {
+        "name": "L1 turns view left",
+        "pass": true
+      },
+      {
+        "name": "D-pad right",
+        "pass": true,
+        "detail": {
+          "projection": 1.1497500572315247,
+          "displacement": [
+            -1.1497200950980186,
+            -0.008300423622131348
+          ]
+        }
+      },
+      {
+        "name": "D-pad left",
+        "pass": true,
+        "detail": {
+          "projection": 1.1542505459510395,
+          "displacement": [
+            1.154220461845398,
+            0.008333563804626465
+          ]
+        }
+      },
+      {
+        "name": "D-pad up",
+        "pass": true,
+        "detail": {
+          "projection": 1.151100717044506,
+          "displacement": [
+            -0.008310966193675995,
+            1.1510707139968872
+          ]
+        }
+      },
+      {
+        "name": "D-pad down",
+        "pass": true,
+        "detail": {
+          "projection": 1.1479481454543963,
+          "displacement": [
+            0.008288238197565079,
+            -1.1479182243347168
+          ]
+        }
+      },
+      {
+        "name": "half deflection gives half speed after SDK deadzone",
+        "pass": true,
+        "detail": {
+          "full": 4.500001430511475,
+          "half": 2.2500014305114746
+        }
+      },
+      {
+        "name": "stick deadzone keeps lion still",
+        "pass": true
+      },
+      {
+        "name": "diagonal movement has no speed boost",
+        "pass": true,
+        "detail": 4.499998569488525
+      },
+      {
+        "name": "Start pauses simulation",
+        "pass": true
+      },
+      {
+        "name": "resume preserves view direction",
+        "pass": true,
+        "detail": {
+          "before": -0.0072200708091259,
+          "after": -0.0072200708091259
+        }
+      },
+      {
+        "name": "Back button opens journal",
+        "pass": true
+      },
+      {
+        "name": "unlocked scene can be replayed from the journal",
+        "pass": true
+      },
+      {
+        "name": "closing a replay returns to the journal",
+        "pass": true
+      },
+      {
+        "name": "closing journal preserves view direction",
+        "pass": true
+      },
+      {
+        "name": "no browser errors",
+        "pass": true,
+        "detail": []
+      }
+    ]
+  },
+  {
+    "mode": "sandboxed gamepad",
+    "checks": [
+      {
+        "name": "new game opens the chapter CG",
+        "pass": true
+      },
+      {
+        "name": "A advances the scene with gameplay paused",
+        "pass": true
+      },
+      {
+        "name": "controller starts a new journey",
+        "pass": true
+      },
+      {
+        "name": "left stick right moves screen-right",
+        "pass": true,
+        "detail": {
+          "projection": 0.9494999647140503,
+          "displacement": [
+            -0.9494999647140503,
+            0
+          ]
+        }
+      },
+      {
+        "name": "left stick left moves screen-left",
+        "pass": true,
+        "detail": {
+          "projection": 0.8959502279758453,
+          "displacement": [
+            0.8959502279758453,
+            0
+          ]
+        }
+      },
+      {
+        "name": "left stick up moves into the view",
+        "pass": true,
+        "detail": {
+          "projection": 0.9112505912780762,
+          "displacement": [
+            0,
+            0.9112505912780762
+          ]
+        }
+      },
+      {
+        "name": "left stick down moves out of the view",
+        "pass": true,
+        "detail": {
+          "projection": 0.9189009666442871,
+          "displacement": [
+            0,
+            -0.9189009666442871
+          ]
+        }
+      },
+      {
+        "name": "right stick right turns view right",
+        "pass": true,
+        "detail": -0.4901999831199646
+      },
+      {
+        "name": "rotated camera: left stick right",
+        "pass": true,
+        "detail": {
+          "projection": 0.9463500796585765,
+          "displacement": [
+            -0.7854855507612228,
+            -0.5278171300888062
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick left",
+        "pass": true,
+        "detail": {
+          "projection": 0.9481506010344796,
+          "displacement": [
+            0.7869798541069031,
+            0.528821587562561
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick up",
+        "pass": true,
+        "detail": {
+          "projection": 0.9278997996517764,
+          "displacement": [
+            -0.5175266787409782,
+            0.7701715230941772
+          ]
+        }
+      },
+      {
+        "name": "rotated camera: left stick down",
+        "pass": true,
+        "detail": {
+          "projection": 0.9841500791809172,
+          "displacement": [
+            0.5488996207714081,
+            -0.8168601989746094
+          ]
+        }
+      },
+      {
+        "name": "right stick left turns view left",
+        "pass": true
+      },
+      {
+        "name": "right stick up looks up",
+        "pass": true
+      },
+      {
+        "name": "right stick down looks down",
+        "pass": true
+      },
+      {
+        "name": "R1 turns view right",
+        "pass": true
+      },
+      {
+        "name": "L1 turns view left",
+        "pass": true
+      },
+      {
+        "name": "D-pad right",
+        "pass": true,
+        "detail": {
+          "projection": 1.008449887516068,
+          "displacement": [
+            -0.9978438392281532,
+            0.14587271213531494
+          ]
+        }
+      },
+      {
+        "name": "D-pad left",
+        "pass": true,
+        "detail": {
+          "projection": 1.0507494131867616,
+          "displacement": [
+            1.0396984219551086,
+            -0.1519918441772461
+          ]
+        }
+      },
+      {
+        "name": "D-pad up",
+        "pass": true,
+        "detail": {
+          "projection": 1.0772995610774918,
+          "displacement": [
+            0.15583226084709167,
+            1.0659693479537964
+          ]
+        }
+      },
+      {
+        "name": "D-pad down",
+        "pass": true,
+        "detail": {
+          "projection": 1.0808983476742133,
+          "displacement": [
+            -0.15635307878255844,
+            -1.0695302486419678
+          ]
+        }
+      },
+      {
+        "name": "half deflection gives half speed after SDK deadzone",
+        "pass": true,
+        "detail": {
+          "full": 4.499998569488525,
+          "half": 2.2499988079071045
+        }
+      },
+      {
+        "name": "stick deadzone keeps lion still",
+        "pass": true
+      },
+      {
+        "name": "diagonal movement has no speed boost",
+        "pass": true,
+        "detail": 4.500000953674316
+      },
+      {
+        "name": "Start pauses simulation",
+        "pass": true
+      },
+      {
+        "name": "resume preserves view direction",
+        "pass": true,
+        "detail": {
+          "before": 0.1451600193977356,
+          "after": 0.1451600193977356
+        }
+      },
+      {
+        "name": "Back button opens journal",
+        "pass": true
+      },
+      {
+        "name": "unlocked scene can be replayed from the journal",
+        "pass": true
+      },
+      {
+        "name": "closing a replay returns to the journal",
+        "pass": true
+      },
+      {
+        "name": "closing journal preserves view direction",
+        "pass": true
+      },
+      {
+        "name": "no browser errors",
+        "pass": true,
+        "detail": []
+      }
+    ]
+  }
+]

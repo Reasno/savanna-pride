@@ -248,7 +248,7 @@ static TERRAIN_GRID: std::sync::OnceLock<[[f32; GRID_SIZE]; GRID_SIZE]> =
     std::sync::OnceLock::new();
 
 /// Height of the rendered two-meter terrain triangles, including their diagonal.
-pub fn height(p: V2) -> f32 {
+pub fn terrain_height(p: V2) -> f32 {
     let origin = V2::new((p.x / 2.).floor() * 2., (p.z / 2.).floor() * 2.);
     let x = (p.x - origin.x) / 2.;
     let z = (p.z - origin.z) / 2.;
@@ -294,6 +294,108 @@ pub fn height(p: V2) -> f32 {
     };
     let (major, minor) = if z >= x { (z, x) } else { (x, z) };
     a * (1. - major) + b * (major - minor) + c * minor
+}
+
+/// The same triangles support paws, shadows, movement and the camp rock mesh.
+pub const CAMP_ROCK_FACES: [[usize; 3]; 19] = [
+    [8, 0, 1],
+    [8, 1, 2],
+    [8, 2, 3],
+    [8, 3, 4],
+    [8, 4, 5],
+    [8, 5, 6],
+    [8, 6, 7],
+    [8, 7, 0],
+    [9, 10, 12],
+    [9, 12, 11],
+    [11, 12, 14],
+    [11, 14, 13],
+    [13, 14, 16],
+    [13, 16, 6],
+    [6, 16, 15],
+    [6, 15, 5],
+    [5, 15, 4],
+    [7, 13, 6],
+    [7, 11, 13],
+];
+pub fn camp_rock_vertices() -> &'static [[f32; 3]; 17] {
+    static VERTICES: std::sync::OnceLock<[[f32; 3]; 17]> = std::sync::OnceLock::new();
+    VERTICES.get_or_init(|| {
+        let base = terrain_height(CAMP);
+        [
+            (-2.8, 6.5, 3.7),
+            (-4.6, 9., 4.),
+            (-3.8, 12.9, 4.7),
+            (-1.3, 14., 5.4),
+            (2.4, 13.7, 4.6),
+            (4., 11.3, 4.95),
+            (3.6, 8.4, 4.4),
+            (1.3, 6.8, 3.6),
+            (0., 10., 5.1),
+            (3.1, -0.5, 0.),
+            (7.2, -0.3, 0.),
+            (2.9, 3., 1.5),
+            (8., 3.5, 1.65),
+            (3.5, 6., 3.25),
+            (8.2, 6.4, 3.35),
+            (7.2, 13.5, 5.05),
+            (7.8, 8.5, 4.6),
+        ]
+        .map(|(x, z, rise)| {
+            let p = CAMP + V2::new(x, z);
+            [
+                p.x,
+                if rise == 0. {
+                    terrain_height(p)
+                } else {
+                    base + rise
+                },
+                p.z,
+            ]
+        })
+    })
+}
+fn near_camp_rock(p: V2) -> bool {
+    let d = p - CAMP;
+    (-7.5..=10.5).contains(&d.x) && (-3.5..=16.5).contains(&d.z)
+}
+pub fn camp_rock_height(p: V2) -> Option<f32> {
+    let d = p - CAMP;
+    if !(-4.61..=8.21).contains(&d.x) || !(-0.51..=14.01).contains(&d.z) {
+        return None;
+    }
+    let vertices = camp_rock_vertices();
+    for [a, b, c] in CAMP_ROCK_FACES {
+        let [a, b, c] = [vertices[a], vertices[b], vertices[c]];
+        let cross = |u: V2, v: V2| u.x * v.z - u.z * v.x;
+        let ab = V2::new(b[0] - a[0], b[2] - a[2]);
+        let ac = V2::new(c[0] - a[0], c[2] - a[2]);
+        let ap = V2::new(p.x - a[0], p.z - a[2]);
+        let divisor = cross(ab, ac);
+        let u = cross(ap, ac) / divisor;
+        let v = cross(ab, ap) / divisor;
+        if u >= -0.00001 && v >= -0.00001 && u + v <= 1.00001 {
+            return Some(a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
+        }
+    }
+    None
+}
+pub fn height(p: V2) -> f32 {
+    let terrain = terrain_height(p);
+    camp_rock_height(p).map_or(terrain, |rock| terrain.max(rock))
+}
+fn camp_support_clear(p: V2, yaw: f32, body: Body) -> bool {
+    if !near_camp_rock(p) {
+        return true;
+    }
+    let forward = V2::from_angle(yaw);
+    let right = V2::new(forward.z, -forward.x);
+    let center = height(p);
+    [-body.back, 0., body.front].into_iter().all(|along| {
+        [-body.radius, 0., body.radius]
+            .into_iter()
+            .all(|side| (height(p + forward * along + right * side) - center).abs() <= 1.45)
+    })
 }
 
 /// Horizontal capsule covering the visible body, muzzle and tail.
@@ -378,25 +480,25 @@ pub fn water_depth(p: V2) -> f32 {
     (10. - p.dist(WATER)).max(0.) / 10.
 }
 
-/// Den colliders match the boulder extents in scene::den.
+/// Local shelter footprints shared with the Blender camp authoring tool.
+pub const CAMP_SHELTER: [(V2, f32, f32); 1] = [(V2::new(-4., 2.6), 2.05, 5.4)];
+pub const CAMP_CANOPIES: [([f32; 3], [f32; 3]); 5] = [
+    ([-4.7, 4.85, 3.3], [1.25, 0.55, 1.15]),
+    ([-3.5, 5.05, 2.5], [1.6, 0.55, 1.45]),
+    ([-2.1, 4.85, 1.], [1.7, 0.52, 1.5]),
+    ([-4.3, 4.7, 1.2], [1.3, 0.5, 1.25]),
+    ([-2.8, 4.7, 3.65], [1.25, 0.5, 1.2]),
+];
+
 fn den_solids() -> Vec<Solid> {
-    vec![
-        Solid {
-            pos: CAMP + V2::new(-3.1, 1.7),
-            radius: 2.3,
-            top: 3.75,
-        },
-        Solid {
-            pos: CAMP + V2::new(3.1, 1.7),
-            radius: 2.35,
-            top: 3.3,
-        },
-        Solid {
-            pos: CAMP + V2::new(0., 3.5),
-            radius: 2.6,
-            top: 3.0,
-        },
-    ]
+    CAMP_SHELTER
+        .into_iter()
+        .map(|(offset, radius, top)| Solid {
+            pos: CAMP + offset,
+            radius,
+            top,
+        })
+        .collect()
 }
 
 /// Deterministic perimeter ridge. Front-row boulders form a continuous face
@@ -468,8 +570,18 @@ impl CameraObstacles {
         for solid in solids {
             index.insert(solid.pos, solid.radius + 0.3, height(solid.pos) + solid.top);
         }
-        // The den lintel blocks the camera above the walkable entrance.
-        index.insert(CAMP + V2::new(0., 3.5), 4.3, height(CAMP) + 4.6);
+        for (center, radii) in CAMP_CANOPIES {
+            let radii = radii.map(|r| r + 0.2);
+            index.insert_shape(
+                CAMP + V2::new(center[0], center[2]),
+                radii[0].max(radii[2]),
+                CameraShape::Leaves {
+                    y: height(CAMP) + center[1],
+                    inverse_radii: radii.map(f32::recip),
+                    heading: V2::new(0., 1.),
+                },
+            );
+        }
         for tree in props.iter().filter(|p| p.kind == PropKind::Acacia) {
             let heading = V2::from_angle(tree.yaw);
             let base = height(tree.pos);
@@ -603,13 +715,16 @@ impl World {
             } else {
                 PropKind::Flower
             };
-            props.push(Prop {
+            let prop = Prop {
                 pos,
                 scale: rng.range(0.7, 1.5),
                 yaw: rng.range(0., 6.28),
                 kind,
                 tint: rng.float(),
-            });
+            };
+            if !near_camp_rock(pos) {
+                props.push(prop);
+            }
         }
         let trails = [
             (V2::new(0., -8.), PAINTED_STONES),
@@ -794,12 +909,26 @@ impl World {
                 break;
             }
         }
+        if near_camp_rock(p) && !camp_support_clear(p, yaw, body) {
+            let access = crate::campaign::Access { east, north };
+            'supported: for step in 1..=12 {
+                for i in 0..16 {
+                    let q = p + V2::from_angle(i as f32 * std::f32::consts::TAU / 16.)
+                        * (step as f32 * 0.25);
+                    if self.body_clear(q, yaw, body) && access.body_clear(q, yaw, body) {
+                        p = q;
+                        break 'supported;
+                    }
+                }
+            }
+        }
         p
     }
     pub fn body_clear(&self, p: V2, yaw: f32, body: Body) -> bool {
         let forward = V2::from_angle(yaw);
         let (lo, hi) = body.extents_along(forward);
-        p.x + lo.x >= -PLAY_X - 0.001
+        camp_support_clear(p, yaw, body)
+            && p.x + lo.x >= -PLAY_X - 0.001
             && p.x + hi.x <= PLAY_X + 0.001
             && p.z + lo.z >= PLAY_Z_NEG - 0.001
             && p.z + hi.z <= PLAY_Z_POS + 0.001
@@ -1114,6 +1243,11 @@ impl World {
                 access.east,
                 access.north,
             );
+            if (near_camp_rock(p) || near_camp_rock(next))
+                && (height(next) - height(p)).abs() > p.dist(next) * 0.8 + 0.025
+            {
+                break;
+            }
             if access.body_clear(next, next_angle, body) && self.body_clear(next, next_angle, body)
             {
                 p = next;
@@ -1241,7 +1375,6 @@ mod tests {
             .solids
             .iter()
             .map(|s| (s.pos, s.radius + 0.3, height(s.pos) + s.top))
-            .chain([(CAMP + V2::new(0., 3.5), 4.3, height(CAMP) + 4.6)])
         {
             for angle in (0..32).map(|i| i as f32 * std::f32::consts::TAU / 32.) {
                 let p = center + V2::from_angle(angle) * (radius - 0.01);
@@ -1332,18 +1465,92 @@ mod tests {
     #[test]
     fn den_colliders_match_the_shelter_mesh() {
         let world = World::new();
-        let left = world
-            .solids
-            .iter()
-            .find(|s| s.pos.dist(CAMP + V2::new(-3.1, 1.7)) < 0.01)
-            .unwrap();
-        assert!(left.radius >= 2.3 && left.top >= 3.7);
-        let right = world
-            .solids
-            .iter()
-            .find(|s| s.pos.dist(CAMP + V2::new(3.1, 1.7)) < 0.01)
-            .unwrap();
-        assert!(right.radius >= 2.35 && right.top >= 3.2);
+        for (offset, radius, top) in CAMP_SHELTER {
+            let solid = world
+                .solids
+                .iter()
+                .find(|s| s.pos.dist(CAMP + offset) < 0.01)
+                .unwrap();
+            assert_eq!(solid.radius, radius);
+            assert_eq!(solid.top, top);
+        }
+        // The meeting point and the broad, south-facing entrance fit a whole lion.
+        for z in [-5., -3., -1., 0.] {
+            assert!(world.body_clear(CAMP + V2::new(0., z), 0., Body::LION));
+        }
+        for i in 0..32 {
+            assert!(world.body_clear(CAMP, i as f32 * std::f32::consts::TAU / 32., Body::LION));
+        }
+    }
+    #[test]
+    fn camp_canopy_blocks_the_camera_above_the_open_resting_ground() {
+        let world = World::new();
+        let ([x, y, z], _) = CAMP_CANOPIES[2];
+        let p = CAMP + V2::new(x, z);
+        let base = height(CAMP);
+        assert!(world.camera_obstacles.blocks(p, base + y));
+        assert!(!world.camera_obstacles.blocks(p, base + 2.));
+    }
+    #[test]
+    fn camp_slope_reaches_the_rounded_summit_and_returns_to_ground() {
+        let world = World::new();
+        let mut p = CAMP + V2::new(5., -2.);
+        let mut yaw = 0.;
+        for target in [CAMP + V2::new(5., 10.5), CAMP + V2::new(0., 10.5)] {
+            for _ in 0..240 {
+                let d = target - p;
+                if d.len() < 0.12 {
+                    break;
+                }
+                let next = p + d.unit() * d.len().min(0.10);
+                let before = height(p);
+                (p, yaw) = world.move_body(p, yaw, next, d.angle(), Body::LION);
+                assert!((height(p) - before).abs() < 0.16);
+            }
+            assert!(p.dist(target) < 0.2, "ramp route stopped at {p:?}");
+        }
+        assert!((4.8..5.4).contains(&(height(p) - terrain_height(CAMP))));
+        for i in 0..32 {
+            assert!(world.body_clear(p, i as f32 * std::f32::consts::TAU / 32., Body::LION));
+        }
+        for target in [CAMP + V2::new(5., 10.5), CAMP + V2::new(5., -2.)] {
+            for _ in 0..240 {
+                let d = target - p;
+                if d.len() < 0.12 {
+                    break;
+                }
+                (p, yaw) = world.move_body(
+                    p,
+                    yaw,
+                    p + d.unit() * d.len().min(0.10),
+                    d.angle(),
+                    Body::LION,
+                );
+            }
+            assert!(p.dist(target) < 0.2, "descent stopped at {p:?}");
+        }
+        assert!((height(p) - terrain_height(p)).abs() < 0.001);
+    }
+    #[test]
+    fn camp_cliffs_stop_the_whole_lion_without_dropping_it() {
+        let world = World::new();
+        let start = CAMP + V2::new(0., 9.5);
+        let (p, yaw) = world.move_body(
+            start,
+            std::f32::consts::PI,
+            CAMP + V2::new(0., 0.),
+            std::f32::consts::PI,
+            Body::LION,
+        );
+        assert!(p.z - CAMP.z > 7.);
+        assert!(height(p) - terrain_height(p) > 3.);
+        assert!(world.body_clear(p, yaw, Body::LION));
+        let from = CAMP + V2::new(0., 2.);
+        let (p, _) = world.move_body(from, 0., CAMP + V2::new(0., 9.5), 0., Body::LION);
+        assert!(
+            height(p) - terrain_height(p) < 0.001,
+            "a sheer face cannot be climbed"
+        );
     }
     #[test]
     fn playable_clamp_keeps_agents_inside_the_ridge() {
@@ -1392,7 +1599,7 @@ mod tests {
     fn foothill_and_shore_change_gradually_across_the_trails() {
         let at = |p: V2| {
             let mix = landscape(p);
-            (mix.ridge, mix.shore, height(p))
+            (mix.ridge, mix.shore, terrain_height(p))
         };
         assert!(at(CAMP).0 < 0.05 && at(CAMP).1 < 0.05);
         assert!(at(V2::new(0., -70.)).0 > 0.95 && at(WATER).1 > 0.95);

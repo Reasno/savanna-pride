@@ -1,0 +1,54 @@
+[
+  {
+    "scene": "wild",
+    "title": "Wind over Sungrass",
+    "file": "score-wild.ogg",
+    "bpm": 78,
+    "bars": 32,
+    "duration_seconds": 98.46153125,
+    "sample_rate": 32000,
+    "channels": 2,
+    "peak": 0.712787,
+    "rms": 0.115,
+    "method": "Original composition and deterministic modal/additive synthesis"
+  },
+  {
+    "scene": "camp",
+    "title": "Under the Acacia",
+    "file": "score-camp.ogg",
+    "bpm": 66,
+    "bars": 24,
+    "duration_seconds": 87.27271875,
+    "sample_rate": 32000,
+    "channels": 2,
+    "peak": 0.72,
+    "rms": 0.112159,
+    "method": "Original composition and deterministic modal/additive synthesis"
+  },
+  {
+    "scene": "story",
+    "title": "Water and Memory",
+    "file": "score-story.ogg",
+    "bpm": 60,
+    "bars": 24,
+    "duration_seconds": 96.0,
+    "sample_rate": 32000,
+    "channels": 2,
+    "peak": 0.487096,
+    "rms": 0.115,
+    "method": "Original composition and deterministic modal/additive synthesis"
+  },
+  {
+    "scene": "battle",
+    "title": "The Ridge Holds Its Breath",
+    "file": "score-battle.ogg",
+    "bpm": 108,
+    "bars": 32,
+    "duration_seconds": 71.111125,
+    "sample_rate": 32000,
+    "channels": 2,
+    "peak": 0.713735,
+    "rms": 0.115,
+    "method": "Original composition and deterministic modal/additive synthesis"
+  }
+]

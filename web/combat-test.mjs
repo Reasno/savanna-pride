@@ -95,11 +95,14 @@ export async function testCombatCues({ page, frame, output, schema, inspect, fra
     s.combat_prompt?.includes("闪避来袭") && s.combat_bearing === "前方来袭",
     { prompt:s.combat_prompt, direction:s.combat_bearing });
   const start = s;
+  const attackerId = s.game.animals.find(a => a.windup > 0).id;
   await tap(0);
   await frames(28);
   s = await inspect();
+  const attacker = s.game.animals.find(a => a.id === attackerId);
   check("a neutral B tap backs away from the committed melee strike",
     s.z - start.z > 2.25 && s.game.player.health === start.game.player.health
-      && s.body_clear && s.combat_prompt !== start.combat_prompt,
-    { distance:s.z - start.z, before:start.game.player.health, after:s.game.player.health });
+      && s.body_clear && attacker.windup === 0 && attacker.strike_path == null,
+    { distance:s.z - start.z, before:start.game.player.health, after:s.game.player.health,
+      windup:attacker.windup, strike:attacker.strike_path });
 }

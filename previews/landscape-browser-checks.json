@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "landscape",
+      "checks": [
+        "jade dry: landscape follows saved chapter (0, [0,0])",
+        "jade dry: all regions remain traversable",
+        "jade dry: future king and rescue guards are absent",
+        "jade dry: scene renders without WebGL errors",
+        "jade restored: landscape follows saved chapter (18, [1,1])",
+        "jade restored: all regions remain traversable",
+        "jade restored: future king and rescue guards are absent",
+        "jade: recovery preserves the same camera",
+        "jade restored: scene renders without WebGL errors",
+        "spring dry: landscape follows saved chapter (0, [0,0])",
+        "spring dry: all regions remain traversable",
+        "spring dry: future king and rescue guards are absent",
+        "spring dry: scene renders without WebGL errors",
+        "spring restored: landscape follows saved chapter (18, [1,1])",
+        "spring restored: all regions remain traversable",
+        "spring restored: future king and rescue guards are absent",
+        "spring: recovery preserves the same camera",
+        "spring restored: scene renders without WebGL errors",
+        "early spring: the shore offers drinking",
+        "early spring: drinking restores stamina and records its source",
+        "early jade: the shore offers drinking",
+        "early jade: drinking restores stamina and records its source",
+        "Chinese atlas shows the whole map at the start",
+        "English atlas shows the whole map at the start",
+        "landscape scenes have no browser or shader errors"
+      ]
+    }
+  ]
+}

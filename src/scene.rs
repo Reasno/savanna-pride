@@ -8,6 +8,7 @@ use savanna_pride::{
     content::*,
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
+    narrative::{FieldRole, WATER_OUTLET},
     pride::Duty,
     save::VIEW_PITCH,
     wild::{DenState, EncounterKind, RIVAL_DENS},
@@ -254,6 +255,26 @@ impl View {
 mod camera_tests {
     use super::*;
     #[test]
+    fn spring_flow_faces_up_and_stays_on_the_walkable_surface() {
+        let mut game = Game::new(31);
+        game.chapter = 18;
+        game.narrative.water_scene = Some(12.);
+        let mut geometry = Geometry::default();
+        spring_outlet(&mut geometry, &game);
+        assert!(!geometry.vertices.is_empty());
+        for triangle in geometry.vertices.chunks_exact(9) {
+            let ab = [triangle[3] - triangle[0], triangle[5] - triangle[2]];
+            let ac = [triangle[6] - triangle[0], triangle[8] - triangle[2]];
+            assert!(
+                ab[1] * ac[0] - ab[0] * ac[1] > 0.,
+                "water must face the camera above ground"
+            );
+        }
+        for vertex in geometry.vertices.chunks_exact(3) {
+            assert!((vertex[1] - height(V2::new(vertex[0], vertex[2])) - 0.07).abs() < 0.001);
+        }
+    }
+    #[test]
     fn orbit_never_forces_camera_back_inside_a_blocker() {
         let world = World::new();
         for center in [
@@ -367,7 +388,6 @@ pub struct Scene {
     chunks: Vec<Chunk>,
     horizon: Vec<Chunk>,
     grass: Vec<Chunk>,
-    barriers: Vec<Chunk>,
     water: [Chunk; 2],
     material: r::Material,
     ground_material: r::Material,
@@ -384,6 +404,8 @@ pub struct Scene {
     grass_fade_loc: i32,
     terrain_loc: i32,
     water_loc: i32,
+    water_offset_loc: i32,
+    recovery_loc: i32,
     dither_loc: i32,
 }
 impl Scene {
@@ -447,14 +469,6 @@ impl Scene {
                 false,
             ));
         }
-        let barriers = [0, 6, 12]
-            .map(|chapter| {
-                let mut g = Geometry::default();
-                crate::model_render::prop(&mut g, &format!("barrier_{chapter}"), [1.; 3]);
-                Chunk::new(&g, V2::default(), 130., false)
-            })
-            .into_iter()
-            .collect();
         for group in world.wall.chunks(6) {
             let mut g = Geometry::default();
             boundary(&mut g, group);
@@ -488,7 +502,7 @@ impl Scene {
         }
         let mut g = Geometry::default();
         den(&mut g);
-        chunks.push(Chunk::new(&g, CAMP, 9., false));
+        chunks.push(Chunk::new(&g, CAMP, 17., false));
         for (i, p) in STONES.iter().enumerate() {
             g.clear();
             g.transform = Transform::new([p.x, height(*p), p.z], i as f32, 1.);
@@ -523,6 +537,7 @@ impl Scene {
             "#version 300 es
             precision mediump float;
             in highp vec2 fragTexCoord;
+            in highp vec2 worldXZ;
             in lowp vec4 fragColor;
             out vec4 finalColor;
             #define SAMPLE texture
@@ -532,6 +547,7 @@ impl Scene {
             "#version 100
             precision mediump float;
             varying highp vec2 fragTexCoord;
+            varying highp vec2 worldXZ;
             varying lowp vec4 fragColor;
             #define SAMPLE texture2D
             #define OUTPUT gl_FragColor
@@ -539,6 +555,7 @@ impl Scene {
         } else {
             "#version 330
             in vec2 fragTexCoord;
+            in vec2 worldXZ;
             in vec4 fragColor;
             out vec4 finalColor;
             #define SAMPLE texture
@@ -558,12 +575,15 @@ impl Scene {
             IN vec2 vertexTexCoord;
             IN vec4 vertexColor;
             uniform mat4 mvp;
+            uniform float waterOffset;
             OUT highp vec2 fragTexCoord;
+            OUT highp vec2 worldXZ;
             OUT lowp vec4 fragColor;
             void main() {{
                 fragTexCoord = vertexTexCoord;
                 fragColor = vertexColor;
-                gl_Position = mvp * vec4(vertexPosition, 1.0);
+                worldXZ = vertexPosition.xz;
+                gl_Position = mvp * vec4(vertexPosition + vec3(0.0, waterOffset, 0.0), 1.0);
             }}"
         ))
         .unwrap();
@@ -578,6 +598,7 @@ impl Scene {
             uniform float terrainPass;
             uniform float waterPhase;
             uniform float ditherPass;
+            uniform vec2 recovery;
             void main() {
                 float d = 1.0 / gl_FragCoord.w;
                 float fog = smoothstep(32.0, 100.0, d);
@@ -601,6 +622,12 @@ impl Scene {
                     texel.rgb = mix(texel.rgb, vec3(0.990, 0.911, 0.769), 0.74 * grain);
                 }
                 vec4 c = texel * colDiffuse * fragColor;
+                if (terrainPass > 0.0) {
+                    float jade = 1.0 - smoothstep(11.0, 24.0, distance(worldXZ, vec2(48.0, -12.0)));
+                    float spring = 1.0 - smoothstep(7.0, 19.0, distance(worldXZ, vec2(-10.0, -46.0)));
+                    float green = max(jade * recovery.x, spring * recovery.y);
+                    c.rgb = mix(c.rgb, c.rgb * vec3(0.70, 1.19, 0.69), green * 0.68);
+                }
                 if (grassFade.y > 0.0) {
                     c.a *= 1.0 - smoothstep(grassFade.x, grassFade.y, d);
                 }
@@ -650,6 +677,8 @@ impl Scene {
             let grass_fade_loc = r::GetShaderLocation(shader, c"grassFade".as_ptr());
             let terrain_loc = r::GetShaderLocation(shader, c"terrainPass".as_ptr());
             let water_loc = r::GetShaderLocation(shader, c"waterPhase".as_ptr());
+            let water_offset_loc = r::GetShaderLocation(shader, c"waterOffset".as_ptr());
+            let recovery_loc = r::GetShaderLocation(shader, c"recovery".as_ptr());
             let dither_loc = r::GetShaderLocation(shader, c"ditherPass".as_ptr());
             let mut dynamic = if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
                 Geometry::indexed()
@@ -662,7 +691,6 @@ impl Scene {
                 chunks,
                 horizon,
                 grass,
-                barriers,
                 water: [
                     Chunk::new(&water, WATER, 12., false),
                     Chunk::new(&spring_water, SPRING, 8., false),
@@ -686,6 +714,8 @@ impl Scene {
                 grass_fade_loc,
                 terrain_loc,
                 water_loc,
+                water_offset_loc,
+                recovery_loc,
                 dither_loc,
             }
         }
@@ -712,6 +742,13 @@ impl Scene {
             let c = rgb(fog);
             let f = [c.r as f32 / 255., c.g as f32 / 255., c.b as f32 / 255.];
             let daylight = 1. - dusk * 0.13;
+            let recovery = game.landscape();
+            r::SetShaderValue(
+                self.shader,
+                self.recovery_loc,
+                recovery.as_ptr().cast(),
+                r::ShaderUniformDataType::SHADER_UNIFORM_VEC2 as i32,
+            );
             r::SetShaderValue(
                 self.shader,
                 self.fog_loc,
@@ -762,13 +799,23 @@ impl Scene {
                     }
                 }
             }
-            for surface in &self.water {
-                if view.nearest_depth(&surface.bounds) >= 100.
-                    || !view.contains_bounds(&surface.bounds)
-                {
+            for (i, surface) in self.water.iter().enumerate() {
+                let offset = -(1. - recovery[i]) * if i == 0 { 0.32 } else { 0.30 };
+                let mut bounds = Bounds {
+                    center: surface.bounds.center,
+                    half: surface.bounds.half,
+                };
+                bounds.center[1] += offset;
+                if view.nearest_depth(&bounds) >= 100. || !view.contains_bounds(&bounds) {
                     continue;
                 }
                 let phase = clock + 1.;
+                r::SetShaderValue(
+                    self.shader,
+                    self.water_offset_loc,
+                    (&offset as *const f32).cast(),
+                    r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
+                );
                 r::SetShaderValue(
                     self.shader,
                     self.water_loc,
@@ -778,23 +825,16 @@ impl Scene {
                 pass.draw(surface.mesh, self.material);
                 r::SetShaderValue(
                     self.shader,
+                    self.water_offset_loc,
+                    (&0f32 as *const f32).cast(),
+                    r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
+                );
+                r::SetShaderValue(
+                    self.shader,
                     self.water_loc,
                     (&0f32 as *const f32).cast(),
                     r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
                 );
-            }
-            if game.chapter < 18 {
-                let index = if game.chapter < 6 {
-                    0
-                } else if game.chapter < 12 {
-                    1
-                } else {
-                    2
-                };
-                let barrier = &self.barriers[index];
-                if view.contains_bounds(&barrier.bounds) {
-                    pass.draw(barrier.mesh, self.material);
-                }
             }
         }
         let g = &mut self.dynamic;
@@ -803,6 +843,10 @@ impl Scene {
         fading.clear();
         let shadows = &mut self.shadows;
         shadows.clear();
+        let field_actors = game.field_actors();
+        if game.chapter >= 13 && camera.focus.dist(WATER_OUTLET) < 38. {
+            spring_outlet(g, game);
+        }
         if !game.pride.cub
             && (CUB_RESCUE_CHAPTER - 1..=CUB_RESCUE_CHAPTER).contains(&game.chapter)
             && camera.focus.dist(CUB_TRACK) < 30.
@@ -1010,12 +1054,25 @@ impl Scene {
             }
         }
         let pride = &game.pride;
-        if pride.pos.dist(camera.focus) < 55. {
+        if (pride.recruited || game.chapter >= 2)
+            && pride.pos.dist(camera.focus) < 55.
+            && !field_actors.iter().any(|a| a.role == FieldRole::Sena)
+        {
             let mut p = Pose::still(pride.pos, pride.yaw, 0.86);
             p.phase = pride.stride_phase + if pride.speed < 0.2 { clock * 0.5 } else { 0. };
             p.speed = pride.speed;
             p.attack = pride.strike_timer();
             p.stalk = game.sneaking_to_cub();
+            if game.narrative.subtitle.as_ref().is_some_and(|s| {
+                savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
+                    .speaker
+                    .0
+                    == "Sena"
+            }) && pride.pos.dist(lion.pos) < 12.
+                && pride.speed < 0.2
+            {
+                p.yaw = (lion.pos - pride.pos).angle();
+            }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             animals::lion(g, &p, false, 0);
@@ -1031,7 +1088,8 @@ impl Scene {
         } else {
             CUB
         };
-        if (pride.cub || game.chapter >= CUB_RESCUE_CHAPTER - 1)
+        if (pride.cub || game.chapter == CUB_RESCUE_CHAPTER)
+            && !field_actors.iter().any(|a| a.role == FieldRole::Tavi)
             && game.access().contains(cub_pos)
             && cub_pos.dist(camera.focus) < 45.
         {
@@ -1050,6 +1108,18 @@ impl Scene {
             } else {
                 1.
             };
+            if lead.is_none()
+                && game.narrative.subtitle.as_ref().is_some_and(|s| {
+                    savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
+                        .speaker
+                        .0
+                        == "Tavi"
+                })
+                && cub_pos.dist(lion.pos) < 12.
+            {
+                p.yaw = (lion.pos - cub_pos).angle();
+                p.speed = 0.;
+            }
             p.detail = if cub_pos.dist(camera.focus) > 24. {
                 0
             } else {
@@ -1057,6 +1127,41 @@ impl Scene {
             };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             animals::cub(g, &p);
+        }
+        for actor in &field_actors {
+            if actor.pos.dist(camera.focus) > 38. {
+                continue;
+            }
+            let is_cub = actor.role == FieldRole::Tavi;
+            let mut p = Pose::still(
+                actor.pos,
+                actor.yaw,
+                if is_cub {
+                    0.35 + pride.cub_stage() as f32 * 0.11
+                } else {
+                    0.86
+                },
+            );
+            p.phase = actor.phase;
+            p.speed = actor.speed;
+            p.stalk = actor.scrape;
+            p.attack = if actor.scrape {
+                (clock * 1.6).fract() * 0.25
+            } else {
+                0.
+            };
+            p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
+            animals::shadow(shadows, &p, p.pos.dist(camera.focus));
+            if is_cub {
+                animals::cub(g, &p);
+            } else {
+                animals::lion(
+                    g,
+                    &p,
+                    false,
+                    if actor.role == FieldRole::Sena { 0 } else { 1 },
+                );
+            }
         }
         if let Some((pos, to)) = game.story_guide() {
             if game.chapter != 23 && pos.dist(camera.focus) < 32. {
@@ -1158,6 +1263,9 @@ impl Scene {
             let bank = SPRING + V2::new(-3., -3.);
             if bank.dist(camera.focus) < 27. {
                 for (i, scale) in [0.86, 0.36, 0.33].into_iter().enumerate() {
+                    if i == 0 && field_actors.iter().any(|a| a.role == FieldRole::Keeper) {
+                        continue;
+                    }
                     let mut p = Pose::still(
                         bank + V2::new(i as f32 * 1.9, -(i as f32) * 0.8),
                         0.8,
@@ -1167,22 +1275,6 @@ impl Scene {
                     p.phase = clock;
                     animals::lion(g, &p, false, 2);
                 }
-            }
-        }
-        if game.chapter == 20 {
-            let scout = RIDGE_RENDEZVOUS + V2::new(-1.1, 0.8);
-            let distance = scout.dist(camera.focus);
-            if distance < 34. && view.contains_sphere(scout, height(scout) + 1., 3.) {
-                let mut pose = Pose::still(scout, (lion.pos - scout).angle(), 0.83);
-                pose.phase = clock * 0.4;
-                pose.detail = u8::from(distance < 22.);
-                animals::shadow(shadows, &pose, distance);
-                let coat = if game.campaign.pact == savanna_pride::campaign::WaterPact::Shared {
-                    2
-                } else {
-                    1
-                };
-                animals::lion(g, &pose, false, coat);
             }
         }
         g.transform = Transform::default();
@@ -1329,6 +1421,54 @@ fn charge_marks(g: &mut Geometry, lane: ChargeLane, world: &World, access: Acces
     }
 }
 
+fn spring_outlet(g: &mut Geometry, game: &Game) {
+    g.transform = Transform::default();
+    let elapsed = game
+        .narrative
+        .water_scene
+        .unwrap_or(if game.chapter >= 18 { 18. } else { 0. });
+    let silt = (1. - elapsed / 6.).clamp(0., 1.);
+    // Sediment on the bank is a surface effect, with no blocking collision.
+    for i in (0..5).filter(|_| silt > 0.) {
+        let p = WATER_OUTLET + V2::new(i as f32 * 0.36 - 0.7, -0.4);
+        g.blob(
+            [p.x, height(p) + 0.08 * silt, p.z],
+            [0.3 * silt, 0.18 * silt, 0.32 * silt],
+            0x947452,
+        );
+    }
+    let flow = ((elapsed - 3.) / 6.).clamp(0., 1.);
+    if flow > 0. {
+        let from = WATER_OUTLET + V2::new(0., -1.);
+        let to = SPRING_BANK + V2::new(4.5, 1.);
+        let direction = (to - from).unit();
+        let side = V2::new(direction.z, -direction.x) * (0.16 + flow * 0.16);
+        let end = from + (to - from) * flow;
+        let ground = |p: V2| [p.x, height(p) + 0.07, p.z];
+        for i in 0..24 {
+            let a = from + (end - from) * (i as f32 / 24.);
+            let b = from + (end - from) * ((i + 1) as f32 / 24.);
+            g.quad(
+                ground(a + side),
+                ground(a - side),
+                ground(b - side),
+                ground(b + side),
+                0x608f88,
+            );
+        }
+        for i in 0..4 {
+            let t = (game.time * 0.4 + i as f32 * 0.25).fract() * flow;
+            let p = from + (to - from) * t;
+            g.quad(
+                ground(p + side * 0.55),
+                ground(p - side * 0.55),
+                ground(p - side * 0.55 + V2::new(0.1, 0.08)),
+                ground(p + side * 0.55 + V2::new(0.1, 0.08)),
+                0x9fbbb0,
+            );
+        }
+    }
+}
 fn cub_tracks(g: &mut Geometry) {
     g.transform = Transform::default();
     let forward = (CUB - CUB_TRACK).unit();
@@ -1495,13 +1635,7 @@ fn draw_prop(g: &mut Geometry, p: &Prop) {
 impl Drop for Scene {
     fn drop(&mut self) {
         unsafe {
-            for c in self
-                .chunks
-                .iter()
-                .chain(&self.grass)
-                .chain(&self.horizon)
-                .chain(&self.barriers)
-            {
+            for c in self.chunks.iter().chain(&self.grass).chain(&self.horizon) {
                 r::UnloadMesh(c.mesh);
             }
             for surface in &self.water {

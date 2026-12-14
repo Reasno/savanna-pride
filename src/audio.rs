@@ -5,11 +5,60 @@ use std::f32::consts::TAU;
 
 const ROAR: usize = 3;
 
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum MusicScene {
+    Wild,
+    Camp,
+    Story,
+    Battle,
+}
+
+struct Track {
+    scene: MusicScene,
+    music: r::Music,
+    volume: f32,
+    playing: bool,
+}
+
+struct MusicState {
+    scene: MusicScene,
+    battle_hold: f32,
+}
+
+impl MusicState {
+    fn new() -> Self {
+        Self {
+            scene: MusicScene::Camp,
+            battle_hold: 0.,
+        }
+    }
+
+    fn update(&mut self, dt: f32, on: bool, paused: bool, scene: MusicScene) {
+        // Story pages take priority; a short alert gap should not end a fight's phrase.
+        if !on || scene == MusicScene::Story {
+            self.battle_hold = 0.;
+        } else if !paused {
+            if scene == MusicScene::Battle {
+                self.battle_hold = 4.;
+            } else {
+                self.battle_hold = (self.battle_hold - dt.max(0.)).max(0.);
+            }
+        }
+        if !paused || scene == MusicScene::Story {
+            self.scene = if self.battle_hold > 0. {
+                MusicScene::Battle
+            } else {
+                scene
+            };
+        }
+    }
+}
+
 /// Embedded music, lion recordings and synthesized action effects.
 pub struct Audio {
     sounds: Vec<r::Sound>,
-    music: Option<r::Music>,
-    volume: f32,
+    tracks: Vec<Track>,
+    state: MusicState,
     ready: bool,
     variant: [usize; 2],
 }
@@ -40,8 +89,8 @@ impl Audio {
         let ready = unsafe { r::IsAudioDeviceReady() };
         let mut a = Self {
             sounds: vec![],
-            music: None,
-            volume: 0.,
+            tracks: vec![],
+            state: MusicState::new(),
             ready,
             variant: [0; 2],
         };
@@ -100,14 +149,40 @@ impl Audio {
             a.sounds.push(sound(&mut pcm));
         }
         unsafe {
-            let bytes = include_bytes!("../assets/savanna-dawn.ogg");
-            let mut music =
-                r::LoadMusicStreamFromMemory(c".ogg".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
-            if r::IsMusicValid(music) {
-                music.looping = true;
-                r::SetMusicVolume(music, 0.);
-                r::PlayMusicStream(music);
-                a.music = Some(music);
+            let scores: [(MusicScene, &[u8]); 4] = [
+                (
+                    MusicScene::Wild,
+                    include_bytes!("../assets/audio/score-wild.ogg"),
+                ),
+                (
+                    MusicScene::Camp,
+                    include_bytes!("../assets/audio/score-camp.ogg"),
+                ),
+                (
+                    MusicScene::Story,
+                    include_bytes!("../assets/audio/score-story.ogg"),
+                ),
+                (
+                    MusicScene::Battle,
+                    include_bytes!("../assets/audio/score-battle.ogg"),
+                ),
+            ];
+            for (scene, bytes) in scores {
+                let mut music = r::LoadMusicStreamFromMemory(
+                    c".ogg".as_ptr(),
+                    bytes.as_ptr(),
+                    bytes.len() as i32,
+                );
+                if r::IsMusicValid(music) {
+                    music.looping = true;
+                    r::SetMusicVolume(music, 0.);
+                    a.tracks.push(Track {
+                        scene,
+                        music,
+                        volume: 0.,
+                        playing: false,
+                    });
+                }
             }
         }
         a
@@ -148,24 +223,106 @@ impl Audio {
             }
         }
     }
-    pub fn update(&mut self, dt: f32, on: bool, paused: bool, combat: bool) {
+    #[cfg(target_os = "emscripten")]
+    pub fn inspection(&self) -> serde_json::Value {
+        serde_json::json!({
+            "ready": self.ready,
+            "scene": format!("{:?}", self.state.scene),
+            "tracks": self.tracks.iter().map(|track| serde_json::json!({
+                "scene": format!("{:?}", track.scene),
+                "playing": track.playing,
+                "volume": track.volume,
+            })).collect::<Vec<_>>(),
+        })
+    }
+    pub fn update(&mut self, dt: f32, on: bool, paused: bool, scene: MusicScene) {
         if !self.ready {
             return;
         }
-        if let Some(music) = self.music {
-            let target = if !on {
+        self.state.update(dt, on, paused, scene);
+        for track in &mut self.tracks {
+            let selected = track.scene == self.state.scene;
+            let target = if !on || !selected {
                 0.
             } else if paused {
-                0.12
-            } else if combat {
-                0.32
+                0.15
+            } else if self.state.scene == MusicScene::Battle {
+                0.30
             } else {
-                0.5
+                0.43
             };
-            self.volume += (target - self.volume) * (dt * 2.5).min(1.);
+            // Linear 1.8-second crossfades; mute/focus loss is immediate.
+            let step = dt.max(0.) * 0.43 / 1.8;
+            track.volume = if !on {
+                0.
+            } else {
+                track.volume + (target - track.volume).clamp(-step, step)
+            };
             unsafe {
-                r::SetMusicVolume(music, self.volume);
-                r::UpdateMusicStream(music);
+                if track.volume > 0. {
+                    r::SetMusicVolume(track.music, track.volume);
+                    if !track.playing {
+                        r::PlayMusicStream(track.music);
+                        track.playing = true;
+                    }
+                    r::UpdateMusicStream(track.music);
+                } else if track.playing {
+                    r::SetMusicVolume(track.music, 0.);
+                    r::StopMusicStream(track.music);
+                    track.playing = false;
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn battle_phrase_survives_alert_gaps_and_pause() {
+        let mut state = MusicState::new();
+        state.update(0.05, true, false, MusicScene::Battle);
+        state.update(2., true, false, MusicScene::Wild);
+        assert_eq!(state.scene, MusicScene::Battle);
+        state.update(30., true, true, MusicScene::Camp);
+        assert_eq!(state.scene, MusicScene::Battle);
+        state.update(2.01, true, false, MusicScene::Wild);
+        assert_eq!(state.scene, MusicScene::Wild);
+    }
+
+    #[test]
+    fn narrative_and_mute_clear_combat_hold() {
+        let mut state = MusicState::new();
+        state.update(0.05, true, false, MusicScene::Battle);
+        state.update(0.05, true, false, MusicScene::Story);
+        assert_eq!(state.scene, MusicScene::Story);
+        state.update(0.05, true, false, MusicScene::Camp);
+        assert_eq!(state.scene, MusicScene::Camp);
+        state.update(0.05, true, false, MusicScene::Battle);
+        state.update(0.05, false, false, MusicScene::Wild);
+        state.update(0.05, true, false, MusicScene::Wild);
+        assert_eq!(state.scene, MusicScene::Wild);
+    }
+
+    #[test]
+    fn all_scene_scores_decode_with_runtime_vorbis_decoder() {
+        let scores: [&[u8]; 4] = [
+            include_bytes!("../assets/audio/score-wild.ogg"),
+            include_bytes!("../assets/audio/score-camp.ogg"),
+            include_bytes!("../assets/audio/score-story.ogg"),
+            include_bytes!("../assets/audio/score-battle.ogg"),
+        ];
+        for bytes in scores {
+            unsafe {
+                let wave =
+                    r::LoadWaveFromMemory(c".ogg".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
+                assert!(r::IsWaveValid(wave));
+                assert_eq!(wave.sampleRate, 32000);
+                assert_eq!(wave.channels, 2);
+                assert!(wave.frameCount > 60 * 32000);
+                r::UnloadWave(wave);
             }
         }
     }
@@ -177,8 +334,8 @@ impl Drop for Audio {
                 for s in &self.sounds {
                     r::UnloadSound(*s);
                 }
-                if let Some(music) = self.music {
-                    r::UnloadMusicStream(music);
+                for track in &self.tracks {
+                    r::UnloadMusicStream(track.music);
                 }
                 r::CloseAudioDevice();
             }

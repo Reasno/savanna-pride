@@ -153,6 +153,10 @@ def verify(path):
         for asset in ("savanna.spm", "materials.png"):
             if (ROOT / "assets/models" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current Blender asset: {asset}")
+        for scene in ("wild", "camp", "story", "battle"):
+            asset = f"score-{scene}.ogg"
+            if (ROOT / "assets/audio" / asset).read_bytes() not in executable:
+                raise ValueError(f"Executable does not embed the current soundtrack: {asset}")
         for name, data in raw.items():
             match = SECRET.search(data) or (None if name.startswith("licenses/") else LOCAL.search(data))
             if match:

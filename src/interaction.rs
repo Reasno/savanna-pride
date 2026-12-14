@@ -16,6 +16,7 @@ enum FieldAction {
     RescueCub,
     Drink,
     Eat,
+    Talk(usize),
     Blocked(Text),
     Hint(Text),
 }
@@ -32,6 +33,7 @@ impl FieldAction {
             Self::RescueCub => CubRescue::Ready.prompt(),
             Self::Drink => Text("X  Drink", "X  饮水"),
             Self::Eat => Text("X  Eat", "X  进食"),
+            Self::Talk(_) => Text("X  Talk at camp", "X  营地交谈"),
         }
     }
 }
@@ -55,7 +57,7 @@ impl Game {
                 13 => Text("X  Observe the spring keeper", "X  观察守泉者"),
                 16 => Text("X  Share the spring", "X  选择分时共饮"),
                 18 => Text("X  Inspect the hoofprints", "X  查看新蹄印"),
-                20 => Text("X  Share two meals", "X  分享两餐"),
+                20 => Text("X  Share two meals", "X  分享两份食物"),
                 22 => Text("X  Let the cub lead", "X  让幼狮带路"),
                 _ => Text("X  Continue story", "X  推进主线"),
             });
@@ -95,9 +97,11 @@ impl Game {
         if self.chapter == 2 && !self.pride.recruited && p.dist(LOOKOUT) < 6. {
             return FieldAction::MeetSena;
         }
-        let near_water = access.contains(WATER) && p.dist(WATER) < 15.
-            || self.waters() >= 2 && p.dist(SPRING) < 8.;
-        if near_water && (self.chapter == 6 || self.player.stamina < self.player.max_stamina() - 1.)
+        let at_jade = p.dist(WATER) < 15.;
+        let near_water = at_jade || p.dist(SPRING) < 8.;
+        if near_water
+            && (self.chapter == 6 && at_jade
+                || self.player.stamina < self.player.max_stamina() - 1.)
         {
             return FieldAction::Drink;
         }
@@ -137,8 +141,13 @@ impl Game {
         if self.chapter == 20 && p.dist(RIDGE_RENDEZVOUS) < 6. {
             return FieldAction::Blocked(Text(
                 "Find two meals to share",
-                "先收集两餐，再来支援邻群",
+                "先收集两份食物，再来支援邻群",
             ));
+        }
+        if self.meal_block_reason().is_some() {
+            if let Some(id) = self.field_dialogue() {
+                return FieldAction::Talk(id);
+            }
         }
         if self.pride.stores > 0 {
             self.meal_block_reason()
@@ -173,7 +182,7 @@ impl Game {
             FieldAction::FeedCub => {
                 self.feed_cub(1);
                 self.spend_food(FoodOut::Pride, 1);
-                self.notice(Text("The cub ate one meal.", "幼狮吃了一餐。"));
+                self.notice(Text("The cub ate one meal.", "幼狮吃了一份食物。"));
                 self.emit(Event::Feed, p);
                 self.save_due = true;
             }
@@ -199,6 +208,9 @@ impl Game {
             FieldAction::Drink => {
                 self.player.stamina = self.player.max_stamina();
                 self.stats.drinks += 1;
+                if self.chapter == 6 && p.dist(WATER) < 15. {
+                    self.story.visited |= 1;
+                }
                 self.emit(Event::Collect, p);
                 self.save_due = true;
                 self.notice(Text(
@@ -209,6 +221,7 @@ impl Game {
             FieldAction::Eat => {
                 self.eat();
             }
+            FieldAction::Talk(id) => self.request_dialogue(id),
             FieldAction::Blocked(reason) => self.notice(reason),
             FieldAction::Hint(_) => {}
         }
@@ -247,6 +260,36 @@ mod tests {
         assert!(matches!(g.field_action(), FieldAction::Drink));
         g.interact();
         assert_eq!((g.stats.drinks, g.pride.stores), (2, 1));
+    }
+
+    #[test]
+    fn early_spring_drinking_restores_stamina_without_completing_the_jade_task() {
+        let mut g = Game::new(1);
+        g.player.pos = SPRING + V2::new(0., 5.);
+        g.player.stamina = 70.;
+        g.interact();
+        assert_eq!(
+            (g.player.stamina, g.waters(), g.landscape()),
+            (100., 0, [0., 0.])
+        );
+        assert_eq!(g.chapter, 0);
+        g.chapter = 6;
+        g.sync_story();
+        g.player.stamina = 70.;
+        g.interact();
+        assert_eq!(g.progress(), (0, 1));
+        let data = crate::save::SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = crate::save::SaveData::decode(&serde_json::to_vec(&data).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(g.progress(), (0, 1));
+        g.player.pos = WATER + V2::new(-11., 0.);
+        g.interact();
+        assert_eq!(g.progress(), (1, 1));
     }
 
     #[test]

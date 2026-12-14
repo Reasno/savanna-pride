@@ -209,46 +209,24 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   check("holding into the rock never penetrates it", pushing.body_clear && pushing.body_gap >= -0.001, { contact: contact.body_gap, pushing: pushing.body_gap });
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-rock-contact.png") });
 
-  // The opening journey cannot reach the eastern waterhole yet.
-  const [limitX] = (await inspect()).access;
-  function easternBodyLimit(state) {
-    const ridge = state.access_ridges[0];
-    if (!ridge) return state.access[0];
-    const low = state.z + state.body_extents[0][1];
-    const high = state.z + state.body_extents[1][1];
-    const at = z => {
-      const index = Math.max(0, Math.min(ridge.length - 1,
-        (z - ridge[0].z) / (ridge.at(-1).z - ridge[0].z) * (ridge.length - 1)));
-      const a = ridge[Math.floor(index)], b = ridge[Math.min(Math.floor(index) + 1, ridge.length - 1)];
-      return a.x + (b.x - a.x) * (index - Math.floor(index));
-    };
-    return Math.min(at(low), at(high), ...ridge.filter(p => p.z >= low && p.z <= high).map(p => p.x));
-  }
+  // Exploration can cross the east bank before the territory claim.
+  const explorationChapter = (await inspect()).chapter;
   await walkTo({ x: 17, z: 0 });
-  for (let i = 0; i < 130; i++) {
-    s = await inspect();
-    if (easternBodyLimit(s) - s.x - s.body_extents[1][0] < 0.05) break;
-    await input(steer(s, { x: limitX, z: s.z }), [7]);
-    await frames(5);
-  }
-  await input();
-  await frames(3);
+  await walkTo({ x: 35, z: 0 });
   const wall = await inspect();
-  const curvedLimit = easternBodyLimit(wall);
-  check("locked eastern bank keeps the whole body inside", wall.body_clear && wall.x + wall.body_extents[1][0] <= curvedLimit + 0.02 && wall.x + wall.body_extents[1][0] >= curvedLimit - 0.15, { x: wall.x, extent:wall.body_extents[1][0], limit: curvedLimit });
-  await input(steer(wall, { x: limitX + 10, z: wall.z }), [7]);
-  await frames(15);
-  await input();
-  await frames(3);
-  const held = await inspect();
-  check("pushing the ridge face keeps the agent stable", Math.abs(held.x - wall.x) < 0.03, { wall: wall.x, held: held.x });
+  check("early exploration crosses the east bank without advancing the story",
+    wall.x > 31 && wall.body_clear && wall.chapter === explorationChapter
+      && wall.access_ridges.every(r => r == null), { chapter:wall.chapter, x:wall.x });
+  check("future story guards and king are absent while exploring",
+    !wall.game.animals.some(a => [4,5,40,118,120].includes(a.id)));
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-boundary.png") });
 
   // Follow the main route from the den to the first territory. Only the
   // position and combat cue are observed; damage, progress and stores all
   // come from the same buttons a player uses.
   await walkTo({ x: 16, z: 5 });
-  await walkTo({ x: 1, z: 16 });
+  await walkTo({ x: 16, z: 24 });
+  await walkTo({ x: 1, z: 25 });
   const trial = await inspect();
   const guard = state => state.game.animals.find(a => a.id === 105);
   check("the first territory marks its living guard", trial.chapter === 5
@@ -283,7 +261,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   if (!(await inspect()).interaction.includes("Y")) await frames(30);
   await tap(2);
   s = await inspect();
-  check("Y at the stone opens the east bank and its illustrated chapter",
+  check("Y at the stone claims Sungrass and advances its illustrated chapter",
     s.chapter === 6 && s.game.territories[0] && s.access[0] === s.bounds[0] && s.page === 7,
     { chapter: s.chapter, page: s.page, range: s.access, position: [s.x, s.z], context: s.interaction });
   await tap(0);
@@ -312,8 +290,8 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
     && shore.x > pass.x && shore.z < pass.z);
   await walkTo(shore, 1.8, [], observeCrossing);
   s = await inspect();
-  check("the new objective leads through the former boundary to drinkable water",
-    s.x > limitX && s.interaction.includes("饮水") && s.game.player.health >= shoreStartHealth - 17.1,
+  check("the objective leads along the east bank to drinkable water",
+    s.x > 31 && s.interaction.includes("饮水") && s.game.player.health >= shoreStartHealth - 17.1,
     { position: [s.x, s.z], context: s.interaction, shoreStartHealth, shoreHealth: s.game.player.health, travelHits });
   await tap(3);
   s = await inspect();
@@ -504,7 +482,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
     { seconds: homeward.seconds, position: [s.x, s.z], guide: s.game.campaign.guide, hp: s.game.player.health });
   await tap(3);
   s = await inspect();
-  check("the first supply run records five meals and opens the ridge trail",
+  check("the first supply run records five portions and starts the spring search",
     s.chapter === 12 && s.page === 7 && s.game.pride.stores === food + 5
       && s.food_today.gifts === gifts + 5 && s.access[1] < -34 && s.food_plan[0] > 0,
     { chapter: s.chapter, food: s.game.pride.stores, gifts: s.food_today.gifts, plan: s.food_plan });

@@ -17,7 +17,7 @@ unsafe extern "C" {
     fn savanna_inspection_enabled() -> i32;
     fn savanna_inspect(json: *const std::ffi::c_char);
 }
-pub fn observe(app: &crate::app::App, frame: u32) {
+pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
     #[cfg(target_os = "emscripten")]
     unsafe {
         savanna_observe(
@@ -37,7 +37,10 @@ pub fn observe(app: &crate::app::App, frame: u32) {
             let extents = body.extents(app.game.player.yaw);
             let combat = app.game.combat_hint(&app.world);
             let data = serde_json::json!({
+                "music": audio.inspection(),
                 "game": app.game,
+                "ground_height": savanna_pride::world::height(app.game.player.pos),
+                "camp_rock_height": savanna_pride::world::camp_rock_height(app.game.player.pos),
                 "camera": {
                     "yaw": app.camera.yaw,
                     "pitch": app.camera.pitch,
@@ -51,6 +54,9 @@ pub fn observe(app: &crate::app::App, frame: u32) {
                 ],
                 "access": [app.game.access().east, app.game.access().north],
                 "access_ridges": app.game.access().ridges().map(|ridge| ridge.map(|points| points.to_vec())),
+                "landscape": app.game.landscape(),
+                "field_actors": app.game.field_actors(),
+                "water_scene": app.game.narrative.water_scene,
                 "food_plan": app.game.food_plan(),
                 "food_capacity": app.game.food_capacity(),
                 "food_today": app.game.food_today(),
@@ -79,6 +85,12 @@ pub fn observe(app: &crate::app::App, frame: u32) {
                 "choice": app.choice,
                 "tab": app.tab,
                 "story": [app.story_scene, app.story_line],
+                "dialogue": [app.dialogue_id, app.dialogue_line],
+                "memories_open": app.memories_open,
+                "subtitle": app.game.narrative.subtitle.as_ref().map(|s| {
+                    let line = savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line];
+                    serde_json::json!({"speaker":line.speaker.get(app.settings.zh), "text":line.words.get(app.settings.zh)})
+                }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
                 "photo": app.photo,
@@ -88,7 +100,7 @@ pub fn observe(app: &crate::app::App, frame: u32) {
         }
     }
     #[cfg(not(target_os = "emscripten"))]
-    let _ = (app, frame);
+    let _ = (app, frame, audio);
 }
 pub fn resize() {
     #[cfg(target_os = "emscripten")]

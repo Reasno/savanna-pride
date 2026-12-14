@@ -1,5 +1,10 @@
 //! Supply the collision height field to Blender in game coordinates (meters, Y up).
-use savanna_pride::{content::WATER, game::Game, math::V2, world};
+use savanna_pride::{
+    content::{CAMP, WATER},
+    game::Game,
+    math::V2,
+    world,
+};
 use serde_json::json;
 
 fn blend(a: u32, b: u32, t: f32) -> u32 {
@@ -57,7 +62,7 @@ fn main() {
                 };
                 json!([
                     p.x,
-                    world::height(p),
+                    world::terrain_height(p),
                     p.z,
                     mix.ridge,
                     mix.shore,
@@ -97,6 +102,10 @@ fn main() {
     println!(
         "{}",
         json!({"points": points, "cliffs": cliffs, "barriers": barriers,
+        "camp":[CAMP.x,world::height(CAMP),CAMP.z],
+        "shelter":world::CAMP_SHELTER.map(|(p,radius,top)|json!({"offset":[p.x,p.z],"radius":radius,"top":top})),
+        "camp_canopies":world::CAMP_CANOPIES,
+        "camp_rock":{"vertices":world::camp_rock_vertices(),"faces":world::CAMP_ROCK_FACES},
         "acacia":world::ACACIA_BRANCHES.map(|end|json!({
             "end":end,"leaves":world::acacia_leaves(end)
         }))})

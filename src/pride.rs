@@ -32,7 +32,7 @@ pub const HUNTERS: [Text; 4] = [
     Text("Sena", "塞娜"),
     Text("Nara", "纳拉"),
     Text("Imani", "伊玛妮"),
-    Text("Tavi", "塔维"),
+    Text("Kora", "科拉"),
 ];
 
 pub(crate) const fn home_duties() -> [Duty; 3] {

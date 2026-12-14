@@ -393,9 +393,9 @@ impl Game {
         let notice = match e.kind {
             EncounterKind::Carcass => match self.collect_food(CACHE_MEALS) {
                 0 => Text("Hunt complete. Food stores full.", "争夺结束。食物已满。"),
-                1 => Text("Hunt complete · +1 meal", "争夺结束 · 获得一餐"),
-                2 => Text("Hunt complete · +2 meals", "争夺结束 · 获得两餐"),
-                _ => Text("Hunt complete · +3 meals", "争夺结束 · 获得三餐"),
+                1 => Text("Hunt complete · +1 meal", "争夺结束 · 获得一份食物"),
+                2 => Text("Hunt complete · +2 meals", "争夺结束 · 获得两份食物"),
+                _ => Text("Hunt complete · +3 meals", "争夺结束 · 获得三份食物"),
             },
             EncounterKind::Rescue => Text("The lioness escaped safely.", "雌狮已安全离开。"),
             EncounterKind::Raid => Text(
@@ -412,6 +412,10 @@ impl Game {
         });
         self.emit(Event::Quest, e.pos);
         self.notice(notice);
+        if e.kind == EncounterKind::Raid {
+            self.narrative.crisis_resolved = true;
+            self.remember_dialogue(16, true);
+        }
         self.save_due = true;
     }
     pub(crate) fn start_encounter(&mut self, kind: EncounterKind, pos: V2, world: &World) {
@@ -454,6 +458,10 @@ impl Game {
         self.wild.meal_cooldown = (self.wild.meal_cooldown - dt).max(0.);
         for (i, den) in RIVAL_DENS.iter().enumerate() {
             if self.chapter < DEN_CHAPTERS[i] {
+                let base = 200 + i as u32 * 10;
+                self.animals.retain(|a| !(base..base + 10).contains(&a.id));
+                self.wild.dens_seen[i] = false;
+                self.wild.secured[i] = false;
                 continue;
             }
             if self.wild.secured[i] || i == 2 && self.campaign.pact == WaterPact::Shared {
@@ -517,9 +525,11 @@ impl Game {
                     let loss = self.spend_food(FoodOut::Loss, 2);
                     self.notice(match loss {
                         0 => Text("The raiders found no food.", "来袭狮群没有抢到食物。"),
-                        1 => Text("Raiders took one meal.", "入侵者抢走了一餐。"),
-                        _ => Text("Raiders took two meals.", "入侵者抢走了两餐。"),
+                        1 => Text("Raiders took one meal.", "入侵者抢走了一份食物。"),
+                        _ => Text("Raiders took two meals.", "入侵者抢走了两份食物。"),
                     });
+                    self.narrative.crisis_resolved = true;
+                    self.remember_dialogue(if loss > 0 { 15 } else { 16 }, true);
                 } else {
                     self.notice(Text(
                         "The trail went cold. Other encounters await.",
@@ -529,6 +539,22 @@ impl Game {
                 self.save_due = true;
             }
         } else {
+            if !self.narrative.crisis_started
+                && (13..18).contains(&self.chapter)
+                && self.campaign.supply_clock >= 60.
+                && (self.at_den() || self.chapter >= 14)
+            {
+                self.narrative.crisis_started = true;
+                self.save_due = true;
+                if self.raid_chance(None) == 0 {
+                    self.narrative.crisis_resolved = true;
+                    self.remember_dialogue(16, true);
+                } else {
+                    self.remember_dialogue(14, true);
+                    self.start_encounter(EncounterKind::Raid, self.crisis_position(), world);
+                }
+                return;
+            }
             let player = self.player.pos;
             // Guards and remains stay in view when the encounter is resolved.
             self.animals.retain(|a| {

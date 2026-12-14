@@ -5,6 +5,16 @@ raise a rescued cub, secure three territories and confront the ridge king.
 The 24-chapter journey has eight illustrated story scenes with four pages each, three upgrade
 paths, discoveries and a den to manage.
 
+The original score shares a D-Dorian theme across four scenes: open flute and
+plucked strings in the wild, warm wooden tines at camp, sparse flute and
+strings during the story, and low skin drums with strings in combat.
+Scene changes crossfade over 1.8 seconds. Combat music stays through brief
+alert gaps and plays below exploration volume to leave room for attack cues.
+Pause menus lower the music; the music setting and loss of focus mute it.
+Rebuild the score with `python3 scripts/compose.py` (NumPy, SoundFile and FFmpeg).
+An audition of exploration, camp, story and combat is in
+`previews/music/savanna-suite.mp3`, with 24 seconds per scene.
+
 ## Play
 
 Start at the Sungrass den. Stalk to approach
@@ -16,7 +26,7 @@ prompt indicates where the attack is coming from and when to counter.
 Fallen animals rest on their side. Once all available food is collected,
 the catch becomes a skeleton; a partly collected catch keeps its remaining food.
 Completed contested hunts also leave bones at the site.
-After the east bank opens, giraffes and elephants can appear in open ground
+From the start, giraffes and elephants can appear in open ground
 away from camps and story meeting points. Every two minutes of active play,
 the world rolls a 12% chance for a giraffe or an 8% chance for an elephant;
 each species has at most one animal on the map. These large animals remain
@@ -32,9 +42,8 @@ food stock and fullness. Health numbers are displayed inside the health bar.
 The outer ridges
 follow continuous asymmetric curves shared by terrain, body collision and
 camera limits. Atlas terrain colors stay within the same outline.
-Locked territories are edged by winding low ridges, with a rounded junction
-where two closed routes meet. The map shade and the physical barrier use
-the same ridge line.
+Every region is accessible from the start. The outer perimeter, rocks and
+tree canopies remain physical obstacles.
 Wildlife and companions steer around obstacles during ordinary travel.
 Blocked routes are replanned within their accessible territory; committed
 pounces and charges keep their telegraphed direction.
@@ -42,10 +51,11 @@ Lion locomotion uses Blender skeletal actions with planted paws, bent joints,
 head motion and tail sway. The jump includes a paw tuck, forward reach and
 landing pose. Current model and motion previews are in `previews/blender/`.
 Follow the gold exclamation point to your next
-story objective. The east bank opens after the first claim. Follow the
+story objective. Follow the
 worn meadow path around the hyena patrols to drink at Jade Waterhole.
-The lower ridge opens after Nara's first supply run, and the north when the
-pride links both springs. Purple exclamation points mark active encounters. Sneak past
+Territory claims secure food and water supply. Important story actors appear
+when their chapters begin, so exploration cannot kill them ahead of their tasks.
+Purple exclamation points mark active encounters. Sneak past
 unaware hyenas with L2 or drive them off to rescue a lioness. Chase
 scavengers away from a carcass to collect up to three meals, as space permits.
 Press X at the site to finish either encounter. If you leave the site,
@@ -63,7 +73,7 @@ stay a few steps behind it at a walk. Ground arrows and the map mark the bend.
 At the ford, the Reed pride attacks in turns. Dodge the lunge and pounce
 during recovery. When a guard is badly wounded and close enough, Y can
 drive them away. The mission counts each of the three guards and the
-territory claim. Walk Nara back to the den for five meals and the ridge trail.
+territory claim. Walk Nara back to the den for five portions and clues to the spring.
 At the slope entrance, look for the ochre markings on the rocks. Follow
 the wet stone to Splitrock Spring, an uneven shallow pool bordered by
 stone clusters and reeds. Observe the keeper from the bank, then
@@ -73,11 +83,17 @@ keep a separate water route. The atlas marks both spots. The separate
 route has a guard at the south stone.
 At the claim, shared water brings stores up to at least 14 meals and
 separate water brings them up to at least 18.
-Once the north opens, follow the hoofprints along the ridge and press
+When the journey turns north, follow the hoofprints along the ridge and press
 X by the scout to send two meals to the cubs. Continue toward the ridge
 king. If you're injured, eat from the pause menu before heading in.
 After the fight, meet the young lion at the horizon marker and
 follow him past the acacia to the den.
+
+Jade Waterhole and Splitrock Spring begin with shallow water and dry banks.
+After the first drink, Jade's water rises and its banks become greener. The
+water agreement begins Splitrock's recovery; securing both springs restores
+full water levels and green shores. These visual stages follow saved story
+progress. Exploring or drinking early does not secure the pride's water supply.
 
 Eat from shared food anywhere via the pause menu, or press X when the
 interaction prompt says **Eat**. At the shore, X drinks when stamina is
@@ -120,6 +136,29 @@ young lion learns to lead the way home. Each scene shows the next action.
 Press A to read on or B to skip; replay any
 unlocked scene in **Journal → Journey**.
 The Chinese story text is also available in [STORY.zh.md](STORY.zh.md).
+
+Field subtitles name the speaker and follow the drought, the search for
+water and the herd's northern passage. Combat warnings take priority.
+At camp, X opens a conversation when the prompt says **Talk at camp**;
+food collection, feeding and a needed meal take priority. A or X advances
+one line, and B closes the conversation. Reading pauses hunger, supplies
+and combat, and preserves the camera direction.
+In **Journal → Journey**, X switches between illustrated chapters and
+**Field memories**. Select a memory with Up/Down and press A to replay
+its conversation. Discovered landmarks also record short field notes.
+Memories persist in the save.
+
+Tavi is the cub rescued in the ravine. His camp dialogue changes as he
+grows, and he leads the pride home at the end. Sena, Nara, Imani and Kora
+are the four hunters on the duty roster. The water agreement determines
+who brings the ridge warning and the closing words of the journey.
+On the shared-water route, an Ash envoy visits the den after the finale.
+
+Before the northern journey, an exposed den can face one additional
+raid. Return to fight or assign a working den guard. A successful defense
+keeps the food; an expired raid takes at most two portions, recorded in
+the ledger. Nara's response reflects the actual result. Stocking the den
+and hunting rebuild the reserve while the chapter objectives remain available.
 
 In chapter 17, the HUD and map show two marked water choices. Approach
 Splitrock Spring and press X to share it, or follow the east trail to its
@@ -242,6 +281,20 @@ recreates the source scene from the modeling script and the game's collision
 height field; it overwrites mesh edits in the `.blend`.
 Terrain and blocking ridges must remain aligned with that collision data.
 
+The camp has an open meeting ground, dry grass beds, an acacia canopy,
+and a weathered granite kopje with an irregular outline and gently rounded
+summit. Lions climb its broad sloping flank, jump and land on the rock,
+look across the grassland, and return along the same slope.
+Broken fissures and irregular mineral flecks give the exposed stone a
+coarse weathered surface.
+The elevated rock marks the camp from the surrounding grassland.
+The rock triangles, shelter footprints and canopy volumes are shared
+with the body and camera collision checks. `scripts/blender-models.sh camp`
+rebuilds only the camp in the saved Blender scene and exports the assets;
+other meshes and animal actions are preserved. Camp views are available
+through `host.html?scene=camp-front`, `camp-side`, `camp-overview`, `camp-far`,
+`camp-ramp` and `camp-summit`.
+
 ## Verify
 
 ```
@@ -250,6 +303,7 @@ npm ci --prefix web
 web/node_modules/.bin/playwright install chromium
 ./scripts/dev.sh test-web
 ./scripts/dev.sh test-web --story
+./scripts/dev.sh test-web --landscape
 ```
 
 `test` runs rendering-independent progression, combat and persistence
@@ -271,6 +325,8 @@ executable can be selected with `SAVANNA_BROWSER_EXECUTABLE`.
 The story checks capture all 32 pages in both languages at 640×480 and
 verify that reading pauses the simulation and completing a scene records it.
 The native app checks cover replay and skipping from the journal.
+The landscape checks load dry and restored water sources from saves,
+verify full-map access and task actor timing, and capture matching views.
 
 Terrain, rocks, water and vegetation use immutable indexed mesh buffers. A drawing
 pass shares the camera matrix and caches the shader, diffuse texture and
@@ -306,6 +362,15 @@ cub and dark-maned rival. A browser preview is available at
 `http://127.0.0.1:4173/host.html?scene=model-three-quarter` while serving.
 
 Latest verification scope and hardware limitations are in `VALIDATION.md`.
+After the southern claim, the task marker leads to Sena scraping sediment
+from the spring outlet. Water flows along the bank, the pool rises and
+shore colors recover over an 18-second field performance. It waits while
+you are away and resumes from a saved checkpoint. The water agreement
+also determines who meets you on the northern hoofprint trail: an Ash
+scout on shared water, or Tavi on separate water. The guide walks ahead
+and waits when you fall behind; both routes retain the same campaign goals.
+`./scripts/dev.sh test-web --field-scenes` checks the outlet performance,
+pause and reload, both guides and their waiting behavior at 640×480.
 `cargo run --no-default-features --locked --example rare_wildlife` measures
 solo and group combat with the same fixed encounter.
 `node web/rare-wildlife-test.mjs` checks real controller attacks and hunting

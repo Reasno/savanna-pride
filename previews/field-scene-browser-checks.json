@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "field-scenes",
+      "checks": [
+        "field scene starts in play",
+        "spring recovery starts at the low waterline",
+        "Sena scrapes the outlet beside the keeper",
+        "HUD points to the on-site water performance",
+        "water rises after clearing and actors finish scraping",
+        "pause freezes the water performance",
+        "reload resumes the saved recovery instead of restarting",
+        "completed recovery reaches full water and releases the task HUD",
+        "field scene starts in play",
+        "Shared provides the correct physical guide",
+        "Shared guide walks ahead on the hoofprint route",
+        "Shared action has its own saved dialogue",
+        "Shared guide is protected from combat",
+        "field scene starts in play",
+        "Shared guide waits when the player falls behind",
+        "field scene starts in play",
+        "Separate provides the correct physical guide",
+        "Separate guide walks ahead on the hoofprint route",
+        "Separate action has its own saved dialogue",
+        "Separate guide is protected from combat",
+        "field scene starts in play",
+        "Separate guide waits when the player falls behind",
+        "field scenes render without browser or shader errors"
+      ]
+    }
+  ]
+}

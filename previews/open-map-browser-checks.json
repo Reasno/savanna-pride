@@ -1,0 +1,2928 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "standalone gamepad",
+      "checks": [
+        {
+          "name": "new game opens the chapter CG",
+          "pass": true
+        },
+        {
+          "name": "A advances the scene with gameplay paused",
+          "pass": true
+        },
+        {
+          "name": "controller starts a new journey",
+          "pass": true
+        },
+        {
+          "name": "left stick right moves screen-right",
+          "pass": true,
+          "detail": {
+            "projection": 0.9787499904632568,
+            "displacement": [
+              -0.9787499904632568,
+              0
+            ]
+          }
+        },
+        {
+          "name": "left stick left moves screen-left",
+          "pass": true,
+          "detail": {
+            "projection": 0.9445498883724213,
+            "displacement": [
+              0.9445498883724213,
+              0
+            ]
+          }
+        },
+        {
+          "name": "left stick up moves into the view",
+          "pass": true,
+          "detail": {
+            "projection": 0.9594004154205322,
+            "displacement": [
+              0,
+              0.9594004154205322
+            ]
+          }
+        },
+        {
+          "name": "left stick down moves out of the view",
+          "pass": true,
+          "detail": {
+            "projection": 0.9279017448425293,
+            "displacement": [
+              0,
+              -0.9279017448425293
+            ]
+          }
+        },
+        {
+          "name": "right stick right turns view right",
+          "pass": true,
+          "detail": -0.5118600130081177
+        },
+        {
+          "name": "rotated camera: left stick right",
+          "pass": true,
+          "detail": {
+            "projection": 0.9832499819204241,
+            "displacement": [
+              -0.8334967419505119,
+              -0.5215972661972046
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick left",
+          "pass": true,
+          "detail": {
+            "projection": 0.8806503085746546,
+            "displacement": [
+              0.746523529291153,
+              0.46716976165771484
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick up",
+          "pass": true,
+          "detail": {
+            "projection": 0.9621002791994121,
+            "displacement": [
+              -0.5103775560855865,
+              0.8155683279037476
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick down",
+          "pass": true,
+          "detail": {
+            "projection": 0.9809992241415462,
+            "displacement": [
+              0.5204033404588699,
+              -0.8315887451171875
+            ]
+          }
+        },
+        {
+          "name": "right stick left turns view left",
+          "pass": true
+        },
+        {
+          "name": "right stick up looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick down looks down",
+          "pass": true
+        },
+        {
+          "name": "R1 turns view right",
+          "pass": true
+        },
+        {
+          "name": "L1 turns view left",
+          "pass": true
+        },
+        {
+          "name": "D-pad right",
+          "pass": true,
+          "detail": {
+            "projection": 0.911700046911448,
+            "displacement": [
+              -0.9113047048449516,
+              -0.02684605121612549
+            ]
+          }
+        },
+        {
+          "name": "D-pad left",
+          "pass": true,
+          "detail": {
+            "projection": 0.877050513930825,
+            "displacement": [
+              0.8766702115535736,
+              0.02582526206970215
+            ]
+          }
+        },
+        {
+          "name": "D-pad up",
+          "pass": true,
+          "detail": {
+            "projection": 0.9234001457948794,
+            "displacement": [
+              -0.027190253138542175,
+              0.9229997396469116
+            ]
+          }
+        },
+        {
+          "name": "D-pad down",
+          "pass": true,
+          "detail": {
+            "projection": 0.9270000389034206,
+            "displacement": [
+              0.027296245098114014,
+              -0.926598072052002
+            ]
+          }
+        },
+        {
+          "name": "half deflection gives half speed after SDK deadzone",
+          "pass": true,
+          "detail": {
+            "full": 4.500002384185791,
+            "half": 2.2499992847442627
+          }
+        },
+        {
+          "name": "stick deadzone keeps lion still",
+          "pass": true
+        },
+        {
+          "name": "diagonal movement has no speed boost",
+          "pass": true,
+          "detail": 4.499998569488525
+        },
+        {
+          "name": "Start pauses simulation",
+          "pass": true
+        },
+        {
+          "name": "resume preserves view direction",
+          "pass": true,
+          "detail": {
+            "before": -0.02945004403591156,
+            "after": -0.02945004403591156
+          }
+        },
+        {
+          "name": "Back button opens journal",
+          "pass": true
+        },
+        {
+          "name": "unlocked scene can be replayed from the journal",
+          "pass": true
+        },
+        {
+          "name": "closing a replay returns to the journal",
+          "pass": true
+        },
+        {
+          "name": "closing journal preserves view direction",
+          "pass": true
+        },
+        {
+          "name": "ArrowRight moves with the camera",
+          "pass": true
+        },
+        {
+          "name": "ArrowLeft moves with the camera",
+          "pass": true
+        },
+        {
+          "name": "B jumps and spends stamina",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks slowly",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints and spends stamina",
+          "pass": true
+        },
+        {
+          "name": "controller opens settings",
+          "pass": true
+        },
+        {
+          "name": "invert Y reverses only vertical camera control",
+          "pass": true
+        },
+        {
+          "name": "controller opens settings",
+          "pass": true
+        },
+        {
+          "name": "normal camera setting restored",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": -7,
+              "z": -6
+            },
+            "position": [
+              -6.497623443603516,
+              -5.150319576263428
+            ],
+            "chapter": 0,
+            "hp": 100,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "sprint, pursue and attack a live gazelle",
+          "pass": true,
+          "detail": {
+            "seconds": 5.244600296020508,
+            "health": 0,
+            "stamina": 94.94110870361328,
+            "distance": 2.5924309382586945
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": -12.52642822265625,
+              "z": -17.83594512939453
+            },
+            "position": [
+              -11.805815696716309,
+              -16.145898818969727
+            ],
+            "chapter": 0,
+            "hp": 100,
+            "defeats": 0,
+            "threats": [
+              [
+                10,
+                "Buffalo",
+                {
+                  "x": -13.071646690368652,
+                  "z": -27.019784927368164
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "X collects into the shared food supply in the field",
+          "pass": true,
+          "detail": {
+            "food": 1,
+            "chapter": 1
+          }
+        },
+        {
+          "name": "X eats from the same supply without returning to the den",
+          "pass": true,
+          "detail": {
+            "food": 0,
+            "chapter": 2,
+            "hunger": 68.14205169677734
+          }
+        },
+        {
+          "name": "the day's ledger records the live hunt and the actual meal",
+          "pass": true
+        },
+        {
+          "name": "the recruitment story opens after the first meal",
+          "pass": true
+        },
+        {
+          "name": "the second illustration caption leaves the world paused",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "结识塞娜 · X",
+              "x": -24,
+              "z": -5
+            },
+            "position": [
+              -20.76331901550293,
+              -7.991206645965576
+            ],
+            "chapter": 2,
+            "hp": 100,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "X recruits Sena after the first meal",
+          "pass": true,
+          "detail": {
+            "chapter": 3,
+            "food": 0,
+            "position": [
+              -20.83106803894043,
+              -7.928595542907715
+            ]
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "前往伏击点",
+              "x": -30,
+              "z": -7
+            },
+            "position": [
+              -27.53018569946289,
+              -7.287145614624023
+            ],
+            "chapter": 3,
+            "hp": 100,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "the next marker leads to a live zebra without a second food chore",
+          "pass": true,
+          "detail": {
+            "distance": 16.8547160316518,
+            "invitation": {
+              "label": "前往伏击点",
+              "x": -30,
+              "z": -7
+            },
+            "objective": {
+              "label": "L2 潜行 · A 扑击",
+              "x": -32,
+              "z": 9
+            },
+            "food": 0,
+            "alert": 0
+          }
+        },
+        {
+          "name": "Sena moves to the far side while the zebra is unaware",
+          "pass": true,
+          "detail": {
+            "sena": {
+              "x": -36.120025634765625,
+              "z": 12.057928085327148
+            },
+            "zebra": {
+              "x": -32,
+              "z": 9
+            }
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": -32,
+              "z": 9
+            },
+            "position": [
+              -29.859336853027344,
+              1.0402107238769531
+            ],
+            "chapter": 3,
+            "hp": 100,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "letting go of L2 early startles the zebra",
+          "pass": true
+        },
+        {
+          "name": "ambush capture uses the handheld resolution",
+          "pass": true
+        },
+        {
+          "name": "a nonlethal hit staggers the prey and applies a knockback impulse",
+          "pass": true,
+          "detail": {
+            "staggerSeen": true,
+            "knockSeen": true
+          }
+        },
+        {
+          "name": "a real co-op hunt advances the journey with an empty store",
+          "pass": true,
+          "detail": {
+            "health": 0,
+            "helped": true,
+            "chapter": 4,
+            "seconds": 3.1870994567871094,
+            "time": 41.631500244140625,
+            "page": 1,
+            "hp": 100,
+            "stamina": 94.9828109741211,
+            "threats": [
+              [
+                22,
+                "Zebra",
+                {
+                  "x": -28.166152954101562,
+                  "z": 19.215301513671875
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "X collects both meals from the marked zebra",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": -20,
+              "z": 5
+            },
+            "position": [
+              -21.018203735351562,
+              5.725691795349121
+            ],
+            "chapter": 4,
+            "hp": 100,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": -5,
+              "z": 3
+            },
+            "position": [
+              -6.227506160736084,
+              3.205798387527466
+            ],
+            "chapter": 4,
+            "hp": 100,
+            "defeats": 0,
+            "threats": [
+              [
+                1,
+                "Gazelle",
+                {
+                  "x": -4.927328109741211,
+                  "z": 14.312064170837402
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "回营与塞娜交谈 · X",
+              "x": 0,
+              "z": 8
+            },
+            "position": [
+              -3.3222527503967285,
+              5.393006324768066
+            ],
+            "chapter": 4,
+            "hp": 100,
+            "defeats": 0,
+            "threats": [
+              [
+                1,
+                "Gazelle",
+                {
+                  "x": -4.316823959350586,
+                  "z": 14.844218254089355
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "returning to Sena opens the den agreement",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "chapter": 5,
+            "position": [
+              -3.241183042526245,
+              5.456622123718262
+            ]
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 0,
+              "z": 3
+            },
+            "position": [
+              -0.8498467206954956,
+              3.644132614135742
+            ],
+            "chapter": 5,
+            "hp": 100,
+            "defeats": 0,
+            "threats": [
+              [
+                1,
+                "Gazelle",
+                {
+                  "x": -4.115370750427246,
+                  "z": 13.778943061828613
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "lion's full body stops at the rock surface",
+          "pass": true,
+          "detail": {
+            "gap": 0.015000641345977783,
+            "center": {
+              "gap": 1.9250004291534424,
+              "radius": 2.049999952316284,
+              "x": -4,
+              "z": 10.600000381469727
+            }
+          }
+        },
+        {
+          "name": "holding into the rock never penetrates it",
+          "pass": true,
+          "detail": {
+            "contact": 0.015000641345977783,
+            "pushing": 0.014999926090240479
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 17,
+              "z": 0
+            },
+            "position": [
+              15.847046852111816,
+              0.41677096486091614
+            ],
+            "chapter": 5,
+            "hp": 83,
+            "defeats": 0,
+            "threats": [
+              [
+                33,
+                "Hyena",
+                {
+                  "x": 17.1304931640625,
+                  "z": 1.4483588933944702
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 35,
+              "z": 0
+            },
+            "position": [
+              34.288692474365234,
+              0.01417369395494461
+            ],
+            "chapter": 5,
+            "hp": 66,
+            "defeats": 0,
+            "threats": [
+              [
+                33,
+                "Hyena",
+                {
+                  "x": 30.129989624023438,
+                  "z": 2.157843828201294
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "early exploration crosses the east bank without advancing the story",
+          "pass": true,
+          "detail": {
+            "chapter": 5,
+            "x": 34.4002685546875
+          }
+        },
+        {
+          "name": "future story guards and king are absent while exploring",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 16,
+              "z": 5
+            },
+            "position": [
+              17.229658126831055,
+              4.66665506362915
+            ],
+            "chapter": 5,
+            "hp": 66,
+            "defeats": 0,
+            "threats": [
+              [
+                33,
+                "Hyena",
+                {
+                  "x": 23.605091094970703,
+                  "z": 1.1146823167800903
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 16,
+              "z": 24
+            },
+            "position": [
+              16.061260223388672,
+              22.9455509185791
+            ],
+            "chapter": 5,
+            "hp": 66,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "x": 1,
+              "z": 25
+            },
+            "position": [
+              2.2814502716064453,
+              24.833580017089844
+            ],
+            "chapter": 5,
+            "hp": 66,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "the first territory marks its living guard",
+          "pass": true,
+          "detail": {
+            "objective": {
+              "label": "击退领地守卫",
+              "x": -8.749123573303223,
+              "z": 18.229158401489258
+            }
+          }
+        },
+        {
+          "name": "the first territory guard can be beaten with A",
+          "pass": true,
+          "detail": {
+            "attacked": true,
+            "playerHp": 49,
+            "guardHp": 0,
+            "seconds": 3.5927963256835938,
+            "position": [
+              -5.691592693328857,
+              20.82626724243164
+            ]
+          }
+        },
+        {
+          "name": "the gold marker returns to the stone after the guard falls",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "宣示领地 · Y",
+              "x": -18,
+              "z": 28
+            },
+            "position": [
+              -13.478866577148438,
+              26.081361770629883
+            ],
+            "chapter": 5,
+            "hp": 49,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "Y at the stone claims Sungrass and advances its illustrated chapter",
+          "pass": true,
+          "detail": {
+            "chapter": 6,
+            "page": 7,
+            "range": [
+              85.5,
+              -80.5
+            ],
+            "position": [
+              -13.56544303894043,
+              26.11810302734375
+            ],
+            "context": "X  进食"
+          }
+        },
+        {
+          "name": "the first crossing points to the meadow trail",
+          "pass": true,
+          "detail": {
+            "objective": {
+              "label": "沿草甸小路去东岸",
+              "x": 31,
+              "z": 20
+            }
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "沿草甸小路去东岸",
+              "x": 31,
+              "z": 20
+            },
+            "position": [
+              29.932632446289062,
+              20.146528244018555
+            ],
+            "chapter": 6,
+            "hp": 49,
+            "defeats": 0,
+            "threats": [
+              [
+                31,
+                "Buffalo",
+                {
+                  "x": 39.236541748046875,
+                  "z": 22.755128860473633
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "name": "the path marker hands off to the drinkable bank",
+          "pass": true
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "岸边饮水 · X",
+              "x": 43,
+              "z": -1
+            },
+            "position": [
+              42.39598083496094,
+              -0.015917181968688965
+            ],
+            "chapter": 6,
+            "hp": 49,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "the objective leads along the east bank to drinkable water",
+          "pass": true,
+          "detail": {
+            "position": [
+              42.44470977783203,
+              -0.09530545026063919
+            ],
+            "context": "X  饮水",
+            "shoreStartHealth": 49,
+            "shoreHealth": 49,
+            "travelHits": []
+          }
+        },
+        {
+          "name": "X at the lake fills stamina and points to the cub’s tracks",
+          "pass": true,
+          "detail": {
+            "chapter": 7,
+            "health": 49,
+            "stamina": 100,
+            "food": 2
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "沿岸找幼狮的脚印",
+              "x": 55,
+              "z": -21
+            },
+            "position": [
+              52.805335998535156,
+              -17.345901489257812
+            ],
+            "chapter": 8,
+            "hp": 49,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "the shoreline tracks lead into the cub rescue",
+          "pass": true,
+          "detail": {
+            "chapter": 8,
+            "position": [
+              52.82324981689453,
+              -17.375730514526367
+            ],
+            "objective": {
+              "label": "按住 L2 潜行靠近幼狮",
+              "x": 65,
+              "z": -30
+            }
+          }
+        },
+        {
+          "name": "rescue guidance asks for L2 before offering X",
+          "pass": true
+        },
+        {
+          "name": "the marked approach allows a quiet rescue with both hyenas alive",
+          "pass": true,
+          "detail": {
+            "hint": "按住 L2 潜行靠近幼狮",
+            "prompt": "X  救援幼狮",
+            "hp": 49,
+            "position": [
+              61.024112701416016,
+              -25.878023147583008
+            ],
+            "guards": [
+              {
+                "alert": 0,
+                "hp": 96,
+                "pos": {
+                  "x": 60.493736267089844,
+                  "z": -31.181856155395508
+                }
+              },
+              {
+                "alert": 0,
+                "hp": 96,
+                "pos": {
+                  "x": 68.26409912109375,
+                  "z": -27.153486251831055
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "X rescues the cub, opens its story and preserves the food supply",
+          "pass": true,
+          "detail": {
+            "chapter": 9,
+            "story": [
+              3,
+              0
+            ],
+            "health": 49,
+            "food": 2
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "接应纳拉 · X",
+              "x": 63,
+              "z": 3
+            },
+            "position": [
+              62.696266174316406,
+              -1.43930983543396
+            ],
+            "chapter": 9,
+            "hp": 49,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "the rescue leads to a readable invitation to meet Nara",
+          "pass": true,
+          "detail": {
+            "context": "X  接应纳拉",
+            "departureHp": 49,
+            "hp": 49
+          }
+        },
+        {
+          "name": "Nara leads to the ford and the three crossing guards are present",
+          "pass": true,
+          "detail": {
+            "chapter": 10,
+            "seconds": 5.002197265625,
+            "largestGap": 5.001025643689946,
+            "position": [
+              48.339637756347656,
+              14.720721244812012
+            ],
+            "hp": 49,
+            "food": 2,
+            "enemies": 3
+          }
+        },
+        {
+          "name": "earned Guardian points prepare a wounded lion for the ford",
+          "pass": true,
+          "detail": {
+            "before": 49,
+            "after": 71,
+            "pointsSpent": 1
+          }
+        },
+        {
+          "name": "the crossing can be won with directional dodges and pounces on the same save",
+          "pass": true,
+          "detail": {
+            "seconds": 23.532196044921875,
+            "startHp": 71,
+            "hp": 71,
+            "stamina": 10.313154220581055,
+            "presses": 45,
+            "dodges": 9,
+            "combatMeal": false,
+            "defeats": 0,
+            "position": [
+              64.9971694946289,
+              46.07158660888672
+            ],
+            "remaining": []
+          }
+        },
+        {
+          "name": "walk to expedition waypoint",
+          "pass": true,
+          "detail": {
+            "target": {
+              "label": "宣示领地 · Y",
+              "x": 57,
+              "z": 26
+            },
+            "position": [
+              58.42335891723633,
+              29.572397232055664
+            ],
+            "chapter": 10,
+            "hp": 71,
+            "defeats": 0,
+            "threats": []
+          }
+        },
+        {
+          "name": "claiming the ford opens the supply escort",
+          "pass": true,
+          "detail": {
+            "chapter": 11,
+            "context": "X  进食"
+          }
+        },
+        {
+          "name": "Nara stays at the crossing through the fight and handoff",
+          "pass": true,
+          "detail": {
+            "waiting": {
+              "x": 46.62333297729492,
+              "z": 16.257295608520508
+            },
+            "leaving": {
+              "x": 46.16067123413086,
+              "z": 16.172317504882812
+            }
+          }
+        },
+        {
+          "name": "Nara reaches the den with the real supplies",
+          "pass": true,
+          "detail": {
+            "seconds": 13.4591064453125,
+            "position": [
+              4.675873279571533,
+              5.657390117645264
+            ],
+            "guide": {
+              "x": 1.8398387432098389,
+              "z": 4.662688255310059
+            },
+            "hp": 71
+          }
+        },
+        {
+          "name": "the first supply run records five portions and starts the spring search",
+          "pass": true,
+          "detail": {
+            "chapter": 12,
+            "food": 7,
+            "gifts": 5,
+            "plan": [
+              6,
+              8
+            ]
+          }
+        },
+        {
+          "name": "the first hunter gives six meals a day against eight needed",
+          "pass": true
+        },
+        {
+          "name": "stationing Sena as a hunter balances food but gives up her company",
+          "pass": true
+        },
+        {
+          "name": "the new ridge trail leads from camp to Splitrock without a forced return",
+          "pass": true,
+          "detail": {
+            "chapter": 13,
+            "hp": 71,
+            "startHp": 71,
+            "position": [
+              -3.503915309906006,
+              -36.8820686340332
+            ],
+            "visited": [
+              {
+                "label": "去坡口找彩绘岩",
+                "x": 4,
+                "z": -38
+              },
+              {
+                "label": "循石上水痕找泉眼",
+                "x": -8.5,
+                "z": -40
+              },
+              {
+                "label": "前往东边的支道",
+                "x": 3,
+                "z": -46
+              },
+              {
+                "label": "退一点，给斑马留出距离",
+                "x": 0.33394598960876465,
+                "z": -38.664215087890625
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": 0.19127023220062256,
+                "z": -39.37824630737305
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": 0.02419281005859375,
+                "z": -40.0390510559082
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.13553154468536377,
+                "z": -40.67076873779297
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.29643118381500244,
+                "z": -41.30714416503906
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.459242582321167,
+                "z": -41.95108413696289
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.6228636503219604,
+                "z": -42.59822082519531
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.797441840171814,
+                "z": -43.288692474365234
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.9703305959701538,
+                "z": -43.972469329833984
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -1.1432191133499146,
+                "z": -44.656246185302734
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -1.3144142627716064,
+                "z": -45.33333969116211
+              }
+            ]
+          }
+        },
+        {
+          "name": "the first clue is the painted rock and the second is the wet trail",
+          "pass": true
+        },
+        {
+          "name": "the overlook gives the observation prompt outside the spring bank",
+          "pass": true,
+          "detail": {
+            "chapter": 13,
+            "hp": 71,
+            "position": [
+              -3.503915309906006,
+              -36.8820686340332
+            ],
+            "prompt": "X  观察守泉者"
+          }
+        },
+        {
+          "name": "observing the spring keeper opens the illustrated choice setup",
+          "pass": true
+        },
+        {
+          "name": "both spring routes can be scouted from the same journey",
+          "pass": true,
+          "detail": {
+            "chapter": 15,
+            "hp": 71,
+            "food": 7,
+            "visited": [
+              {
+                "label": "去坡口找彩绘岩",
+                "x": 4,
+                "z": -38
+              },
+              {
+                "label": "循石上水痕找泉眼",
+                "x": -8.5,
+                "z": -40
+              },
+              {
+                "label": "前往东边的支道",
+                "x": 3,
+                "z": -46
+              },
+              {
+                "label": "退一点，给斑马留出距离",
+                "x": 0.33394598960876465,
+                "z": -38.664215087890625
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": 0.19127023220062256,
+                "z": -39.37824630737305
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": 0.02419281005859375,
+                "z": -40.0390510559082
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.13553154468536377,
+                "z": -40.67076873779297
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.29643118381500244,
+                "z": -41.30714416503906
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.459242582321167,
+                "z": -41.95108413696289
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.6228636503219604,
+                "z": -42.59822082519531
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.797441840171814,
+                "z": -43.288692474365234
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -0.9703305959701538,
+                "z": -43.972469329833984
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -1.1432191133499146,
+                "z": -44.656246185302734
+              },
+              {
+                "label": "跟住斑马，慢慢赶向河湾",
+                "x": -1.3144142627716064,
+                "z": -45.33333969116211
+              }
+            ]
+          }
+        },
+        {
+          "name": "walking behind the zebra reaches the pact without a reload",
+          "pass": true,
+          "detail": {
+            "chapter": 16,
+            "hp": 71,
+            "food": 7,
+            "objective": {
+              "label": "泉边按 X 共饮 · 东侧支道按 Y 分守",
+              "x": 3,
+              "z": -46
+            }
+          }
+        },
+        {
+          "name": "the same zebra walks away after the chapter turns over",
+          "pass": true,
+          "detail": {
+            "atBend": {
+              "x": -1.6237115859985352,
+              "z": -50.58449172973633
+            },
+            "leaving": {
+              "x": 1.8991671800613403,
+              "z": -50.036781311035156
+            }
+          }
+        },
+        {
+          "name": "the fresh expedition can choose shared water",
+          "pass": true,
+          "detail": {
+            "chapter": 16,
+            "page": 1,
+            "prompt": "X  选择分时共饮",
+            "objective": {
+              "label": "泉边按 X 共饮 · 东侧支道按 Y 分守",
+              "x": -10,
+              "z": -46
+            },
+            "hp": 71,
+            "stamina": 100,
+            "food": 7,
+            "defeats": 0,
+            "position": [
+              -3.5354812145233154,
+              -45.536582946777344
+            ]
+          }
+        },
+        {
+          "name": "the shared route reaches the claim without a fight",
+          "pass": true,
+          "detail": {
+            "chapter": 17,
+            "page": 1,
+            "prompt": "Y  吼叫宣示领地",
+            "objective": {
+              "label": "宣示领地 · Y",
+              "x": -26,
+              "z": -48
+            },
+            "hp": 71,
+            "stamina": 100,
+            "food": 7,
+            "defeats": 0,
+            "position": [
+              -20.575218200683594,
+              -47.40393829345703
+            ]
+          }
+        },
+        {
+          "name": "a preparation meal is consumed and restores health",
+          "pass": true,
+          "detail": {
+            "before": {
+              "chapter": 18,
+              "page": 1,
+              "prompt": "X  进食",
+              "objective": {
+                "label": "查看新蹄印 · X",
+                "x": -24,
+                "z": -62
+              },
+              "hp": 71,
+              "stamina": 87.1920166015625,
+              "food": 14,
+              "defeats": 0,
+              "position": [
+                -20.703596115112305,
+                -47.41804504394531
+              ]
+            },
+            "after": {
+              "chapter": 18,
+              "page": 1,
+              "prompt": "先吃完这份食物。",
+              "objective": {
+                "label": "查看新蹄印 · X",
+                "x": -24,
+                "z": -62
+              },
+              "hp": 83.04937744140625,
+              "stamina": 92.5312271118164,
+              "food": 13,
+              "defeats": 0,
+              "position": [
+                -20.703596115112305,
+                -47.41804504394531
+              ]
+            }
+          }
+        },
+        {
+          "name": "a preparation meal is consumed and restores health",
+          "pass": true,
+          "detail": {
+            "before": {
+              "chapter": 18,
+              "page": 1,
+              "prompt": "X  进食",
+              "objective": {
+                "label": "查看新蹄印 · X",
+                "x": -24,
+                "z": -62
+              },
+              "hp": 84.08184051513672,
+              "stamina": 100,
+              "food": 13,
+              "defeats": 0,
+              "position": [
+                -20.703596115112305,
+                -47.41804504394531
+              ]
+            },
+            "after": {
+              "chapter": 18,
+              "page": 1,
+              "prompt": "先吃完这份食物。",
+              "objective": {
+                "label": "查看新蹄印 · X",
+                "x": -24,
+                "z": -62
+              },
+              "hp": 96.14472961425781,
+              "stamina": 100,
+              "food": 12,
+              "defeats": 0,
+              "position": [
+                -20.703596115112305,
+                -47.41804504394531
+              ]
+            }
+          }
+        },
+        {
+          "name": "the lion prepares at the claimed spring before the ridge journey",
+          "pass": true,
+          "detail": {
+            "chapter": 18,
+            "page": 1,
+            "prompt": "先吃完这份食物。",
+            "objective": {
+              "label": "查看新蹄印 · X",
+              "x": -24,
+              "z": -62
+            },
+            "hp": 96.14472961425781,
+            "stamina": 100,
+            "food": 12,
+            "defeats": 0,
+            "position": [
+              -20.703596115112305,
+              -47.41804504394531
+            ]
+          }
+        },
+        {
+          "name": "the ridge tracks are reachable without pulling the slope patrols",
+          "pass": true,
+          "detail": {
+            "chapter": 18,
+            "page": 1,
+            "prompt": "X  查看新蹄印",
+            "objective": {
+              "label": "查看新蹄印 · X",
+              "x": -24,
+              "z": -62
+            },
+            "hp": 96.5173110961914,
+            "stamina": 100,
+            "food": 12,
+            "defeats": 0,
+            "position": [
+              -22.69114875793457,
+              -56.21016311645508
+            ]
+          }
+        },
+        {
+          "name": "the hoofprints lead to a meeting on the ridge",
+          "pass": true,
+          "detail": {
+            "chapter": 20,
+            "page": 1,
+            "prompt": "先吃完这份食物。",
+            "objective": {
+              "label": "到山脊会合，按 X 分享两份食物",
+              "x": -38,
+              "z": -70
+            },
+            "hp": 97.0843734741211,
+            "stamina": 100,
+            "food": 12,
+            "defeats": 0,
+            "position": [
+              -28.341411590576172,
+              -66.97602844238281
+            ]
+          }
+        },
+        {
+          "name": "the two-meal handoff is visible at the scout",
+          "pass": true,
+          "detail": {
+            "chapter": 20,
+            "page": 1,
+            "prompt": "X  分享两份食物",
+            "objective": {
+              "label": "到山脊会合，按 X 分享两份食物",
+              "x": -38,
+              "z": -70
+            },
+            "hp": 97.3101806640625,
+            "stamina": 100,
+            "food": 12,
+            "defeats": 0,
+            "position": [
+              -33.41960525512695,
+              -68.61345672607422
+            ]
+          }
+        },
+        {
+          "name": "a growth point can prepare the lion for the king",
+          "pass": true,
+          "detail": {
+            "chapter": 20,
+            "page": 1,
+            "prompt": "X  分享两份食物",
+            "objective": {
+              "label": "到山脊会合，按 X 分享两份食物",
+              "x": -38,
+              "z": -70
+            },
+            "hp": 119.52262115478516,
+            "stamina": 100,
+            "food": 12,
+            "defeats": 0,
+            "position": [
+              -33.30977249145508,
+              -68.6211929321289
+            ]
+          }
+        },
+        {
+          "name": "the lion can recover at the meeting point before entering combat",
+          "pass": true,
+          "detail": {
+            "before": {
+              "chapter": 20,
+              "page": 1,
+              "prompt": "X  分享两份食物",
+              "objective": {
+                "label": "到山脊会合，按 X 分享两份食物",
+                "x": -38,
+                "z": -70
+              },
+              "hp": 97.46179962158203,
+              "stamina": 100,
+              "food": 12,
+              "defeats": 0,
+              "position": [
+                -33.542354583740234,
+                -68.6506118774414
+              ]
+            },
+            "after": {
+              "chapter": 20,
+              "page": 1,
+              "prompt": "X  分享两份食物",
+              "objective": {
+                "label": "到山脊会合，按 X 分享两份食物",
+                "x": -38,
+                "z": -70
+              },
+              "hp": 119.52262115478516,
+              "stamina": 100,
+              "food": 12,
+              "defeats": 0,
+              "position": [
+                -33.30977249145508,
+                -68.6211929321289
+              ]
+            },
+            "meals": 2
+          }
+        },
+        {
+          "name": "sending two meals opens the ridge king illustration and posts the expense",
+          "pass": true,
+          "detail": {
+            "chapter": 21,
+            "page": 7,
+            "prompt": "X  进食",
+            "objective": {
+              "label": "拦住赤岩之王",
+              "x": -48,
+              "z": -67
+            },
+            "hp": 119.53858947753906,
+            "stamina": 100,
+            "food": 10,
+            "defeats": 0,
+            "position": [
+              -33.30977249145508,
+              -68.6211929321289
+            ]
+          }
+        },
+        {
+          "name": "directional dodges and counterattacks beat the ridge king in his arena",
+          "pass": true,
+          "detail": {
+            "chapter": 22,
+            "page": 1,
+            "prompt": "X  进食",
+            "objective": {
+              "label": "让幼狮带路 · X",
+              "x": -9,
+              "z": -73
+            },
+            "hp": 119.75862884521484,
+            "stamina": 79.7210922241211,
+            "food": 10,
+            "defeats": 0,
+            "position": [
+              -43.48374938964844,
+              -65.41249084472656
+            ],
+            "entered": {
+              "chapter": 21,
+              "page": 1,
+              "prompt": "X  进食",
+              "objective": {
+                "label": "拦住赤岩之王",
+                "x": -48,
+                "z": -67
+              },
+              "hp": 119.5836410522461,
+              "stamina": 100,
+              "food": 10,
+              "defeats": 0,
+              "position": [
+                -33.30977249145508,
+                -68.6211929321289
+              ]
+            },
+            "dodges": 8,
+            "counters": 12,
+            "charges": 1,
+            "meals": 2,
+            "seconds": 19.4302978515625,
+            "king": {
+              "alert": 8,
+              "charge": 0,
+              "charge_hit": false,
+              "cooldown": 1.0525001287460327,
+              "corpse": 59.91379928588867,
+              "food": 0,
+              "health": 0,
+              "home": {
+                "x": -48,
+                "z": -67
+              },
+              "id": 40,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "phase": 5.1674394607543945,
+              "pos": {
+                "x": -45.94684600830078,
+                "z": -64.14946746826172
+              },
+              "respawn": 299.913818359375,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Rival",
+              "speed": 0,
+              "stagger_resist": 0,
+              "stun": 0,
+              "windup": 0,
+              "yaw": -10.43504810333252
+            }
+          }
+        },
+        {
+          "name": "the horizon marker takes the player to the cub",
+          "pass": true,
+          "detail": {
+            "chapter": 22,
+            "page": 1,
+            "prompt": "X  让幼狮带路",
+            "objective": {
+              "label": "让幼狮带路 · X",
+              "x": -9,
+              "z": -73
+            },
+            "hp": 121.10201263427734,
+            "stamina": 100,
+            "food": 10,
+            "defeats": 0,
+            "position": [
+              -14.943737030029297,
+              -72.65460205078125
+            ]
+          }
+        },
+        {
+          "name": "following the cub opens the final illustration without a defeat",
+          "pass": true,
+          "detail": {
+            "chapter": 24,
+            "page": 7,
+            "prompt": "X  进食",
+            "objective": null,
+            "hp": 124.10399627685547,
+            "stamina": 100,
+            "food": 10,
+            "defeats": 0,
+            "position": [
+              -4.53057861328125,
+              0.8837823271751404
+            ]
+          }
+        },
+        {
+          "name": "life at the den continues after the final scene",
+          "pass": true,
+          "detail": {
+            "chapter": 24,
+            "page": 1,
+            "prompt": "X  进食",
+            "objective": null,
+            "hp": 124.13923645019531,
+            "stamina": 100,
+            "food": 10,
+            "defeats": 0,
+            "position": [
+              -4.53057861328125,
+              0.8837823271751404
+            ],
+            "daily": [
+              16,
+              12
+            ]
+          }
+        },
+        {
+          "name": "Pride shows the roster, daily food and an unguarded den",
+          "pass": true
+        },
+        {
+          "name": "A opens Nara's duty chooser",
+          "pass": true
+        },
+        {
+          "name": "the guard previews both tradeoffs without changing the active duty",
+          "pass": true
+        },
+        {
+          "name": "B cancels and keeps Nara on forage",
+          "pass": true
+        },
+        {
+          "name": "confirm assigns the guard and updates both forecasts without moving food",
+          "pass": true,
+          "detail": {
+            "duties": [
+              "Guard",
+              "Forage",
+              "Idle"
+            ],
+            "income": 8,
+            "risk": 7,
+            "stores": 14
+          }
+        },
+        {
+          "name": "the appointed guard is in the saved journey",
+          "pass": true
+        },
+        {
+          "name": "X opens a food ledger that reconciles with actual stock",
+          "pass": true
+        },
+        {
+          "name": "reading the food ledger leaves the day paused",
+          "pass": true
+        },
+        {
+          "name": "B returns to the same roster and preserves the appointed guard",
+          "pass": true
+        },
+        {
+          "name": "a lion advances toward the curved outer edge without penetration",
+          "pass": true,
+          "detail": {
+            "start": 65,
+            "stop": 72.04611206054688,
+            "edge": 85.5
+          }
+        },
+        {
+          "name": "camera can turn beside the perimeter without leaving the map",
+          "pass": true
+        },
+        {
+          "name": "camera can turn beside the perimeter without leaving the map",
+          "pass": true
+        },
+        {
+          "name": "camera can turn beside the perimeter without leaving the map",
+          "pass": true
+        },
+        {
+          "name": "camera can turn beside the perimeter without leaving the map",
+          "pass": true
+        },
+        {
+          "name": "an empty stomach uses exactly one meal before dual springs without an input",
+          "pass": true,
+          "detail": {
+            "chapter": 17,
+            "food": 1,
+            "hunger": 35.97495651245117
+          }
+        },
+        {
+          "name": "with no food or fullness, the lion falls in place exactly once",
+          "pass": true
+        },
+        {
+          "name": "movement, camera and time are held during the retreat",
+          "pass": true
+        },
+        {
+          "name": "the den and camera reset only under the blackout",
+          "pass": true
+        },
+        {
+          "name": "the journey resumes with stable health and no second loss",
+          "pass": true
+        },
+        {
+          "name": "rescue is active after resuming",
+          "pass": true
+        },
+        {
+          "name": "L2 approach offers rescue while the two hyenas are alive and unaware",
+          "pass": true,
+          "detail": {
+            "distance": 5.514267921447754,
+            "prompt": "X  救援雌狮",
+            "guards": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "name": "L2 and X complete the rescue without combat or spending food",
+          "pass": true
+        },
+        {
+          "name": "carcass is active after resuming",
+          "pass": true
+        },
+        {
+          "name": "the contested carcass is ready after defeating the scavengers",
+          "pass": true,
+          "detail": {
+            "distance": 4.993055336953518,
+            "prompt": "X  收集猎物",
+            "health": 100
+          }
+        },
+        {
+          "name": "X collects the one meal that fits and completes the hunt",
+          "pass": true,
+          "detail": {
+            "food": 38,
+            "stores": 39,
+            "capacity": 39
+          }
+        },
+        {
+          "name": "escort resumes on the right chapter",
+          "pass": true
+        },
+        {
+          "name": "from the ford, the gold marker points back to waiting Nara",
+          "pass": true
+        },
+        {
+          "name": "escort completes by following markers with the stick",
+          "pass": true,
+          "detail": {
+            "chapter": 10,
+            "pos": [
+              44.0723991394043,
+              18.322357177734375
+            ],
+            "objective": {
+              "label": "闪避后反击",
+              "x": 57.0514030456543,
+              "z": 45.50232696533203
+            },
+            "guide": {
+              "x": 46.66285705566406,
+              "z": 16.225337982177734
+            }
+          }
+        },
+        {
+          "name": "herd resumes on the right chapter",
+          "pass": true
+        },
+        {
+          "name": "the herd marker is behind the zebra on the way to the bend",
+          "pass": true
+        },
+        {
+          "name": "herd completes by following markers with the stick",
+          "pass": true,
+          "detail": {
+            "chapter": 16,
+            "pos": [
+              -1.3236234188079834,
+              -45.30046844482422
+            ],
+            "objective": {
+              "label": "泉边按 X 共饮 · 东侧支道按 Y 分守",
+              "x": 3,
+              "z": -46
+            },
+            "guide": {
+              "x": 0,
+              "z": 8
+            }
+          }
+        },
+        {
+          "name": "the fixed warning works while the charging king is behind the camera",
+          "pass": true
+        },
+        {
+          "name": "standing in the charge lane costs health",
+          "pass": true,
+          "detail": {
+            "before": 100,
+            "after": 66
+          }
+        },
+        {
+          "name": "B starts a jump even while A is held",
+          "pass": true
+        },
+        {
+          "name": "a short directional B input clears the lane even with attack held",
+          "pass": true,
+          "detail": {
+            "standing": 66,
+            "sidestep": 100,
+            "travel": 2.4000000953674316
+          }
+        },
+        {
+          "name": "the fixed prompt switches to counter while the king is recovering",
+          "pass": true
+        },
+        {
+          "name": "A lands a counter during the recovery window",
+          "pass": true,
+          "detail": {
+            "before": 360,
+            "after": 334
+          }
+        },
+        {
+          "name": "the melee tell points to a strike directly ahead",
+          "pass": true,
+          "detail": {
+            "prompt": "方向 + B · 闪避来袭",
+            "direction": "前方来袭"
+          }
+        },
+        {
+          "name": "a neutral B tap backs away from the committed melee strike",
+          "pass": true,
+          "detail": {
+            "distance": 2.399998664855957,
+            "before": 100,
+            "after": 100,
+            "windup": 0
+          }
+        },
+        {
+          "name": "missing stamina offers drink before food",
+          "pass": true,
+          "detail": "X  饮水"
+        },
+        {
+          "name": "drinking at the shore fills stamina and changes X to eating",
+          "pass": true
+        },
+        {
+          "name": "at full stamina X consumes exactly one meal without leaving the shore",
+          "pass": true
+        },
+        {
+          "name": "the overlap nearest the side trail offers Y only",
+          "pass": true
+        },
+        {
+          "name": "pressing X on the side trail does not share water or spend food",
+          "pass": true
+        },
+        {
+          "name": "Y confirms separate water and brings a guard to the south stone",
+          "pass": true
+        },
+        {
+          "name": "Separate: controller claims the second spring and restores its supply",
+          "pass": true,
+          "detail": {
+            "chapter": 18,
+            "prompt": "X  进食",
+            "hp": 100,
+            "position": [
+              -22.817140579223633,
+              -44.73807144165039
+            ],
+            "sena": {
+              "x": -19.447471618652344,
+              "z": -42.875221252441406
+            },
+            "seconds": 9.666099846363068
+          }
+        },
+        {
+          "name": "Separate: opening stock and the food ledger agree",
+          "pass": true,
+          "detail": {
+            "food": 18,
+            "gifts": 16,
+            "before": 2
+          }
+        },
+        {
+          "name": "the overlap nearest the spring offers X only",
+          "pass": true
+        },
+        {
+          "name": "roaring at the shared spring does not select the separate path",
+          "pass": true
+        },
+        {
+          "name": "X confirms shared water and the south stone has no guard",
+          "pass": true
+        },
+        {
+          "name": "Shared: controller claims the second spring and restores its supply",
+          "pass": true,
+          "detail": {
+            "chapter": 18,
+            "prompt": "X  进食",
+            "hp": 100,
+            "position": [
+              -21.644912719726562,
+              -47.60765838623047
+            ],
+            "sena": {
+              "x": -18.585325241088867,
+              "z": -45.07965087890625
+            },
+            "seconds": 6.595200061798096
+          }
+        },
+        {
+          "name": "Shared: opening stock and the food ledger agree",
+          "pass": true,
+          "detail": {
+            "food": 14,
+            "gifts": 12,
+            "before": 2
+          }
+        },
+        {
+          "name": "three hostile outposts expose the den to a 30 percent raid chance",
+          "pass": true
+        },
+        {
+          "name": "dodges, bites and roars clear a live outpost",
+          "pass": true,
+          "detail": {
+            "hp": 122,
+            "guards": [],
+            "retreats": 1,
+            "dodges": 5,
+            "seconds": 10.964599609375
+          }
+        },
+        {
+          "name": "the cleared outpost advertises Y before it is secured",
+          "pass": true,
+          "detail": {
+            "position": [
+              -59.81015396118164,
+              -6.605542182922363
+            ],
+            "prompt": "Y  宣示据点"
+          }
+        },
+        {
+          "name": "Y secures the outpost without changing food or main progress",
+          "pass": true
+        },
+        {
+          "name": "the secured outpost stays clear and keeps the lower raid chance after reload",
+          "pass": true
+        },
+        {
+          "name": "no browser errors",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "mode": "sandboxed gamepad",
+      "checks": [
+        {
+          "name": "new game opens the chapter CG",
+          "pass": true
+        },
+        {
+          "name": "A advances the scene with gameplay paused",
+          "pass": true
+        },
+        {
+          "name": "controller starts a new journey",
+          "pass": true
+        },
+        {
+          "name": "left stick right moves screen-right",
+          "pass": true,
+          "detail": {
+            "projection": 0.8419500589370728,
+            "displacement": [
+              -0.8419500589370728,
+              0
+            ]
+          }
+        },
+        {
+          "name": "left stick left moves screen-left",
+          "pass": true,
+          "detail": {
+            "projection": 0.8401493430137634,
+            "displacement": [
+              0.8401493430137634,
+              0
+            ]
+          }
+        },
+        {
+          "name": "left stick up moves into the view",
+          "pass": true,
+          "detail": {
+            "projection": 0.8428494930267334,
+            "displacement": [
+              0,
+              0.8428494930267334
+            ]
+          }
+        },
+        {
+          "name": "left stick down moves out of the view",
+          "pass": true,
+          "detail": {
+            "projection": 0.8401520252227783,
+            "displacement": [
+              0,
+              -0.8401520252227783
+            ]
+          }
+        },
+        {
+          "name": "right stick right turns view right",
+          "pass": true,
+          "detail": -0.455049991607666
+        },
+        {
+          "name": "rotated camera: left stick right",
+          "pass": true,
+          "detail": {
+            "projection": 0.8882998823205849,
+            "displacement": [
+              -0.7562136277556419,
+              -0.4660661220550537
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick left",
+          "pass": true,
+          "detail": {
+            "projection": 0.8617501401174852,
+            "displacement": [
+              0.7336118221282959,
+              0.4521360397338867
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick up",
+          "pass": true,
+          "detail": {
+            "projection": 0.8892004187852731,
+            "displacement": [
+              -0.46653854101896286,
+              0.756980299949646
+            ]
+          }
+        },
+        {
+          "name": "rotated camera: left stick down",
+          "pass": true,
+          "detail": {
+            "projection": 0.8855997704973839,
+            "displacement": [
+              0.4646497368812561,
+              -0.7539148330688477
+            ]
+          }
+        },
+        {
+          "name": "right stick left turns view left",
+          "pass": true
+        },
+        {
+          "name": "right stick up looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick down looks down",
+          "pass": true
+        },
+        {
+          "name": "R1 turns view right",
+          "pass": true
+        },
+        {
+          "name": "L1 turns view left",
+          "pass": true
+        },
+        {
+          "name": "D-pad right",
+          "pass": true,
+          "detail": {
+            "projection": 0.8113499961019118,
+            "displacement": [
+              -0.8113376833498478,
+              0.004469871520996094
+            ]
+          }
+        },
+        {
+          "name": "D-pad left",
+          "pass": true,
+          "detail": {
+            "projection": 0.824850413561723,
+            "displacement": [
+              0.8248378932476044,
+              -0.004544734954833984
+            ]
+          }
+        },
+        {
+          "name": "D-pad up",
+          "pass": true,
+          "detail": {
+            "projection": 0.8221498357005216,
+            "displacement": [
+              0.00452995952218771,
+              0.8221373558044434
+            ]
+          }
+        },
+        {
+          "name": "D-pad down",
+          "pass": true,
+          "detail": {
+            "projection": 0.8127021176296577,
+            "displacement": [
+              -0.004477895796298981,
+              -0.8126897811889648
+            ]
+          }
+        },
+        {
+          "name": "half deflection gives half speed after SDK deadzone",
+          "pass": true,
+          "detail": {
+            "full": 4.500000953674316,
+            "half": 2.250002145767212
+          }
+        },
+        {
+          "name": "stick deadzone keeps lion still",
+          "pass": true
+        },
+        {
+          "name": "diagonal movement has no speed boost",
+          "pass": true,
+          "detail": 4.499999046325684
+        },
+        {
+          "name": "Start pauses simulation",
+          "pass": true
+        },
+        {
+          "name": "resume preserves view direction",
+          "pass": true,
+          "detail": {
+            "before": 0.00550992414355278,
+            "after": 0.00550992414355278
+          }
+        },
+        {
+          "name": "Back button opens journal",
+          "pass": true
+        },
+        {
+          "name": "unlocked scene can be replayed from the journal",
+          "pass": true
+        },
+        {
+          "name": "closing a replay returns to the journal",
+          "pass": true
+        },
+        {
+          "name": "closing journal preserves view direction",
+          "pass": true
+        },
+        {
+          "name": "ArrowRight moves with the camera",
+          "pass": true
+        },
+        {
+          "name": "ArrowLeft moves with the camera",
+          "pass": true
+        },
+        {
+          "name": "no browser errors",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "mode": "illustrated story",
+      "checks": [
+        {
+          "scene": 0,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 1,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 2,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 3,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 4,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 5,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 6,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 7,
+          "language": "zh",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 0,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 1,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 2,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 3,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 4,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 5,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 6,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        },
+        {
+          "scene": 7,
+          "language": "en",
+          "pages": 4,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "mode": "companion hunting",
+      "checks": [
+        {
+          "name": "roster opens",
+          "pass": true,
+          "detail": {
+            "page": 3
+          }
+        },
+        {
+          "name": "member 1 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 1 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 2 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 2 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 3 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 3 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "all three additional companions attack in gameplay",
+          "pass": true,
+          "detail": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "group hunting deals real damage",
+          "pass": true,
+          "detail": {
+            "initialHealth": 180,
+            "currentHealth": 136
+          }
+        },
+        {
+          "name": "empty food roster remains available in Chinese",
+          "pass": true
+        },
+        {
+          "name": "empty food roster remains available in English",
+          "pass": true
+        },
+        {
+          "name": "camp guard attacks without movement at player 0",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              0,
+              2
+            ],
+            "raider": {
+              "alert": 6,
+              "charge": 0,
+              "charge_hit": false,
+              "cooldown": 0,
+              "corpse": 0,
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "phase": 0.09504270553588867,
+              "pos": {
+                "x": 1.3092846870422363,
+                "z": -10.763154983520508
+              },
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "stun": 0,
+              "windup": 0.3254000246524811,
+              "yaw": 0.24497830867767334
+            },
+            "guard": {
+              "cooldown": 1.0969001054763794,
+              "health": 156,
+              "pos": {
+                "x": 2.2334930896759033,
+                "z": -7.066021919250488
+              },
+              "yaw": -2.89595365524292
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 0",
+          "pass": true
+        },
+        {
+          "name": "guard returns to its post after combat",
+          "pass": true,
+          "detail": {
+            "cooldown": 0,
+            "health": 148.54393005371094,
+            "pos": {
+              "x": 2.376767873764038,
+              "z": -0.566400945186615
+            },
+            "yaw": -5.047669410705566
+          }
+        },
+        {
+          "name": "camp guard attacks without movement at player 48",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              48,
+              40
+            ],
+            "raider": {
+              "alert": 6,
+              "charge": 0,
+              "charge_hit": false,
+              "cooldown": 0,
+              "corpse": 0,
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "phase": 0.1160130500793457,
+              "pos": {
+                "x": 1.3389066457748413,
+                "z": -10.644365310668945
+              },
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "stun": 0,
+              "windup": 0.3595999777317047,
+              "yaw": 0.2449789047241211
+            },
+            "guard": {
+              "cooldown": 1.116499900817871,
+              "health": 156,
+              "pos": {
+                "x": 2.271090030670166,
+                "z": -6.915635585784912
+              },
+              "yaw": -2.895557165145874
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 48",
+          "pass": true
+        },
+        {
+          "name": "browser stays error free",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "mode": "narrative",
+      "checks": [
+        "loaded campaign enters play",
+        "grown rescued Tavi offers camp conversation",
+        "field subtitle names the rescued cub",
+        "X opens a multi-line conversation",
+        "reading freezes hunger, food and world time",
+        "confirm advances the speaker line",
+        "closing returns to play with the same view",
+        "journey X opens saved field memories",
+        "journal replays an unlocked conversation",
+        "conversation replay returns to the journal",
+        "Tavi's memory survives reload",
+        "loaded campaign enters play",
+        "grown rescued Tavi offers camp conversation",
+        "field subtitle names the rescued cub",
+        "X opens a multi-line conversation",
+        "reading freezes hunger, food and world time",
+        "confirm advances the speaker line",
+        "closing returns to play with the same view",
+        "journey X opens saved field memories",
+        "journal replays an unlocked conversation",
+        "conversation replay returns to the journal",
+        "Tavi's memory survives reload",
+        "no browser runtime errors"
+      ]
+    },
+    {
+      "mode": "landscape",
+      "checks": [
+        "jade dry: landscape follows saved chapter (0, [0,0])",
+        "jade dry: all regions remain traversable",
+        "jade dry: future king and rescue guards are absent",
+        "jade dry: scene renders without WebGL errors",
+        "jade restored: landscape follows saved chapter (18, [1,1])",
+        "jade restored: all regions remain traversable",
+        "jade restored: future king and rescue guards are absent",
+        "jade: recovery preserves the same camera",
+        "jade restored: scene renders without WebGL errors",
+        "spring dry: landscape follows saved chapter (0, [0,0])",
+        "spring dry: all regions remain traversable",
+        "spring dry: future king and rescue guards are absent",
+        "spring dry: scene renders without WebGL errors",
+        "spring restored: landscape follows saved chapter (18, [1,1])",
+        "spring restored: all regions remain traversable",
+        "spring restored: future king and rescue guards are absent",
+        "spring: recovery preserves the same camera",
+        "spring restored: scene renders without WebGL errors",
+        "early spring: the shore offers drinking",
+        "early spring: drinking restores stamina and records its source",
+        "early jade: the shore offers drinking",
+        "early jade: drinking restores stamina and records its source",
+        "landscape scenes have no browser or shader errors"
+      ]
+    },
+    {
+      "mode": "music",
+      "checks": [
+        "all four Ogg streams load in the browser",
+        "saved scene enters play",
+        "camp plays the warm home cue",
+        "music produces nonzero PCM at the Web Audio output",
+        "pause lowers music and preserves its scene",
+        "camp conversation opens",
+        "dialogue crossfades to the sparse story cue",
+        "saved scene enters play",
+        "leaving camp plays the exploration cue",
+        "loss of focus stops every music stream",
+        "threat plays combat music below exploration volume",
+        "saved scene enters play",
+        "disabled music stops every stream",
+        "disabled music produces silent PCM",
+        "no browser runtime errors"
+      ]
+    },
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -0.703950047492981,
+              0.11999999731779099
+            ],
+            "after": [
+              -0.703950047492981,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.087100007025658,
+            "after": [
+              -1.350841760635376,
+              3.5909786224365234
+            ],
+            "position": [
+              -1.350841760635376,
+              3.5909786224365234
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -0.6931199431419373,
+              0.11999999731779099
+            ],
+            "after": [
+              -0.6931199431419373,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.2108498239921186,
+            "saved": {
+              "x": -1.4126012,
+              "z": 3.70071
+            },
+            "position": [
+              -1.4126012325286865,
+              3.7007100582122803
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    },
+    {
+      "mode": "rendering",
+      "checks": [
+        "seven 1024×768 scenes",
+        "Chinese story, combat cues, encounters and den pages at 640×480",
+        "wide 1280×720"
+      ]
+    }
+  ]
+}

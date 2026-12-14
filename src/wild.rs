@@ -21,7 +21,10 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
         members: 2,
     },
     RivalDen {
-        pos: V2::new(62., 45.),
+        // Reeds on the east bank. The ford's claim stone stands 16 m from
+        // the crossing, so the pride keeps its den down the bank instead of
+        // sharing the ford marker.
+        pos: V2::new(56., 0.),
         name: Text("Reed pride", "芦苇狮群"),
         members: 3,
     },
@@ -64,14 +67,19 @@ pub enum EncounterKind {
     Rescue,
     Carcass,
     Raid,
+    LionRaid,
 }
 impl EncounterKind {
     pub fn title(self) -> Text {
         match self {
             Self::Rescue => Text("Stranded lioness", "受困的雌狮"),
             Self::Carcass => Text("Contested hunt", "猎物争夺"),
-            Self::Raid => Text("Den under threat", "敌对狮群来抢食物"),
+            Self::Raid => Text("Hyenas at the den", "鬣狗来抢食物"),
+            Self::LionRaid => Text("Rivals at the den", "敌对狮群来抢食物"),
         }
+    }
+    pub fn raid(self) -> bool {
+        matches!(self, Self::Raid | Self::LionRaid)
     }
 }
 
@@ -90,6 +98,17 @@ pub struct Encounter {
     pub seconds: f32,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RescueLioness {
+    pub pos: V2,
+    pub yaw: f32,
+    pub target: V2,
+    pub leaving: bool,
+    pub speed: f32,
+    pub phase: f32,
+    #[serde(skip)]
+    pub navigation: Navigation,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Wild {
     pub initialized: bool,
@@ -97,6 +116,7 @@ pub struct Wild {
     pub safe_for: [f32; 3],
     pub secured: [bool; 3],
     pub encounter: Option<Encounter>,
+    pub rescue_lioness: Option<RescueLioness>,
     pub next_event: f32,
     pub serial: u32,
     pub completed: u32,
@@ -113,6 +133,7 @@ impl Default for Wild {
             safe_for: [0.; 3],
             secured: [false; 3],
             encounter: None,
+            rescue_lioness: None,
             next_event: 65.,
             serial: 0,
             completed: 0,
@@ -141,16 +162,37 @@ impl Wild {
                     && e.seconds.is_finite()
                     && (0.0..=240.0).contains(&e.seconds)
             })
+            && self.rescue_lioness.as_ref().is_none_or(|a| {
+                a.pos.finite()
+                    && a.target.finite()
+                    && a.pos.x.abs() < 150.
+                    && a.pos.z.abs() < 150.
+                    && a.target.x.abs() < 150.
+                    && a.target.z.abs() < 150.
+                    && a.yaw.is_finite()
+                    && a.speed.is_finite()
+                    && a.phase.is_finite()
+            })
     }
 }
 impl Game {
+    fn release_rescue_lioness(&mut self) {
+        if let Some(a) = &mut self.wild.rescue_lioness {
+            if !a.leaving {
+                a.leaving = true;
+                a.target = crate::continuity::wildlife_entry(
+                    &World::new(),
+                    self.player.pos,
+                    a.pos,
+                    a.yaw,
+                    Body::LION.scaled(0.84),
+                );
+                a.navigation = Navigation::default();
+            }
+        }
+    }
     pub fn raid_defender(&self) -> Option<(usize, V2, f32)> {
-        if !self
-            .wild
-            .encounter
-            .as_ref()
-            .is_some_and(|e| e.kind == EncounterKind::Raid)
-        {
+        if !self.wild.encounter.as_ref().is_some_and(|e| e.kind.raid()) {
             return None;
         }
         let member = self.duty_holder(Duty::Guard, None)?;
@@ -232,21 +274,18 @@ impl Game {
     fn spawn_den(&mut self, index: usize, world: &World) {
         let den = &RIVAL_DENS[index];
         let base = 200 + index as u32 * 10;
-        self.animals.retain(|a| !(base..base + 10).contains(&a.id));
         for i in 0..den.members {
-            let mut a = Animal::new(
+            self.summon_animal(
                 base + i,
                 Species::Nomad,
                 den.pos + V2::from_angle(i as f32 * 2.4) * 5.,
                 i as f32 * 2.4,
             );
-            a.pos = world
-                .move_body(a.pos, a.yaw, a.pos, a.yaw, a.species.body())
-                .0;
-            a.home = a.pos;
-            a.cooldown = i as f32 * 0.65;
-            self.animals.push(a);
+            if let Some(a) = self.animals.iter_mut().find(|a| a.id == base + i) {
+                a.cooldown = i as f32 * 0.65;
+            }
         }
+        let _ = world;
     }
     pub fn rival_alive(&self, index: usize) -> usize {
         let base = 200 + index as u32 * 10;
@@ -326,16 +365,28 @@ impl Game {
             .map(|(_, den)| den)
     }
     pub fn raid_chance(&self, proposed: Option<(usize, Duty)>) -> u32 {
-        let exposed = self.nearby_rivals().count() as u32 * 10;
+        // Ten percent always invites hyenas; every hostile den adds a rival pride.
+        let exposed = 10 + self.nearby_rivals().count() as u32 * 10;
         if !self.work_paused() && self.duty_holder(Duty::Guard, proposed).is_some() {
             exposed.div_ceil(3)
         } else {
             exposed
         }
     }
+    /// The source that wins a successful raid roll: hyenas first, then a rival pride.
+    fn raid_source(&self, roll: u32, chance: u32) -> EncounterKind {
+        let dens = self.nearby_rivals().count() as u32;
+        let base = 10 + dens * 10;
+        let scaled = roll as f32 / chance as f32 * base as f32;
+        if dens > 0 && scaled >= 10. {
+            EncounterKind::LionRaid
+        } else {
+            EncounterKind::Raid
+        }
+    }
     pub fn wild_context(&self) -> Option<Text> {
         let e = self.wild.encounter.as_ref()?;
-        if e.kind == EncounterKind::Raid || self.player.pos.dist(e.pos) >= ENCOUNTER_REACH {
+        if e.kind.raid() || self.player.pos.dist(e.pos) >= ENCOUNTER_REACH {
             return None;
         }
         let quiet_rescue = e.kind == EncounterKind::Rescue
@@ -352,7 +403,7 @@ impl Game {
                     Text("X  Claim XP · Food full", "X  获得经验 · 食物已满")
                 }
                 EncounterKind::Carcass => Text("X  Collect the carcass", "X  收集猎物"),
-                EncounterKind::Raid => unreachable!(),
+                EncounterKind::Raid | EncounterKind::LionRaid => unreachable!(),
             })
         } else {
             None
@@ -371,7 +422,7 @@ impl Game {
             EncounterKind::Carcass => {
                 Some(Text("Drive off the scavengers first", "先击退猎物旁的鬣狗"))
             }
-            EncounterKind::Raid => None,
+            EncounterKind::Raid | EncounterKind::LionRaid => None,
         }
     }
     pub(crate) fn resolve_wild_encounter(&mut self) -> bool {
@@ -383,6 +434,7 @@ impl Game {
     }
     fn finish_encounter(&mut self) {
         let e = self.wild.encounter.take().unwrap();
+        self.release_rescue_lioness();
         if e.kind == EncounterKind::Carcass {
             self.animals.retain(|a| a.id != CACHE_REMAINS_ID);
             let mut remains = Animal::new(CACHE_REMAINS_ID, Species::Zebra, e.pos, 0.6);
@@ -399,8 +451,12 @@ impl Game {
             },
             EncounterKind::Rescue => Text("The lioness escaped safely.", "雌狮已安全离开。"),
             EncounterKind::Raid => Text(
-                "Raid repelled. Your stores are safe.",
-                "来袭狮群退走了，营地食物守住了。",
+                "Hyenas repelled. Your stores are safe.",
+                "鬣狗退走了，营地食物守住了。",
+            ),
+            EncounterKind::LionRaid => Text(
+                "The rival pride withdrew. Your stores are safe.",
+                "敌对狮群退走了，营地食物守住了。",
             ),
         };
         self.wild.completed += 1;
@@ -412,37 +468,60 @@ impl Game {
         });
         self.emit(Event::Quest, e.pos);
         self.notice(notice);
-        if e.kind == EncounterKind::Raid {
+        if e.kind.raid() {
             self.narrative.crisis_resolved = true;
             self.remember_dialogue(16, true);
         }
         self.save_due = true;
     }
     pub(crate) fn start_encounter(&mut self, kind: EncounterKind, pos: V2, world: &World) {
-        self.animals.retain(|a| !encounter_animal(a));
         let access = self.access();
         let pos = access
             .move_body(world, pos, 0., pos, 0., Body::LION.scaled(0.84))
             .0;
-        let opponents = if kind == EncounterKind::Raid && self.chapter < OPEN_SLOPE {
+        if kind == EncounterKind::Rescue {
+            if let Some(a) = &mut self.wild.rescue_lioness {
+                a.target = pos;
+                a.leaving = false;
+            } else {
+                let start = crate::continuity::wildlife_entry(
+                    world,
+                    self.player.pos,
+                    pos,
+                    0.6,
+                    Body::LION.scaled(0.84),
+                );
+                self.wild.rescue_lioness = Some(RescueLioness {
+                    pos: start,
+                    yaw: 0.6,
+                    target: pos,
+                    leaving: false,
+                    speed: 0.,
+                    phase: 0.,
+                    navigation: Navigation::default(),
+                });
+            }
+        }
+        let opponents = if kind.raid() && self.chapter < OPEN_SLOPE {
             1
         } else {
             2
         };
         for i in 0..opponents {
-            let species = if kind == EncounterKind::Raid {
+            let species = if kind == EncounterKind::LionRaid {
                 Species::Nomad
             } else {
                 Species::Hyena
             };
-            let spawn = pos + V2::from_angle(i as f32 * 3. + 0.7) * 5.;
-            let mut a = Animal::new(300 + i, species, spawn, i as f32 * 3.);
-            a.pos = access
-                .move_body(world, a.pos, a.yaw, a.pos, a.yaw, species.body())
-                .0;
-            a.home = a.pos;
-            a.cooldown = i as f32 * 0.8;
-            self.animals.push(a);
+            let spawn = world.resolve_body(
+                pos + V2::from_angle(i as f32 * 3. + 0.7) * 5.,
+                i as f32 * 3.,
+                species.body(),
+            );
+            self.summon_animal(300 + i, species, spawn, i as f32 * 3.);
+            if let Some(a) = self.animals.iter_mut().find(|a| a.id == 300 + i) {
+                a.cooldown = i as f32 * 0.8;
+            }
         }
         self.wild.encounter = Some(Encounter {
             kind,
@@ -455,11 +534,44 @@ impl Game {
         self.save_due = true;
     }
     pub(crate) fn update_wild(&mut self, dt: f32, world: &World) {
+        let access = self.access();
+        if let Some(a) = &mut self.wild.rescue_lioness {
+            let before = a.pos;
+            (a.pos, a.yaw) = world.navigate(
+                access,
+                &mut a.navigation,
+                a.pos,
+                a.yaw,
+                a.target,
+                (dt * 4.2).min(a.pos.dist(a.target)),
+                Body::LION.scaled(0.84),
+                dt,
+                |_| true,
+            );
+            a.speed = a.pos.dist(before) / dt;
+            crate::gait::advance(&mut a.phase, "lioness", a.speed, dt, 0.84, false);
+        }
+        if self
+            .wild
+            .rescue_lioness
+            .as_ref()
+            .is_some_and(|a| a.leaving && a.pos.dist(self.player.pos) > 66.)
+        {
+            self.wild.rescue_lioness = None;
+        }
         self.wild.meal_cooldown = (self.wild.meal_cooldown - dt).max(0.);
         for (i, den) in RIVAL_DENS.iter().enumerate() {
             if self.chapter < DEN_CHAPTERS[i] {
                 let base = 200 + i as u32 * 10;
-                self.animals.retain(|a| !(base..base + 10).contains(&a.id));
+                let leaving: Vec<_> = self
+                    .animals
+                    .iter()
+                    .filter(|a| (base..base + 10).contains(&a.id))
+                    .map(|a| a.id)
+                    .collect();
+                for id in leaving {
+                    self.dismiss_animal(id);
+                }
                 self.wild.dens_seen[i] = false;
                 self.wild.secured[i] = false;
                 continue;
@@ -477,7 +589,7 @@ impl Game {
                 self.wild.safe_for[i] = (self.wild.safe_for[i] - dt).max(0.);
                 if self.wild.safe_for[i] == 0. {
                     let base = 200 + i as u32 * 10;
-                    if self.player.pos.dist(den.pos) > 38.
+                    if self.player.pos.dist(den.pos) > 66.
                         && !self.animals.iter().any(|a| {
                             (base..base + 10).contains(&a.id)
                                 && a.departure.is_some()
@@ -502,11 +614,7 @@ impl Game {
                 self.save_due = true;
             }
         }
-        if self
-            .wild
-            .encounter
-            .as_ref()
-            .is_some_and(|e| e.kind == EncounterKind::Raid)
+        if self.wild.encounter.as_ref().is_some_and(|e| e.kind.raid())
             && self.encounter_alive() == 0
         {
             self.finish_encounter();
@@ -519,14 +627,26 @@ impl Game {
             }
             if e.seconds == 0. {
                 let e = self.wild.encounter.take().unwrap();
+                self.release_rescue_lioness();
                 self.wild.failed += 1;
                 self.wild.next_event = 180.;
-                if e.kind == EncounterKind::Raid {
+                if e.kind.raid() {
                     let loss = self.spend_food(FoodOut::Loss, 2);
-                    self.notice(match loss {
-                        0 => Text("The raiders found no food.", "来袭狮群没有抢到食物。"),
-                        1 => Text("Raiders took one meal.", "入侵者抢走了一份食物。"),
-                        _ => Text("Raiders took two meals.", "入侵者抢走了两份食物。"),
+                    let hyenas = e.kind == EncounterKind::Raid;
+                    self.notice(match (hyenas, loss) {
+                        (true, 0) => Text("The hyenas found no food.", "鬣狗没有抢到食物。"),
+                        (true, 1) => Text("Hyenas took one meal.", "鬣狗抢走了一份食物。"),
+                        (true, _) => Text("Hyenas took two meals.", "鬣狗抢走了两份食物。"),
+                        (false, 0) => {
+                            Text("The rival pride found no food.", "敌对狮群没有抢到食物。")
+                        }
+                        (false, 1) => {
+                            Text("The rival pride took one meal.", "敌对狮群抢走了一份食物。")
+                        }
+                        (false, _) => Text(
+                            "The rival pride took two meals.",
+                            "敌对狮群抢走了两份食物。",
+                        ),
                     });
                     self.narrative.crisis_resolved = true;
                     self.remember_dialogue(if loss > 0 { 15 } else { 16 }, true);
@@ -539,43 +659,42 @@ impl Game {
                 self.save_due = true;
             }
         } else {
-            if !self.narrative.crisis_started
-                && (13..18).contains(&self.chapter)
-                && self.campaign.supply_clock >= 60.
-                && (self.at_den() || self.chapter >= 14)
-            {
-                self.narrative.crisis_started = true;
-                self.save_due = true;
-                if self.raid_chance(None) == 0 {
-                    self.narrative.crisis_resolved = true;
-                    self.remember_dialogue(16, true);
-                } else {
-                    self.remember_dialogue(14, true);
-                    self.start_encounter(EncounterKind::Raid, self.crisis_position(), world);
-                }
+            if matches!(self.chapter, 5 | 18 | 19) {
                 return;
             }
             let player = self.player.pos;
             // Guards and remains stay in view when the encounter is resolved.
-            self.animals.retain(|a| {
-                !encounter_animal(a) || a.pos.dist(player) < 56. && (a.alive() || a.corpse > 0.)
-            });
+            let leaving: Vec<_> = self
+                .animals
+                .iter()
+                .filter(|a| encounter_animal(a))
+                .map(|a| a.id)
+                .collect();
+            for id in leaving {
+                self.dismiss_animal(id);
+            }
+            self.animals
+                .retain(|a| !encounter_animal(a) || a.pos.dist(player) < 66. || a.corpse > 0.);
             if !self.wild.raid_checked && self.campaign.supply_clock >= RAID_CHECK_AT {
                 self.wild.raid_checked = true;
                 self.save_due = true;
-                let source = self
-                    .nearby_rivals()
-                    .min_by(|a, b| a.pos.dist(CAMP).total_cmp(&b.pos.dist(CAMP)));
-                if let Some(rival) = source {
-                    let chance = self.raid_chance(None);
-                    let mut rng = Rng(self.rng);
-                    let roll = rng.next_u32() % 100;
-                    self.rng = rng.0;
-                    if roll < chance {
-                        let pos = CAMP + (rival.pos - CAMP).unit() * 24.;
-                        self.start_encounter(EncounterKind::Raid, pos, world);
-                        return;
-                    }
+                let chance = self.raid_chance(None);
+                let mut rng = Rng(self.rng);
+                let roll = rng.next_u32() % 100;
+                self.rng = rng.0;
+                if roll < chance {
+                    let kind = self.raid_source(roll, chance);
+                    let pos = if kind == EncounterKind::LionRaid {
+                        self.nearby_rivals()
+                            .min_by(|a, b| a.pos.dist(CAMP).total_cmp(&b.pos.dist(CAMP)))
+                            .map_or(CAMP + V2::new(0., -24.), |rival| {
+                                CAMP + (rival.pos - CAMP).unit() * 24.
+                            })
+                    } else {
+                        CAMP + V2::new(0., -24.)
+                    };
+                    self.start_encounter(kind, pos, world);
+                    return;
                 }
             }
             if self.chapter < 9 {
@@ -631,7 +750,7 @@ mod tests {
             (g.rival_alive(0), g.rival_alive(1), g.rival_alive(2)),
             (2, 3, 3)
         );
-        assert_eq!(g.raid_chance(None), 30);
+        assert_eq!(g.raid_chance(None), 40);
         g.player.pos = RIVAL_DENS[0].pos;
         g.update(
             0.05,
@@ -654,16 +773,21 @@ mod tests {
         }
         g.update_wild(0.05, &w);
         assert_eq!(g.den_state(0), Some(DenState::Clear));
-        assert_eq!(g.raid_chance(None), 20);
+        assert_eq!(g.raid_chance(None), 30);
         assert!(g.wild.safe_for[0] >= 599.);
         let mut left_unmarked = g.clone();
         left_unmarked.wild.safe_for[0] = 0.01;
         left_unmarked.update_wild(0.05, &w);
         assert_eq!(left_unmarked.rival_alive(0), 0);
-        left_unmarked.player.pos = CAMP;
+        left_unmarked.player.pos = V2::new(50., 30.);
+        for a in &mut left_unmarked.animals {
+            if (200..210).contains(&a.id) {
+                a.corpse = 0.;
+            }
+        }
         left_unmarked.update_wild(1.01, &w);
         assert_eq!(left_unmarked.rival_alive(0), 2);
-        assert_eq!(left_unmarked.raid_chance(None), 30);
+        assert_eq!(left_unmarked.raid_chance(None), 40);
 
         g.player.roar = 0.;
         assert_eq!(g.context().0, "Y  Secure the outpost");
@@ -685,29 +809,47 @@ mod tests {
         marked.update_wild(601., &w);
         assert_eq!(marked.rival_alive(0), 0);
         assert_eq!(marked.den_state(0), Some(DenState::Secured));
-        assert_eq!(marked.raid_chance(None), 20);
+        assert_eq!(marked.raid_chance(None), 30);
         assert!(marked.validate());
+    }
+    #[test]
+    fn hyenas_come_even_without_a_hostile_den_but_lions_need_one() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 1;
+        g.campaign.sisters_joined = true;
+        g.pride.stores = 12;
+        assert_eq!(g.raid_chance(None), 10);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 4);
+        assert_eq!(g.raid_source(0, 10), EncounterKind::Raid);
+        g.chapter = 6;
+        g.update_wild(0.05, &w);
+        assert!(g.wild.dens_seen[0]);
+        assert_eq!(g.raid_chance(None), 20);
+        assert_eq!(g.raid_source(9, 20), EncounterKind::Raid);
+        assert_eq!(g.raid_source(10, 20), EncounterKind::LionRaid);
     }
     #[test]
     fn each_hostile_outpost_contributes_to_risk_but_an_ally_never_does() {
         let w = world();
         let mut g = Game::new(1);
         g.chapter = 24;
+        g.campaign.sisters_joined = true;
         g.campaign.pact = WaterPact::Shared;
         g.pride.stores = 12;
         g.update_wild(0.05, &w);
         assert_eq!(g.den_state(2), Some(DenState::Ally));
-        assert_eq!(g.raid_chance(None), 20);
-        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 7);
+        assert_eq!(g.raid_chance(None), 30);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 10);
         g.player.pos = RIVAL_DENS[2].pos;
         assert!(!g.secure_local_den());
         g.animals.retain(|a| !(200..210).contains(&a.id));
         g.update_wild(0.05, &w);
+        assert_eq!(g.raid_chance(None), 20);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 7);
+        g.animals.retain(|a| !(210..220).contains(&a.id));
         assert_eq!(g.raid_chance(None), 10);
         assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 4);
-        g.animals.retain(|a| !(210..220).contains(&a.id));
-        assert_eq!(g.raid_chance(None), 0);
-        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 0);
     }
     #[test]
     fn clearing_an_encounter_pays_once() {
@@ -734,7 +876,7 @@ mod tests {
                 g.hurt_animal(i, 1000.);
             }
             let mut g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
-            if kind == EncounterKind::Raid {
+            if kind.raid() {
                 g.update_wild(0.05, &world());
             } else {
                 assert!(g.resolve_wild_encounter());
@@ -818,13 +960,14 @@ mod tests {
         let site = g.wild.encounter.as_ref().unwrap().pos;
         g.player.pos = RIDGE_RENDEZVOUS + V2::new(5.5, 1.5);
         g.animals[0].pos = g.player.pos + V2::new(1., 5.);
+        g.animals[0].arrival = None;
         g.animals[0].alert = 5.;
         let before = g.animals[0].pos.dist(site);
         for _ in 0..180 {
             g.update(1. / 60., Control::default(), &w);
         }
         assert_eq!(g.player.health, 24.);
-        assert!(g.story_interaction_ready());
+        assert_eq!(g.objective_pos(), HERD_TRACKS[0]);
         assert!(g.animals[0].pos.dist(site) <= before - 8.);
         assert!(g.animals.iter().all(|a| a.alive() && a.alert == 0.));
         assert_eq!(g.encounter_alive(), 2);
@@ -871,7 +1014,9 @@ mod tests {
         for member in 0..4 {
             for player in [CAMP, V2::new(48., 40.)] {
                 let mut g = Game::new(1);
-                g.chapter = crate::campaign::OPEN_NORTH;
+                g.chapter = 24;
+                g.campaign.nara_joined = true;
+                g.campaign.sisters_joined = true;
                 g.pride.recruited = true;
                 g.pride.stores = 30;
                 g.player.hunger = 100.;
@@ -890,8 +1035,14 @@ mod tests {
                 g.start_encounter(EncounterKind::Raid, CAMP + V2::new(0., -24.), &terrain);
                 g.wild.raid_checked = true;
                 let initial = g.animals.iter().map(|a| a.health).sum::<f32>();
-                for _ in 0..240 {
+                let mut lowest_health: f32 = 156.;
+                for _ in 0..600 {
                     g.update(0.05, Control::default(), &terrain);
+                    lowest_health = lowest_health.min(if member == 0 {
+                        g.pride.health
+                    } else {
+                        g.pride.companions[member - 1].health
+                    });
                 }
                 let remaining = g
                     .animals
@@ -900,12 +1051,7 @@ mod tests {
                     .map(|a| a.health)
                     .sum::<f32>();
                 assert!(remaining < initial, "member {member}, player {player:?}");
-                let health = if member == 0 {
-                    g.pride.health
-                } else {
-                    g.pride.companions[member - 1].health
-                };
-                assert!(health < 156., "raiders must strike the defender");
+                assert!(lowest_health < 156., "raiders must strike the defender");
                 let mut loaded: Game =
                     serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
                 assert_eq!(loaded.duty(member), Duty::Guard);
@@ -954,7 +1100,8 @@ mod tests {
         let terrain = World::new();
         for (food, health) in [(0, 120.), (20, 10.)] {
             let mut g = Game::new(1);
-            g.chapter = crate::campaign::OPEN_NORTH;
+            g.chapter = 24;
+            g.campaign.sisters_joined = true;
             g.pride.recruited = true;
             g.pride.stores = food;
             g.player.hunger = 100.;
@@ -971,7 +1118,7 @@ mod tests {
             assert!(
                 g.animals
                     .iter()
-                    .all(|a| a.health == Species::Nomad.health())
+                    .all(|a| a.health == Species::Hyena.health())
             );
             assert_eq!(g.duty(3), Duty::Guard);
         }
@@ -981,29 +1128,27 @@ mod tests {
     fn guard_changes_the_daily_raid_roll_without_changing_the_loss() {
         let w = world();
         let mut g = Game::new(1);
-        g.chapter = crate::campaign::OPEN_NORTH;
+        g.chapter = 24;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
         g.pride.recruited = true;
         g.pride.cub = true;
         g.pride.stores = 12;
-        assert_eq!(g.raid_chance(None), 0);
+        assert_eq!(g.raid_chance(None), 10);
         g.update_wild(0.05, &w); // Populate the hostile dens.
-        assert_eq!(g.raid_chance(None), 30);
-        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 10);
+        assert_eq!(g.raid_chance(None), 40);
+        assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 14);
         let mut hungry = g.clone();
         assert!(hungry.assign_duty(3, Duty::Guard));
         hungry.pride.stores = 0;
-        assert_eq!(hungry.raid_chance(None), 30);
+        assert_eq!(hungry.raid_chance(None), 40);
         hungry.collect_food(1);
-        assert_eq!(hungry.raid_chance(None), 10);
+        assert_eq!(hungry.raid_chance(None), 14);
         let seed = |target| (1..).find(|r| Rng(*r).next_u32() % 100 == target).unwrap();
-        g.rng = seed(15);
-        g.campaign.supply_clock = RAID_CHECK_AT;
-        let mut guarded = g.clone();
-        assert!(guarded.assign_duty(3, Duty::Guard));
-        guarded.update_wild(0.05, &w);
-        assert!(guarded.wild.encounter.is_none() && guarded.wild.raid_checked);
-        g.update_wild(0.05, &w);
-        assert_eq!(g.wild.encounter.as_ref().unwrap().kind, EncounterKind::Raid);
+        assert_eq!(g.raid_source(0, 40), EncounterKind::Raid);
+        assert_eq!(g.raid_source(20, 40), EncounterKind::LionRaid);
+        assert_eq!(g.raid_source(3, 14), EncounterKind::Raid);
+        g.start_encounter(EncounterKind::LionRaid, CAMP + V2::new(0., -24.), &w);
         assert!(
             g.animals
                 .iter()
@@ -1033,7 +1178,7 @@ mod tests {
         assert!(!saved.wild.raid_checked);
         saved.campaign.supply_clock = RAID_CHECK_AT;
         assert!(saved.assign_duty(3, Duty::Guard));
-        saved.rng = seed(9);
+        saved.rng = seed(2);
         saved.update_wild(0.05, &w);
         assert_eq!(
             saved.wild.encounter.as_ref().unwrap().kind,

@@ -40,7 +40,9 @@ export async function testCompanions(browser, url, output) {
     const { game } = await inspect();
     game.chapter = 24;
     game.story.chapter = 24;
-    game.campaign.scenes_seen = 255;
+    game.campaign.scenes_seen = 32767;
+    game.campaign.nara_joined = true;
+    game.campaign.sisters_joined = true;
     game.boss_dead = true;
     game.pride.recruited = true;
     game.pride.stores = 24;

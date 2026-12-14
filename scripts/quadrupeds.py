@@ -102,6 +102,13 @@ def skeleton(name, fit=None):
                 chain=[(h,z),(.64*h,z+.245*h),(.29*h,z-.17*h),(.092*h,z-.055*h)]
             if family=="elephant":
                 chain=[(h,z),(.60*h,z+(-.095 if is_front else .12)*h),(.23*h,z+(.01 if is_front else -.06)*h),(.085*h,z+.015*h)]
+            elif family=="giraffid":
+                # Long load-bearing forelegs and a modest hind stifle/hock bend.
+                # The lower foreleg remains beneath the shoulder at rest.
+                if is_front:
+                    chain=[(h,z),(.76*h,z-.040*h),(.30*h,z+.015*h),(.092*h,z+.028*h)]
+                else:
+                    chain=[(h,z),(.72*h,z+.090*h),(.29*h,z-.060*h),(.092*h,z+.008*h)]
             points=[V((sign*stance*(.87 if i==0 else 1),y,zz)) for i,(y,zz) in enumerate(chain)]
             toe=points[-1]+V((0,-.04*h,.14*h))
             label=("F" if is_front else "H")+("L" if sign<0 else "R")
@@ -166,7 +173,7 @@ def barrel(b,name,legs,tail):
         if fam=="elephant": width,deep=.39,.46
         elif cat: width,deep=(.197,.29) if fore else (.227,.335)
         elif fam=="antelope": width,deep=.101,.165
-        elif fam=="giraffid": width,deep=.166,.29
+        elif fam=="giraffid": width,deep=(.135,.205) if fore else (.155,.235)
         elif fam=="suid": width,deep=.137,.193
         else: width,deep=w*.43,w*.63
         thick=.70 if fam=="elephant" else .29 if fam in ("antelope","giraffid","equid") else .41

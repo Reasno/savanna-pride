@@ -1,0 +1,444 @@
+{
+  "status": "partial",
+  "scope": "Food missions, controllers, illustrated story, save lifecycle and player integration",
+  "passed_browser_checks": 126,
+  "results": [
+    {
+      "mode": "standalone gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B starts the dedicated jump",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "live gazelle hunted through controller",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "collecting does not skip the opening",
+          "pass": true
+        },
+        {
+          "name": "eating uses the same reserve",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "returning opens the completed opening scene",
+          "pass": true
+        },
+        {
+          "name": "skipping scene returns to the next task",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "sandboxed gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B starts the dedicated jump",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "15 screenplay scenes",
+      "checks": [
+        "scene 1: four pages, freeze and save (zh)",
+        "scene 2: four pages, freeze and save (zh)",
+        "scene 3: four pages, freeze and save (zh)",
+        "scene 4: four pages, freeze and save (zh)",
+        "scene 5: four pages, freeze and save (zh)",
+        "scene 6: four pages, freeze and save (zh)",
+        "scene 7: four pages, freeze and save (zh)",
+        "scene 8: four pages, freeze and save (zh)",
+        "scene 9: four pages, freeze and save (zh)",
+        "scene 10: four pages, freeze and save (zh)",
+        "scene 11: four pages, freeze and save (zh)",
+        "scene 12: four pages, freeze and save (zh)",
+        "scene 13: four pages, freeze and save (zh)",
+        "scene 14: four pages, freeze and save (zh)",
+        "scene 15: four pages, freeze and save (zh)",
+        "scene 1: four pages, freeze and save (en)",
+        "scene 2: four pages, freeze and save (en)",
+        "scene 3: four pages, freeze and save (en)",
+        "scene 4: four pages, freeze and save (en)",
+        "scene 5: four pages, freeze and save (en)",
+        "scene 6: four pages, freeze and save (en)",
+        "scene 7: four pages, freeze and save (en)",
+        "scene 8: four pages, freeze and save (en)",
+        "scene 9: four pages, freeze and save (en)",
+        "scene 10: four pages, freeze and save (en)",
+        "scene 11: four pages, freeze and save (en)",
+        "scene 12: four pages, freeze and save (en)",
+        "scene 13: four pages, freeze and save (en)",
+        "scene 14: four pages, freeze and save (en)",
+        "scene 15: four pages, freeze and save (en)",
+        "unread cub node plays only its own four pages and returns to gameplay",
+        "premature future read flags are cleared on load without replaying future art"
+      ]
+    },
+    {
+      "mode": "pride food missions",
+      "checks": [
+        "5 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (zh): 5 existing completes without spending",
+        "5 portions (zh): 7 existing completes without spending",
+        "10 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (zh): 10 existing completes without spending",
+        "10 portions (zh): 12 existing completes without spending",
+        "20 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (zh): 20 existing completes without spending",
+        "20 portions (zh): 22 existing completes without spending",
+        "5 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (en): 5 existing completes without spending",
+        "5 portions (en): 7 existing completes without spending",
+        "10 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (en): 10 existing completes without spending",
+        "10 portions (en): 12 existing completes without spending",
+        "20 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (en): 20 existing completes without spending",
+        "20 portions (en): 22 existing completes without spending"
+      ]
+    },
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.2519099712371826,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.2519099712371826,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.0182500572094813,
+            "after": [
+              -1.916500210762024,
+              2.6327402591705322
+            ],
+            "position": [
+              -1.916500210762024,
+              2.6327402591705322
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.2500001101907623,
+            "saved": {
+              "x": -2.2261288,
+              "z": 2.3268807
+            },
+            "position": [
+              -2.2261288166046143,
+              2.326880693435669
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    }
+  ],
+  "pending": [
+    "Complete browser regression",
+    "R36S device acceptance"
+  ],
+  "logic_tests_passed": 167,
+  "native_tests_passed": 20,
+  "food_task_tests_passed": 8,
+  "reserves": [
+    {
+      "after_chapter": 5,
+      "target": 5,
+      "daily_need": 5,
+      "capacity": 27
+    },
+    {
+      "after_chapter": 9,
+      "target": 10,
+      "daily_need": 8,
+      "capacity": 36
+    },
+    {
+      "after_chapter": 15,
+      "target": 20,
+      "daily_need": 12,
+      "capacity": 48
+    }
+  ],
+  "packages": {
+    "com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl": "c9cb886e4c620490ca62f9275a9317abdb468476c1888567c15a0acc90db112d",
+    "com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl": "ae6ba48ba736c216c9ec0eeb47b30355e7f55295b84cc3c9ce4ba2524d762ebc"
+  }
+}

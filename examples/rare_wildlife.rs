@@ -13,6 +13,10 @@ fn main() {
             let mut game = Game::default();
             game.chapter = OPEN_NORTH;
             game.pride.recruited = true;
+            // A hunter that has not joined keeps its old duty, so a group case
+            // must recruit exactly the lionesses it assigns.
+            game.campaign.nara_joined = hunters > 1;
+            game.campaign.sisters_joined = hunters > 2;
             game.pride.stores = 24;
             game.player.hunger = 100.;
             game.player.pos = V2::new(0., -40.);

@@ -1,0 +1,726 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "standalone gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B starts the dedicated jump",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "live gazelle hunted through controller",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "collecting does not skip the opening",
+          "pass": true
+        },
+        {
+          "name": "eating uses the same reserve",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "returning opens the completed opening scene",
+          "pass": true
+        },
+        {
+          "name": "skipping scene returns to the next task",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "sandboxed gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B starts the dedicated jump",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "15 screenplay scenes",
+      "checks": [
+        "scene 1: four pages, freeze and save (zh)",
+        "scene 2: four pages, freeze and save (zh)",
+        "scene 3: four pages, freeze and save (zh)",
+        "scene 4: four pages, freeze and save (zh)",
+        "scene 5: four pages, freeze and save (zh)",
+        "scene 6: four pages, freeze and save (zh)",
+        "scene 7: four pages, freeze and save (zh)",
+        "scene 8: four pages, freeze and save (zh)",
+        "scene 9: four pages, freeze and save (zh)",
+        "scene 10: four pages, freeze and save (zh)",
+        "scene 11: four pages, freeze and save (zh)",
+        "scene 12: four pages, freeze and save (zh)",
+        "scene 13: four pages, freeze and save (zh)",
+        "scene 14: four pages, freeze and save (zh)",
+        "scene 15: four pages, freeze and save (zh)",
+        "scene 1: four pages, freeze and save (en)",
+        "scene 2: four pages, freeze and save (en)",
+        "scene 3: four pages, freeze and save (en)",
+        "scene 4: four pages, freeze and save (en)",
+        "scene 5: four pages, freeze and save (en)",
+        "scene 6: four pages, freeze and save (en)",
+        "scene 7: four pages, freeze and save (en)",
+        "scene 8: four pages, freeze and save (en)",
+        "scene 9: four pages, freeze and save (en)",
+        "scene 10: four pages, freeze and save (en)",
+        "scene 11: four pages, freeze and save (en)",
+        "scene 12: four pages, freeze and save (en)",
+        "scene 13: four pages, freeze and save (en)",
+        "scene 14: four pages, freeze and save (en)",
+        "scene 15: four pages, freeze and save (en)",
+        "unread cub node plays only its own four pages and returns to gameplay",
+        "premature future read flags are cleared on load without replaying future art"
+      ]
+    },
+    {
+      "mode": "companion hunting",
+      "checks": [
+        {
+          "name": "roster opens",
+          "pass": true,
+          "detail": {
+            "page": 3
+          }
+        },
+        {
+          "name": "member 1 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 1 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 2 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 2 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 3 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 3 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "all three additional companions attack in gameplay",
+          "pass": true,
+          "detail": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "group hunting deals real damage",
+          "pass": true,
+          "detail": {
+            "initialHealth": 180,
+            "currentHealth": 136
+          }
+        },
+        {
+          "name": "empty food roster remains available in Chinese",
+          "pass": true
+        },
+        {
+          "name": "empty food roster remains available in English",
+          "pass": true
+        },
+        {
+          "name": "camp guard attacks without movement at player 0",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              0,
+              2
+            ],
+            "raider": {
+              "alert": 6,
+              "charge": 0,
+              "charge_hit": false,
+              "cooldown": 0,
+              "corpse": 0,
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "phase": 6.26409912109375,
+              "pos": {
+                "x": 1.280315637588501,
+                "z": -10.879018783569336
+              },
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "stun": 0,
+              "windup": 0.3050000071525574,
+              "yaw": 0.2449789047241211
+            },
+            "guard": {
+              "cooldown": 1.0931999683380127,
+              "health": 156,
+              "pos": {
+                "x": 2.2045280933380127,
+                "z": -7.181885719299316
+              },
+              "yaw": -2.8962154388427734
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 0",
+          "pass": true
+        },
+        {
+          "name": "guard returns to its post after combat",
+          "pass": true,
+          "detail": {
+            "cooldown": 0,
+            "health": 134.57119750976562,
+            "pos": {
+              "x": 3.090864658355713,
+              "z": -1.0646467208862305
+            },
+            "yaw": 0.7067438364028931
+          }
+        },
+        {
+          "name": "camp guard attacks without movement at player 48",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              48,
+              40
+            ],
+            "raider": {
+              "alert": 6,
+              "charge": 0,
+              "charge_hit": false,
+              "cooldown": 0,
+              "corpse": 0,
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "phase": 0.1746354103088379,
+              "pos": {
+                "x": 1.3466476202011108,
+                "z": -10.613409996032715
+              },
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "stun": 0,
+              "windup": 0.42100006341934204,
+              "yaw": 0.244978666305542
+            },
+            "guard": {
+              "cooldown": 1.182800054550171,
+              "health": 156,
+              "pos": {
+                "x": 2.3336427211761475,
+                "z": -6.665431022644043
+              },
+              "yaw": -2.8951711654663086
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 48",
+          "pass": true
+        },
+        {
+          "name": "browser stays error free",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "mode": "screenplay dialogue",
+      "checks": [
+        "camp narration begins at the camp",
+        "resuming explains the chapter before field dialogue",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved",
+        "camp narration begins at the camp",
+        "resuming explains the chapter before field dialogue",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved"
+      ]
+    },
+    {
+      "mode": "landscape",
+      "checks": [
+        "jade dry: landscape follows saved chapter (0, [0,0])",
+        "jade dry: all regions remain traversable",
+        "jade dry: future king and rescue guards are absent",
+        "jade dry: scene renders without WebGL errors",
+        "jade restored: landscape follows saved chapter (18, [1,1])",
+        "jade restored: all regions remain traversable",
+        "jade restored: future king and rescue guards are absent",
+        "jade: recovery preserves the same camera",
+        "jade restored: scene renders without WebGL errors",
+        "spring dry: landscape follows saved chapter (0, [0,0])",
+        "spring dry: all regions remain traversable",
+        "spring dry: future king and rescue guards are absent",
+        "spring dry: scene renders without WebGL errors",
+        "spring restored: landscape follows saved chapter (18, [1,1])",
+        "spring restored: all regions remain traversable",
+        "spring restored: future king and rescue guards are absent",
+        "spring: recovery preserves the same camera",
+        "spring restored: scene renders without WebGL errors",
+        "early spring: the shore offers drinking",
+        "early spring: drinking restores stamina and records its source",
+        "early jade: the shore offers drinking",
+        "early jade: drinking restores stamina and records its source",
+        "Chinese atlas shows the whole map at the start",
+        "English atlas shows the whole map at the start",
+        "landscape scenes have no browser or shader errors"
+      ]
+    },
+    {
+      "mode": "music",
+      "checks": [
+        "all four Ogg streams load in the browser",
+        "saved scene enters play",
+        "camp plays the warm home cue",
+        "music produces nonzero PCM at the Web Audio output",
+        "pause lowers music and preserves its scene",
+        "camp conversation opens",
+        "dialogue crossfades to the sparse story cue",
+        "saved scene enters play",
+        "leaving camp plays the exploration cue",
+        "loss of focus stops every music stream",
+        "threat plays combat music below exploration volume",
+        "saved scene enters play",
+        "disabled music stops every stream",
+        "disabled music produces silent PCM",
+        "no browser runtime errors"
+      ]
+    },
+    {
+      "mode": "screenplay field actors",
+      "checks": [
+        "staged chapter enters gameplay",
+        "chapter 3: Keeper exists",
+        "chapter 3: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter enters gameplay",
+        "chapter 7: Nara exists",
+        "chapter 7: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter enters gameplay",
+        "chapter 8: Nara exists",
+        "chapter 8: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter enters gameplay",
+        "chapter 15: Imani exists",
+        "chapter 15: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter enters gameplay",
+        "Shared: Nara waits for distant player",
+        "staged chapter enters gameplay",
+        "Shared: Nara guides on physical terrain",
+        "Shared: guide and objective remain visible",
+        "staged chapter enters gameplay",
+        "Separate: Nara waits for distant player",
+        "staged chapter enters gameplay",
+        "Separate: Nara guides on physical terrain",
+        "Separate: guide and objective remain visible",
+        "no runtime errors"
+      ]
+    },
+    {
+      "mode": "narrative clarity",
+      "checks": [
+        "chapter 1 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 1 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (en): resumed purpose, HUD, map, journal and reading time"
+      ]
+    },
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.0845199823379517,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.0845199823379517,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.043900645836124,
+            "after": [
+              -1.8069696426391602,
+              2.9551913738250732
+            ],
+            "position": [
+              -1.8069696426391602,
+              2.9551913738250732
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.2838300466537476,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.2838300466537476,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.271149625827709,
+            "saved": {
+              "x": -2.1782756,
+              "z": 2.6428344
+            },
+            "position": [
+              -2.1782755851745605,
+              2.642834424972534
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    },
+    {
+      "mode": "rendering",
+      "checks": [
+        "seven 1024×768 scenes",
+        "Chinese story, combat cues, encounters and den pages at 640×480",
+        "wide 1280×720"
+      ]
+    }
+  ]
+}

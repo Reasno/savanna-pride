@@ -1,0 +1,4093 @@
+{
+  "status": "passed",
+  "reports": {
+    "ledge": {
+      "mode": "ledge-jump",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "west: renders at handheld resolution",
+          "pass": true
+        },
+        {
+          "name": "west: starts supported on the summit",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "x": -1.7999999523162842,
+            "z": 18.5,
+            "time": 0.26669999957084656,
+            "chapter": 8,
+            "zh": true,
+            "frame": 23,
+            "access": [
+              85.5,
+              -80.5
+            ],
+            "access_ridges": [
+              null,
+              null
+            ],
+            "body_clear": true,
+            "body_extents": [
+              [
+                -1.9100000858306885,
+                -0.6800000667572021
+              ],
+              [
+                2.630000114440918,
+                0.6800000667572021
+              ]
+            ],
+            "body_gap": 5.22932767868042,
+            "bounds": [
+              85.5,
+              -80.5,
+              74.5
+            ],
+            "camera": {
+              "pitch": 0.36000001430511475,
+              "position": [
+                8.02691650390625,
+                9.692221641540527,
+                18.5
+              ],
+              "target": [
+                -1.7999999523162842,
+                5.99334192276001,
+                18.5
+              ],
+              "yaw": -1.5707963705062866
+            },
+            "camera_clear": true,
+            "camp_rock_height": 4.893342018127441,
+            "choice": 0,
+            "combat_bearing": null,
+            "combat_prompt": null,
+            "dialogue": [
+              0,
+              0
+            ],
+            "duty_forecast": null,
+            "duty_menu": null,
+            "duty_raid_forecast": null,
+            "field_actors": [
+              {
+                "phase": 1.3335000276565552,
+                "pos": {
+                  "x": 1.7999999523162842,
+                  "z": 6
+                },
+                "role": "Cub",
+                "scrape": true,
+                "speed": 0,
+                "yaw": -0.7328150868415833
+              },
+              {
+                "phase": 1.3335000276565552,
+                "pos": {
+                  "x": -27,
+                  "z": -3
+                },
+                "role": "Sena",
+                "scrape": false,
+                "speed": 0,
+                "yaw": 0.86446213722229
+              }
+            ],
+            "food_book_open": false,
+            "food_capacity": 30,
+            "food_plan": [
+              0,
+              6
+            ],
+            "food_today": {
+              "day": 1,
+              "gathered": 0,
+              "gifts": 0,
+              "hunted": 0,
+              "lost": 0,
+              "opening": 19,
+              "partial": false,
+              "player_meals": 0,
+              "pride_meals": 0,
+              "shared": 0
+            },
+            "food_yesterday": null,
+            "game": {
+              "achievements": [
+                false,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ],
+              "animals": [
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 26,
+                  "home": {
+                    "x": -10,
+                    "z": -12
+                  },
+                  "id": 0,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.8719747066497803,
+                  "pos": {
+                    "x": -9.99693775177002,
+                    "z": -11.773334503173828
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.849987268447876,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.30316781997680664
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 9,
+                    "z": 26
+                  },
+                  "id": 1,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.722053050994873,
+                  "pos": {
+                    "x": 9.199774742126465,
+                    "z": 26.107152938842773
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8499785661697388,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.969584941864014
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -17,
+                    "z": 18
+                  },
+                  "id": 2,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.7268364429473877,
+                  "pos": {
+                    "x": -17.120853424072266,
+                    "z": 17.808210372924805
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500087261199951,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.2618255615234375
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 16,
+                    "z": 37
+                  },
+                  "id": 3,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.916337251663208,
+                  "pos": {
+                    "x": 15.845747947692871,
+                    "z": 36.83387756347656
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.850023627281189,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.5052266120910645
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -43.51976776123047,
+                    "z": -14.435623168945312
+                  },
+                  "id": 6,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.7043673992156982,
+                  "pos": {
+                    "x": -43.51976776123047,
+                    "z": -14.435623168945312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.7043673992156982
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 64.08611297607422,
+                    "z": 57.31744384765625
+                  },
+                  "id": 7,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.888899564743042,
+                  "pos": {
+                    "x": 64.08611297607422,
+                    "z": 57.31744384765625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.888899564743042
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 14.746498107910156,
+                    "z": -63.69073486328125
+                  },
+                  "id": 8,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.164200305938721,
+                  "pos": {
+                    "x": 14.746498107910156,
+                    "z": -63.69073486328125
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.164200305938721
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -75.41261291503906,
+                    "z": -35.076332092285156
+                  },
+                  "id": 9,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 6.234792709350586,
+                  "pos": {
+                    "x": -75.41261291503906,
+                    "z": -35.076332092285156
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.234792709350586
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -13.575458526611328,
+                    "z": -30.163772583007812
+                  },
+                  "id": 10,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.540255069732666,
+                  "pos": {
+                    "x": -13.575458526611328,
+                    "z": -30.163772583007812
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.540255069732666
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 34,
+                    "z": 56
+                  },
+                  "id": 11,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.7650630474090576,
+                  "pos": {
+                    "x": 34,
+                    "z": 56
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.7650630474090576
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -73,
+                    "z": -40
+                  },
+                  "id": 12,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.5051198601722717,
+                  "pos": {
+                    "x": -73,
+                    "z": -40
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.5051198601722717
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 12.008438110351562,
+                    "z": -33.05875015258789
+                  },
+                  "id": 13,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.4178546667098999,
+                  "pos": {
+                    "x": 12.008438110351562,
+                    "z": -33.05875015258789
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.4178546667098999
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 7.356208801269531,
+                    "z": -20.46282958984375
+                  },
+                  "id": 14,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.9847804307937622,
+                  "pos": {
+                    "x": 7.131399631500244,
+                    "z": -20.433656692504883
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500074744224548,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": -1.0714210271835327
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 9.227676391601562,
+                    "z": -11.34173583984375
+                  },
+                  "id": 15,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.317795276641846,
+                  "pos": {
+                    "x": 9.059557914733887,
+                    "z": -11.43937873840332
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0.8302497863769531,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.215199947357178
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 9.814567565917969,
+                    "z": -32.72217559814453
+                  },
+                  "id": 16,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.7156362533569336,
+                  "pos": {
+                    "x": 9.814567565917969,
+                    "z": -32.72217559814453
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.7156362533569336
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -71.93389129638672,
+                    "z": 23.699478149414062
+                  },
+                  "id": 17,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.683789849281311,
+                  "pos": {
+                    "x": -71.93389129638672,
+                    "z": 23.699478149414062
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.683789849281311
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -61,
+                    "z": -22
+                  },
+                  "id": 18,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.256776809692383,
+                  "pos": {
+                    "x": -61,
+                    "z": -22
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.256776809692383
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 27.262557983398438,
+                    "z": -17.852867126464844
+                  },
+                  "id": 19,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 3.3684916496276855,
+                  "pos": {
+                    "x": 27.262557983398438,
+                    "z": -17.852867126464844
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.3684916496276855
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 11.964492797851562,
+                    "z": 59.91258239746094
+                  },
+                  "id": 20,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.721490502357483,
+                  "pos": {
+                    "x": 12.144218444824219,
+                    "z": 60.05074691772461
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8499941229820251,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.8921071290969849
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -33.03886032104492,
+                    "z": -58.390357971191406
+                  },
+                  "id": 21,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.879746437072754,
+                  "pos": {
+                    "x": -33.03886032104492,
+                    "z": -58.390357971191406
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.879746437072754
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": -28.166152954101562,
+                    "z": 19.215301513671875
+                  },
+                  "id": 22,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.7163700461387634,
+                  "pos": {
+                    "x": -28.22763442993164,
+                    "z": 18.99712371826172
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0.8500246405601501,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.8250327110290527
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -50.118934631347656,
+                    "z": -57.660972595214844
+                  },
+                  "id": 23,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.845220565795898,
+                  "pos": {
+                    "x": -50.118934631347656,
+                    "z": -57.660972595214844
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.845220565795898
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -73.35476684570312,
+                    "z": 35.29837417602539
+                  },
+                  "id": 24,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.9018869400024414,
+                  "pos": {
+                    "x": -73.35476684570312,
+                    "z": 35.29837417602539
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.9018869400024414
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 81.26701354980469,
+                    "z": -21.919998168945312
+                  },
+                  "id": 25,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.834451198577881,
+                  "pos": {
+                    "x": 81.26701354980469,
+                    "z": -21.919998168945312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.834451198577881
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 25.357452392578125,
+                    "z": -61.227577209472656
+                  },
+                  "id": 26,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.6792755126953125,
+                  "pos": {
+                    "x": 25.357452392578125,
+                    "z": -61.227577209472656
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.6792755126953125
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 6.96649169921875,
+                    "z": 30.152603149414062
+                  },
+                  "id": 27,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.585732460021973,
+                  "pos": {
+                    "x": 7.182167053222656,
+                    "z": 30.08280372619629
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8499985933303833,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.3005690574645996
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -21.527252197265625,
+                    "z": -50.3358154296875
+                  },
+                  "id": 28,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.852859020233154,
+                  "pos": {
+                    "x": -21.527252197265625,
+                    "z": -50.3358154296875
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.852859020233154
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 10.440101623535156,
+                    "z": -62.27976989746094
+                  },
+                  "id": 29,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.3004260063171387,
+                  "pos": {
+                    "x": 10.440101623535156,
+                    "z": -62.27976989746094
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.3004260063171387
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -8.606689453125,
+                    "z": 53.38536071777344
+                  },
+                  "id": 30,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.04451847076416,
+                  "pos": {
+                    "x": -8.386406898498535,
+                    "z": 53.43887710571289
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.8500010371208191,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.2008683681488037
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": 26.248641967773438,
+                    "z": 16.107666015625
+                  },
+                  "id": 31,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 3.0352165699005127,
+                  "pos": {
+                    "x": 26.37807273864746,
+                    "z": 16.29376983642578
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0.8499875068664551,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.8154592514038086
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -27.961875915527344,
+                    "z": 43.522857666015625
+                  },
+                  "id": 32,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.968505382537842,
+                  "pos": {
+                    "x": -27.961875915527344,
+                    "z": 43.522857666015625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.968505382537842
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 20.99603271484375,
+                    "z": -1.5131912231445312
+                  },
+                  "id": 33,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.637978553771973,
+                  "pos": {
+                    "x": 20.99603271484375,
+                    "z": -1.5131912231445312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.637978553771973
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 24.79785919189453,
+                    "z": 35.753135681152344
+                  },
+                  "id": 34,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.480441093444824,
+                  "pos": {
+                    "x": 24.95815658569336,
+                    "z": 35.59283447265625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500041961669922,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.2294366359710693
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 75.39308166503906,
+                    "z": 26.745986938476562
+                  },
+                  "id": 35,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 3.1687936782836914,
+                  "pos": {
+                    "x": 75.39308166503906,
+                    "z": 26.745986938476562
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.1687936782836914
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": -69.75218200683594,
+                    "z": -2.6773834228515625
+                  },
+                  "id": 36,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 6.1755452156066895,
+                  "pos": {
+                    "x": -69.75218200683594,
+                    "z": -2.6773834228515625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.1755452156066895
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 1.9111328125,
+                    "z": 57.91162109375
+                  },
+                  "id": 37,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.039953708648682,
+                  "pos": {
+                    "x": 1.9349390268325806,
+                    "z": 58.13703536987305
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.849899172782898,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.9513092041015625
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": 67.3023910522461,
+                    "z": -55.03011703491211
+                  },
+                  "id": 38,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.7168430685997009,
+                  "pos": {
+                    "x": 67.3023910522461,
+                    "z": -55.03011703491211
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.7168430685997009
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 54.73786926269531,
+                    "z": -66.5980453491211
+                  },
+                  "id": 39,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.361824035644531,
+                  "pos": {
+                    "x": 54.73786926269531,
+                    "z": -66.5980453491211
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.361824035644531
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 155,
+                  "home": {
+                    "x": -64,
+                    "z": -3
+                  },
+                  "id": 200,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0,
+                  "pos": {
+                    "x": -64,
+                    "z": -3
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Nomad",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0.6499999761581421,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 155,
+                  "home": {
+                    "x": -60.622684478759766,
+                    "z": -11.686968803405762
+                  },
+                  "id": 201,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.4000000953674316,
+                  "pos": {
+                    "x": -60.622684478759766,
+                    "z": -11.686968803405762
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Nomad",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.4000000953674316
+                }
+              ],
+              "boss_dead": false,
+              "campaign": {
+                "active": true,
+                "cub_food_clock": 0.00037041667124463446,
+                "dry_previous": false,
+                "dry_today": false,
+                "flagged": false,
+                "guide": {
+                  "x": 0,
+                  "z": 0
+                },
+                "instinct": "Undecided",
+                "meals": 0,
+                "nara_joined": false,
+                "pact": "Undecided",
+                "raid_done": false,
+                "raid_loss": 0,
+                "raid_started": false,
+                "raid_time": 0,
+                "scenes_seen": 32767,
+                "screenplay": 1,
+                "sisters_joined": false,
+                "site": 0,
+                "steps": 0,
+                "supply_clock": 0.26670000329613686,
+                "supply_cost": 0.0007408333424892689,
+                "supply_income": 0
+              },
+              "chapter": 8,
+              "day": 1,
+              "difficulty": 1,
+              "discoveries": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ],
+              "food_ledger": {
+                "previous": null,
+                "today": {
+                  "day": 1,
+                  "gathered": 0,
+                  "gifts": 0,
+                  "hunted": 0,
+                  "lost": 0,
+                  "opening": 19,
+                  "partial": false,
+                  "player_meals": 0,
+                  "pride_meals": 0,
+                  "shared": 0
+                }
+              },
+              "narrative": {
+                "crisis_resolved": false,
+                "crisis_started": false,
+                "learned": 0,
+                "scout": null,
+                "spoken": 1,
+                "spoken_chapter": 0,
+                "water_scene": null
+              },
+              "player": {
+                "attack": 0,
+                "coat": 0,
+                "evade": 0,
+                "health": 100,
+                "hunger": 99.95999908447266,
+                "invulnerable": 0,
+                "jump": 0,
+                "jump_elapsed": 0,
+                "jump_v": 0,
+                "ledge_jump": false,
+                "level": 6,
+                "phase": 0,
+                "points": 5,
+                "pos": {
+                  "x": -1.7999999523162842,
+                  "z": 18.5
+                },
+                "roar": 0,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 0,
+                "stalking": false,
+                "stamina": 100,
+                "xp": 0,
+                "yaw": -1.5707963705062866
+              },
+              "pride": {
+                "command": "Hunt",
+                "companions": [
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": -8,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  },
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": -1,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  },
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": 6,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  }
+                ],
+                "cooldown": 0,
+                "cub": true,
+                "cub_fed": 8,
+                "health": 120,
+                "home_duties": [
+                  "Forage",
+                  "Forage",
+                  "Idle"
+                ],
+                "pos": {
+                  "x": -1.2529717683792114,
+                  "z": 8.742267608642578
+                },
+                "recruited": true,
+                "stores": 19,
+                "yaw": 0.22846004366874695
+              },
+              "rare_wildlife_timer": 0.26669999957084656,
+              "rng": 12812332855982862000,
+              "stats": {
+                "ambushes": 0,
+                "cooperative_hunts": 0,
+                "defeats": 0,
+                "dodges": 0,
+                "drinks": 0,
+                "food": 0,
+                "hunts": 0,
+                "hyenas": 0,
+                "roars": 0,
+                "steps": 0
+              },
+              "story": {
+                "chapter": 8,
+                "start": {
+                  "ambushes": 0,
+                  "cooperative_hunts": 0,
+                  "defeats": 0,
+                  "dodges": 0,
+                  "drinks": 0,
+                  "food": 0,
+                  "hunts": 0,
+                  "hyenas": 0,
+                  "roars": 0,
+                  "steps": 0
+                },
+                "visited": 0
+              },
+              "territories": [
+                true,
+                true,
+                false
+              ],
+              "time": 0.26669999957084656,
+              "wild": {
+                "completed": 0,
+                "dens_seen": [
+                  true,
+                  false,
+                  false
+                ],
+                "encounter": null,
+                "failed": 0,
+                "initialized": false,
+                "meal_cooldown": 0,
+                "next_event": 65,
+                "raid_checked": false,
+                "safe_for": [
+                  599.7500610351562,
+                  600,
+                  600
+                ],
+                "secured": [
+                  false,
+                  false,
+                  false
+                ],
+                "serial": 0,
+                "upkeep": 0
+              }
+            },
+            "ground_height": 4.893342018127441,
+            "interaction": "你已经吃饱了。",
+            "invert_y": false,
+            "landscape": [
+              0.550000011920929,
+              0
+            ],
+            "memories_open": false,
+            "music": {
+              "ready": true,
+              "scene": "Wild",
+              "tracks": [
+                {
+                  "playing": true,
+                  "scene": "Wild",
+                  "volume": 0.06770110875368118
+                },
+                {
+                  "playing": true,
+                  "scene": "Camp",
+                  "volume": 0.008289437741041183
+                },
+                {
+                  "playing": false,
+                  "scene": "Story",
+                  "volume": 0
+                },
+                {
+                  "playing": false,
+                  "scene": "Battle",
+                  "volume": 0
+                }
+              ]
+            },
+            "nearest_solid": {
+              "gap": 6.150609016418457,
+              "radius": 2.049999952316284,
+              "x": -4,
+              "z": 10.600000381469727
+            },
+            "objective": {
+              "label": "Start 调整任务 · L2 靠近猎物 · Y 驱赶 · X 察看兽迹",
+              "x": -24,
+              "z": -5
+            },
+            "photo": false,
+            "raid_chance": 10,
+            "retreat_darkness": 0,
+            "story": [
+              0,
+              0
+            ],
+            "subtitle": {
+              "speaker": "旁白",
+              "text": "营地边缘，三种气味还不均匀。"
+            },
+            "tab": 0,
+            "water_scene": null
+          }
+        },
+        {
+          "name": "west: B launches from the summit",
+          "pass": true
+        },
+        {
+          "name": "west: clears the ledge and falls",
+          "pass": true,
+          "detail": {
+            "position": [
+              -9.880498886108398,
+              18.5
+            ],
+            "jump": 0
+          }
+        },
+        {
+          "name": "west: lands with planted body and landing recovery",
+          "pass": true,
+          "detail": {
+            "player": {
+              "attack": 0,
+              "coat": 0,
+              "evade": 0,
+              "health": 100,
+              "hunger": 99.5134048461914,
+              "invulnerable": 0,
+              "jump": 0,
+              "jump_elapsed": 0,
+              "jump_v": 0,
+              "ledge_jump": false,
+              "level": 6,
+              "phase": 2.5892324447631836,
+              "points": 5,
+              "pos": {
+                "x": -9.880498886108398,
+                "z": 18.5
+              },
+              "roar": 0,
+              "skills": [
+                0,
+                0,
+                0
+              ],
+              "speed": 0,
+              "stalking": false,
+              "stamina": 100,
+              "xp": 0,
+              "yaw": -1.5707963705062866
+            }
+          }
+        },
+        {
+          "name": "west: landing is below the summit",
+          "pass": true,
+          "detail": [
+            {
+              "time": 1.8667000532150269,
+              "x": -3.299999952316284,
+              "z": 18.5,
+              "feet": 5.150022029876709
+            },
+            {
+              "time": 2.066699981689453,
+              "x": -4.800000190734863,
+              "z": 18.5,
+              "feet": 4.766253396868706
+            },
+            {
+              "time": 3.2441000938415527,
+              "x": -9.880498886108398,
+              "z": 18.5,
+              "feet": -0.6896567940711975
+            }
+          ]
+        },
+        {
+          "name": "west: altitude changes continuously",
+          "pass": true,
+          "detail": [
+            {
+              "time": 1.8667000532150269,
+              "x": -3.299999952316284,
+              "z": 18.5,
+              "feet": 5.150022029876709
+            },
+            {
+              "time": 2.066699981689453,
+              "x": -4.800000190734863,
+              "z": 18.5,
+              "feet": 4.766253396868706
+            },
+            {
+              "time": 3.2441000938415527,
+              "x": -9.880498886108398,
+              "z": 18.5,
+              "feet": -0.6896567940711975
+            }
+          ]
+        },
+        {
+          "name": "west: health is preserved",
+          "pass": true
+        },
+        {
+          "name": "west: camera settles at landing height",
+          "pass": true,
+          "detail": {
+            "pitch": 0.36000001430511475,
+            "position": [
+              -4.482962131500244,
+              2.442056894302368,
+              18.5
+            ],
+            "target": [
+              -9.880491256713867,
+              0.41041162610054016,
+              18.5
+            ],
+            "yaw": -1.5707963705062866
+          }
+        },
+        {
+          "name": "west: pause saves the landed position",
+          "pass": true
+        },
+        {
+          "name": "west: no browser errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "north: renders at handheld resolution",
+          "pass": true
+        },
+        {
+          "name": "north: starts supported on the summit",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "x": 0,
+            "z": 19.600000381469727,
+            "time": 0.16699999570846558,
+            "chapter": 8,
+            "zh": true,
+            "frame": 20,
+            "access": [
+              85.5,
+              -80.5
+            ],
+            "access_ridges": [
+              null,
+              null
+            ],
+            "body_clear": true,
+            "body_extents": [
+              [
+                -0.6800000071525574,
+                -2.630000114440918
+              ],
+              [
+                0.6800000071525574,
+                1.9100000858306885
+              ]
+            ],
+            "body_gap": 5.375707149505615,
+            "bounds": [
+              85.5,
+              -80.5,
+              74.5
+            ],
+            "camera": {
+              "pitch": 0.36000001430511475,
+              "position": [
+                0,
+                10.008745193481445,
+                9.773083686828613
+              ],
+              "target": [
+                0,
+                6.309865951538086,
+                19.600000381469727
+              ],
+              "yaw": 0
+            },
+            "camera_clear": true,
+            "camp_rock_height": 5.209866046905518,
+            "choice": 0,
+            "combat_bearing": null,
+            "combat_prompt": null,
+            "dialogue": [
+              0,
+              0
+            ],
+            "duty_forecast": null,
+            "duty_menu": null,
+            "duty_raid_forecast": null,
+            "field_actors": [
+              {
+                "phase": 0.8349999785423279,
+                "pos": {
+                  "x": 1.7999999523162842,
+                  "z": 6
+                },
+                "role": "Cub",
+                "scrape": true,
+                "speed": 0,
+                "yaw": -0.7328150868415833
+              },
+              {
+                "phase": 0.8349999785423279,
+                "pos": {
+                  "x": -27,
+                  "z": -3
+                },
+                "role": "Sena",
+                "scrape": false,
+                "speed": 0,
+                "yaw": 0.8738762140274048
+              }
+            ],
+            "food_book_open": false,
+            "food_capacity": 30,
+            "food_plan": [
+              0,
+              6
+            ],
+            "food_today": {
+              "day": 1,
+              "gathered": 0,
+              "gifts": 0,
+              "hunted": 0,
+              "lost": 0,
+              "opening": 19,
+              "partial": false,
+              "player_meals": 0,
+              "pride_meals": 0,
+              "shared": 0
+            },
+            "food_yesterday": null,
+            "game": {
+              "achievements": [
+                false,
+                false,
+                true,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ],
+              "animals": [
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 26,
+                  "home": {
+                    "x": -10,
+                    "z": -12
+                  },
+                  "id": 0,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.5122029781341553,
+                  "pos": {
+                    "x": -9.99870491027832,
+                    "z": -11.858059883117676
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500022292137146,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.595461368560791
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 9,
+                    "z": 26
+                  },
+                  "id": 1,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.362284183502197,
+                  "pos": {
+                    "x": 9.12495231628418,
+                    "z": 26.067365646362305
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500059843063354,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.559197902679443
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -17,
+                    "z": 18
+                  },
+                  "id": 2,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.3670674562454224,
+                  "pos": {
+                    "x": -17.075225830078125,
+                    "z": 17.879621505737305
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8501085638999939,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.7967746257781982
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 16,
+                    "z": 37
+                  },
+                  "id": 3,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.331162691116333,
+                  "pos": {
+                    "x": 15.903291702270508,
+                    "z": 36.89609909057617
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.8499318957328796,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.108491897583008
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -43.51976776123047,
+                    "z": -14.435623168945312
+                  },
+                  "id": 6,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.7043673992156982,
+                  "pos": {
+                    "x": -43.51976776123047,
+                    "z": -14.435623168945312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.7043673992156982
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 64.08611297607422,
+                    "z": 57.31744384765625
+                  },
+                  "id": 7,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.888899564743042,
+                  "pos": {
+                    "x": 64.08611297607422,
+                    "z": 57.31744384765625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.888899564743042
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 14.746498107910156,
+                    "z": -63.69073486328125
+                  },
+                  "id": 8,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.164200305938721,
+                  "pos": {
+                    "x": 14.746498107910156,
+                    "z": -63.69073486328125
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.164200305938721
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -75.41261291503906,
+                    "z": -35.076332092285156
+                  },
+                  "id": 9,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 6.234792709350586,
+                  "pos": {
+                    "x": -75.41261291503906,
+                    "z": -35.076332092285156
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.234792709350586
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -13.575458526611328,
+                    "z": -30.163772583007812
+                  },
+                  "id": 10,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.540255069732666,
+                  "pos": {
+                    "x": -13.575458526611328,
+                    "z": -30.163772583007812
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.540255069732666
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 34,
+                    "z": 56
+                  },
+                  "id": 11,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.7650630474090576,
+                  "pos": {
+                    "x": 34,
+                    "z": 56
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.7650630474090576
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -73,
+                    "z": -40
+                  },
+                  "id": 12,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.5051198601722717,
+                  "pos": {
+                    "x": -73,
+                    "z": -40
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.5051198601722717
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 12.008438110351562,
+                    "z": -33.05875015258789
+                  },
+                  "id": 13,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.4178546667098999,
+                  "pos": {
+                    "x": 12.008438110351562,
+                    "z": -33.05875015258789
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.4178546667098999
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 7.356208801269531,
+                    "z": -20.46282958984375
+                  },
+                  "id": 14,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.6250003576278687,
+                  "pos": {
+                    "x": 7.215503692626953,
+                    "z": -20.444067001342773
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500064611434937,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": -0.6811122298240662
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 9.227676391601562,
+                    "z": -11.34173583984375
+                  },
+                  "id": 15,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.99511194229126,
+                  "pos": {
+                    "x": 9.135729789733887,
+                    "z": -11.401780128479004
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0.8500083684921265,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.199950218200684
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 9.814567565917969,
+                    "z": -32.72217559814453
+                  },
+                  "id": 16,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.7156362533569336,
+                  "pos": {
+                    "x": 9.814567565917969,
+                    "z": -32.72217559814453
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.7156362533569336
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -71.93389129638672,
+                    "z": 23.699478149414062
+                  },
+                  "id": 17,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.683789849281311,
+                  "pos": {
+                    "x": -71.93389129638672,
+                    "z": 23.699478149414062
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.683789849281311
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -61,
+                    "z": -22
+                  },
+                  "id": 18,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.256776809692383,
+                  "pos": {
+                    "x": -61,
+                    "z": -22
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.256776809692383
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 27.262557983398438,
+                    "z": -17.852867126464844
+                  },
+                  "id": 19,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 3.3684916496276855,
+                  "pos": {
+                    "x": 27.262557983398438,
+                    "z": -17.852867126464844
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.3684916496276855
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 11.964492797851562,
+                    "z": 59.91258239746094
+                  },
+                  "id": 20,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.3617022037506104,
+                  "pos": {
+                    "x": 12.076985359191895,
+                    "z": 59.99915313720703
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8499735593795776,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.866998553276062
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -33.03886032104492,
+                    "z": -58.390357971191406
+                  },
+                  "id": 21,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.879746437072754,
+                  "pos": {
+                    "x": -33.03886032104492,
+                    "z": -58.390357971191406
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.879746437072754
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": -28.166152954101562,
+                    "z": 19.215301513671875
+                  },
+                  "id": 22,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.3936905264854431,
+                  "pos": {
+                    "x": -28.205183029174805,
+                    "z": 19.078832626342773
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0.8499702215194702,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.255916118621826
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -50.118934631347656,
+                    "z": -57.660972595214844
+                  },
+                  "id": 23,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.845220565795898,
+                  "pos": {
+                    "x": -50.118934631347656,
+                    "z": -57.660972595214844
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.845220565795898
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": -73.35476684570312,
+                    "z": 35.29837417602539
+                  },
+                  "id": 24,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.9018869400024414,
+                  "pos": {
+                    "x": -73.35476684570312,
+                    "z": 35.29837417602539
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.9018869400024414
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 81.26701354980469,
+                    "z": -21.919998168945312
+                  },
+                  "id": 25,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.834451198577881,
+                  "pos": {
+                    "x": 81.26701354980469,
+                    "z": -21.919998168945312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.834451198577881
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 25.357452392578125,
+                    "z": -61.227577209472656
+                  },
+                  "id": 26,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.6792755126953125,
+                  "pos": {
+                    "x": 25.357452392578125,
+                    "z": -61.227577209472656
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.6792755126953125
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 6.96649169921875,
+                    "z": 30.152603149414062
+                  },
+                  "id": 27,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 5.225967884063721,
+                  "pos": {
+                    "x": 7.10170841217041,
+                    "z": 30.109405517578125
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8499961495399475,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.725762367248535
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": -21.527252197265625,
+                    "z": -50.3358154296875
+                  },
+                  "id": 28,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.852859020233154,
+                  "pos": {
+                    "x": -21.527252197265625,
+                    "z": -50.3358154296875
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.852859020233154
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": 10.440101623535156,
+                    "z": -62.27976989746094
+                  },
+                  "id": 29,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.3004260063171387,
+                  "pos": {
+                    "x": 10.440101623535156,
+                    "z": -62.27976989746094
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.3004260063171387
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": -8.606689453125,
+                    "z": 53.38536071777344
+                  },
+                  "id": 30,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 1.4594024419784546,
+                  "pos": {
+                    "x": -8.468624114990234,
+                    "z": 53.41834259033203
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.8499961495399475,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.0715091228485107
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": 26.248641967773438,
+                    "z": 16.107666015625
+                  },
+                  "id": 31,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.646540641784668,
+                  "pos": {
+                    "x": 26.330055236816406,
+                    "z": 16.22393798828125
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0.849966824054718,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 1.0366817712783813
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": -27.961875915527344,
+                    "z": 43.522857666015625
+                  },
+                  "id": 32,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.968505382537842,
+                  "pos": {
+                    "x": -27.961875915527344,
+                    "z": 43.522857666015625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.968505382537842
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 20.99603271484375,
+                    "z": -1.5131912231445312
+                  },
+                  "id": 33,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.637978553771973,
+                  "pos": {
+                    "x": 20.99603271484375,
+                    "z": -1.5131912231445312
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.637978553771973
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 24.79785919189453,
+                    "z": 35.753135681152344
+                  },
+                  "id": 34,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.120668649673462,
+                  "pos": {
+                    "x": 24.898231506347656,
+                    "z": 35.65275573730469
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0.8500041961669922,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.0980234146118164
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 34,
+                  "home": {
+                    "x": 75.39308166503906,
+                    "z": 26.745986938476562
+                  },
+                  "id": 35,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 3.1687936782836914,
+                  "pos": {
+                    "x": 75.39308166503906,
+                    "z": 26.745986938476562
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Gazelle",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 3.1687936782836914
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 64,
+                  "home": {
+                    "x": -69.75218200683594,
+                    "z": -2.6773834228515625
+                  },
+                  "id": 36,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 6.1755452156066895,
+                  "pos": {
+                    "x": -69.75218200683594,
+                    "z": -2.6773834228515625
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Zebra",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 6.1755452156066895
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 86,
+                  "home": {
+                    "x": 1.9111328125,
+                    "z": 57.91162109375
+                  },
+                  "id": 37,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.454899311065674,
+                  "pos": {
+                    "x": 1.9252911806106567,
+                    "z": 58.052852630615234
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Warthog",
+                  "speed": 0.8501260876655579,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 5.4884843826293945
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 180,
+                  "home": {
+                    "x": 67.3023910522461,
+                    "z": -55.03011703491211
+                  },
+                  "id": 38,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0.7168430685997009,
+                  "pos": {
+                    "x": 67.3023910522461,
+                    "z": -55.03011703491211
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Buffalo",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0.7168430685997009
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 96,
+                  "home": {
+                    "x": 54.73786926269531,
+                    "z": -66.5980453491211
+                  },
+                  "id": 39,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 4.361824035644531,
+                  "pos": {
+                    "x": 54.73786926269531,
+                    "z": -66.5980453491211
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Hyena",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 4.361824035644531
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 155,
+                  "home": {
+                    "x": -64,
+                    "z": -3
+                  },
+                  "id": 200,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 0,
+                  "pos": {
+                    "x": -64,
+                    "z": -3
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Nomad",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 0
+                },
+                {
+                  "alert": 0,
+                  "charge": 0,
+                  "charge_hit": false,
+                  "cooldown": 0.6499999761581421,
+                  "corpse": 0,
+                  "food": 0,
+                  "health": 155,
+                  "home": {
+                    "x": -60.622684478759766,
+                    "z": -11.686968803405762
+                  },
+                  "id": 201,
+                  "knock": {
+                    "x": 0,
+                    "z": 0
+                  },
+                  "phase": 2.4000000953674316,
+                  "pos": {
+                    "x": -60.622684478759766,
+                    "z": -11.686968803405762
+                  },
+                  "respawn": 0,
+                  "rush": false,
+                  "sena_hit": false,
+                  "species": "Nomad",
+                  "speed": 0,
+                  "stagger_resist": 0,
+                  "stun": 0,
+                  "windup": 0,
+                  "yaw": 2.4000000953674316
+                }
+              ],
+              "boss_dead": false,
+              "campaign": {
+                "active": true,
+                "cub_food_clock": 0.00023194444883200855,
+                "dry_previous": false,
+                "dry_today": false,
+                "flagged": false,
+                "guide": {
+                  "x": 0,
+                  "z": 0
+                },
+                "instinct": "Undecided",
+                "meals": 0,
+                "nara_joined": false,
+                "pact": "Undecided",
+                "raid_done": false,
+                "raid_loss": 0,
+                "raid_started": false,
+                "raid_time": 0,
+                "scenes_seen": 32767,
+                "screenplay": 1,
+                "sisters_joined": false,
+                "site": 0,
+                "steps": 0,
+                "supply_clock": 0.16700000315904617,
+                "supply_cost": 0.0004638888976640171,
+                "supply_income": 0
+              },
+              "chapter": 8,
+              "day": 1,
+              "difficulty": 1,
+              "discoveries": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+              ],
+              "food_ledger": {
+                "previous": null,
+                "today": {
+                  "day": 1,
+                  "gathered": 0,
+                  "gifts": 0,
+                  "hunted": 0,
+                  "lost": 0,
+                  "opening": 19,
+                  "partial": false,
+                  "player_meals": 0,
+                  "pride_meals": 0,
+                  "shared": 0
+                }
+              },
+              "narrative": {
+                "crisis_resolved": false,
+                "crisis_started": false,
+                "learned": 0,
+                "scout": null,
+                "spoken": 1,
+                "spoken_chapter": 0,
+                "water_scene": null
+              },
+              "player": {
+                "attack": 0,
+                "coat": 0,
+                "evade": 0,
+                "health": 100,
+                "hunger": 99.9749526977539,
+                "invulnerable": 0,
+                "jump": 0,
+                "jump_elapsed": 0,
+                "jump_v": 0,
+                "ledge_jump": false,
+                "level": 6,
+                "phase": 0,
+                "points": 5,
+                "pos": {
+                  "x": 0,
+                  "z": 19.600000381469727
+                },
+                "roar": 0,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 0,
+                "stalking": false,
+                "stamina": 100,
+                "xp": 0,
+                "yaw": 0
+              },
+              "pride": {
+                "command": "Hunt",
+                "companions": [
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": -8,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  },
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": -1,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  },
+                  {
+                    "cooldown": 0,
+                    "health": 120,
+                    "pos": {
+                      "x": 6,
+                      "z": 4
+                    },
+                    "yaw": 0
+                  }
+                ],
+                "cooldown": 0,
+                "cub": true,
+                "cub_fed": 8,
+                "health": 120,
+                "home_duties": [
+                  "Forage",
+                  "Forage",
+                  "Idle"
+                ],
+                "pos": {
+                  "x": -1.535150170326233,
+                  "z": 8.163043975830078
+                },
+                "recruited": true,
+                "stores": 19,
+                "yaw": 0.26311635971069336
+              },
+              "rare_wildlife_timer": 0.16699999570846558,
+              "rng": 12812332855982862000,
+              "stats": {
+                "ambushes": 0,
+                "cooperative_hunts": 0,
+                "defeats": 0,
+                "dodges": 0,
+                "drinks": 0,
+                "food": 0,
+                "hunts": 0,
+                "hyenas": 0,
+                "roars": 0,
+                "steps": 0
+              },
+              "story": {
+                "chapter": 8,
+                "start": {
+                  "ambushes": 0,
+                  "cooperative_hunts": 0,
+                  "defeats": 0,
+                  "dodges": 0,
+                  "drinks": 0,
+                  "food": 0,
+                  "hunts": 0,
+                  "hyenas": 0,
+                  "roars": 0,
+                  "steps": 0
+                },
+                "visited": 0
+              },
+              "territories": [
+                true,
+                true,
+                false
+              ],
+              "time": 0.16699999570846558,
+              "wild": {
+                "completed": 0,
+                "dens_seen": [
+                  true,
+                  false,
+                  false
+                ],
+                "encounter": null,
+                "failed": 0,
+                "initialized": false,
+                "meal_cooldown": 0,
+                "next_event": 65,
+                "raid_checked": false,
+                "safe_for": [
+                  599.8500366210938,
+                  600,
+                  600
+                ],
+                "secured": [
+                  false,
+                  false,
+                  false
+                ],
+                "serial": 0,
+                "upkeep": 0
+              }
+            },
+            "ground_height": 5.209866046905518,
+            "interaction": "你已经吃饱了。",
+            "invert_y": false,
+            "landscape": [
+              0.550000011920929,
+              0
+            ],
+            "memories_open": false,
+            "music": {
+              "ready": true,
+              "scene": "Wild",
+              "tracks": [
+                {
+                  "playing": true,
+                  "scene": "Wild",
+                  "volume": 0.04388388991355896
+                },
+                {
+                  "playing": true,
+                  "scene": "Camp",
+                  "volume": 0.028117215260863304
+                },
+                {
+                  "playing": false,
+                  "scene": "Story",
+                  "volume": 0
+                },
+                {
+                  "playing": false,
+                  "scene": "Battle",
+                  "volume": 0
+                }
+              ]
+            },
+            "nearest_solid": {
+              "gap": 7.798857688903809,
+              "radius": 2.049999952316284,
+              "x": -4,
+              "z": 10.600000381469727
+            },
+            "objective": {
+              "label": "Start 调整任务 · L2 靠近猎物 · Y 驱赶 · X 察看兽迹",
+              "x": -24,
+              "z": -5
+            },
+            "photo": false,
+            "raid_chance": 10,
+            "retreat_darkness": 0,
+            "story": [
+              0,
+              0
+            ],
+            "subtitle": {
+              "speaker": "旁白",
+              "text": "营地边缘，三种气味还不均匀。"
+            },
+            "tab": 0,
+            "water_scene": null
+          }
+        },
+        {
+          "name": "north: B launches from the summit",
+          "pass": true
+        },
+        {
+          "name": "north: clears the ledge and falls",
+          "pass": true,
+          "detail": {
+            "position": [
+              0,
+              27.663997650146484
+            ],
+            "jump": 0
+          }
+        },
+        {
+          "name": "north: lands with planted body and landing recovery",
+          "pass": true,
+          "detail": {
+            "player": {
+              "attack": 0,
+              "coat": 0,
+              "evade": 0,
+              "health": 100,
+              "hunger": 99.53125,
+              "invulnerable": 0,
+              "jump": 0,
+              "jump_elapsed": 0,
+              "jump_v": 0,
+              "ledge_jump": false,
+              "level": 6,
+              "phase": 2.5582828521728516,
+              "points": 5,
+              "pos": {
+                "x": 0,
+                "z": 27.663997650146484
+              },
+              "roar": 0,
+              "skills": [
+                0,
+                0,
+                0
+              ],
+              "speed": 0,
+              "stalking": false,
+              "stamina": 100,
+              "xp": 0,
+              "yaw": 0
+            }
+          }
+        },
+        {
+          "name": "north: landing is below the summit",
+          "pass": true,
+          "detail": [
+            {
+              "time": 1.7670000791549683,
+              "x": 0,
+              "z": 21.100000381469727,
+              "feet": 5.413867473602295
+            },
+            {
+              "time": 1.9670000076293945,
+              "x": 0,
+              "z": 22.600000381469727,
+              "feet": 5.361725747585297
+            },
+            {
+              "time": 3.125200033187866,
+              "x": 0,
+              "z": 27.663997650146484,
+              "feet": 0.2987762689590454
+            }
+          ]
+        },
+        {
+          "name": "north: altitude changes continuously",
+          "pass": true,
+          "detail": [
+            {
+              "time": 1.7670000791549683,
+              "x": 0,
+              "z": 21.100000381469727,
+              "feet": 5.413867473602295
+            },
+            {
+              "time": 1.9670000076293945,
+              "x": 0,
+              "z": 22.600000381469727,
+              "feet": 5.361725747585297
+            },
+            {
+              "time": 3.125200033187866,
+              "x": 0,
+              "z": 27.663997650146484,
+              "feet": 0.2987762689590454
+            }
+          ]
+        },
+        {
+          "name": "north: health is preserved",
+          "pass": true
+        },
+        {
+          "name": "north: camera settles at landing height",
+          "pass": true,
+          "detail": {
+            "pitch": 0.36000001430511475,
+            "position": [
+              0,
+              3.487703323364258,
+              22.11465072631836
+            ],
+            "target": [
+              0,
+              1.398922085762024,
+              27.66397476196289
+            ],
+            "yaw": 0
+          }
+        },
+        {
+          "name": "north: pause saves the landed position",
+          "pass": true
+        },
+        {
+          "name": "north: no browser errors",
+          "pass": true,
+          "detail": []
+        }
+      ],
+      "flights": [
+        {
+          "name": "west",
+          "samples": [
+            {
+              "time": 1.8667000532150269,
+              "x": -3.299999952316284,
+              "z": 18.5,
+              "feet": 5.150022029876709
+            },
+            {
+              "time": 2.066699981689453,
+              "x": -4.800000190734863,
+              "z": 18.5,
+              "feet": 4.766253396868706
+            },
+            {
+              "time": 3.2441000938415527,
+              "x": -9.880498886108398,
+              "z": 18.5,
+              "feet": -0.6896567940711975
+            }
+          ]
+        },
+        {
+          "name": "north",
+          "samples": [
+            {
+              "time": 1.7670000791549683,
+              "x": 0,
+              "z": 21.100000381469727,
+              "feet": 5.413867473602295
+            },
+            {
+              "time": 1.9670000076293945,
+              "x": 0,
+              "z": 22.600000381469727,
+              "feet": 5.361725747585297
+            },
+            {
+              "time": 3.125200033187866,
+              "x": 0,
+              "z": 27.663997650146484,
+              "feet": 0.2987762689590454
+            }
+          ]
+        }
+      ]
+    },
+    "controllers": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "standalone gamepad",
+          "checks": [
+            {
+              "name": "fresh game begins with the playable hunt",
+              "pass": true
+            },
+            {
+              "name": "left stick right",
+              "pass": true
+            },
+            {
+              "name": "left stick left",
+              "pass": true
+            },
+            {
+              "name": "left stick forward",
+              "pass": true
+            },
+            {
+              "name": "left stick back",
+              "pass": true
+            },
+            {
+              "name": "half deflection gives half movement speed",
+              "pass": true
+            },
+            {
+              "name": "deadzone keeps the lion still",
+              "pass": true
+            },
+            {
+              "name": "right stick turns right",
+              "pass": true
+            },
+            {
+              "name": "right stick turns left",
+              "pass": true
+            },
+            {
+              "name": "right stick looks up",
+              "pass": true
+            },
+            {
+              "name": "right stick looks down",
+              "pass": true
+            },
+            {
+              "name": "L2 stalks",
+              "pass": true
+            },
+            {
+              "name": "R2 sprints",
+              "pass": true
+            },
+            {
+              "name": "B starts the dedicated jump",
+              "pass": true
+            },
+            {
+              "name": "jump lands",
+              "pass": true
+            },
+            {
+              "name": "Y roars",
+              "pass": true
+            },
+            {
+              "name": "Start pauses the world",
+              "pass": true
+            },
+            {
+              "name": "Start resumes with the same view",
+              "pass": true
+            },
+            {
+              "name": "journal opens",
+              "pass": true
+            },
+            {
+              "name": "journal closes with the same view",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "live gazelle hunted through controller",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "collecting does not skip the opening",
+              "pass": true
+            },
+            {
+              "name": "eating uses the same reserve",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "returning opens the completed opening scene",
+              "pass": true
+            },
+            {
+              "name": "skipping scene returns to the next task",
+              "pass": true
+            },
+            {
+              "name": "no runtime errors",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "mode": "sandboxed gamepad",
+          "checks": [
+            {
+              "name": "fresh game begins with the playable hunt",
+              "pass": true
+            },
+            {
+              "name": "left stick right",
+              "pass": true
+            },
+            {
+              "name": "left stick left",
+              "pass": true
+            },
+            {
+              "name": "left stick forward",
+              "pass": true
+            },
+            {
+              "name": "left stick back",
+              "pass": true
+            },
+            {
+              "name": "half deflection gives half movement speed",
+              "pass": true
+            },
+            {
+              "name": "deadzone keeps the lion still",
+              "pass": true
+            },
+            {
+              "name": "right stick turns right",
+              "pass": true
+            },
+            {
+              "name": "right stick turns left",
+              "pass": true
+            },
+            {
+              "name": "right stick looks up",
+              "pass": true
+            },
+            {
+              "name": "right stick looks down",
+              "pass": true
+            },
+            {
+              "name": "L2 stalks",
+              "pass": true
+            },
+            {
+              "name": "R2 sprints",
+              "pass": true
+            },
+            {
+              "name": "B starts the dedicated jump",
+              "pass": true
+            },
+            {
+              "name": "jump lands",
+              "pass": true
+            },
+            {
+              "name": "Y roars",
+              "pass": true
+            },
+            {
+              "name": "Start pauses the world",
+              "pass": true
+            },
+            {
+              "name": "Start resumes with the same view",
+              "pass": true
+            },
+            {
+              "name": "journal opens",
+              "pass": true
+            },
+            {
+              "name": "journal closes with the same view",
+              "pass": true
+            },
+            {
+              "name": "no runtime errors",
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "landscape": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "landscape",
+          "checks": [
+            "jade dry: landscape follows saved chapter (0, [0,0])",
+            "jade dry: all regions remain traversable",
+            "jade dry: future king and rescue guards are absent",
+            "jade dry: scene renders without WebGL errors",
+            "jade restored: landscape follows saved chapter (18, [1,1])",
+            "jade restored: all regions remain traversable",
+            "jade restored: future king and rescue guards are absent",
+            "jade: recovery preserves the same camera",
+            "jade restored: scene renders without WebGL errors",
+            "spring dry: landscape follows saved chapter (0, [0,0])",
+            "spring dry: all regions remain traversable",
+            "spring dry: future king and rescue guards are absent",
+            "spring dry: scene renders without WebGL errors",
+            "spring restored: landscape follows saved chapter (18, [1,1])",
+            "spring restored: all regions remain traversable",
+            "spring restored: future king and rescue guards are absent",
+            "spring: recovery preserves the same camera",
+            "spring restored: scene renders without WebGL errors",
+            "early spring: the shore offers drinking",
+            "early spring: drinking restores stamina and records its source",
+            "early jade: the shore offers drinking",
+            "early jade: drinking restores stamina and records its source",
+            "Chinese atlas shows the whole map at the start",
+            "English atlas shows the whole map at the start",
+            "landscape scenes have no browser or shader errors"
+          ]
+        }
+      ]
+    },
+    "lifecycle": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "standalone lifecycle",
+          "checks": [
+            {
+              "name": "reload restores the exact camera heading and pitch",
+              "pass": true,
+              "detail": {
+                "before": [
+                  -1.3347501754760742,
+                  0.11999999731779099
+                ],
+                "after": [
+                  -1.3347501754760742,
+                  0.11999999731779099
+                ]
+              }
+            },
+            {
+              "name": "saving after backup recovery keeps the valid backup",
+              "pass": true,
+              "detail": {
+                "primary": 2,
+                "backup": 2
+              }
+            },
+            {
+              "name": "page exit saves even with rendering suspended",
+              "pass": true,
+              "detail": {
+                "movement": 2.0250000924752385,
+                "after": [
+                  -1.9688477516174316,
+                  2.473565101623535
+                ],
+                "position": [
+                  -1.9688477516174316,
+                  2.473565101623535
+                ]
+              }
+            },
+            {
+              "name": "held stick cannot move the pause selection until centered",
+              "pass": true,
+              "detail": {
+                "held": [
+                  2,
+                  0
+                ],
+                "afterCentering": [
+                  2,
+                  1
+                ]
+              }
+            },
+            {
+              "name": "an interruption in Settings keeps the latest choice on reload",
+              "pass": true
+            },
+            {
+              "name": "leaving a scene preview does not touch the journey save",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "mode": "hosted lifecycle",
+          "checks": [
+            {
+              "name": "reload restores the exact camera heading and pitch",
+              "pass": true,
+              "detail": {
+                "before": [
+                  -1.3904201984405518,
+                  0.11999999731779099
+                ],
+                "after": [
+                  -1.3904201984405518,
+                  0.11999999731779099
+                ]
+              }
+            },
+            {
+              "name": "saving after backup recovery keeps the valid backup",
+              "pass": true,
+              "detail": {
+                "primary": 2,
+                "backup": 2
+              }
+            },
+            {
+              "name": "host deactivation saves even with rendering suspended",
+              "pass": true,
+              "detail": {
+                "movement": 2.2711503241478597,
+                "saved": {
+                  "x": -2.2343035,
+                  "z": 2.4074454
+                },
+                "position": [
+                  -2.2343034744262695,
+                  2.4074454307556152
+                ]
+              }
+            },
+            {
+              "name": "an interruption in Settings keeps the latest choice on reload",
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "climb": {
+      "status": "passed",
+      "checks": [
+        {
+          "name": "natural flank raises the lion to the rock shoulder",
+          "pass": true,
+          "detail": {
+            "base": 0.6704851984977722,
+            "top": 4.7854533195495605
+          }
+        },
+        {
+          "name": "the lion stands on the rounded summit",
+          "pass": true,
+          "detail": {
+            "position": [
+              -0.026555627584457397,
+              18.499292373657227
+            ],
+            "height": 5.210250377655029
+          }
+        },
+        {
+          "name": "the camera follows the summit height",
+          "pass": true,
+          "detail": {
+            "pitch": 0.36000001430511475,
+            "position": [
+              -0.026344366371631622,
+              10.009047508239746,
+              8.672381401062012
+            ],
+            "target": [
+              -0.026344366371631622,
+              6.310168266296387,
+              18.499298095703125
+            ],
+            "yaw": 0
+          }
+        },
+        {
+          "name": "looking around the summit preserves support and camera clearance",
+          "pass": true
+        },
+        {
+          "name": "B still jumps on the rock",
+          "pass": true
+        },
+        {
+          "name": "landing returns to the summit surface",
+          "pass": true
+        },
+        {
+          "name": "the side ramp descends back to ground",
+          "pass": true,
+          "detail": {
+            "ground": 0.6705095171928406
+          }
+        },
+        {
+          "name": "the climb and descent do not hurt the lion",
+          "pass": true
+        },
+        {
+          "name": "no browser errors",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    }
+  }
+}

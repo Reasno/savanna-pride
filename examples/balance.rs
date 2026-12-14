@@ -376,7 +376,7 @@ fn northern_journey(world: &World, pact: WaterPact, start_time: f64, stalk: bool
     game.pride.recruited = true;
     game.pride.cub = true;
     game.pride.cub_fed = 6;
-    game.pride.stores = pact.opening_reserve();
+    game.pride.stores = savanna_pride::provisions::FOOD_MISSIONS[2].target;
     game.player.pos = V2::new(-22., -47.);
     game.pride.pos = V2::new(-20., -44.);
     game.player.health = 45.;

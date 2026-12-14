@@ -18,7 +18,8 @@ pub struct FoodDay {
 #[cfg(test)]
 mod tests {
     use crate::{
-        content::{CAMP, RIDGE_RENDEZVOUS},
+        content::CAMP,
+        food::{FoodIn, FoodOut},
         game::Game,
         save::SaveData,
     };
@@ -30,12 +31,10 @@ mod tests {
         game.player.pos = CAMP;
         game.pride.cub = true;
         assert_eq!(game.collect_food(3), 3);
-        game.story_reward(11);
+        game.add_food(FoodIn::Gift, 5);
         assert!(game.eat());
-        game.interact();
-        game.chapter = 20;
-        game.player.pos = RIDGE_RENDEZVOUS;
-        game.interact();
+        game.spend_food(FoodOut::Pride, 1);
+        game.spend_food(FoodOut::Loss, 2);
 
         let today = game.food_today();
         assert_eq!(
@@ -45,7 +44,7 @@ mod tests {
                 today.gifts,
                 today.player_meals,
                 today.pride_meals,
-                today.shared
+                today.lost
             ),
             (0, 3, 5, 1, 1, 2)
         );
@@ -158,7 +157,6 @@ pub(crate) enum FoodIn {
 pub(crate) enum FoodOut {
     Player,
     Pride,
-    Share,
     Loss,
 }
 
@@ -199,6 +197,7 @@ impl Game {
             self.pride.stores += added;
             self.food_ledger.today = Some(today);
             self.save_due = true;
+            self.check_food_mission();
         }
         added
     }
@@ -209,7 +208,6 @@ impl Game {
             *match reason {
                 FoodOut::Player => &mut today.player_meals,
                 FoodOut::Pride => &mut today.pride_meals,
-                FoodOut::Share => &mut today.shared,
                 FoodOut::Loss => &mut today.lost,
             } += used;
             self.pride.stores -= used;

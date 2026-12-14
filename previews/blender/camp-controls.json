@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "saved camp journey resumes",
+      "pass": true
+    },
+    {
+      "name": "the whole lion walks into the central clearing",
+      "pass": true,
+      "detail": {
+        "from": 2,
+        "to": 7.963850975036621
+      }
+    },
+    {
+      "name": "the camp walk does not injure the lion",
+      "pass": true
+    },
+    {
+      "name": "turning the view keeps camera outside rocks and leaves",
+      "pass": true
+    },
+    {
+      "name": "Start opens the camp pause menu",
+      "pass": true
+    },
+    {
+      "name": "resume keeps the camp view",
+      "pass": true
+    },
+    {
+      "name": "browser has no runtime errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

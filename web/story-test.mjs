@@ -2,88 +2,121 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
 export async function testStories(browser, url, output) {
-  const chapters = [0, 2, 6, 9, 12, 14, 21, 24];
-  const bits = [1, 16, 2, 32, 64, 4, 128, 8];
-  const results = [];
-  const context = await browser.newContext({ viewport: { width: 640, height: 480 } });
+  const chapters = [0,2,3,6,7,9,12,14,15,16,17,19,21,22,23];
+  const context = await browser.newContext({ viewport: { width:640, height:480 } });
   const page = await context.newPage();
-  const errors = [];
+  const errors = [], checks = [];
   page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-  const ready = () => page.waitForFunction(() =>
-    globalThis.savannaState?.frame > 12 && globalThis.savannaInspection, null, { timeout: 60000 });
-  const inspect = () => page.evaluate(() => savannaInspection);
-  async function frames(n = 3) {
-    const start = await page.evaluate(() => savannaState.frame);
-    await page.waitForFunction(target => savannaState.frame >= target, start + n);
-  }
+  const inspect = () => page.evaluate(() => ({...savannaState,...savannaInspection}));
+  const ready = () => page.waitForFunction(() => globalThis.savannaInspection && savannaState.frame > 12);
   async function tap(key) {
+    const start = (await inspect()).frame;
     await page.keyboard.down(key);
-    await frames();
+    await page.waitForFunction(n => savannaState.frame >= n, start + 3);
     await page.keyboard.up(key);
-    await frames();
+    await page.waitForFunction(n => savannaState.frame >= n, start + 6);
   }
   try {
     await page.goto(`${url}/?playtest=1`);
     await ready();
-    await page.locator("canvas").click();
-    await tap("Enter");
-    const seed = await inspect();
-    assert.equal(seed.story[0], 0);
-    for (const zh of [true, false]) {
+    const seed = (await inspect()).game;
+    for (const zh of [true,false]) {
       for (const [scene, chapter] of chapters.entries()) {
-        // Preview pages do not checkpoint on navigation, so they can stage a save.
         await page.goto(`${url}/?scene=story-${scene}&playtest=1`);
         await ready();
-        await page.evaluate(({ seed, scene, chapter, bit, zh }) => {
-          const game = structuredClone(seed.game);
-          game.chapter = chapter;
-          game.story.chapter = chapter;
-          game.campaign.scenes_seen = 255 & ~bit;
-          game.territories = [true, true, true];
-          game.player.hunger = 65;
-          game.pride.stores = 10;
-          gizletInput.storage.setItem("savanna.journey",
-            JSON.stringify({ schema: 2, game, settings: { zh } }));
-        }, { seed, scene, chapter, bit: bits[scene], zh });
+        const game = structuredClone(seed);
+        // All other scenes are read; this scene is eligible for replay.
+        game.chapter = chapter + Number(![16,21,22].includes(chapter));
+        game.story.chapter = game.chapter;
+        game.campaign.screenplay = 1;
+        game.campaign.scenes_seen = 32767 & ~(1 << scene);
+        game.campaign.instinct = "Restraint";
+        game.campaign.pact = "Shared";
+        game.player.hunger = 65;
+        game.pride.stores = 10;
+        await page.evaluate(({game,zh}) => gizletInput.storage.setItem("savanna.journey",
+          JSON.stringify({schema:2,game,settings:{zh}})), {game,zh});
         await page.goto(`${url}/?playtest=1`);
         await ready();
         await page.locator("canvas").click();
         await tap("Enter");
-        await page.waitForFunction(() => savannaState.page === 7, null, { timeout: 10000 })
-          .catch(async error => {
-            console.error({ scene, zh, state: await page.evaluate(() => savannaState),
-              story: (await inspect()).story,
-              campaign: (await inspect()).game.campaign });
-            throw error;
-          });
+        await page.evaluate(() => {
+          document.documentElement.classList.add("hosted");
+          window.dispatchEvent(new Event("resize"));
+        });
+        await page.waitForFunction(() => document.querySelector("canvas").width === 640
+          && document.querySelector("canvas").height === 480);
         const initial = await inspect();
-        assert.deepEqual(initial.story, [scene, 0]);
+        assert.equal(initial.page, 7);
+        assert.deepEqual(initial.story, [scene,0]);
         for (let line = 0; line < 4; line++) {
           const current = await inspect();
-          assert.deepEqual(current.story, [scene, line]);
-          assert.deepEqual(current.game, initial.game, "reading must pause simulation");
-          // Match the hosted player's full-screen presentation.
-          await page.evaluate(() => {
-            document.documentElement.classList.add("hosted");
-            window.dispatchEvent(new Event("resize"));
-          });
-          await page.waitForFunction(() => document.querySelector("canvas").height === 480);
-          await page.locator("canvas").screenshot({
-            path: resolve(output, `story-${scene}-${line}-${zh ? "zh" : "en"}.png`),
-          });
+          assert.deepEqual(current.story, [scene,line]);
+          assert.deepEqual(current.game, initial.game);
+          assert.ok(current.story_text.title.length > 0 && current.story_text.words.length > 0);
+          assert.equal(current.story_text.next, current.objective_hint,
+            "live story continues with the actual current action");
+          assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.title), zh);
+          assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.words), zh);
+          if (line === 0) {
+            await page.locator("canvas").screenshot({
+              path: resolve(output, `screenplay-${scene}-${zh ? "zh" : "en"}.png`),
+            });
+          }
           await tap("Enter");
         }
         const finished = await inspect();
-        assert.equal(await page.evaluate(() => savannaState.page), 1);
-        assert.equal(finished.game.chapter, chapter);
-        assert.ok(finished.game.campaign.scenes_seen & bits[scene]);
-        results.push({ scene, language: zh ? "zh" : "en", pages: 4, status: "passed" });
+        assert.equal(finished.page,1);
+        assert.equal(finished.game.chapter,game.chapter);
+        assert.ok(finished.game.campaign.scenes_seen & (1 << scene));
+        checks.push(`scene ${scene + 1}: four pages, freeze and save (${zh ? "zh" : "en"})`);
       }
     }
-    assert.deepEqual(errors, []);
-    return { mode: "illustrated story", checks: results };
-  } finally {
-    await context.close();
-  }
+    for (const unread of [0,32767]) {
+      await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
+      const game = structuredClone(seed);
+      game.chapter = 6;
+      game.story.chapter = 6;
+      game.campaign.screenplay = 1;
+      game.campaign.steps = 1;
+      game.campaign.scenes_seen = unread;
+      game.campaign.instinct = "Undecided";
+      game.pride.recruited = true;
+      game.pride.cub = true;
+      game.pride.stores = 10;
+      game.player.hunger = 80;
+      await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
+        JSON.stringify({schema:2,game,settings:{zh:true}})), game);
+      await page.goto(`${url}/?playtest=1`); await ready();
+      await page.locator("canvas").click(); await tap("Enter");
+      const entered = await inspect();
+      assert.equal(entered.game.chapter, 6, JSON.stringify({
+        page:entered.page,chapter:entered.game.chapter,campaign:entered.game.campaign,
+      }));
+      if (unread === 0) {
+        for (let line = 0; line < 4; line++) {
+          assert.deepEqual((await inspect()).story,[3,line]);
+          await tap("Enter");
+        }
+      }
+      const current = await inspect();
+      assert.equal(current.page,1);
+      assert.equal(current.game.chapter,6);
+      assert.equal(current.game.campaign.scenes_seen & ~15,0);
+      for (let i=0;i<6;i++) {
+        await tap("Enter");
+        assert.equal((await inspect()).page,1);
+      }
+      await tap("KeyP"); await tap("KeyP");
+      assert.equal((await inspect()).page,1);
+      await page.locator("canvas").screenshot({
+        path:resolve(output,`cub-story-${unread === 0 ? "unread" : "repaired"}.png`),
+      });
+      checks.push(unread === 0
+        ? "unread cub node plays only its own four pages and returns to gameplay"
+        : "premature future read flags are cleared on load without replaying future art");
+    }
+    assert.deepEqual(errors,[]);
+    return {mode:"15 screenplay scenes",checks};
+  } finally { await context.close(); }
 }

@@ -1,5 +1,4 @@
 use crate::{
-    campaign::{OPEN_NORTH, OPEN_SLOPE},
     content::{SPRING, STONES, Text, WATER},
     game::Game,
     math::V2,
@@ -20,7 +19,7 @@ pub enum Duty {
 impl Duty {
     pub fn name(self) -> Text {
         match self {
-            Self::Hunt => Text("Hunt together", "协同狩猎"),
+            Self::Hunt => Text("Hunt together", "打猎"),
             Self::Forage => Text("Stock the den", "驻猎供食"),
             Self::Guard => Text("Den guard", "营地守卫"),
             Self::Idle => Text("Unassigned", "待命"),
@@ -40,11 +39,33 @@ pub(crate) const fn home_duties() -> [Duty; 3] {
 }
 
 impl Game {
+    pub(crate) fn arrange_story_hunters(&mut self) {
+        if self.campaign.steps & 1 != 0 {
+            return;
+        }
+        let (hunter, duty) = match self.chapter {
+            4 => (0, Duty::Hunt),
+            8 => (1, Duty::Forage),
+            17 => (2, Duty::Forage),
+            _ => return,
+        };
+        if !self.hunter_available(hunter) {
+            return;
+        }
+        self.replace_duty(hunter, duty);
+        self.mark_mainline(1);
+        if self.work_paused() {
+            self.notice(Text(
+                "No food: collect a catch. Stored assignments resume when food arrives.",
+                "食物储备为零：先去狩猎，按 X 收集食物；补回食物后，驻猎随即恢复。",
+            ));
+        }
+    }
     pub fn hunter_available(&self, i: usize) -> bool {
         match i {
             0 => self.pride.recruited,
-            1 => self.chapter >= OPEN_SLOPE,
-            2 | 3 => self.chapter >= OPEN_NORTH,
+            1 => self.campaign.nara_joined,
+            2 | 3 => self.campaign.sisters_joined,
             _ => false,
         }
     }
@@ -89,10 +110,15 @@ impl Game {
     }
     pub fn hunter_on_mission(&self, i: usize) -> bool {
         match i {
-            0 => matches!(self.chapter, 3 | 17),
-            1 => matches!(self.chapter, 9..=11),
+            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 17 | 20 | 21),
+            1 => self.story_guide().is_some() || matches!(self.chapter, 11 | 17 | 20 | 21),
+            2 | 3 => matches!(self.chapter, 14 | 17 | 20 | 21),
             _ => false,
         }
+    }
+    pub fn mission_hunt(&self, i: usize) -> bool {
+        self.hunter_available(i) && matches!(self.chapter, 11 | 17 | 20 | 21)
+            || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
         [Duty::Hunt, Duty::Forage, Duty::Guard, Duty::Idle].into_iter()
@@ -164,7 +190,7 @@ impl Game {
         u32::from(!self.work_paused() && self.duty_holder(Duty::Guard, None).is_some())
     }
     pub(crate) fn cub_needs_food(&self) -> bool {
-        self.pride.cub && self.pride.cub_fed < 18
+        false
     }
     pub(crate) fn feed_cub(&mut self, meals: u32) {
         self.pride.cub_fed = (self.pride.cub_fed + meals * (1 + self.cub_care())).min(18);
@@ -175,7 +201,7 @@ impl Game {
             .sum();
         (
             income,
-            3 + (self.members() - 1) * 2 - u32::from(self.pride.cub),
+            3 + (self.members() - 1) * 2 + u32::from(self.pride.cub),
         )
     }
 }
@@ -184,11 +210,103 @@ impl Game {
 mod tests {
     use super::*;
     use crate::save::SaveData;
+    const OPEN_NORTH: usize = 24;
+    const OPEN_SLOPE: usize = 8;
+
+    #[test]
+    fn story_assignments_complete_without_food_or_menu_and_resume_after_a_catch() {
+        for (chapter, hunter, duty, name) in [
+            (4, 0, Duty::Hunt, "塞娜"),
+            (8, 1, Duty::Forage, "纳拉"),
+            (17, 2, Duty::Forage, "伊玛妮"),
+        ] {
+            let mut g = recruited();
+            g.chapter = chapter;
+            g.pride.recruited = true;
+            g.territories = [true; 3];
+            g.pride.stores = 0;
+            g.sync_food_log();
+            let ledger = g.food_today().clone();
+            g.sync_story();
+            assert_eq!(g.duty(hunter), duty);
+            assert_eq!(g.campaign.steps & 1, 1);
+            assert_eq!(g.pride.stores, 0);
+            assert_eq!(g.food_today().hunted, ledger.hunted);
+            assert!(g.objective().is_some());
+            assert!(!g.objective_hint().1.contains("Start"));
+            assert!(g.notices.iter().any(|n| n.text.1.contains("食物储备为零")));
+            let world = crate::world::World::with_solids(vec![]);
+            g.tick_narrative(0.05, &world);
+            assert!(g.subtitle_visible(), "chapter {}", chapter + 1);
+            let s = g.narrative.subtitle.as_ref().unwrap();
+            let line = &crate::narrative::DIALOGUES[s.dialogue].lines[s.line];
+            assert!(line.words.1.contains(name) && line.words.1.contains("已安排"));
+            assert!(
+                g.dialogue_words(s.dialogue, s.line)
+                    .1
+                    .contains("食物储备为零")
+            );
+            let bytes = serde_json::to_vec(&SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap();
+            let mut g = SaveData::decode(&bytes).unwrap().game.unwrap();
+            assert_eq!(g.duty(hunter), duty);
+            assert_eq!(g.active_duty(hunter), Duty::Idle);
+            assert_eq!(g.collect_food(1), 1);
+            assert_eq!(g.active_duty(hunter), duty);
+            assert!(!g.dialogue_words(chapter, 0).1.contains("食物储备为零"));
+            assert!(g.assign_duty(hunter, Duty::Idle));
+            g.sync_story();
+            assert_eq!(
+                g.duty(hunter),
+                Duty::Idle,
+                "do not overwrite a later player decision"
+            );
+        }
+    }
+
+    #[test]
+    fn unfinished_saved_assignments_are_arranged_once() {
+        for (chapter, hunter, duty) in [
+            (4, 0, Duty::Hunt),
+            (8, 1, Duty::Forage),
+            (17, 2, Duty::Forage),
+        ] {
+            let mut g = recruited();
+            g.chapter = chapter;
+            g.pride.recruited = true;
+            g.sync_story();
+            g.replace_duty(hunter, Duty::Idle);
+            g.campaign.steps = 6;
+            let data = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            let mut g = SaveData::decode(&serde_json::to_vec(&data).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(g.campaign.steps, 7);
+            assert_eq!(g.duty(hunter), duty);
+            let count = g.notices.len();
+            g.sync_story();
+            assert_eq!(g.notices.len(), count);
+        }
+    }
+
+    fn recruited() -> Game {
+        let mut g = Game::new(1);
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g
+    }
 
     #[test]
     fn forecast_matches_income_and_reassignment_survives_loading() {
-        let mut g = Game::new(1);
-        assert!(!g.assign_duty(1, Duty::Guard));
+        let mut g = recruited();
+        assert!(!Game::new(1).assign_duty(1, Duty::Guard));
         g.chapter = OPEN_NORTH;
         g.territories = [true; 3];
         g.pride.recruited = true;
@@ -255,7 +373,7 @@ mod tests {
     }
     #[test]
     fn saved_care_becomes_a_single_guard_and_serializes_as_guard() {
-        let mut g = Game::new(1);
+        let mut g = recruited();
         g.chapter = OPEN_NORTH;
         g.pride.recruited = true;
         g.pride.cub = true;
@@ -286,7 +404,7 @@ mod tests {
     }
     #[test]
     fn empty_stores_pause_harvest_without_losing_the_assignment_or_progress() {
-        let mut g = Game::new(1);
+        let mut g = recruited();
         g.chapter = OPEN_NORTH;
         g.territories = [true; 3];
         g.pride.recruited = true;
@@ -307,7 +425,8 @@ mod tests {
     }
     #[test]
     fn one_hunter_per_route_and_drought_matches_the_forecast() {
-        let mut g = Game::new(1);
+        let mut g = recruited();
+        g.campaign.sisters_joined = false;
         g.chapter = OPEN_SLOPE;
         g.territories = [true, true, false];
         g.pride.recruited = true;
@@ -316,6 +435,7 @@ mod tests {
         assert!(g.assign_duty(0, Duty::Forage));
         assert_eq!(g.food_plan(), (8, 8));
         g.chapter = OPEN_NORTH;
+        g.campaign.sisters_joined = true;
         g.territories[2] = true;
         assert!(g.assign_duty(3, Duty::Forage));
         assert_eq!(g.food_plan(), (18, 12));

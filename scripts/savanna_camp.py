@@ -1,4 +1,4 @@
-"""Weathered granite kopje with a broad, climbable natural flank."""
+"""Weathered granite kopje with a broad continuous flank."""
 import math
 import random
 import bpy
@@ -77,19 +77,26 @@ def rebuild(Builder, uv_material, root, world):
 
     rock=world["camp_rock"]
     rock_points=[(p[0]-cx,p[1]-base,p[2]-cz) for p in rock["vertices"]]
-    # Gently domed stone and the sloping flank share the runtime support surface.
-    deck_ids=[b.vertex(p,mix(0x8d8674,0xc6bc9f,
-              .52+.13*math.sin(p[0]*1.3+p[2]*.8))) for p in rock_points]
+    # Rock and soil meet along a widening, uneven skirt.
+    deck_ids=[]
+    for p in rock_points:
+        stone=mix(0x8d8674,0xc6bc9f,.52+.13*math.sin(p[0]*1.3+p[2]*.8))
+        rise=max(0,p[1]-ground(p[0],p[2]))
+        pigment=mix(0xbaad78,stone,min(1,rise/.85))
+        deck_ids.append(b.vertex(p,pigment))
     deck_first=len(b.faces)
     for face in rock["faces"]:
         b.face(*(deck_ids[i] for i in face))
-    outline=[rock_points[i] for i in (0,1,2,3,4,15,16,14,12,10,9,11,7)]
+    outline=[rock_points[i] for i in rock["outline"]]
+    winding=sum(a[0]*c[2]-c[0]*a[2] for a,c in zip(outline,outline[1:]+outline[:1]))
+    edges=[(a,c,1.5,8.) for a,c in zip(outline,outline[1:]+outline[:1])]
     wall_faces=[]
-    for i,(a,c) in enumerate(zip(outline,outline[1:]+outline[:1])):
+    for i,(a,c,center_x,center_z) in enumerate(edges):
         if math.hypot(a[0]-c[0],a[2]-c[2])<.001: continue
         # Bulging weathered flanks, with unequal rounded shoulders.
         length=math.hypot(a[0]-c[0],a[2]-c[2])
-        outside=Vector((a[2]-c[2],a[0]-c[0],0))
+        direction=1 if winding>0 else -1
+        outside=Vector((direction*(c[2]-a[2]),direction*(c[0]-a[0]),0))
         sections=max(2,math.ceil(length/1.4))
         for part in range(sections):
             tops=[tuple(x+(y-x)*q/sections for x,y in zip(a,c)) for q in (part,part+1)]
@@ -99,12 +106,13 @@ def rebuild(Builder, uv_material, root, world):
                 row=[]
                 for j,top in enumerate(tops):
                     phase=top[0]*.73+top[2]*.49
-                    offset=.45*(1-t)+(.55+.25*math.sin(phase))*math.sin(math.pi*t)
-                    radial=math.hypot(top[0]-1.5,top[2]-8.)
-                    dx,dz=(top[0]-1.5)/radial,(top[2]-8.)/radial
+                    offset=.12*(1-t)+(.13+.05*math.sin(phase))*math.sin(math.pi*t)
+                    radial=math.hypot(top[0]-center_x,top[2]-center_z)
+                    dx,dz=(top[0]-center_x)/radial,(top[2]-center_z)/radial
                     bottom=ground(top[0],top[2])-.1
+                    weather=min(1,max(0,top[1]-bottom))
                     row.append(b.vertex((top[0]+dx*offset,
-                        bottom+(top[1]-bottom)*t+.11*math.sin(phase)*math.sin(math.pi*t),
+                        bottom+(top[1]-bottom)*t+.11*weather*math.sin(phase)*math.sin(math.pi*t),
                         top[2]+dz*offset),col))
                 rows.append(row)
             for low,high in zip(rows,rows[1:]):
@@ -113,6 +121,7 @@ def rebuild(Builder, uv_material, root, world):
 
     detail_first=len(b.faces)
     def surface(x,z):
+        heights=[]
         for face in rock["faces"]:
             a,c,d=(rock_points[i] for i in face)
             ux,uz=c[0]-a[0],c[2]-a[2]
@@ -121,8 +130,8 @@ def rebuild(Builder, uv_material, root, world):
             u=((x-a[0])*vz-(z-a[2])*vx)/det
             v=(ux*(z-a[2])-uz*(x-a[0]))/det
             if u>=-.00001 and v>=-.00001 and u+v<=1.00001:
-                return a[1]+u*(c[1]-a[1])+v*(d[1]-a[1])
-        return None
+                heights.append(a[1]+u*(c[1]-a[1])+v*(d[1]-a[1]))
+        return max(heights) if heights else None
 
     def stone_patch(points,color,lift=.025):
         heights=[surface(x,z) for x,z in points]
@@ -135,10 +144,9 @@ def rebuild(Builder, uv_material, root, world):
     # Mineral flecks supply coarse texture without adding obstacles under paws.
     rng=random.Random(1807)
     fissures=[
-        [(5.1,.9),(5.7,2.),(5.05,3.2),(5.85,4.6),(5.4,5.9),(6.1,7.3),(5.5,8.7),(5.85,10.)],
-        [(3.75,2.5),(4.25,3.9),(3.9,5.1),(4.55,6.3),(4.15,7.6),(4.65,9.1)],
-        [(7.3,4.3),(6.55,4.9),(6.15,5.7)],
-        [(5.45,7.1),(4.8,7.65),(4.55,8.6)],
+        [(5.1,1.),(5.7,1.8),(5.05,2.4),(5.85,3.)],
+        [(6.2,4.8),(6.8,5.4),(6.4,6.1)],
+        [(5.45,8.1),(4.8,8.65),(4.55,9.6)],
         [(-2.8,8.6),(-1.5,9.1),(-.6,8.75),(.65,9.4),(1.5,9.15),(2.7,10.)],
         [(-2.4,12.),(-1.1,11.5),(-.3,12.1),(.9,11.7),(1.7,12.2)],
         [(-.5,9.),(-.95,10.1),(-.7,11.45)],
@@ -275,7 +283,7 @@ def rebuild(Builder, uv_material, root, world):
                 u,v=(x+5.5)/15.,(y+.2)/6.
             u,v=max(0,min(1,u)),max(0,min(1,v))
             uv.data[li].uv=((12+u*232)/1024,1-(2+(12+(1-v)*232)/256)/4)
-    obj["description"]="Weathered granite kopje, climbable flank, acacia shade and open resting ground"
+    obj["description"]="Weathered granite kopje, continuous flank, acacia shade and open resting ground"
     bpy.context.preferences.filepaths.save_version=0
     bpy.context.scene.render.filepath="//render/"
     bpy.ops.wm.save_as_mainfile(filepath=str(root/"assets/blender/savanna.blend"),check_existing=False)

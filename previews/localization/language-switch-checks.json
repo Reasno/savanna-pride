@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checks": [
+    "In-game settings switch task names from English to Chinese",
+    "Switching back restores English task names immediately",
+    "Reload preserves the selected English language and journey"
+  ]
+}

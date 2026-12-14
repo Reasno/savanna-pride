@@ -132,6 +132,8 @@ pub struct App {
     save_clock: f32,
     settings_dirty: bool,
     menu_held_attack: bool,
+    briefing: Option<(usize, Text)>,
+    pub briefing_remaining: f32,
 }
 impl App {
     pub fn load() -> Self {
@@ -155,6 +157,7 @@ impl App {
         let has_save = data.game.is_some();
         let game = data.game.unwrap_or_else(Game::default);
         let mut camera = Camera::new(game.player.pos);
+        camera.y += game.player.jump;
         camera.yaw = game.player.yaw;
         if let Some(view) = data.view {
             camera.yaw = view.yaw;
@@ -193,6 +196,8 @@ impl App {
             save_clock: 0.,
             settings_dirty: false,
             menu_held_attack: false,
+            briefing: None,
+            briefing_remaining: 0.,
         }
     }
     pub fn save(&mut self) {
@@ -296,8 +301,9 @@ impl App {
                 self.camera.recenter(self.game.player.yaw);
             }
             let turn = c.camera.x + f32::from(c.down(B::R1)) - f32::from(c.down(B::L1));
-            self.camera.update(
+            self.camera.update_at_height(
                 self.game.player.bite_origin.unwrap_or(self.game.player.pos),
+                savanna_pride::world::height(self.game.player.pos) + self.game.player.jump,
                 turn * self.settings.sensitivity,
                 c.camera.z * if self.settings.invert_y { -1. } else { 1. },
                 dt,
@@ -306,6 +312,11 @@ impl App {
             // The view looks along +f with +Y up: screen-right is f × up.
             let right = V2::new(-f.z, f.x);
             let raid_checked = self.game.wild.raid_checked;
+            self.refresh_briefing();
+            self.game.narrative.presentation_paused = self.photo || self.briefing_remaining > 0.;
+            if self.current_briefing().is_some() {
+                self.briefing_remaining = (self.briefing_remaining - dt).max(0.);
+            }
             self.game.update(
                 dt,
                 Control {
@@ -319,6 +330,7 @@ impl App {
                 },
                 &self.world,
             );
+            self.refresh_briefing();
             if self.game.retreat.is_some() {
                 self.start_retreat();
                 return;
@@ -390,7 +402,7 @@ impl App {
                 1 if self.memories_open => self.game.field_memories().len().max(1),
                 1 => STORY_SCENES
                     .iter()
-                    .take_while(|s| s.chapter <= self.game.chapter)
+                    .take_while(|s| self.game.story_unlocked(s))
                     .count()
                     .max(1),
                 2 => 3,
@@ -608,22 +620,19 @@ impl App {
                 }
             }
             Page::Dialogue => {
-                if back
-                    || ok
-                        && self.dialogue_line + 1
-                            == savanna_pride::narrative::DIALOGUES[self.dialogue_id]
-                                .lines
-                                .len()
-                {
+                if back {
                     self.page = self.dialogue_return;
                     self.save();
                 } else if ok || c.hit(B::X) {
-                    if self.dialogue_line + 1
-                        < savanna_pride::narrative::DIALOGUES[self.dialogue_id]
-                            .lines
-                            .len()
+                    if self.dialogue_return == Page::Play {
+                        self.game
+                            .complete_dialogue_line(self.dialogue_id, self.dialogue_line);
+                    }
+                    if let Some(line) = self
+                        .game
+                        .next_dialogue_line(self.dialogue_id, self.dialogue_line + 1)
                     {
-                        self.dialogue_line += 1;
+                        self.dialogue_line = line;
                     } else {
                         self.page = self.dialogue_return;
                         self.save();
@@ -635,7 +644,12 @@ impl App {
     }
     fn open_dialogue(&mut self, id: usize, return_to: Page) {
         self.dialogue_id = id;
-        self.dialogue_line = 0;
+        let from = if return_to == Page::Play {
+            self.game.narrative.next_line
+        } else {
+            0
+        };
+        self.dialogue_line = self.game.next_dialogue_line(id, from).unwrap_or(0);
         self.dialogue_return = return_to;
         self.page = Page::Dialogue;
         self.photo = false;
@@ -647,19 +661,61 @@ impl App {
             return;
         }
         self.page = Page::Play;
+        self.refresh_briefing();
         self.maybe_story();
     }
-    pub fn story_words(&self) -> Text {
-        if self.story_scene == 7 && self.story_line == 3 {
-            let id = if self.game.campaign.pact == savanna_pride::campaign::WaterPact::Shared {
-                12
-            } else {
-                13
-            };
-            savanna_pride::narrative::DIALOGUES[id].lines[1].words
-        } else {
-            STORY_SCENES[self.story_scene].lines[self.story_line]
+    fn refresh_briefing(&mut self) {
+        let current = (self.game.chapter, self.game.chapter_brief().1);
+        if self.briefing != Some(current) {
+            self.briefing = Some(current);
+            self.briefing_remaining = 12.;
         }
+    }
+    pub fn current_briefing(&self) -> Option<Text> {
+        (self.page == Page::Play
+            && self.briefing_remaining > 0.
+            && !self.photo
+            && self.game.combat_hint(&self.world).is_none())
+        .then(|| self.game.chapter_brief().1)
+    }
+    pub fn field_subtitle_visible(&self) -> bool {
+        self.page == Page::Play
+            && !self.photo
+            && self.briefing_remaining == 0.
+            && self.game.combat_hint(&self.world).is_none()
+            && self.game.subtitle_visible()
+    }
+    pub fn story_next(&self) -> Text {
+        if self.story_return == Page::Play {
+            self.game.objective_hint()
+        } else {
+            Text(
+                "Story replay · B returns to journal",
+                "故事回看 · B 返回旅程日志",
+            )
+        }
+    }
+    pub fn story_words(&self) -> Text {
+        if STORY_SCENES[self.story_scene].chapter == 7
+            && self.game.campaign.instinct == savanna_pride::campaign::Instinct::Threat
+        {
+            match self.story_line {
+                0 => {
+                    return Text(
+                        "Beneath the painted rock, Nara stayed close to Sena. Your growl in the ravine still lingered in her scent. When you approached, she drew tighter around the cub behind her.",
+                        "彩绘岩下，纳拉贴着塞娜停住。你在沟谷发出的低吼，还压在她的气味里。你一靠近，她便挡紧身后的幼崽。",
+                    );
+                }
+                1 => {
+                    return Text(
+                        "You stepped farther back, letting her approach the meat first. Sena stayed between you. After a mouthful, Nara looked up to make sure your claws were still held.",
+                        "你退得更远，让她先靠近残肉。塞娜留在中间。纳拉吃过一口，抬头确认你的爪子仍收着。",
+                    );
+                }
+                _ => {}
+            }
+        }
+        STORY_SCENES[self.story_scene].lines[self.story_line]
     }
     fn start_retreat(&mut self) {
         self.page = Page::Retreat;
@@ -687,7 +743,7 @@ impl App {
     fn open_story(&mut self, i: usize, return_to: Page) {
         if STORY_SCENES
             .get(i)
-            .is_some_and(|s| s.chapter <= self.game.chapter)
+            .is_some_and(|s| self.game.story_unlocked(s))
         {
             self.story_scene = i;
             self.story_line = 0;
@@ -696,19 +752,15 @@ impl App {
         }
     }
     fn maybe_story(&mut self) -> bool {
-        if let Some(i) = STORY_SCENES
-            .iter()
-            .position(|s| s.chapter == self.game.chapter)
-        {
-            if self.game.campaign.scenes_seen & STORY_SCENES[i].bit() == 0 {
-                self.open_story(i, Page::Play);
-                return true;
-            }
+        if let Some(i) = STORY_SCENES.iter().position(|s| self.game.story_due(s)) {
+            self.open_story(i, Page::Play);
+            return true;
         }
         false
     }
     fn new_game(&mut self) {
         self.game = Game::new(self.settings.difficulty);
+        self.briefing = None;
         self.camera = Camera::new(self.game.player.pos);
         self.camera.yaw = self.game.player.yaw;
         self.has_save = true;
@@ -722,6 +774,141 @@ mod tests {
     use super::*;
     use std::fs;
     #[test]
+    fn resume_explains_the_current_phase_and_menus_preserve_reading_time() {
+        let mut app = App::load();
+        app.game = Game::new(1);
+        app.game.chapter = 2;
+        app.game.campaign.steps = 1;
+        app.game.campaign.scenes_seen = u16::MAX;
+        app.game.animals.clear();
+        app.game.player.pos = CAMP;
+        app.briefing = None;
+        app.resume();
+        assert_eq!(app.current_briefing(), Some(app.game.chapter_brief().1));
+        let remaining = app.briefing_remaining;
+        app.page = Page::Journal;
+        app.update(5., &mut Controls::default());
+        assert!(app.current_briefing().is_none());
+        assert_eq!(app.briefing_remaining, remaining);
+        app.resume();
+        assert_eq!(app.briefing_remaining, remaining);
+        app.photo = true;
+        app.update(0.1, &mut Controls::default());
+        assert!(app.current_briefing().is_none());
+        assert_eq!(app.briefing_remaining, remaining);
+        app.photo = false;
+        app.update(0.1, &mut Controls::default());
+        assert!(app.briefing_remaining < remaining);
+        assert!(app.game.narrative.subtitle.is_none());
+    }
+    #[test]
+    fn live_story_points_to_current_action_while_replay_returns_to_journal() {
+        let mut app = App::load();
+        app.game = Game::new(1);
+        app.game.chapter = 3;
+        app.story_scene = 1; // The waterhole scene after chapter three.
+        app.story_return = Page::Play;
+        assert_eq!(app.story_next(), app.game.objective_hint());
+        assert!(app.story_next().0.contains("Make room"));
+        app.story_return = Page::Journal;
+        assert!(app.story_next().0.contains("journal"));
+        assert_ne!(app.story_next(), app.game.objective_hint());
+    }
+    #[test]
+    fn a_task_conversation_consumes_lines_without_automatic_narration_replaying_them() {
+        let mut app = App::load();
+        app.game = Game::new(1);
+        app.game.chapter = 3;
+        app.game.player.pos = LOOKOUT;
+        app.game.narrative_chapter(false);
+        app.open_dialogue(3, Page::Play);
+        let time = app.game.time;
+        let hunger = app.game.player.hunger;
+        let mut controls = Controls {
+            pressed: B::A.bit(),
+            ..Default::default()
+        };
+        app.update(0.05, &mut controls);
+        assert_eq!(app.dialogue_line, 1);
+        assert_eq!(app.game.narrative.next_line, 1);
+        app.update(0.05, &mut controls);
+        assert_eq!(app.dialogue_line, 2);
+        assert_eq!(app.game.narrative.next_line, 2);
+        assert!(app.game.narrative.subtitle.is_none());
+        assert_eq!((app.game.time, app.game.player.hunger), (time, hunger));
+        app.open_dialogue(3, Page::Journal);
+        app.update(0.05, &mut controls);
+        assert_eq!(
+            app.game.narrative.next_line, 2,
+            "journal replay does not consume field lines"
+        );
+    }
+    #[test]
+    fn chapter_three_illustration_follows_marking_and_retreating_without_a_menu_requirement() {
+        let dir =
+            std::env::temp_dir().join(format!("savanna-chapter-three-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        for button in [B::Start, B::Select] {
+            let mut app = App::load();
+            app.path = dir.join("journey.json");
+            app.game = Game::new(1);
+            app.has_save = true;
+            app.game.chapter = 2;
+            app.game.story.chapter = 2;
+            app.game.campaign.steps = 1;
+            app.game.campaign.scenes_seen = 32767 & !STORY_SCENES[1].bit();
+            app.game.player.pos = savanna_pride::content::WATER + V2::new(-9., 0.);
+            app.page = Page::Play;
+            let mut controls = Controls {
+                pressed: button.bit(),
+                ..Default::default()
+            };
+            app.update(0.016, &mut controls);
+            assert_eq!(app.game.chapter, 2);
+            assert_eq!(app.game.campaign.steps, 1);
+            assert_eq!(
+                app.page,
+                if button == B::Start {
+                    Page::Pause
+                } else {
+                    Page::Journal
+                }
+            );
+            app.resume();
+            assert_eq!(app.page, Page::Play);
+            app.game.player.pos = savanna_pride::content::WATER + V2::new(-18., 0.);
+            controls.pressed = 0;
+            app.update(0.016, &mut controls);
+            assert_eq!(app.game.chapter, 3);
+            assert_eq!(
+                (app.page, app.story_scene, app.story_line),
+                (Page::Story, 1, 0)
+            );
+            let before = serde_json::to_value(&app.game).unwrap();
+            app.update(0.05, &mut controls);
+            assert_eq!(serde_json::to_value(&app.game).unwrap(), before);
+            controls.pressed = if button == B::Start {
+                B::B.bit()
+            } else {
+                B::A.bit()
+            };
+            for _ in 0..if button == B::Start {
+                1
+            } else {
+                STORY_SCENES[1].lines.len()
+            } {
+                app.update(0.016, &mut controls);
+            }
+            assert_eq!(app.page, Page::Play);
+            app.resume();
+            assert_eq!(app.page, Page::Play);
+            let saved = SaveData::load_checkpoint(&app.path).unwrap().game.unwrap();
+            assert_eq!(saved.chapter, 3);
+            assert_ne!(saved.campaign.scenes_seen & STORY_SCENES[1].bit(), 0);
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
     fn conversations_freeze_the_world_and_return_to_their_origin() {
         let dir =
             std::env::temp_dir().join(format!("savanna-dialogue-test-{}", std::process::id()));
@@ -729,6 +916,7 @@ mod tests {
         let mut app = App::load();
         app.path = dir.join("journey.json");
         app.game = Game::new(1);
+        app.game.chapter = 4;
         app.has_save = true;
         app.camera.yaw = 1.2;
         for origin in [Page::Play, Page::Journal] {
@@ -754,6 +942,89 @@ mod tests {
     }
 
     #[test]
+    fn each_story_node_plays_its_illustration_with_unrelated_scenes_unread() {
+        let dir = std::env::temp_dir().join(format!("savanna-story-node-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        for (index, scene) in STORY_SCENES.iter().enumerate() {
+            let mut app = App::load();
+            app.path = dir.join(format!("{index}.json"));
+            app.game = Game::new(1);
+            app.has_save = true;
+            app.game.chapter = scene.chapter + usize::from(!scene.before_action());
+            let preceding = if scene.before_action() {
+                STORY_SCENES
+                    .iter()
+                    .filter(|s| !s.before_action() && s.chapter + 1 == scene.chapter)
+                    .fold(0, |mask, s| mask | s.bit())
+            } else {
+                0
+            };
+            app.game.campaign.scenes_seen = preceding;
+            app.page = Page::Play;
+            assert!(app.maybe_story(), "scene {index}");
+            assert_eq!((app.story_scene, app.story_line), (index, 0));
+            let mut controls = Controls {
+                pressed: B::A.bit(),
+                ..Default::default()
+            };
+            for line in 0..scene.lines.len() {
+                assert_eq!((app.story_scene, app.story_line), (index, line));
+                app.update(0.016, &mut controls);
+            }
+            assert_eq!(app.page, Page::Play);
+            assert_eq!(app.game.campaign.scenes_seen, preceding | scene.bit());
+            if app.maybe_story() {
+                let next = &STORY_SCENES[app.story_scene];
+                assert!(
+                    next.before_action() && next.chapter == app.game.chapter,
+                    "queued an unrelated scene after {index}"
+                );
+                assert_ne!(app.story_scene, index);
+                app.game.campaign.scenes_seen |= next.bit();
+            }
+            app.resume();
+            assert_eq!(app.page, Page::Play);
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn cub_rescue_never_unlocks_future_illustrations_and_repairs_premature_read_flags() {
+        let dir = std::env::temp_dir().join(format!("savanna-cub-story-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut app = App::load();
+        app.path = dir.join("journey.json");
+        app.game = Game::new(1);
+        app.has_save = true;
+        app.game.chapter = 6;
+        app.game.update(0.016, Control::default(), &app.world);
+        app.game.campaign.steps = 1;
+        app.game.pride.cub = true;
+        app.game.campaign.scenes_seen = 0;
+        app.resume();
+        assert_eq!((app.page, app.story_scene), (Page::Story, 3));
+        let mut controls = Controls {
+            pressed: B::A.bit(),
+            ..Default::default()
+        };
+        for _ in 0..4 {
+            app.update(0.016, &mut controls);
+        }
+        controls.pressed = 0;
+        for _ in 0..12 {
+            app.update(0.016, &mut controls);
+            assert_eq!((app.page, app.game.chapter), (Page::Play, 6));
+        }
+        app.game.campaign.scenes_seen = 32767;
+        app.save();
+        app.game = SaveData::load_checkpoint(&app.path).unwrap().game.unwrap();
+        assert_eq!(app.game.campaign.scenes_seen, 15);
+        assert!(!app.game.story_unlocked(&STORY_SCENES[4]));
+        app.game.chapter = 8;
+        app.resume();
+        assert_eq!((app.page, app.story_scene), (Page::Story, 4));
+        fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
     fn illustrated_scenes_finish_and_replay_without_advancing_the_journey() {
         let dir = std::env::temp_dir().join(format!("savanna-story-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -762,7 +1033,7 @@ mod tests {
         app.game = Game::new(1);
         app.has_save = true;
         for (index, scene) in STORY_SCENES.iter().enumerate() {
-            app.game.chapter = scene.chapter;
+            app.game.chapter = scene.chapter + usize::from(!scene.before_action());
             let before = serde_json::to_value(&app.game).unwrap();
             app.open_story(index, Page::Play);
             let mut controls = Controls {

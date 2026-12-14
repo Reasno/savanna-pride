@@ -1,0 +1,318 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "continues the seeded camp journey",
+      "pass": true,
+      "detail": {
+        "position": [
+          6,
+          6
+        ],
+        "chapter": 8,
+        "page": 1
+      }
+    },
+    {
+      "name": "renders at 640x480",
+      "pass": true
+    },
+    {
+      "name": "rock 1: B launches a climbing leap",
+      "pass": true,
+      "detail": {
+        "attack": 0,
+        "coat": 0,
+        "dodge_direction": {
+          "x": 0,
+          "z": 1
+        },
+        "evade": 0.04000000283122063,
+        "health": 100,
+        "hunger": 99.68311309814453,
+        "invulnerable": 0,
+        "jump": 1.1004897356033325,
+        "jump_elapsed": 0.20000000298023224,
+        "jump_v": 3.8000001907348633,
+        "ledge_jump": true,
+        "level": 6,
+        "phase": 4.723509311676025,
+        "points": 5,
+        "pos": {
+          "x": 6,
+          "z": 7.625002861022949
+        },
+        "roar": 0,
+        "rock_jump": true,
+        "skills": [
+          0,
+          0,
+          0
+        ],
+        "speed": 5.000009536743164,
+        "stalking": false,
+        "stamina": 94.20001220703125,
+        "xp": 0,
+        "yaw": 0
+      }
+    },
+    {
+      "name": "rock 1: lands on a higher stone",
+      "pass": true,
+      "detail": {
+        "before": 0.7801727056503296,
+        "height": 1.3849598169326782,
+        "position": [
+          6,
+          9.859996795654297
+        ],
+        "peak": 2.29870343208313
+      }
+    },
+    {
+      "name": "rock 1: supported body and camera",
+      "pass": true
+    },
+    {
+      "name": "rock 2: B launches a climbing leap",
+      "pass": true,
+      "detail": {
+        "attack": 0,
+        "coat": 0,
+        "dodge_direction": {
+          "x": 0.25201138854026794,
+          "z": 0.9677242636680603
+        },
+        "evade": 0.04000000283122063,
+        "health": 100,
+        "hunger": 99.31143188476562,
+        "invulnerable": 0,
+        "jump": 0.37953615188598633,
+        "jump_elapsed": 0.20000000298023224,
+        "jump_v": 3.8000001907348633,
+        "ledge_jump": true,
+        "level": 6,
+        "phase": 1.9866957664489746,
+        "points": 5,
+        "pos": {
+          "x": 6.346515655517578,
+          "z": 11.190621376037598
+        },
+        "roar": 0,
+        "rock_jump": true,
+        "skills": [
+          0,
+          0,
+          0
+        ],
+        "speed": 4.999996185302734,
+        "stalking": false,
+        "stamina": 94.20001220703125,
+        "xp": 0,
+        "yaw": 0.2534201145172119
+      }
+    },
+    {
+      "name": "rock 2: lands on a higher stone",
+      "pass": true,
+      "detail": {
+        "before": 1.3849598169326782,
+        "height": 2.2418506145477295,
+        "position": [
+          6.976541519165039,
+          13.609930992126465
+        ],
+        "peak": 2.7662527561187744
+      }
+    },
+    {
+      "name": "rock 2: supported body and camera",
+      "pass": true
+    },
+    {
+      "name": "rock 3: B launches a climbing leap",
+      "pass": true,
+      "detail": {
+        "attack": 0,
+        "coat": 0,
+        "dodge_direction": {
+          "x": -0.32787129282951355,
+          "z": 0.9447224140167236
+        },
+        "evade": 0.04000000283122063,
+        "health": 100,
+        "hunger": 98.93804168701172,
+        "invulnerable": 0,
+        "jump": 1.133124828338623,
+        "jump_elapsed": 0.20000000298023224,
+        "jump_v": 3.8000001907348633,
+        "ledge_jump": true,
+        "level": 6,
+        "phase": 6.214727878570557,
+        "points": 5,
+        "pos": {
+          "x": 6.52571964263916,
+          "z": 14.908926010131836
+        },
+        "roar": 0,
+        "rock_jump": true,
+        "skills": [
+          0,
+          0,
+          0
+        ],
+        "speed": 4.999997615814209,
+        "stalking": false,
+        "stamina": 94.20001220703125,
+        "xp": 0,
+        "yaw": -0.3309636116027832
+      }
+    },
+    {
+      "name": "rock 3: lands on a higher stone",
+      "pass": true,
+      "detail": {
+        "before": 2.2418506145477295,
+        "height": 3.045397996902466,
+        "position": [
+          5.869973182678223,
+          16.798377990722656
+        ],
+        "peak": 3.6240999698638916
+      }
+    },
+    {
+      "name": "rock 3: supported body and camera",
+      "pass": true
+    },
+    {
+      "name": "rock 4: B launches a climbing leap",
+      "pass": true,
+      "detail": {
+        "attack": 0,
+        "coat": 0,
+        "dodge_direction": {
+          "x": -0.8213390707969666,
+          "z": 0.5704404711723328
+        },
+        "evade": 0.04000000283122063,
+        "health": 100,
+        "hunger": 98.56305694580078,
+        "invulnerable": 0,
+        "jump": 0.5728349685668945,
+        "jump_elapsed": 0.20000000298023224,
+        "jump_v": 3.8000001907348633,
+        "ledge_jump": true,
+        "level": 6,
+        "phase": 2.8734052181243896,
+        "points": 5,
+        "pos": {
+          "x": 4.7406325340271,
+          "z": 17.582731246948242
+        },
+        "roar": 0,
+        "rock_jump": true,
+        "skills": [
+          0,
+          0,
+          0
+        ],
+        "speed": 4.999995708465576,
+        "stalking": false,
+        "stamina": 94.20001220703125,
+        "xp": 0,
+        "yaw": -0.9604316353797913
+      }
+    },
+    {
+      "name": "rock 4: lands on a higher stone",
+      "pass": true,
+      "detail": {
+        "before": 3.045397996902466,
+        "height": 3.6225714683532715,
+        "position": [
+          3.919295310974121,
+          18.153173446655273
+        ],
+        "peak": 4.393434524536133
+      }
+    },
+    {
+      "name": "rock 4: supported body and camera",
+      "pass": true
+    },
+    {
+      "name": "rock 5: B launches a climbing leap",
+      "pass": true,
+      "detail": {
+        "attack": 0,
+        "coat": 0,
+        "dodge_direction": {
+          "x": -0.9952135682106018,
+          "z": -0.09772483259439468
+        },
+        "evade": 0.04800000041723251,
+        "health": 100,
+        "hunger": 98.11677551269531,
+        "invulnerable": 0,
+        "jump": 0.5884237289428711,
+        "jump_elapsed": 0.19200000166893005,
+        "jump_v": 3.936000108718872,
+        "ledge_jump": true,
+        "level": 6,
+        "phase": 4.47062349319458,
+        "points": 5,
+        "pos": {
+          "x": 2.352687358856201,
+          "z": 18.878314971923828
+        },
+        "roar": 0,
+        "rock_jump": true,
+        "skills": [
+          0,
+          0,
+          0
+        ],
+        "speed": 5.000001430511475,
+        "stalking": false,
+        "stamina": 94.07200622558594,
+        "xp": 0,
+        "yaw": -0.9637520909309387
+      }
+    },
+    {
+      "name": "rock 5: lands on a higher stone",
+      "pass": true,
+      "detail": {
+        "before": 3.9222347736358643,
+        "height": 4.78434944152832,
+        "position": [
+          -0.10001683235168457,
+          18.6374568939209
+        ],
+        "peak": 5.434257984161377
+      }
+    },
+    {
+      "name": "rock 5: supported body and camera",
+      "pass": true
+    },
+    {
+      "name": "summit exceeds four meters",
+      "pass": true
+    },
+    {
+      "name": "leaps down from the summit",
+      "pass": true
+    },
+    {
+      "name": "landing preserves health and planted support",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

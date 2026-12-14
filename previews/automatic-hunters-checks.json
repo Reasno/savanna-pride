@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    "Chapter 5 (zh): automatically assigns Hunt, narrates empty food, retains a field objective without adding food",
+    "Chapter 5 (zh): menu and reload preserve the automatic assignment and empty food balance",
+    "Chapter 5 (en): automatically assigns Hunt, narrates empty food, retains a field objective without adding food",
+    "Chapter 5 (en): menu and reload preserve the automatic assignment and empty food balance",
+    "Chapter 9 (zh): automatically assigns Forage, narrates empty food, retains a field objective without adding food",
+    "Chapter 9 (zh): menu and reload preserve the automatic assignment and empty food balance",
+    "Chapter 9 (en): automatically assigns Forage, narrates empty food, retains a field objective without adding food",
+    "Chapter 9 (en): menu and reload preserve the automatic assignment and empty food balance",
+    "Chapter 18 (zh): automatically assigns Forage, narrates empty food, retains a field objective without adding food",
+    "Chapter 18 (zh): menu and reload preserve the automatic assignment and empty food balance",
+    "Chapter 18 (en): automatically assigns Forage, narrates empty food, retains a field objective without adding food",
+    "Chapter 18 (en): menu and reload preserve the automatic assignment and empty food balance"
+  ]
+}

@@ -9,7 +9,6 @@ use savanna_pride::{
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
     narrative::{FieldRole, WATER_OUTLET},
-    pride::Duty,
     save::VIEW_PITCH,
     wild::{DenState, EncounterKind, RIVAL_DENS},
     world::*,
@@ -43,6 +42,9 @@ impl Camera {
         }
     }
     pub fn update(&mut self, p: V2, turn: f32, vertical: f32, dt: f32) {
+        self.update_at_height(p, height(p), turn, vertical, dt);
+    }
+    pub fn update_at_height(&mut self, p: V2, feet_y: f32, turn: f32, vertical: f32, dt: f32) {
         if turn.abs() > 0.05 {
             self.recenter = None;
         } else if let Some(yaw) = self.recenter {
@@ -56,7 +58,7 @@ impl Camera {
         self.pitch =
             (self.pitch + vertical * dt * 0.8).clamp(*VIEW_PITCH.start(), *VIEW_PITCH.end());
         self.focus += (p - self.focus) * (dt * 8.).min(1.);
-        self.y += (height(p) + 1.1 - self.y) * (dt * 7.).min(1.);
+        self.y += (feet_y + 1.1 - self.y) * (dt * 7.).min(1.);
     }
     pub fn recenter(&mut self, yaw: f32) {
         self.recenter = Some(yaw);
@@ -255,6 +257,21 @@ impl View {
 mod camera_tests {
     use super::*;
     #[test]
+    fn camera_follows_airborne_altitude_and_settles_at_landing() {
+        let p = CAMP + V2::new(-7., 10.5);
+        let ground = height(p);
+        let mut camera = Camera::new(p);
+        for _ in 0..30 {
+            camera.update_at_height(p, ground + 4., 0., 0., 1. / 30.);
+        }
+        assert!((camera.y - ground - 5.1).abs() < 0.01);
+        assert_eq!(camera.focus, p);
+        for _ in 0..30 {
+            camera.update(p, 0., 0., 1. / 30.);
+        }
+        assert!((camera.y - ground - 1.1).abs() < 0.01);
+    }
+    #[test]
     fn spring_flow_faces_up_and_stays_on_the_walkable_surface() {
         let mut game = Game::new(31);
         game.chapter = 18;
@@ -307,7 +324,10 @@ mod camera_tests {
             (12, V2::new(41., -54.)),
         ] {
             let area = Access::for_chapter(chapter);
-            let focus = area.move_body(&world, center, 0., center, 0., Body::LION).0;
+            let focus = (0..16)
+                .map(|i| world.resolve_body(center * (1. - i as f32 * 0.025), 0., Body::LION))
+                .find(|p| area.contains(*p) && world.body_clear(*p, 0., Body::LION))
+                .unwrap();
             assert!(area.contains(focus) && world.body_clear(focus, 0., Body::LION));
             let mut camera = Camera::new(focus);
             for pitch in [0.12, 0.36, 0.92] {
@@ -996,7 +1016,7 @@ impl Scene {
         }
         if let Some(e) = &game.wild.encounter {
             let distance = e.pos.dist(camera.focus);
-            if e.kind != EncounterKind::Raid
+            if e.kind == EncounterKind::Carcass
                 && distance < 44.
                 && view.contains_sphere(e.pos, height(e.pos) + 1., 3.5)
             {
@@ -1005,12 +1025,9 @@ impl Scene {
                 p.phase = clock * 0.8;
                 animals::shadow(shadows, &p, distance);
                 match e.kind {
-                    EncounterKind::Rescue => {
-                        p.stalk = game.encounter_alive() > 0;
-                        animals::lion(g, &p, false, 2);
-                    }
+                    EncounterKind::Rescue => {}
                     EncounterKind::Carcass => animals::carcass(g, &p, Species::Zebra),
-                    EncounterKind::Raid => {}
+                    EncounterKind::Raid | EncounterKind::LionRaid => {}
                 }
             }
         }
@@ -1054,7 +1071,7 @@ impl Scene {
             }
         }
         let pride = &game.pride;
-        if (pride.recruited || game.chapter >= 2)
+        if (pride.recruited || game.chapter == 3)
             && pride.pos.dist(camera.focus) < 55.
             && !field_actors.iter().any(|a| a.role == FieldRole::Sena)
         {
@@ -1067,7 +1084,7 @@ impl Scene {
                 savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
                     .speaker
                     .0
-                    == "Sena"
+                    == "塞娜"
             }) && pride.pos.dist(lion.pos) < 12.
                 && pride.speed < 0.2
             {
@@ -1077,94 +1094,55 @@ impl Scene {
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             animals::lion(g, &p, false, 0);
         }
-        let cub_pos = if pride.cub {
-            if game.chapter == 23 {
-                game.campaign.guide
-            } else if game.chapter == 22 {
-                DISCOVERIES[5].0
-            } else {
-                CAMP + V2::new(2. + (clock * 0.5).sin() * 0.8, -1.5 + (clock * 0.5).cos())
-            }
-        } else {
-            CUB
-        };
-        if (pride.cub || game.chapter == CUB_RESCUE_CHAPTER)
-            && !field_actors.iter().any(|a| a.role == FieldRole::Tavi)
-            && game.access().contains(cub_pos)
-            && cub_pos.dist(camera.focus) < 45.
-        {
-            let lead = game.story_guide().filter(|_| game.chapter == 23);
-            let mut p = Pose::still(
-                cub_pos,
-                lead.map_or(clock * 0.5 + PI / 2., |(from, to)| (to - from).angle()),
-                0.35 + pride.cub_stage() as f32 * 0.11,
-            );
-            p.phase = clock * 7.;
-            p.stalk = !pride.cub;
-            p.speed = if lead.is_some() {
-                if game.guide_walking() { 4.2 } else { 0. }
-            } else if !pride.cub {
-                0.
-            } else {
-                1.
-            };
-            if lead.is_none()
-                && game.narrative.subtitle.as_ref().is_some_and(|s| {
-                    savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
-                        .speaker
-                        .0
-                        == "Tavi"
-                })
-                && cub_pos.dist(lion.pos) < 12.
-            {
-                p.yaw = (lion.pos - cub_pos).angle();
-                p.speed = 0.;
-            }
-            p.detail = if cub_pos.dist(camera.focus) > 24. {
-                0
-            } else {
-                1
-            };
-            animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-            animals::cub(g, &p);
-        }
         for actor in &field_actors {
-            if actor.pos.dist(camera.focus) > 38. {
+            let opacity = ((38. - actor.pos.dist(camera.focus)) / 6.).clamp(0., 1.);
+            if opacity <= 0. {
                 continue;
             }
-            let is_cub = actor.role == FieldRole::Tavi;
-            let mut p = Pose::still(
-                actor.pos,
-                actor.yaw,
-                if is_cub {
-                    0.35 + pride.cub_stage() as f32 * 0.11
-                } else {
-                    0.86
-                },
-            );
+            let is_cub = actor.role == FieldRole::Cub;
+            let scale = match actor.role {
+                FieldRole::Cub => 0.35,
+                FieldRole::Nara | FieldRole::Imani => 0.8,
+                FieldRole::Kora => 0.99,
+                _ => 0.86,
+            };
+            let mut p = Pose::still(actor.pos, actor.yaw, scale);
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
-            p.attack = if actor.scrape {
+            p.attack = if actor.scrape && !is_cub {
                 (clock * 1.6).fract() * 0.25
             } else {
                 0.
             };
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
+            let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
+            let actor_geometry = if opacity < 1. { &mut *fading } else { &mut *g };
+            let start = actor_geometry.colors.len();
             if is_cub {
-                animals::cub(g, &p);
+                animals::cub(actor_geometry, &p);
             } else {
                 animals::lion(
-                    g,
+                    actor_geometry,
                     &p,
                     false,
                     if actor.role == FieldRole::Sena { 0 } else { 1 },
                 );
             }
+            if opacity < 1. {
+                for c in actor_geometry.colors[start..].chunks_exact_mut(4) {
+                    c[3] = (c[3] as f32 * opacity) as u8;
+                }
+                for c in shadows.colors[shadow_start..].chunks_exact_mut(4) {
+                    c[3] = (c[3] as f32 * opacity) as u8;
+                }
+            }
         }
         if let Some((pos, to)) = game.story_guide() {
-            if game.chapter != 23 && pos.dist(camera.focus) < 32. {
+            if !field_actors.iter().any(|a| a.role == FieldRole::Nara)
+                && pos.dist(camera.focus) < 32.
+            {
                 let mut p = Pose::still(pos, (to - pos).angle(), 0.8);
                 p.detail = 1;
                 p.phase = clock * 6.;
@@ -1174,8 +1152,14 @@ impl Scene {
             }
         }
         {
-            for i in (1..4).filter(|&i| game.hunter_available(i) && !game.hunter_on_mission(i)) {
-                if matches!(game.duty(i), Duty::Hunt | Duty::Guard) {
+            for i in (1..4).filter(|&i| {
+                game.hunter_available(i)
+                    && (!game.hunter_on_mission(i) || game.mission_hunt(i))
+                    && !field_actors.iter().any(|a| {
+                        a.role == [FieldRole::Nara, FieldRole::Imani, FieldRole::Kora][i - 1]
+                    })
+            }) {
+                {
                     let companion = &pride.companions[i - 1];
                     if companion.pos.dist(camera.focus) < 45.
                         && view.contains_sphere(companion.pos, height(companion.pos) + 1.2, 3.5)
@@ -1196,51 +1180,7 @@ impl Scene {
                             1
                         };
                         animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-                        animals::lion(g, &p, i == 3, 1);
-                    }
-                    continue;
-                }
-                let duty = game.active_duty(i);
-                let from = CAMP + V2::new(-8. + (i - 1) as f32 * 7., -4.);
-                let route = if duty == Duty::Forage {
-                    game.forage_route(i, None)
-                } else {
-                    None
-                };
-                let to = match duty {
-                    Duty::Forage if route.is_some() => route.unwrap().0,
-                    Duty::Guard => CAMP + V2::new(4., -8.),
-                    _ => CAMP + V2::new(-1. + i as f32 * 1.3, -3.),
-                };
-                let phase = (game.time / (from.dist(to) * 0.67) + i as f32 * 0.29).fract();
-                let mix = 1. - (2. * phase - 1.).abs();
-                let dir = if phase < 0.5 { to - from } else { from - to };
-                let yaw = dir.angle();
-                let scale = if i == 3 { 0.99 } else { 0.8 };
-                let path = if route.is_some() {
-                    from + (to - from) * mix
-                } else {
-                    to
-                };
-                if path.dist(camera.focus) > 27. {
-                    continue;
-                }
-                let pos = world.resolve_body(path, yaw, Body::LION.scaled(scale));
-                if pos.dist(camera.focus) < 25. && view.contains_sphere(pos, height(pos) + 1.2, 3.5)
-                {
-                    let mut p = Pose::still(pos, yaw, scale);
-                    p.detail = 0;
-                    p.phase = clock * 5.;
-                    p.speed = if route.is_some() { 2.8 } else { 0. };
-                    animals::lion(g, &p, i == 3, 1);
-                    if phase >= 0.5 && route.is_some() {
-                        g.transform = Transform::default();
-                        let head = pos + dir.unit() * 1.45;
-                        g.blob(
-                            [head.x, height(head) + 1., head.z],
-                            [0.21, 0.11, 0.27],
-                            0x935a44,
-                        );
+                        animals::lion(g, &p, false, 1);
                     }
                 }
             }
@@ -1258,24 +1198,6 @@ impl Scene {
             && SPRING_BANK.dist(camera.focus) < 24.
         {
             wet_rock_trail(g);
-        }
-        if game.chapter >= 13 {
-            let bank = SPRING + V2::new(-3., -3.);
-            if bank.dist(camera.focus) < 27. {
-                for (i, scale) in [0.86, 0.36, 0.33].into_iter().enumerate() {
-                    if i == 0 && field_actors.iter().any(|a| a.role == FieldRole::Keeper) {
-                        continue;
-                    }
-                    let mut p = Pose::still(
-                        bank + V2::new(i as f32 * 1.9, -(i as f32) * 0.8),
-                        0.8,
-                        scale,
-                    );
-                    p.detail = 1;
-                    p.phase = clock;
-                    animals::lion(g, &p, false, 2);
-                }
-            }
         }
         g.transform = Transform::default();
         if lion.roar > 5. {

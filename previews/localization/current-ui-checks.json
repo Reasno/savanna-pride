@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "checks": [
+    "English: all 24 title/goal/context/hint records and chapter 12 HUD rendered",
+    "English: all 24 title/goal/context/hint records and story 1 rendered",
+    "English: all 24 title/goal/context/hint records and story 15 rendered",
+    "Chinese: all 24 title/goal/context/hint records and chapter 12 HUD rendered",
+    "Chinese: all 24 title/goal/context/hint records and story 1 rendered",
+    "Chinese: all 24 title/goal/context/hint records and story 15 rendered"
+  ]
+}

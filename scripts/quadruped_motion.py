@@ -98,6 +98,9 @@ def animate(name,rig,legs,spec,gait):
                 jaw=(.51 if cat or fam=="hound" else .11)*math.sin(math.pi*min(1,t/.56))
             elif action_name=="roar":
                 neck=-.23*math.sin(math.pi*t); jaw=.57*math.sin(math.pi*t)
+            elif fam=="giraffid":
+                # Keep the four support limbs still while the neck breathes.
+                neck=.008*math.sin(ph)
             else: bob=.008*sh*math.sin(ph)
             body("root",dy=bob,dx=roll)
             body("loin",pitch)
@@ -108,7 +111,7 @@ def animate(name,rig,legs,spec,gait):
             for j in range(4):
                 wave=math.sin(ph-j*.49)
                 body(f"tail{j}",(.035*wave if fast else .014*wave) if loop else -.075*math.sin(math.pi*t),(.095 if cat else .046)*wave if loop else .026*j*math.sin(math.pi*t))
-            if name=="lion" and gait_clip:
+            if name in ("lion","giraffe") and gait_clip:
                 # Meet the support polygon with the pelvis and chest, rather
                 # than stretching one of the joints or lifting the planted toe.
                 drop=0.

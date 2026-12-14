@@ -36,7 +36,18 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
             let body = savanna_pride::world::Body::LION;
             let extents = body.extents(app.game.player.yaw);
             let combat = app.game.combat_hint(&app.world);
-            let data = serde_json::json!({
+            let chapters: Vec<_> = savanna_pride::content::CHAPTERS
+                .iter()
+                .map(|chapter| {
+                    serde_json::json!({
+                        "title": chapter.title.get(app.settings.zh),
+                        "goal": chapter.goal.get(app.settings.zh),
+                        "context": chapter.description.get(app.settings.zh),
+                        "hint": chapter.hint.get(app.settings.zh),
+                    })
+                })
+                .collect();
+            let mut data = serde_json::json!({
                 "music": audio.inspection(),
                 "game": app.game,
                 "ground_height": savanna_pride::world::height(app.game.player.pos),
@@ -59,6 +70,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "water_scene": app.game.narrative.water_scene,
                 "food_plan": app.game.food_plan(),
                 "food_capacity": app.game.food_capacity(),
+                "mission_progress": app.game.progress(),
                 "food_today": app.game.food_today(),
                 "food_yesterday": app.game.food_yesterday(),
                 "food_book_open": app.food_book_open,
@@ -85,16 +97,32 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "choice": app.choice,
                 "tab": app.tab,
                 "story": [app.story_scene, app.story_line],
+                "localized_chapters": chapters,
+                "story_text": if app.page == crate::app::Page::Story {
+                    Some(serde_json::json!({
+                        "title": savanna_pride::content::STORY_SCENES[app.story_scene].title.get(app.settings.zh),
+                        "words": app.story_words().get(app.settings.zh),
+                        "next": app.story_next().get(app.settings.zh),
+                    }))
+                } else { None },
                 "dialogue": [app.dialogue_id, app.dialogue_line],
                 "memories_open": app.memories_open,
-                "subtitle": app.game.narrative.subtitle.as_ref().map(|s| {
+                "subtitle": app.game.narrative.subtitle.as_ref().filter(|_| app.field_subtitle_visible()).map(|s| {
                     let line = savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line];
-                    serde_json::json!({"speaker":line.speaker.get(app.settings.zh), "text":line.words.get(app.settings.zh)})
+                    serde_json::json!({"speaker":line.speaker.get(app.settings.zh), "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
                 }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
                 "photo": app.photo,
             });
+            data["chapter_goal"] = app.game.chapter_brief().0.get(app.settings.zh).into();
+            data["chapter_context"] = app.game.chapter_brief().1.get(app.settings.zh).into();
+            data["objective_hint"] = app.game.objective_hint().get(app.settings.zh).into();
+            data["briefing"] = app
+                .current_briefing()
+                .map(|text| text.get(app.settings.zh))
+                .into();
+            data["briefing_remaining"] = app.briefing_remaining.into();
             let json = std::ffi::CString::new(data.to_string()).unwrap();
             savanna_inspect(json.as_ptr());
         }

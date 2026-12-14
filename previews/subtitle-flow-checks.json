@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "checks": [
+    "Far from Sena's meeting, no subtitle is triggered.",
+    "On site, narration then Sena's line play in screenplay order.",
+    "Leaving and reloading away from the scene hides and pauses the exact line.",
+    "Returning resumes Sena, then the next authored line; recruitment text waits.",
+    "A save with later completed lines never inserts an earlier narrator line."
+  ]
+}

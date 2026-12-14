@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "screenplay dialogue",
+      "checks": [
+        "camp narration begins at the camp",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved",
+        "camp narration begins at the camp",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved"
+      ]
+    }
+  ]
+}

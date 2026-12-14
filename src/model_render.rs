@@ -162,7 +162,14 @@ pub fn actor_with_contact(g: &mut Geometry, p: &Pose, name: &str, coat: u32, ter
     let model = models::get(name);
     let mut matrices = [IDENTITY; MAX_BONES];
     let phase = p.phase / TAU;
-    let movement = ((p.speed - 0.2) / 0.6).clamp(0., 1.);
+    let movement = if name == "giraffe" {
+        // Even a slow long-legged walk uses the planted-foot trajectory.
+        // Fade only while coming to rest instead of shortening every stride.
+        let t = ((p.speed - 0.05) / 0.25).clamp(0., 1.);
+        t * t * (3. - 2. * t)
+    } else {
+        ((p.speed - 0.2) / 0.6).clamp(0., 1.)
+    };
     model.sample("idle", p.phase * 0.17, &mut matrices);
     if movement > 0. && !p.dead {
         let mut moving = [IDENTITY; MAX_BONES];
@@ -192,7 +199,15 @@ pub fn actor_with_contact(g: &mut Geometry, p: &Pose, name: &str, coat: u32, ter
     }
     let contact = if terrain {
         let strength = if matches!(p.jump_pose, JumpPose::Airborne(_)) {
-            (1. - p.jump / 0.65).clamp(0., 1.)
+            if !savanna_pride::world::camp_support_clear(
+                p.pos,
+                p.yaw,
+                savanna_pride::world::Body::LION.scaled(p.scale),
+            ) {
+                0.
+            } else {
+                (1. - p.jump / 0.65).clamp(0., 1.)
+            }
         } else {
             1.
         };

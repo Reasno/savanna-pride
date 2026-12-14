@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "checks": [
+    "Start opens and closes without completing the chapter or starting an illustration",
+    "Select opens and closes without completing the chapter or starting an illustration",
+    "Y marks the waterhole; marking alone does not complete the chapter",
+    "Actual controller retreat completes chapter three and starts its matching illustration without a menu",
+    "The illustrated scene freezes the world",
+    "Skipping resumes chapter four; reopening the menu does not repeat the scene",
+    "Reload preserves chapter four and the consumed illustration",
+    "A saved chapter-three checkpoint with marking and retreat completed progresses without any menu input"
+  ]
+}

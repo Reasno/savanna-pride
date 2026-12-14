@@ -93,7 +93,12 @@ impl Ui {
             include_str!("campaign.rs"),
             include_str!("wild.rs"),
             include_str!("pride.rs"),
-            include_str!("narrative.rs")
+            include_str!("narrative.rs"),
+            include_str!("mainline.rs"),
+            include_str!("provisions.rs"),
+            include_str!("interaction.rs"),
+            include_str!("../SCREENPLAY.zh.md"),
+            include_str!("../build.rs")
         );
         let mut chars: Vec<i32> = text
             .chars()
@@ -430,13 +435,8 @@ impl Ui {
         let p = &g.player;
         let bronze = 0x8b7650;
         let bronze_light = 0xc4aa72;
-        fill(17., 355., 211., 56., 0x081516, 130);
-        fill(15., 353., 211., 56., 0x132321, 238);
-        line(15., 353., 226., 353., bronze);
-        line(15., 409., 226., 409., 0x46503c);
-        fill(50., 354., 175., 31., 0x080f10, 255);
         fill(51., 355., 173., 19., bronze, 255);
-        fill(52., 356., 171., 17., 0x15221a, 255);
+        fill(52., 356., 171., 17., bronze_light, 150);
         let hp_width = 169. * (p.health / p.max_health()).clamp(0., 1.);
         let hp_color = if p.health / p.max_health() < 0.25 {
             0x985044
@@ -450,17 +450,15 @@ impl Ui {
         self.center(&health, 138., 357., 14., 0x0d1712);
         self.center(&health, 137., 356., 14., INK);
         fill(51., 376., 173., 8., bronze, 255);
-        fill(52., 377., 171., 6., 0x1f2421, 255);
+        fill(52., 377., 171., 6., bronze_light, 150);
         let stamina_width = 169. * (p.stamina / p.max_stamina()).clamp(0., 1.);
         fill(53., 378., stamina_width, 4., 0xc7a461, 255);
         fill(53., 378., stamina_width, 1., 0xf1d59c, 255);
         line(51., 385., 224., 385., 0x60553a);
 
-        dot(33., 371., 18., 0x0a1413);
         dot(32., 369., 17., bronze);
         dot(32., 369., 15., bronze_light);
-        dot(32., 369., 13., 0x283b2c);
-        dot(32., 370., 11., 0x1c2b24);
+        dot(32., 369., 13., 0x69815b);
         self.center(&p.level.to_string(), 33., 360., 19., 0x0b1711);
         self.center(&p.level.to_string(), 32., 359., 19., GOLD);
 
@@ -514,7 +512,7 @@ impl Ui {
             self.text(Text("Journey saved", "旅程已保存"), 19., 7., 12., SOFT);
         }
         let objective = g.objective();
-        let mission_bottom = self.mission(g, objective.map(|(_, hint)| hint));
+        let mission_bottom = self.mission(g, Some(g.objective_hint()));
         let marker_x = |pos: V2| {
             let delta = pos - p.pos;
             let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
@@ -527,12 +525,30 @@ impl Ui {
             let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
                 .rem_euclid(std::f32::consts::TAU)
                 - std::f32::consts::PI;
+            let overhead = (delta.len() < 38. && delta.dot(V2::from_angle(a.camera.yaw)) > -2.)
+                .then(|| unsafe {
+                    r::GetWorldToScreenEx(
+                        crate::geometry::v([objective.x, height(objective) + 3.8, objective.z]),
+                        a.camera.raylib(),
+                        w as i32,
+                        480,
+                    )
+                })
+                .filter(|screen| {
+                    screen.x > 24.
+                        && screen.x < w - 24.
+                        && screen.y > 80.
+                        && screen.y < 350.
+                        && (screen.y < 328. || screen.x > 238.)
+                        && (screen.y > mission_bottom + 12.
+                            || screen.x < w - 15. - MISSION_WIDTH - 12.)
+                });
             if let Some(label) = label {
                 let text = label.get(self.zh);
                 let width = self.width(text, 15.) + 15.;
                 panel(marker_x - width / 2., 26., width, 20.);
                 self.center(text, marker_x, 28., 15., GOLD);
-            } else {
+            } else if overhead.is_none() {
                 self.quest_mark(marker_x, 35., 10.);
             }
             let distance = if bearing.abs() > std::f32::consts::FRAC_PI_2 {
@@ -541,29 +557,13 @@ impl Ui {
                 format!("{:.0}m", delta.len())
             };
             self.center(&distance, marker_x, 50., 15., GOLD);
-            if delta.len() < 38. && delta.dot(V2::from_angle(a.camera.yaw)) > -2. {
-                let screen = unsafe {
-                    r::GetWorldToScreenEx(
-                        crate::geometry::v([objective.x, height(objective) + 3.8, objective.z]),
-                        a.camera.raylib(),
-                        w as i32,
-                        480,
-                    )
-                };
-                if screen.x > 24.
-                    && screen.x < w - 24.
-                    && screen.y > 80.
-                    && screen.y < 350.
-                    && (screen.y < 328. || screen.x > 238.)
-                    && (screen.y > mission_bottom + 12. || screen.x < w - 15. - MISSION_WIDTH - 12.)
-                {
-                    self.quest_mark(screen.x, screen.y, 11.);
-                    if let Some(label) = label {
-                        let text = label.get(self.zh);
-                        let width = self.width(text, 15.) + 14.;
-                        panel(screen.x - width / 2., screen.y + 13., width, 21.);
-                        self.center(text, screen.x, screen.y + 15., 15., GOLD);
-                    }
+            if let Some(screen) = overhead {
+                self.quest_mark(screen.x, screen.y, 11.);
+                if let Some(label) = label {
+                    let text = label.get(self.zh);
+                    let width = self.width(text, 15.) + 14.;
+                    panel(screen.x - width / 2., screen.y + 13., width, 21.);
+                    self.center(text, screen.x, screen.y + 15., 15., GOLD);
                 }
             }
         };
@@ -606,7 +606,7 @@ impl Ui {
             let left = w - 15. - MISSION_WIDTH;
             let guards = g.encounter_alive();
             let distance = e.pos.dist(p.pos);
-            let ready = e.kind != EncounterKind::Raid && guards == 0;
+            let ready = !e.kind.raid() && guards == 0;
             let title = e.kind.title().get(self.zh);
             let status = if ready && distance < 14. {
                 Text("Safe", "已安全").get(self.zh).to_owned()
@@ -622,7 +622,8 @@ impl Ui {
                     Text("Approach the carcass", "靠近猎物 · 最多三份")
                 }
                 EncounterKind::Carcass => Text("Drive off the scavengers", "击退猎物旁的鬣狗"),
-                EncounterKind::Raid => Text("Repel the raiders", "击退来袭狮群"),
+                EncounterKind::Raid => Text("Repel the hyenas", "击退抢食的鬣狗"),
+                EncounterKind::LionRaid => Text("Repel the rival pride", "击退来袭狮群"),
             });
             let action_lines = self.wrapped_lines(action.get(self.zh), 13., MISSION_WIDTH - 20.);
             let action_y = top + 9. + title_lines.len() as f32 * 17.;
@@ -705,23 +706,50 @@ impl Ui {
             13.,
             SOFT,
         );
-        if let Some(subtitle) = g.narrative.subtitle.as_ref().filter(|_| hint.is_none()) {
-            let row = savanna_pride::narrative::DIALOGUES[subtitle.dialogue].lines[subtitle.line];
+        let briefing = a.current_briefing();
+        let field_line = g
+            .narrative
+            .subtitle
+            .as_ref()
+            .filter(|_| a.field_subtitle_visible());
+        let spoken = briefing.map(|words| (None, words)).or_else(|| {
+            field_line.map(|subtitle| {
+                let row =
+                    savanna_pride::narrative::DIALOGUES[subtitle.dialogue].lines[subtitle.line];
+                (
+                    (row.speaker.1 != "旁白").then_some(row.speaker),
+                    g.dialogue_words(subtitle.dialogue, subtitle.line),
+                )
+            })
+        });
+        if let Some((speaker, words)) = spoken {
             let sw = (w - 278.).min(520.);
             let x = 20.;
-            let rows = self.wrapped_lines(row.words.get(self.zh), 17., sw - 24.);
-            let h = 31. + rows.len() as f32 * 23.8;
+            let rows = self.wrapped_lines(words.get(self.zh), 17., sw - 24.);
+            let named = speaker.is_some();
+            let text_y = if named { 27. } else { 5. };
+            let h = text_y + 4. + rows.len() as f32 * 23.8;
             let y = 343. - h;
-            panel(x, y, sw, h);
-            self.text(row.speaker, x + 12., y + 5., 15., GOLD);
-            self.wrap(row.words.get(self.zh), x + 12., y + 27., 17., sw - 24., INK);
+            if let Some(speaker) = speaker {
+                self.txt(speaker.get(self.zh), x + 13., y + 6., 15., 0x18211b);
+                self.text(speaker, x + 12., y + 5., 15., GOLD);
+            }
+            self.wrap(
+                words.get(self.zh),
+                x + 13.,
+                y + text_y + 1.,
+                17.,
+                sw - 24.,
+                0x18211b,
+            );
+            self.wrap(words.get(self.zh), x + 12., y + text_y, 17., sw - 24., INK);
         }
         for (i, notice) in g
             .notices
             .iter()
             .rev()
             .take(1)
-            .filter(|_| g.narrative.subtitle.is_none())
+            .filter(|_| spoken.is_none())
             .enumerate()
         {
             let tw = (self.width(notice.text.get(self.zh), 15.) + 28.).min(w - 40.);
@@ -780,12 +808,20 @@ impl Ui {
         };
         let width = MISSION_WIDTH;
         let left = right - width;
-        let number = format!("{}/{}", game.chapter + 1, CHAPTERS.len());
+        let number = if game.food_mission().is_some() {
+            Text("MAIN", "主线").get(self.zh).to_owned()
+        } else {
+            format!("{}/{}", game.chapter + 1, CHAPTERS.len())
+        };
         let (done, total) = game.progress();
-        let progress = format!("{done}/{total}");
+        let progress = if game.food_mission().is_some() {
+            format!("{done}/{total} {}", Text("food", "份").get(self.zh))
+        } else {
+            format!("{done}/{total}")
+        };
         let action_width = width - 24. - self.width(&progress, 14.);
         let title = self.wrapped_lines(
-            chapter.title.get(self.zh),
+            game.chapter_brief().0.get(self.zh),
             18.,
             width - 24. - self.width(&number, 13.),
         );
@@ -830,14 +866,21 @@ impl Ui {
         let scene = &STORY_SCENES[a.story_scene];
         let idx = scene.illustration as usize;
         let bytes: &[u8] = match idx {
-            0 => include_bytes!("../assets/cg-dry-river.png"),
-            1 => include_bytes!("../assets/cg-two-tracks.png"),
-            2 => include_bytes!("../assets/cg-spring-cubs.png"),
-            3 => include_bytes!("../assets/cg-homeward.png"),
-            4 => include_bytes!("../assets/cg-sena.png"),
-            5 => include_bytes!("../assets/cg-rescue.png"),
-            6 => include_bytes!("../assets/cg-return-hunt.png"),
-            _ => include_bytes!("../assets/cg-ridge-king.png"),
+            0 => include_bytes!("../assets/screenplay/0.png"),
+            1 => include_bytes!("../assets/screenplay/1.png"),
+            2 => include_bytes!("../assets/screenplay/2.png"),
+            3 => include_bytes!("../assets/screenplay/3.png"),
+            4 => include_bytes!("../assets/screenplay/4.png"),
+            5 => include_bytes!("../assets/screenplay/5.png"),
+            6 => include_bytes!("../assets/screenplay/6.png"),
+            7 => include_bytes!("../assets/screenplay/7.png"),
+            8 => include_bytes!("../assets/screenplay/8.png"),
+            9 => include_bytes!("../assets/screenplay/9.png"),
+            10 => include_bytes!("../assets/screenplay/10.png"),
+            11 => include_bytes!("../assets/screenplay/11.png"),
+            12 => include_bytes!("../assets/screenplay/12.png"),
+            13 => include_bytes!("../assets/screenplay/13.png"),
+            _ => include_bytes!("../assets/screenplay/14.png"),
         };
         if self.story.is_none_or(|c| c.0 != idx) {
             unsafe {
@@ -854,21 +897,22 @@ impl Ui {
         }
         fill(0., 0., w, 480., 0x112829, 255);
         let imgw = (w - 44.).min(504.);
-        let imgh = imgw * 9. / 16.;
+        let picture_w = imgw.min(464.);
+        let imgh = picture_w * 9. / 16.;
         let x = (w - imgw) / 2.;
-        let y = 49.;
+        let y = 45.;
         let tex = self.story.unwrap().1;
         unsafe {
             r::DrawTexturePro(
                 tex,
                 rect(0., 0., tex.width as f32, tex.height as f32),
-                rect(x, y, imgw, imgh),
+                rect((w - picture_w) / 2., y, picture_w, imgh),
                 point(0., 0.),
                 0.,
                 rgb(0xffffff),
             );
         }
-        fill(x, y - 2., imgw, 2., GOLD, 255);
+        fill((w - picture_w) / 2., y - 2., picture_w, 2., GOLD, 255);
         self.text(scene.title, x, 12., 25., GOLD);
         self.right(
             &format!("{}/{}", a.story_line + 1, scene.lines.len()),
@@ -877,17 +921,22 @@ impl Ui {
             16.,
             SOFT,
         );
-        panel(x, 341., imgw, 74.);
+        panel(x, 310., imgw, 98.);
         self.wrap(
             a.story_words().get(self.zh),
             x + 12.,
-            349.,
+            317.,
             17.,
             imgw - 24.,
             INK,
         );
-        self.quest_mark(x + 9., 429., 8.);
-        self.text(scene.next, x + 25., 422., 15., GOLD);
+        let next = a.story_next();
+        let next_rows = self.wrapped_lines(next.get(self.zh), 15., imgw - 25.);
+        let next_y = 447. - next_rows.len() as f32 * 18.;
+        self.quest_mark(x + 9., next_y + 8., 8.);
+        for (i, line) in next_rows.iter().enumerate() {
+            self.txt(line, x + 25., next_y + i as f32 * 18., 15., GOLD);
+        }
         self.chip(
             "A",
             if a.story_line + 1 == scene.lines.len() {
@@ -1477,11 +1526,8 @@ impl Ui {
         self.txt("N", cx, y + 8., 15., INK);
         let tx = w - 218.;
         self.text(Text("NEXT FOOTSTEPS", "下一段足迹"), tx, 126., 15., GOLD);
-        let title = CHAPTERS
-            .get(g.chapter)
-            .map(|c| c.title)
-            .unwrap_or(Text("Beyond the horizon", "继续探索"));
-        self.wrap(title.get(self.zh), tx, 157., 23., 180., INK);
+        let title = g.chapter_brief().0;
+        let title_bottom = self.wrap(title.get(self.zh), tx, 151., 23., 180., INK);
         let hint = if g.chapter >= CHAPTERS.len()
             && (0..RIVAL_DENS.len())
                 .any(|i| matches!(g.den_state(i), Some(DenState::Guarded(_) | DenState::Clear)))
@@ -1493,14 +1539,18 @@ impl Ui {
         } else {
             g.objective_hint()
         };
-        self.wrap(hint.get(self.zh), tx, 214., 16., 180., SOFT);
-        let map_hint = Text(
-            "Map open · Secure water for the pride.",
-            "全图可探索 · 守住水源供养狮群",
-        );
-        if g.chapter < OPEN_NORTH {
-            self.wrap(map_hint.get(self.zh), tx, 266., 13., 178., GOLD);
-        } else {
+        let hint_bottom = self.wrap(hint.get(self.zh), tx, title_bottom + 8., 16., 180., SOFT);
+        if g.food_mission().is_some() {
+            let (done, total) = g.progress();
+            self.txt(
+                &format!("{done}/{total} {}", Text("food", "份食物").get(self.zh)),
+                tx,
+                hint_bottom + 8.,
+                16.,
+                GOLD,
+            );
+        }
+        if g.chapter >= OPEN_NORTH {
             let mut total = 0;
             let mut secured = 0;
             for i in 0..RIVAL_DENS.len() {
@@ -1515,12 +1565,11 @@ impl Ui {
                     Text("trails secured", "已守通道").get(self.zh),
                 ),
                 tx,
-                266.,
+                310.,
                 14.,
                 GREEN,
             );
         }
-        self.text(Text("YOUR DOMAIN", "狮群足迹"), tx, 315., 14., GOLD);
         self.txt(
             &format!(
                 "{} / 3  {}",
@@ -1557,40 +1606,71 @@ impl Ui {
         let w = self.width;
         let chapter = CHAPTERS.get(g.chapter);
         self.text(
-            chapter
-                .map(|c| c.title)
+            g.food_mission()
+                .map(|m| m.title)
+                .or_else(|| chapter.map(|c| c.title))
                 .unwrap_or(Text("Heart of the wild", "旷野之心")),
             34.,
             121.,
             26.,
             GOLD,
         );
-        let desc = chapter.map(|c| c.description).unwrap_or(Text(
-            "Your journey is complete. Your pride's life continues.",
-            "旅程已完成，狮群的故事仍在继续。",
-        ));
-        self.wrap(desc.get(self.zh), 34., 155., 17., w - 68., INK);
-        let hint = chapter.map(|c| c.hint).unwrap_or(Text(
-            "Follow new tracks into the wild.",
-            "沿着新的足迹探索旷野。",
-        ));
-        self.wrap(hint.get(self.zh), 34., 184., 14., w - 68., SOFT);
-        self.text(Text("ILLUSTRATED STORY", "插画故事"), 34., 223., 15., GOLD);
-        let reached = STORY_SCENES
-            .iter()
-            .take_while(|s| s.chapter <= g.chapter)
-            .count();
+        let (goal, context) = g.chapter_brief();
+        let goal_bottom = if g.food_mission().is_some() {
+            let (done, total) = g.progress();
+            self.wrap(
+                &format!(
+                    "{}  {done}/{total} {}",
+                    Text("Food reserves", "食物储备").get(self.zh),
+                    Text("portions", "份").get(self.zh),
+                ),
+                34.,
+                155.,
+                18.,
+                w - 68.,
+                GOLD,
+            )
+        } else {
+            self.wrap(goal.get(self.zh), 34., 155., 18., w - 68., GOLD)
+        };
+        let context_bottom = self.wrap(
+            context.get(self.zh),
+            34.,
+            goal_bottom + 6.,
+            17.,
+            w - 68.,
+            INK,
+        );
+        let hint_bottom = self.wrap(
+            g.objective_hint().get(self.zh),
+            34.,
+            context_bottom + 6.,
+            14.,
+            w - 68.,
+            SOFT,
+        );
+        let heading_y = hint_bottom + 10.;
+        self.text(
+            Text("ILLUSTRATED STORY", "插画故事"),
+            34.,
+            heading_y,
+            15.,
+            GOLD,
+        );
+        let reached = STORY_SCENES.iter().filter(|s| g.story_unlocked(s)).count();
         self.right(
             &format!("{reached} / {}", STORY_SCENES.len()),
             w - 34.,
-            223.,
+            heading_y,
             15.,
             SOFT,
         );
-        let start = a.choice.saturating_sub(3);
-        for (i, scene) in STORY_SCENES.iter().enumerate().skip(start).take(4) {
-            let y = 251. + (i - start) as f32 * 43.;
-            let unlocked = g.chapter >= scene.chapter;
+        let list_y = heading_y + 26.;
+        let visible = ((429. - list_y) / 43.).floor().max(1.) as usize;
+        let start = a.choice.saturating_sub(visible - 1);
+        for (i, scene) in STORY_SCENES.iter().enumerate().skip(start).take(visible) {
+            let y = list_y + (i - start) as f32 * 43.;
+            let unlocked = g.story_unlocked(scene);
             self.option(
                 if unlocked {
                     scene.title
@@ -1653,11 +1733,16 @@ impl Ui {
             15.,
             SOFT,
         );
-        self.text(row.speaker, 40., 309., 21., GOLD);
+        let named = row.speaker.1 != "旁白";
+        if named {
+            self.text(row.speaker, 40., 309., 21., GOLD);
+        }
         self.wrap(
-            row.words.get(self.zh),
+            a.game
+                .dialogue_words(a.dialogue_id, a.dialogue_line)
+                .get(self.zh),
             40.,
-            345.,
+            if named { 345. } else { 309. },
             19.,
             self.width - 80.,
             INK,
@@ -1749,7 +1834,7 @@ impl Ui {
             self.text(
                 Text(
                     "Hunt and collect food to resume your assignments.",
-                    "先在野外狩猎并拾取食物，原排班会自动恢复",
+                    "先在野外狩猎并拾取食物，原排班随即恢复",
                 ),
                 x + 12.,
                 141.,
@@ -1876,19 +1961,14 @@ impl Ui {
             19.,
             if raid == 30 { 0xf0ac85 } else { GREEN },
         );
-        let warning = if g
-            .wild
-            .encounter
-            .as_ref()
-            .is_some_and(|e| e.kind == EncounterKind::Raid)
-        {
+        let warning = if g.wild.encounter.as_ref().is_some_and(|e| e.kind.raid()) {
             if g.raid_defender().is_some() {
                 Text("Guard fighting · check the map", "守卫迎战中 · 查看地图")
             } else {
                 Text("Raid active · check the map", "突袭进行中 · 查看地图")
             }
         } else if g.wild.raid_checked && editing.is_some() {
-            Text("Today's check is complete", "今日已判定 · 改派影响下次")
+            Text("Today's check is complete", "今日收支已定 · 改派从下次生效")
         } else if raid == 0 {
             Text("No nearby rivals", "附近没有敌对狮群")
         } else {
@@ -1978,7 +2058,7 @@ impl Ui {
                 if paused {
                     Text(
                         "Collect food to resume duties",
-                        "先狩猎补充食物，原排班会自动恢复",
+                        "先狩猎补充食物，原排班随即恢复",
                     )
                 } else {
                     Text(

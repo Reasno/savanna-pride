@@ -204,7 +204,7 @@ mod tests {
         use crate::{content::CUB, math::V2};
 
         let mut g = Game::default();
-        g.chapter = 9;
+        g.chapter = 6;
         g.animals.push(crate::game::Animal::new(
             4,
             crate::game::Species::Hyena,
@@ -225,6 +225,7 @@ mod tests {
         patrol.pos = patrol.home;
         patrol.health = 72.;
         patrol.alert = 6.;
+        g.story.chapter = 6;
         let save = SaveData {
             game: Some(g),
             ..Default::default()
@@ -232,13 +233,14 @@ mod tests {
         let decoded = SaveData::decode(&serde_json::to_vec(&save).unwrap()).unwrap();
         let g = decoded.game.as_ref().unwrap();
         let patrol = g.animals.iter().find(|a| a.id == 11).unwrap();
-        assert!(patrol.home.dist(CUB) > 14. && patrol.pos == patrol.home);
+        assert!(patrol.home.dist(CUB) > 14.);
+        assert_eq!(patrol.pos, V2::new(70.68, -24.89));
         assert_eq!((patrol.health, patrol.alert), (72., 0.));
         assert_eq!(
             [4, 5].map(|id| g.animals.iter().find(|a| a.id == id).unwrap().home),
             original_guards
         );
-        assert_eq!((g.chapter, g.pride.cub, g.pride.stores), (9, true, 2));
+        assert_eq!((g.chapter, g.pride.cub, g.pride.stores), (6, true, 2));
         let twice = SaveData::decode(&serde_json::to_vec(&decoded).unwrap())
             .unwrap()
             .game

@@ -13,6 +13,7 @@ out = root / "assets"
 out.mkdir(exist_ok=True)
 font = instantiateVariableFont(TTFont(source / "NotoSansSC.ttf"), {"wght": 550}, inplace=True)
 text = "".join(p.read_text() for p in (root / "src").glob("*.rs"))
+text += (root / "SCREENPLAY.zh.md").read_text() + (root / "build.rs").read_text()
 chars = set(chr(c) for c in range(32, 127)) | set("·×—") | {c for c in text if ord(c) >= 0x2e80}
 missing = sorted(chars - {chr(c) for c in font.getBestCmap()})
 if missing:
@@ -31,5 +32,6 @@ for record in font["name"].names:
 font.save(out / "savanna-han.ttf")
 for name, target in [("BarlowCondensed-Bold.ttf", "barlow-condensed.ttf"),
                      ("Barlow-OFL.txt", "Barlow-OFL.txt"), ("Noto-OFL.txt", "Noto-OFL.txt")]:
-    shutil.copyfile(source / name, out / target)
+    if (source / name).is_file():
+        shutil.copyfile(source / name, out / target)
 print(f"Subset includes {len(chars)} glyphs.")

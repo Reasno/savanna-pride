@@ -72,7 +72,6 @@ export async function testLifecycle(browser, url) {
         },"*");
       });
       await tap("Enter");
-      await tap("KeyJ");
       assert.equal((await observe()).page, 1);
       await page.keyboard.down("KeyE");
       await page.keyboard.down("KeyR");
@@ -146,7 +145,14 @@ export async function testLifecycle(browser, url) {
         const held = await observe();
         await frame.evaluate(() => { resumePad.axes = [0,0,0,0]; });
         await count(8);
-        await frame.evaluate(() => { resumePad.axes = [0,1,0,0]; });
+        await frame.evaluate(() => {
+          resumePad.axes = [0,1,0,0];
+          const releaseAfterMove = () => {
+            if (savannaInspection.choice !== 0) resumePad.axes = [0,0,0,0];
+            else requestAnimationFrame(releaseAfterMove);
+          };
+          requestAnimationFrame(releaseAfterMove);
+        });
         await count(8);
         const fresh = await observe();
         check("held stick cannot move the pause selection until centered",

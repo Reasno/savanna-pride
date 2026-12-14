@@ -1,0 +1,273 @@
+{
+  "status": "passed",
+  "scope": "prey return",
+  "checks": [
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "mainline target is a single elephant",
+    "chapter title and goal describe elephant",
+    "prey visibly begin a saved exodus",
+    "HUD directs flanking and stomp evasion",
+    "no migrating animal disappears",
+    "migration has bounded continuous steps",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "reload retains migrating positions and destinations",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "full-stock X confirms elephant hunt",
+    "full-stock catch does not inflate food",
+    "chapter completion starts returning to the saved position",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "return survives save reload",
+    "prey restores its pre-migration position",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "English chapter title is localized",
+    "WebGL renders elephant and exodus",
+    "no page errors"
+  ],
+  "measures": [
+    {
+      "migrationFrames": 182,
+      "maximumStep": 0.34500258783746973,
+      "migrating": [
+        {
+          "id": 0,
+          "pos": {
+            "x": -10,
+            "z": -47.667518615722656
+          },
+          "destination": {
+            "x": -10,
+            "z": -48
+          }
+        },
+        {
+          "id": 1,
+          "pos": {
+            "x": 41.56733703613281,
+            "z": 26
+          },
+          "destination": {
+            "x": 42,
+            "z": 26
+          }
+        },
+        {
+          "id": 2,
+          "pos": {
+            "x": -17,
+            "z": -47.682621002197266
+          },
+          "destination": {
+            "x": -17,
+            "z": -48
+          }
+        },
+        {
+          "id": 3,
+          "pos": {
+            "x": 41.53313446044922,
+            "z": 37
+          },
+          "destination": {
+            "x": 42,
+            "z": 37
+          }
+        },
+        {
+          "id": 6,
+          "pos": {
+            "x": -43.51976776123047,
+            "z": -47.69297790527344
+          },
+          "destination": {
+            "x": -43.51976776123047,
+            "z": -48
+          }
+        },
+        {
+          "id": 10,
+          "pos": {
+            "x": -13.575458526611328,
+            "z": -47.515438079833984
+          },
+          "destination": {
+            "x": -13.575458526611328,
+            "z": -48
+          }
+        },
+        {
+          "id": 13,
+          "pos": {
+            "x": 12.04673957824707,
+            "z": -47.4974365234375
+          },
+          "destination": {
+            "x": 12.008438110351562,
+            "z": -48
+          }
+        },
+        {
+          "id": 14,
+          "pos": {
+            "x": 7.264909744262695,
+            "z": -47.737709045410156
+          },
+          "destination": {
+            "x": 7.356208801269531,
+            "z": -48
+          }
+        },
+        {
+          "id": 15,
+          "pos": {
+            "x": 41.5008544921875,
+            "z": -11.340875625610352
+          },
+          "destination": {
+            "x": 42,
+            "z": -11.34173583984375
+          }
+        },
+        {
+          "id": 16,
+          "pos": {
+            "x": 9.992406845092773,
+            "z": -47.51948547363281
+          },
+          "destination": {
+            "x": 9.814567565917969,
+            "z": -48
+          }
+        },
+        {
+          "id": 17,
+          "pos": {
+            "x": -62.66840362548828,
+            "z": -12.136717796325684
+          },
+          "destination": {
+            "x": -55,
+            "z": -48
+          }
+        },
+        {
+          "id": 20,
+          "pos": {
+            "x": 41.752220153808594,
+            "z": 45.123016357421875
+          },
+          "destination": {
+            "x": 42,
+            "z": 45
+          }
+        },
+        {
+          "id": 22,
+          "pos": {
+            "x": -28.384170532226562,
+            "z": -46.129425048828125
+          },
+          "destination": {
+            "x": -28.30677604675293,
+            "z": -48.02079772949219
+          }
+        },
+        {
+          "id": 24,
+          "pos": {
+            "x": -65.0506591796875,
+            "z": -1.007639765739441
+          },
+          "destination": {
+            "x": -55,
+            "z": -48
+          }
+        },
+        {
+          "id": 27,
+          "pos": {
+            "x": 41.59901428222656,
+            "z": 30.152603149414062
+          },
+          "destination": {
+            "x": 42,
+            "z": 30.152603149414062
+          }
+        },
+        {
+          "id": 30,
+          "pos": {
+            "x": 30.44864273071289,
+            "z": 46.94389343261719
+          },
+          "destination": {
+            "x": 42,
+            "z": 45
+          }
+        },
+        {
+          "id": 31,
+          "pos": {
+            "x": 41.440284729003906,
+            "z": 16.107666015625
+          },
+          "destination": {
+            "x": 42,
+            "z": 16.107666015625
+          }
+        },
+        {
+          "id": 34,
+          "pos": {
+            "x": 41.50413513183594,
+            "z": 35.753135681152344
+          },
+          "destination": {
+            "x": 42,
+            "z": 35.753135681152344
+          }
+        },
+        {
+          "id": 36,
+          "pos": {
+            "x": -55.17549133300781,
+            "z": -47.72801971435547
+          },
+          "destination": {
+            "x": -55,
+            "z": -48
+          }
+        },
+        {
+          "id": 37,
+          "pos": {
+            "x": 39.597442626953125,
+            "z": 45.77381896972656
+          },
+          "destination": {
+            "x": 42,
+            "z": 45
+          }
+        }
+      ]
+    },
+    {
+      "returnedPrey": 1,
+      "origin": {
+        "x": 9,
+        "z": 26
+      },
+      "position": {
+        "x": 9.070323944091797,
+        "z": 26
+      }
+    }
+  ],
+  "errors": []
+}

@@ -11,12 +11,16 @@ import { testNarrative } from "./narrative-test.mjs";
 import { testLandscape } from "./landscape-test.mjs";
 import { testMusic } from "./music-test.mjs";
 import { testFieldScenes } from "./field-scene-test.mjs";
+import { testLedges } from "./ledge-test.mjs";
+import { testSlope } from "./slope-test.mjs";
+import { testClarity } from "./clarity-test.mjs";
+import { testFoodMissions } from "./food-mission-test.mjs";
 
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/browser";
 await mkdir(output, { recursive:true });
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless:true, executablePath:process.env.SAVANNA_BROWSER_EXECUTABLE, args:["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ headless:true, executablePath:process.env.SAVANNA_BROWSER_EXECUTABLE, args:["--enable-unsafe-swiftshader","--autoplay-policy=no-user-gesture-required"] });
 const failures = [], results = [];
 async function ready(page, hosted=false) {
   if (hosted) await page.locator("iframe").waitFor();
@@ -50,7 +54,15 @@ async function checkGraphics(canvas, scene) {
 }
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
-  if (process.argv.includes("--field-scenes")) {
+  if (process.argv.includes("--food-missions")) {
+    results.push(await testFoodMissions(browser, url, output));
+  } else if (process.argv.includes("--clarity")) {
+    results.push(await testClarity(browser, url, output));
+  } else if (process.argv.includes("--slope")) {
+    results.push(await testSlope(browser, url, output));
+  } else if (process.argv.includes("--ledge")) {
+    results.push(await testLedges(browser, url, output));
+  } else if (process.argv.includes("--field-scenes")) {
     results.push(await testFieldScenes(browser, url, output));
   } else if (process.argv.includes("--landscape")) {
     results.push(await testLandscape(browser, url, output));
@@ -61,7 +73,7 @@ try {
   } else if (process.argv.includes("--story")) {
     results.push(await testStories(browser, url, output));
   } else {
-  if (!process.argv.includes("--screenshots") && !lifecycleOnly) {
+  if (!process.argv.includes("--screenshots") && !process.argv.includes("--integration") && !lifecycleOnly) {
     results.push(...await testControllers(browser, url, output, { probe: process.argv.includes("--probe-controls") }));
     if (!["--controls", "--probe-controls"].some(arg => process.argv.includes(arg))) {
       results.push(await testStories(browser, url, output));
@@ -70,12 +82,15 @@ try {
       results.push(await testLandscape(browser, url, output));
       results.push(await testMusic(browser, url));
       results.push(await testFieldScenes(browser, url, output));
+      results.push(await testClarity(browser, url, output));
+      results.push(await testFoodMissions(browser, url, output));
+      console.log("Gameplay modules passed:", results.map(r => r.mode).join(", "));
     }
   }
-  if (!["--screenshots","--controls","--probe-controls"].some(arg => process.argv.includes(arg))) {
+  if (!["--screenshots","--controls","--probe-controls","--modules","--integration"].some(arg => process.argv.includes(arg))) {
     results.push(...await testLifecycle(browser, url));
   }
-  if (!lifecycleOnly && !process.argv.includes("--controls") && !process.argv.includes("--probe-controls")) {
+  if (!lifecycleOnly && !["--controls","--probe-controls","--modules"].some(arg => process.argv.includes(arg))) {
   for (const hosted of (process.argv.includes("--screenshots") ? [] : [false,true])) {
     const context = await browser.newContext({ viewport:hosted ? {width:1024,height:768} : {width:560,height:700}, deviceScaleFactor:1 });
     const page = await context.newPage();
@@ -94,8 +109,6 @@ try {
       assert.equal((await state(frame)).page, 0, "remapped K acts as back, not confirm");
     }
     await tap(page, frame, "Enter");
-    assert.equal((await state(frame)).page, 7, "opening chapter scene");
-    await tap(page, frame, hosted ? "KeyK" : "KeyJ");
     assert.equal((await state(frame)).page, 1, "new game starts");
     const initial = await state(frame);
     await page.keyboard.down("ArrowUp");
@@ -167,6 +180,7 @@ try {
     results.push({mode:hosted ? "sandboxed player" : "standalone",checks:["start","movement","pause","journal","reload persistence","corrupt save backup recovery","injected background notification",...(hosted ? ["opaque origin","custom key mapping"] : [])]});
     await context.close();
   }
+  if (!process.argv.includes("--integration")) {
   const context = await browser.newContext({viewport:{width:1024,height:768}, deviceScaleFactor:1});
   const page = await context.newPage();
   checkErrors(page);
@@ -180,7 +194,7 @@ try {
     await canvas.screenshot({path:resolve(output,`${scene}.png`)});
   }
   await page.setViewportSize({width:640,height:480});
-  for (const scene of ["journal", "water", "spring", "spring-wide", "water-choice", "den", "den-assignment", "den-food-book", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", ...Array.from({ length:8 }, (_, i) => `story-${i}`)]) {
+  for (const scene of ["journal", "water", "spring", "spring-wide", "water-choice", "den", "den-assignment", "den-food-book", "edge", "foothill", "foothill-locked", "retreat", "encounter-rescue", "encounter-carcass", "journey-escort", "journey-herd", "combat-charge", "combat-counter", "combat-melee", "field-water", "field-pact", "field-pact-atlas", ...Array.from({ length:15 }, (_, i) => `story-${i}`)]) {
     await page.goto(`${url}/host.html?scene=${scene}&zh=1`);
     const frame = await ready(page, true);
     const canvas = frame.locator("canvas");
@@ -195,6 +209,7 @@ try {
   await frame.locator("canvas").screenshot({path:resolve(output,"water-wide.png")});
   results.push({mode:"rendering",checks:["seven 1024×768 scenes","Chinese story, combat cues, encounters and den pages at 640×480","wide 1280×720"]});
   await context.close();
+  }
   }
   }
   assert.deepEqual(failures,[],"browser errors");

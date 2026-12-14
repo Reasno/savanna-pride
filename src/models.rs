@@ -254,7 +254,7 @@ mod tests {
                 std::array::from_fn(|i| &mesh.vertices[triangle[i] as usize]);
             for vertex in vertices {
                 let [x, y, z] = vertex.position;
-                assert!(x.abs() <= 9.3 && z.abs() <= 15. && y.is_finite());
+                assert!(x.abs() <= 10.2 && z.abs() <= 15. && y.is_finite());
                 assert!(
                     !(x.abs() < 1.5 && z < 1.5 && (0.4..3.5).contains(&y)),
                     "the meeting ground must have no overhead rock"
@@ -276,7 +276,7 @@ mod tests {
         );
     }
     #[test]
-    fn camp_deck_and_ramp_meshes_match_the_walkable_surface() {
+    fn camp_flank_mesh_matches_the_support_surface() {
         use crate::{content::CAMP, world};
         let mesh = get("den").mesh(2);
         let base = world::terrain_height(CAMP);
@@ -391,6 +391,46 @@ mod tests {
                 assert!(
                     up >= 0.,
                     "{name}: reversed face would expose the sky through the ground"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn giraffe_idle_keeps_hooves_planted_and_forelegs_under_the_shoulders() {
+        let model = get("giraffe");
+        let mut reference = [IDENTITY; MAX_BONES];
+        model.sample("idle", 0., &mut reference);
+        for i in 0..=96 {
+            let mut matrices = [IDENTITY; MAX_BONES];
+            model.sample("idle", i as f32 / 96., &mut matrices);
+            for mesh in &model.lods {
+                for v in mesh
+                    .vertices
+                    .iter()
+                    .filter(|v| v.weights[0] == 255 && [9, 13, 21, 25].contains(&v.bones[0]))
+                {
+                    let position = deform(v, &matrices).0;
+                    let rest = deform(v, &reference).0;
+                    assert!(
+                        (0..3).all(|j| (position[j] - rest[j]).abs() < 0.001),
+                        "idle frame {i}: a planted hoof moved"
+                    );
+                    assert!(position[1] >= -0.035, "hoof sinks below ground");
+                }
+            }
+            for (upper, lower, side) in [(6, 7, -1.), (10, 11, 1.)] {
+                let hip = transform(&matrices[upper], [side * 0.2784, 2.83, 0.70], false);
+                let elbow = transform(&matrices[upper], [side * 0.32, 2.1508, 0.5868], false);
+                let wrist = transform(&matrices[lower], [side * 0.32, 0.849, 0.74245], false);
+                let a: Point = std::array::from_fn(|j| elbow[j] - hip[j]);
+                let b: Point = std::array::from_fn(|j| wrist[j] - elbow[j]);
+                let dot = (0..3).map(|j| a[j] * b[j]).sum::<f32>();
+                let norm = a.iter().map(|x| x * x).sum::<f32>().sqrt()
+                    * b.iter().map(|x| x * x).sum::<f32>().sqrt();
+                assert!(
+                    (dot / norm).clamp(-1., 1.).acos() < 0.35,
+                    "foreleg folds at rest"
                 );
             }
         }

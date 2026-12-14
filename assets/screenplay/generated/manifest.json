@@ -1,0 +1,257 @@
+[
+  {
+    "scene": 0,
+    "chapter": 1,
+    "name": "独狮求生",
+    "source": "generated/00-dry-river.jpg",
+    "runtime": "0.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "5b8aa2a653dde8a65183ed42f6325e0df63b61037d5b6cd17cd7f700e46f189a"
+  },
+  {
+    "scene": 1,
+    "chapter": 3,
+    "name": "水边护崽",
+    "source": "generated/01-water-keeper.jpg",
+    "runtime": "1.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "df601946d394156c08e7bedb50b1aeb5c43afe77e792d440d3a01b1482a5e064"
+  },
+  {
+    "scene": 2,
+    "chapter": 4,
+    "name": "暮色相遇",
+    "source": "generated/02-sena-meeting.jpg",
+    "runtime": "2.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "bc23b781891234f874e55d5cd96d05546db43fe05e17a3ae06b001b6b61760d2"
+  },
+  {
+    "scene": 3,
+    "chapter": 7,
+    "name": "沟谷救援",
+    "source": "generated/03-ravine-cub.jpg",
+    "runtime": "3.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "f6bb87aadb8c73825040735eeb083bd366264089d5f24e3a62e4fa24953881c3"
+  },
+  {
+    "scene": 4,
+    "chapter": 8,
+    "name": "岩壁重逢",
+    "source": "generated/04-painted-rock.jpg",
+    "runtime": "4.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "eba98588dca32c6339cf33c87d3a7f947a4b59396fe7c19a9fe9a11271a725ba"
+  },
+  {
+    "scene": 5,
+    "chapter": 10,
+    "name": "南坡休整",
+    "source": "generated/05-south-boundary.jpg",
+    "runtime": "5.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "c97b86b12b0f3ec4e853692166d91c2da369d1c8526cf19d0a00cf708f59de8b"
+  },
+  {
+    "scene": 6,
+    "chapter": 13,
+    "name": "赤岩阴影",
+    "source": "generated/06-ridge-shadow.jpg",
+    "runtime": "6.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "e4c1b5020265ce5a1bca2285bdaaf954f0f24326fb7846dae260b746b008e649"
+  },
+  {
+    "scene": 7,
+    "chapter": 15,
+    "name": "姊妹相认",
+    "source": "generated/07-sisters.jpg",
+    "runtime": "7.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "3d1351c027d642c919139483c42629181e9f36d4f361c463490c49b0dbdf3d57"
+  },
+  {
+    "scene": 8,
+    "chapter": 16,
+    "name": "枯竭泉岸",
+    "source": "generated/08-dry-spring.jpg",
+    "runtime": "8.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "e040f90d817ca3fb7e6100b162e3cf9056aacc29fcb91bbac7e60f15bef6f3f0"
+  },
+  {
+    "scene": 9,
+    "chapter": 17,
+    "name": "猎场界线",
+    "source": "generated/09-water-choice.jpg",
+    "runtime": "9.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "b6cbb4a6507ace5311658b64de8939471f47d5aa2d1d39b4e8d73de1beb304b1"
+  },
+  {
+    "scene": 10,
+    "chapter": 18,
+    "name": "下风口伏阵",
+    "source": "generated/10-ambush.jpg",
+    "runtime": "10.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "3c2c499d257e9197ee2481ccdbac66c094bef9e5c3732408cececaa89ea85027"
+  },
+  {
+    "scene": 11,
+    "chapter": 20,
+    "name": "水边容忍",
+    "source": "generated/11-keeper-rescue.jpg",
+    "runtime": "11.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "1c4b8e5dd8443b5e1c526395a42df6f252ea907ba70c2b38ac1e9d575c9c08b2"
+  },
+  {
+    "scene": 12,
+    "chapter": 22,
+    "name": "赤岩之王",
+    "source": "generated/12-ridge-king.jpg",
+    "runtime": "12.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "b11ea443cbd91299cd07ea9866fd54881dc1721eb30cca3f5c5da435cc92c1a4"
+  },
+  {
+    "scene": 13,
+    "chapter": 23,
+    "name": "风中指引",
+    "source": "generated/13-nara-guide.jpg",
+    "runtime": "13.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "06d3525f3ae638fc922786488ba55ba1c89072a203634f84ca500545989d8ec4"
+  },
+  {
+    "scene": 14,
+    "chapter": 24,
+    "name": "归家",
+    "source": "generated/14-home.jpg",
+    "runtime": "14.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "3da7b1121a360f71d837bf0a3877be9342cd206939d69404b169104648fc5895"
+  }
+]

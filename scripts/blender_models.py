@@ -427,6 +427,35 @@ def create():
     bpy.context.scene.frame_end = 24
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/blender/savanna.blend"),check_existing=False)
 
+def rebuild_animal(name):
+    """Author one animal without changing the other meshes or their actions."""
+    bpy.context.preferences.filepaths.save_version = 0
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import quadrupeds
+    import quadruped_motion
+    for action in list(bpy.data.actions):
+        if action.name.startswith(name+" rig / "):
+            bpy.data.actions.remove(action,do_unlink=True)
+    for key in (name,name+" rig","bones_"+name):
+        obj=bpy.data.objects.get(key)
+        if obj:
+            bpy.data.objects.remove(obj,do_unlink=True)
+    gaits=json.loads((ROOT/"assets/models/gaits.json").read_text())
+    quadrupeds.build(name,Builder,bones,quadruped_motion.animate,gaits)
+    for obj in ASSETS:
+        uv_material(obj)
+    for obj in [*ASSETS,bpy.data.objects[name+" rig"]]:
+        collection=bpy.data.collections.get(obj.name)
+        if collection is None:
+            collection=bpy.data.collections.new(obj.name)
+            bpy.context.scene.collection.children.link(collection)
+        for old in list(obj.users_collection):
+            old.objects.unlink(obj)
+        collection.objects.link(obj)
+        collection.hide_render=True
+        collection.hide_viewport=True
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/blender/savanna.blend"),check_existing=False)
+
 
 def write_string(out, text):
     data = text.encode("utf8")
@@ -539,12 +568,14 @@ def export():
     print("Exported",len(objs),"models;",len(out),"bytes",flush=True)
 
 
-if MODE=="camp":
+if MODE=="giraffe":
+    rebuild_animal("giraffe")
+elif MODE=="camp":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_camp
     savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE=="create":
     create()
 elif MODE!="export":
-    raise ValueError("Expected create or export")
+    raise ValueError("Expected create, giraffe, camp or export")
 export()

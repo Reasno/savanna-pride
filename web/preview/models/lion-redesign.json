@@ -1,0 +1,27 @@
+{
+  "format": "SPM2",
+  "source": "lion-redesign",
+  "models": [
+    {
+      "name": "lion",
+      "triangles": [
+        7204,
+        3882,
+        2796
+      ],
+      "bones": 26,
+      "clips": [
+        "air",
+        "bite",
+        "idle",
+        "land",
+        "roar",
+        "run",
+        "stalk",
+        "walk"
+      ]
+    }
+  ],
+  "bytes": 791635,
+  "sha256": "a1fc9500b24cc1c409087c0a60f76b9b4a7834ffa7f05885e696534ac80a0f2c"
+}

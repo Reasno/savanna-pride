@@ -297,7 +297,7 @@ pub fn terrain_height(p: V2) -> f32 {
 }
 
 /// The same triangles support paws, shadows, movement and the camp rock mesh.
-pub const CAMP_ROCK_FACES: [[usize; 3]; 19] = [
+pub const CAMP_ROCK_FACES: [[usize; 3]; 35] = [
     [8, 0, 1],
     [8, 1, 2],
     [8, 2, 3],
@@ -317,9 +317,26 @@ pub const CAMP_ROCK_FACES: [[usize; 3]; 19] = [
     [5, 15, 4],
     [7, 13, 6],
     [7, 11, 13],
+    [17, 18, 10],
+    [17, 10, 9],
+    [17, 9, 11],
+    [17, 11, 19],
+    [19, 11, 13],
+    [19, 13, 21],
+    [21, 13, 7],
+    [18, 20, 12],
+    [18, 12, 10],
+    [20, 22, 14],
+    [20, 14, 12],
+    [22, 23, 16],
+    [22, 16, 14],
+    [23, 24, 15],
+    [23, 15, 16],
+    [24, 4, 15],
 ];
-pub fn camp_rock_vertices() -> &'static [[f32; 3]; 17] {
-    static VERTICES: std::sync::OnceLock<[[f32; 3]; 17]> = std::sync::OnceLock::new();
+pub const CAMP_ROCK_OUTLINE: [usize; 14] = [0, 1, 2, 3, 4, 24, 23, 22, 20, 18, 17, 19, 21, 7];
+pub fn camp_rock_vertices() -> &'static [[f32; 3]; 25] {
+    static VERTICES: std::sync::OnceLock<[[f32; 3]; 25]> = std::sync::OnceLock::new();
     VERTICES.get_or_init(|| {
         let base = terrain_height(CAMP);
         [
@@ -333,13 +350,21 @@ pub fn camp_rock_vertices() -> &'static [[f32; 3]; 17] {
             (1.3, 6.8, 3.6),
             (0., 10., 5.1),
             (3.1, -0.5, 0.),
-            (7.2, -0.3, 0.),
-            (2.9, 3., 1.5),
-            (8., 3.5, 1.65),
-            (3.5, 6., 3.25),
-            (8.2, 6.4, 3.35),
-            (7.2, 13.5, 5.05),
-            (7.8, 8.5, 4.6),
+            (7.4, -0.3, 0.),
+            (2.9, 3., 1.45),
+            (8.2, 3.5, 1.55),
+            (3.6, 6., 3.05),
+            (8.7, 6.4, 3.15),
+            (7.3, 13.5, 5.05),
+            (8., 8.5, 4.45),
+            (2., -2., 0.),
+            (8.3, -1.5, 0.),
+            (1.5, 3.5, 0.),
+            (10., 4.5, 0.),
+            (2.3, 6., 0.),
+            (10., 7.5, 0.),
+            (9.8, 11.5, 0.),
+            (8.5, 14.8, 0.),
         ]
         .map(|(x, z, rise)| {
             let p = CAMP + V2::new(x, z);
@@ -361,10 +386,11 @@ fn near_camp_rock(p: V2) -> bool {
 }
 pub fn camp_rock_height(p: V2) -> Option<f32> {
     let d = p - CAMP;
-    if !(-4.61..=8.21).contains(&d.x) || !(-0.51..=14.01).contains(&d.z) {
+    if !(-6.5..=10.).contains(&d.x) || !(-1.0..=15.).contains(&d.z) {
         return None;
     }
     let vertices = camp_rock_vertices();
+    let mut top: Option<f32> = None;
     for [a, b, c] in CAMP_ROCK_FACES {
         let [a, b, c] = [vertices[a], vertices[b], vertices[c]];
         let cross = |u: V2, v: V2| u.x * v.z - u.z * v.x;
@@ -375,16 +401,18 @@ pub fn camp_rock_height(p: V2) -> Option<f32> {
         let u = cross(ap, ac) / divisor;
         let v = cross(ab, ap) / divisor;
         if u >= -0.00001 && v >= -0.00001 && u + v <= 1.00001 {
-            return Some(a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
+            let y = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
+            top = Some(top.map_or(y, |previous| previous.max(y)));
         }
     }
-    None
+    top
 }
+
 pub fn height(p: V2) -> f32 {
     let terrain = terrain_height(p);
     camp_rock_height(p).map_or(terrain, |rock| terrain.max(rock))
 }
-fn camp_support_clear(p: V2, yaw: f32, body: Body) -> bool {
+pub fn camp_support_clear(p: V2, yaw: f32, body: Body) -> bool {
     if !near_camp_rock(p) {
         return true;
     }
@@ -396,6 +424,20 @@ fn camp_support_clear(p: V2, yaw: f32, body: Body) -> bool {
             .into_iter()
             .all(|side| (height(p + forward * along + right * side) - center).abs() <= 1.45)
     })
+}
+
+/// Highest terrain beneath the body's footprint, including an overhanging tail.
+pub fn body_floor(p: V2, yaw: f32, body: Body) -> f32 {
+    let forward = V2::from_angle(yaw);
+    let right = V2::new(forward.z, -forward.x);
+    [-body.back, 0., body.front]
+        .into_iter()
+        .flat_map(|along| {
+            [-body.radius, 0., body.radius]
+                .into_iter()
+                .map(move |side| height(p + forward * along + right * side))
+        })
+        .fold(height(p), f32::max)
 }
 
 /// Horizontal capsule covering the visible body, muzzle and tail.
@@ -859,11 +901,22 @@ impl World {
     }
     pub(crate) fn resolve_body_with_limits(
         &self,
+        p: V2,
+        yaw: f32,
+        body: Body,
+        east: f32,
+        north: f32,
+    ) -> V2 {
+        self.resolve_body_mode(p, yaw, body, east, north, true)
+    }
+    fn resolve_body_mode(
+        &self,
         mut p: V2,
         yaw: f32,
         body: Body,
         east: f32,
         north: f32,
+        grounded: bool,
     ) -> V2 {
         let forward = V2::from_angle(yaw);
         let (lo, hi) = body.extents_along(forward);
@@ -909,7 +962,7 @@ impl World {
                 break;
             }
         }
-        if near_camp_rock(p) && !camp_support_clear(p, yaw, body) {
+        if grounded && near_camp_rock(p) && !camp_support_clear(p, yaw, body) {
             let access = crate::campaign::Access { east, north };
             'supported: for step in 1..=12 {
                 for i in 0..16 {
@@ -925,10 +978,12 @@ impl World {
         p
     }
     pub fn body_clear(&self, p: V2, yaw: f32, body: Body) -> bool {
+        camp_support_clear(p, yaw, body) && self.body_clear_air(p, yaw, body)
+    }
+    fn body_clear_air(&self, p: V2, yaw: f32, body: Body) -> bool {
         let forward = V2::from_angle(yaw);
         let (lo, hi) = body.extents_along(forward);
-        camp_support_clear(p, yaw, body)
-            && p.x + lo.x >= -PLAY_X - 0.001
+        p.x + lo.x >= -PLAY_X - 0.001
             && p.x + hi.x <= PLAY_X + 0.001
             && p.z + lo.z >= PLAY_Z_NEG - 0.001
             && p.z + hi.z <= PLAY_Z_POS + 0.001
@@ -1220,6 +1275,43 @@ impl World {
     pub fn move_body(&self, from: V2, yaw: f32, to: V2, facing: f32, body: Body) -> (V2, f32) {
         self.move_body_with_limits(from, yaw, to, facing, body, crate::campaign::Access::FULL)
     }
+    /// A leap keeps its altitude across a ledge while respecting walls and locked regions.
+    pub(crate) fn move_body_air(
+        &self,
+        from: V2,
+        yaw: f32,
+        to: V2,
+        feet_y: f32,
+        access: crate::campaign::Access,
+    ) -> V2 {
+        let delta = to - from;
+        let steps = (delta.len() / 0.10).ceil().clamp(1., 128.) as usize;
+        let mut p = from;
+        for _ in 0..steps {
+            let next = self.resolve_body_mode(
+                p + delta * (1. / steps as f32),
+                yaw,
+                Body::LION,
+                access.east,
+                access.north,
+                false,
+            );
+            if !access.body_clear(next, yaw, Body::LION)
+                || !self.body_clear_air(next, yaw, Body::LION)
+                || height(next) > feet_y.max(height(p)) + 0.025
+                || body_floor(next, yaw, Body::LION)
+                    > if camp_rock_height(from).is_some() {
+                        feet_y.max(body_floor(p, yaw, Body::LION)) + 0.025
+                    } else {
+                        feet_y + 0.025
+                    }
+            {
+                break;
+            }
+            p = next;
+        }
+        p
+    }
     pub(crate) fn move_body_with_limits(
         &self,
         from: V2,
@@ -1232,8 +1324,16 @@ impl World {
         let delta = to - from;
         let turn = angle_lerp(yaw, facing, 1.) - yaw;
         let steps = ((delta.len() / 0.18).max(turn.abs() / 0.08).ceil() as usize).clamp(1, 128);
-        let mut p = self.resolve_body_with_limits(from, yaw, body, access.east, access.north);
+        let mut p = from;
         let mut angle = yaw;
+        if !self.body_clear(from, yaw, body) || !access.body_clear(from, yaw, body) {
+            let safe = self.resolve_body_with_limits(from, yaw, body, access.east, access.north);
+            let correction = safe - from;
+            return (
+                from + correction.unit() * correction.len().min(delta.len() + 0.02),
+                yaw,
+            );
+        }
         for _ in 0..steps {
             let next_angle = angle + turn / steps as f32;
             let next = self.resolve_body_with_limits(
@@ -1243,6 +1343,11 @@ impl World {
                 access.east,
                 access.north,
             );
+            // Turning and contact correction share the translation budget.
+            // A tight corner stops the pose instead of moving its center abruptly.
+            if next.dist(from) > delta.len() + 0.02 {
+                break;
+            }
             if (near_camp_rock(p) || near_camp_rock(next))
                 && (height(next) - height(p)).abs() > p.dist(next) * 0.8 + 0.025
             {
@@ -1492,44 +1597,43 @@ mod tests {
         assert!(!world.camera_obstacles.blocks(p, base + 2.));
     }
     #[test]
-    fn camp_slope_reaches_the_rounded_summit_and_returns_to_ground() {
+    fn camp_flank_walks_to_the_summit_and_back_without_jumping() {
         let world = World::new();
-        let mut p = CAMP + V2::new(5., -2.);
-        let mut yaw = 0.;
-        for target in [CAMP + V2::new(5., 10.5), CAMP + V2::new(0., 10.5)] {
-            for _ in 0..240 {
-                let d = target - p;
-                if d.len() < 0.12 {
-                    break;
+        for lane in [4.6, 5.2, 5.8] {
+            let mut p = CAMP + V2::new(lane, -2.5);
+            let mut yaw = 0.;
+            for target in [
+                CAMP + V2::new(lane, 10.5),
+                CAMP + V2::new(0., 10.5),
+                CAMP + V2::new(lane, 10.5),
+                CAMP + V2::new(lane, -2.5),
+            ] {
+                for _ in 0..300 {
+                    let d = target - p;
+                    if d.len() < 0.12 {
+                        break;
+                    }
+                    let before = height(p);
+                    (p, yaw) = world.move_body(
+                        p,
+                        yaw,
+                        p + d.unit() * d.len().min(0.10),
+                        d.angle(),
+                        Body::LION,
+                    );
+                    assert!((height(p) - before).abs() < 0.16);
+                    assert!(world.body_clear(p, yaw, Body::LION));
                 }
-                let next = p + d.unit() * d.len().min(0.10);
-                let before = height(p);
-                (p, yaw) = world.move_body(p, yaw, next, d.angle(), Body::LION);
-                assert!((height(p) - before).abs() < 0.16);
-            }
-            assert!(p.dist(target) < 0.2, "ramp route stopped at {p:?}");
-        }
-        assert!((4.8..5.4).contains(&(height(p) - terrain_height(CAMP))));
-        for i in 0..32 {
-            assert!(world.body_clear(p, i as f32 * std::f32::consts::TAU / 32., Body::LION));
-        }
-        for target in [CAMP + V2::new(5., 10.5), CAMP + V2::new(5., -2.)] {
-            for _ in 0..240 {
-                let d = target - p;
-                if d.len() < 0.12 {
-                    break;
-                }
-                (p, yaw) = world.move_body(
-                    p,
-                    yaw,
-                    p + d.unit() * d.len().min(0.10),
-                    d.angle(),
-                    Body::LION,
+                assert!(
+                    p.dist(target) < 0.2,
+                    "flank stopped at {p:?}, target {target:?}"
                 );
+                if target.x == CAMP.x {
+                    assert!(height(p) > terrain_height(CAMP) + 4.8);
+                }
             }
-            assert!(p.dist(target) < 0.2, "descent stopped at {p:?}");
+            assert!((height(p) - terrain_height(p)).abs() < 0.001);
         }
-        assert!((height(p) - terrain_height(p)).abs() < 0.001);
     }
     #[test]
     fn camp_cliffs_stop_the_whole_lion_without_dropping_it() {

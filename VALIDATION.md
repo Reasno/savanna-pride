@@ -1,140 +1,94 @@
-# Savanna Pride 1.1.2 development validation
+# 狮群：旷野之心 1.1.2 本地验证
 
-This development build includes the 24-chapter campaign, both water
-choices, pride assignments, encounters, and rare wildlife. It runs on
-Gizlet OS ARM64 and in the Gizlet browser player.
+## 当前内容
 
-| Area | Evidence |
+主线包含二十四章、十五处图文演出与随行动解锁的现场对白。
+塞娜、纳拉、伊玛妮、科拉为四位猎手，幼崽用独立模型参与护崽、
+救援、母狮同行与回营。共饮和分守分别确认边界，纳拉引导归途。
+剧情内容来自 `SCREENPLAY.zh.md` 与 `SCREENPLAY.en.md`，构建时生成双语任务、插画和对话表。
+二十四章均提供行动目的与缘由。进入章节、关键阶段变化和继续存档时自动说明当前处境；
+任务栏与地图显示当前目的和动作，旅程页保留完整缘由。共饮、分守、划界退开、
+回营守住食物等阶段按实际进度显示。战斗预警、菜单和拍照期间暂停相应阅读计时。
+第 5、9、15 章后分别穿插 5、10、20 份食物储备任务。
+现有食物计入，数量足够立即完成且不扣除；完成状态随存档保存。
+任务期间后续章节等待，任务栏、地图与旅程页显示当前目标和食物数量。
+
+## 已完成检查
+
+| 范围 | 结果与边界 |
 | --- | --- |
-| Simulation and assets | 120 checks pass, covering unrestricted region access, chapter-controlled story actors, early spring drinking with source-specific mission progress, saved landscape stages, campaign progression, narrative memories, pact warnings and endings, landmark notes, Tavi's growth, raid defense and bounded food loss, combat, food accounting, saves, navigation, and a 25,000-frame mixed-input run. Field checks cover both pact guides walking the real trail, waiting and saving, water recovery resuming without repeating gifts, and Sena reaching the outlet from the claim with full or depleted health. |
-| Native checks | 13 checks pass for camera obstacles, dialogue and story replay, save and exit, process termination saves, audio decoding, water flow facing upward on the terrain, and rendering animals and their remains. Dialogue reading freezes the world and preserves camera direction, and returns to Play or Journal. |
-| Narrative browser checks | [23 checks pass](previews/narrative-browser-checks.json) in Chinese and English: speaker-labelled subtitles, camp conversation, line advancement, simulation pause, return view, journal replay and save reload. The [subtitle](previews/narrative-subtitle-zh.png), [conversation](previews/narrative-dialogue-zh.png) and [journal](previews/narrative-journal-zh.png) captures show the interface at 640×480. |
-| Landscape browser checks | [25 checks pass](previews/landscape-browser-checks.json) in Chromium 159.0.8154.6: all-region access, absence of future mission actors, saved landscape stages, matching cameras, early spring drinking without skipping the Jade task, Chinese and English starting maps, and WebGL submission. The [starting map](previews/landscape-open-map-zh.png) and [water comparison](previews/landscape-recovery.png) render at 640×480. [Pixel checks](previews/landscape-pixel-checks.json) confirm visible changes in the water and bank regions. |
-| Field performance browser checks | [23 checks pass](previews/field-scene-browser-checks.json): clearing, rising water, finished recovery, pause and save reload, shared and separate guides walking ahead and waiting, distinct memories, protected performers and WebGL submission. The [clearing](previews/field-spring-clearing.png), [flowing outlet](previews/field-spring-flowing.png), [Ash scout](previews/field-guide-shared.png) and [Tavi](previews/field-guide-separate.png) captures render at 640×480. |
-| Browser regression | [380 checks and scenarios pass](previews/camp-browser-checks.json) in Chromium 159.0.8154.6, including 214 controller checks, illustrated stories, companion hunts, narrative, landscapes, music, field performances, save lifecycle, rendering and 18 natural-camp checks. |
-| Campaign | A fresh controller journey completes all 24 chapters on shared water without a defeat or reload. Separate and shared choices each reach the second spring claim and reconcile their food gifts. The deterministic simulation reaches the finale on both choices. The [finale](previews/camp-story-ending.png) records the completed controller journey. |
-| Blender source | `assets/blender/savanna.blend` contains 111 named meshes. Ten animated animals have 26 bones, eight actions and three detail levels each. The lion has 10,028 / 4,611 / 2,205 triangles. Re-export from Blender 5.3.1 reproduces `assets/models/savanna.spm` and its manifest byte for byte. |
-| Modeling and motion | [58 browser model and animation views](previews/field-scene-model-checks.json) render without errors. The lion's continuous head, mane and torso use the CC0 Grab3D sculpt as a source; `references/open-models/README.zh.md` records the modeling references for species and plants. `previews/blender/` contains gray and textured renders, in-game animals, and walk, gallop and jump captures. All ten animated animals pass Blender stance travel and height checks for walk, run and stalk. |
-| Large wildlife | Four browser controller trials cover giraffes and elephants, each solo and with a hunting companion. Players can damage either animal; companions help in group hunts. |
-| Package audits | Local build `1.1.2-dev.21`: the ARM64 lite package contains 98 files; the WebAssembly full package contains 102. Both embed the current natural camp and match the verified build outputs. They pass file allowlist, internal checksum, executable format, asset embedding and host-path and credential scans. `dist/SHA256SUMS.txt` records the archive hashes. |
-| Store configuration | Zero project checker errors and warnings. The packages are local development builds. |
-| Water choice at 640×480 | The [field view](previews/open-map-water-choice.png) and [map](previews/open-map-water-atlas.png) show both choices and the east trail. |
-| R36S | The ARM64 package passed inspection. This build has no on-device gameplay or frame-rate result. |
+| 主线食物任务 | 8 项专项逻辑检查通过，覆盖三档目标的不足／等于／超出、已有储备、狩猎收集、驻猎产出、同帧进食、存档恢复、完成后消耗、后续章节等待及普通猎物返回。四种主线分支组合均经过三次食物任务并抵达结局。 |
+| 食物任务浏览器 | 18 组中英文检查通过，覆盖真实章节触发、任务栏与说明、地图、旅程页、手柄 X 收集、未完成存档恢复和完成后不重复触发。记录为 `previews/food-mission-checks.json`。 |
+| 食物任务数值 | 2／3／5 头成年狮阶段，全群预计日需分别为 5／8／12 份，基础容量 27／36／48 份。5／10／20 份目标覆盖 1／1.25／约 1.67 天；目标完成不产生食物支出。 |
+| 逻辑与模型 | `scripts/dev.sh test` 169 项通过，含二十四章四种分支组合、三次主线食物任务、逐章存档恢复、阶段缘由与用水分支、闪避与吼退的练习关顺序、战斗提示遮挡时的字幕计时、真实地形领路与等待、突袭损失、食物对账、碰撞、闪避、任务目标恢复、野外连续性与可视范围规则、模型动作、长期模拟与大象章节。 |
+| 原生应用 | 20 项通过，含读档说明与菜单阅读计时、现场插画的当前动作提示与日志回看、故事与对白阅读冻结、章节图文触发、保存退出、进程结束保存、镜头障碍、腾空高度跟随与落地恢复、模型渲染和音频解码。 |
+| 浏览器 | 255 项检查通过：29 项独立手柄、21 项商店播放器手柄、32 项图文阅读、17 项同伴狩猎、18 项现场对白、25 项地形、15 项音乐、31 项现场角色、20 项行动缘由、18 项主线食物任务、10 项保存生命周期、16 项播放器集成、3 项多尺寸渲染。完整浏览器回归已跑完，记录为 `previews/chapter-browser-regression.json`。 |
+| 中文字库 | 嵌入字体包含 1031 个字符；食物任务正文、任务栏、地图与旅程页在 640×480 复核通过，任务涉及的汉字均有对应字形。 |
+| 说话人标签 | 旁白字幕与对话页只显示正文，角色对白保留姓名；640×480 浏览器画面复核通过。 |
+| 剧情与任务语言 | 24 章任务、228 行现场对白、15 场共 60 页剧情提供中英文文本；构建核对章节、对白与页序，全部生成文本通过中英文分离校验。语言构建的检查与包体记录见 `LOCALIZATION-VALIDATION.zh.md`。 |
+| 行动缘由与读档 | 20 组中英文浏览器检查通过，覆盖十个章节的开场说明、当前阶段存档、任务栏、地图、旅程页与菜单阅读计时。现场图文的下一步跟随实际任务，日志回看返回日志。640×480 复核图为 `previews/story-clarity.png`。 |
+| 任务导航 | 头顶任务感叹号可见时，上方导航不重复显示感叹号；移出屏幕后恢复上方标记，保留距离提示。640×480 可见与屏外两种画面复核通过。 |
+| 高处跃下 | 20／30／60 Hz 模拟覆盖西侧、北侧岩沿跃下、连续高度、落地缓冲、腾空存档恢复、重复起跳阻止、岩壁与区域边界阻挡。640×480 商店播放器的 22 项手柄检查通过，跃下后生命保持 100。 |
+| 长颈鹿模型 | 三档网格分别为 3968／2460／1348 三角面、26 根骨骼；97 个站立采样中四蹄位置变化小于 1 mm，前腿保持承重姿态。行走、奔跑与潜行动作的烘焙落蹄位置及高度误差小于 1 mm。其余 110 个模型记录逐字节一致。 |
+| 长颈鹿游荡 | 20／30／60 Hz 模拟验证接近目标时连续减速；浏览器 10 秒游荡记录包含 2 次停走切换。48 帧行走／奔跑画面与 50 项独立／商店播放器手柄检查通过，记录见 `previews/giraffe-checks.json`。 |
+| 营地缓坡 | 连续坡面与模型共用三角面；坡边宽窄变化，宽缓坡脚与地面相接，地色按离地高度过渡。20／32／60 Hz 模拟验证步行上坡、登顶、原路下坡；4.6／5.2／5.8 三个横向位置均可通行。640×480 商店播放器的 10 项手柄与画面检查通过，步行往返、岩顶跳跃和转镜头均正常，生命保持 100。营地模型导出通过，其余 110 个模型记录逐字节一致。 |
+| 移动与保存 | 50 项独立／商店播放器手柄检查、25 项地形检查、10 项保存生命周期检查通过。 |
+| 第 2 章任务 | 先练闪避再实战：接近水边后鬣狗守在残肉旁不出手，任务栏提示侧推摇杆按 B；练成一次闪避后它才开始扑击。逻辑测试覆盖练习前不受伤、练习后交战、鬣狗提前死亡仍可补练、读档恢复未完成目标，以及真实摇杆与 B 输入完成闪避、跟随撤离标记进入第 3 章。本轮顺序调整后的浏览器复核与真机试玩待补。 |
+| 第 3 章衔接 | 8 项浏览器检查通过：Start／Select 为可选操作；留下气味并用摇杆退开后完成本章、播放对应插画；图文期间冻结模拟，跳过后继续第 4 章；菜单重开和读档保留剧情进度；已完成宣示与退开的存档可继续推进。记录见 `previews/chapter3-transition-checks.json`。 |
+| 第 6 章防卫 | 先学吼退再实战：回到营地时先来一只带伤的探路鬣狗，靠近按 Y 把它吼退后，两只突袭鬣狗才出现；练习阶段它不出手，任务栏指向 Y 吼退。逻辑测试覆盖练习期不受伤、吼退后狼群接手、探路鬣狗被击杀同样进入突袭、超时损失最多两份且读档保留。本轮顺序调整后的浏览器复核与真机试玩待补。 |
+| 主线回放 | 收敛利爪／释放杀意与共饮／分守四种组合均完成二十四章。任务目标与交互驱动进度，战斗目标在回放中以确定性伤害结算；此项不等同于全程手柄试玩。 |
+| 全章目标检查 | 二十四章覆盖尸体过期与读档后的目标有效性。第 4／5／12／18 章必需猎获可恢复，满库存确认不增加储备或账本收入；第 5／18 章提前猎杀后可补做潜行与驱猎。第 8 章末段护送存档有效，阻挡共享猎物的追兵有直接标记。第 10 章撤离标记在完成范围之外；第 17 章击退的守卫不因尸体过期与读档重生；第 19 章缺食物时指向猎物。日志为可选操作，排班由剧情自动安排，现场任务按当前阶段显示动作。 |
+| 大战大象 | 第 12 章使用一只大象，生命 780、重击伤害 48、食物 8 份，目标与中英文剧情一致。固定 26 点伤害需 30 次命中；确定性重击回放中，未躲开损失 48 生命，侧移保持满血。 |
+| 猎物撤离与返回 | 真实地形 30 Hz 模拟验证日辉草原普通活猎物连续撤往相邻区域；大象主线完成后沿地形回到撤离前的位置，到达误差小于 0.1。撤离与回程每步均在物种速度预算内，远离玩家仍移动且不删除，读档保留位置与目标。没有撤离起点记录时返回原栖息点。尸体、其他区域猎物与捕食者保留；本章区域内停止普通猎物复活与稀有猎物生成，新进入的活猎物也会撤离。 |
+| 野外连续性 | 玩家可视范围内不出现动物的突然出现、消失或换位：新动物从视野外走入，离场先走出视野再移除，读档与章节切换只保留可视动物的位置，直接重定位以两端都超出 55 米绘制距离为前提。6 个章节场景的逐帧浏览器追踪（伏击入场、母狮护送、狮群集合、大象撤离、幼崽归途、动物拥挤）无视野内跳跃、无视野内出现或消失；四种章节目录的模拟测试覆盖九种动物入场、读档与章节切换。记录见 `previews/continuity/checks.json`。 |
+| 同伴站位与引路 | 塞娜、纳拉、伊玛妮、科拉跟随、集合与引路都使用各自的真实位置；剧情集合点与战斗目标冲突时先战斗，未受命时才走向集合点；引路狮被地形卡住时按身宽修正而不是整段位移。30 项现场角色浏览器检查通过，覆盖两种用水协议的等待与引路。 |
+| 大象章节存档 | 本章活目标从存档恢复时保留位置与生命比例，缺失目标恢复一次；已有猎获保留食物与收集状态。四种主线分支回放均从本章推进至结局。 |
+| 大象章节浏览器 | 手柄专项 30 项检查通过：A 攻击使大象生命降至 643；重击对照中站立生命 122→74，方向 B 闪避保持 122。X 在满库存时确认猎获并进入下一章，储备不增加。182 帧迁移记录中 20 只撤离动物都未消失、未在绘制距离内跳跃，16 只有路程的动物都持续接近目标，10 次直接重定位全部发生在 55 米绘制距离之外；读档保留撤离目标，可视范围内的撤离与回程仍按路线行走。中英文目标与 WebGL 渲染通过。记录为 `previews/elephant-checks.json`，画面为 `previews/chapter12-elephant-combat.png`。 |
+| 大象章节通用回归 | 208 项玩法与剧情、10 项独立／商店播放器保存生命周期检查通过，覆盖手柄、十五处图文、同伴狩猎、对白、地形、音乐、现场角色、双语行动缘由、退出保存、备用档和镜头恢复。记录为 `previews/elephant-regression.json` 与 `previews/elephant-lifecycle.json`。 |
+| 自动排班与食物不足 | 第 5／9／18 章自动安排塞娜打猎、纳拉驻猎、伊玛妮驻猎；旁白说明结果，缺食物时提示狩猎收集。库存为零仍完成排班，驻猎产出暂停，补充食物后恢复；玩家后续调整与读档保留。7 项经营、6 项旁白、17 项主线与 16 项原生检查通过，12 项中英文浏览器检查通过。记录见 `previews/automatic-hunters-checks.json`。 |
+| 目标浏览器回归 | 9 项通过：第 4／5／12／18 章丢失目标恢复、真实 X 按键确认满库存猎获且储备不增加；第 8 章第四路点存档恢复、真实 X 按键招募纳拉。640×480 画面与结果见 `previews/chapter-audit-checks.json`。 |
+| 浏览器分模块回归 | 手柄、十五处图文阅读、同伴、对白、地形、音乐、现场角色、保存生命周期、独立／商店播放器与多尺寸渲染通过。保存生命周期覆盖回中后摇杆重新生效，音乐覆盖有效营地对白与场景切换。汇总见 `previews/chapter-browser-regression.json`。 |
+| 插画内容 | 十五幅 AI 生成的绘本插画已接入；原图 2560×1440，运行时 1280×720。十五场景中英文共 30 项浏览器检查通过，覆盖四页阅读、模拟冻结与已读保存；640×480 截图复核通过。检查记录为 `previews/generated-art-story-checks.json`。 |
+| 剧情翻页 | 32 项浏览器检查通过：各场景四页阅读、回到游戏、菜单返回、未读幼崽救援节点只播放对应插画、未来章节已读标记按主线进度校验。原生测试覆盖十五节点与未读场景、连续确认及存档恢复。记录为 `previews/story-node-checks.json`。 |
+| 商店资料 | 项目检查 0 错误、0 警告；当前文件为本地构建资料。 |
+| ARM64 包 | 98 个文件通过文件清单、内部校验和、ARM64 ELF、模型与音乐嵌入、凭据及本机路径检查。 |
+| WebAssembly 包 | 102 个文件通过文件清单、内部校验和、WASM、模型与音乐嵌入、凭据及本机路径检查。 |
+| 工作区 | `git diff --check` 通过。 |
 
-## Rendering configuration
+食物任务与已完成回归的结果见 `previews/food-regression-checks.json`。
+食物任务专项记录为 `previews/food-mission-checks.json`。
+完整浏览器回归本轮已跑完，记录为 `previews/chapter-browser-regression.json`。
 
-Terrain, rocks, water and vegetation use immutable indexed buffers. An
-opaque mesh pass shares camera and material state. Animated animals keep
-their index and texture coordinate buffers in graphics memory; the game
-skins each visible mesh and streams its positions and lighting colors in
-one upload through four rotating buffers. Effects use separate streams.
-Gizlet OS uses 24 buffers for the 2D batch and requests 4× MSAA.
-The handheld configuration is 640×480, balanced quality, with a 32 FPS
-loop cap.
+营地缓坡回归记录为 `previews/slope-checks.json`。
 
-All regions are accessible at the beginning; the physical outer perimeter
-and scenery collision remain active. Story actors appear with their task
-chapters. After the southern claim, Sena walks to the spring outlet. With
-the player and Sena nearby, the 18-second performance clears sediment,
-reveals descending surface flow, raises the pools and restores shore color.
-Pause and save reload preserve its progress; continuing north finishes
-the optional performance. The shader changes water elevation and local
-ground color without rebuilding the terrain. Securing water supply remains
-a campaign and pride-management action.
+## 预览与包体
 
-Shared water provides an Ash scout on the northern hoofprint trail;
-separate water provides Tavi. Both walk along navigable ground, wait for a
-nearby player and remain outside the king's battle. Their actions unlock
-distinct memories. Field performers do not belong to the damageable
-animal collection. Speaking Sena and Tavi turn toward the player; the
-existing escort and companion combat rules continue to operate.
+十五处剧情插画合图：`previews/screenplay-generated-illustrations.jpg`。
+行动目的、阶段缘由和旅程页：`previews/story-clarity.png`。
+三档食物目标：`previews/food-5.png`、`previews/food-10.png`、`previews/food-20.png`。
+食物目标的地图与旅程页：`previews/food-map.png`、`previews/food-journal.png`。
+营地缓坡合图：`previews/camp-slope-sheet.png`；四幅均为 640×480 实际游戏画面。
+高处跃下合图：`previews/ledge-jump-sheet.png`，三帧均为 640×480 实际游戏画面。
+长颈鹿模型合图：`previews/giraffe-model-sheet.png`；
+24 帧动作预览为 `previews/giraffe-walk.gif` 与 `previews/giraffe-run.gif`。
+浏览器画面与检查记录保存在工程 `previews/`。
+素材来源说明为 `assets/screenplay/README.md`。
 
-The device comparisons follow
-[Gizlet's raylib performance method](https://gizlet.io/blog/agent-raylib-performance):
-the same device, camera motion, model detail, quality and frame cap, with
-90 warmup frames and 360 timed frames in each trial. Frame percentiles
-include submission and presentation waits; they do not measure panel scanout.
+| 本地包 | SHA-256 |
+| --- | --- |
+| `dist/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl` | `dbb41010ae1fcb07d47c98aa993b1aa0363ceb536e83a5ab875d6b2eed0f4177` |
+| `dist/com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl` | `22552ecd3d295b28e0e8806fc6913299f40cc4cf1c6d6fc247082d2f1200f3cc` |
+| `dist/giraffe-review/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl` | `d63618a6370fde8e412b6d61110193f85bbd2ccdd9d1ce4c27d11a5e3ce15880` |
+| `dist/giraffe-review/com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl` | `5c03d9989863547f3c889e29aaf00cc2d96e1f2537d433940b31b7f952294b68` |
+| `dist/slope-review/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl` | `d6579583bd6ab27c6778b53032557d58080cc516266d5d1460553f57d3358fbc` |
+| `dist/slope-review/com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl` | `2454a971f8865f1de57610b93bbe3a910bd9c664ce2b0bf25e4bf1f07473e091` |
+| `dist/elephant-review/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl` | `7e0d271477ea0a12488ddb9c99010554370cc5df6118a09cdc9945502ac5b4e1` |
+| `dist/elephant-review/com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl` | `1a2ff576b3e9a7b9ba76d3fa4bda64fb3d83cb03b7197d728eed58838b5869d3` |
 
-## Reproduce the checks
+外部校验和已写入 `dist/SHA256SUMS.txt`。
 
-### Scene music
+## 实机与分发边界
 
-Four original stereo cues share a D-Dorian theme. Exploration uses flute,
-plucked strings and restrained skin drums; camp uses warm wooden tines;
-story scenes use sparse flute and strings; combat uses low drums and strings.
-The cues run for 98.46, 87.27, 96.00 and 71.11 seconds respectively, at
-32 kHz. Scene changes use linear fades; pause menus lower the music.
-Music stops on focus loss or when disabled. Combat holds its scene through
-four seconds of alert gaps, and dialogue takes priority over combat.
-
-The final Ogg files decode with raylib's Vorbis decoder.
-[Decoded audio checks](previews/music/audio-checks.json) show peaks stay
-below 0.714, exact durations match the authored loops, and the boundary
-sample steps stay below the normal 99.9th-percentile adjacent sample steps.
-Mono retains more than 99% of the stereo RMS level. The native suite has
-13 passing checks, including score decoding, combat hold and narrative priority.
-[Fifteen browser music checks](previews/music/browser-checks.json) pass
-for stream loading, camp, exploration, dialogue, combat, pause, focus and
-the music setting. Web Audio output contains nonzero PCM while music plays
-and silent PCM when music is disabled.
-[Sixty-two controller checks](previews/music/controller-checks.json) pass
-in standalone and hosted players, covering movement direction, analog speed,
-camera rotation, pause, journal and story replay.
-
-The [96-second audition](previews/music/savanna-suite.mp3) presents
-exploration, camp, story and combat in that order. The local ARM64 lite and
-WebAssembly full development packages embed the current models and all four scores.
-They pass archive, checksum, executable-format, host-path and credential checks.
-R36S listening and frame-rate checks have not been performed
-for this soundtrack.
-
-```sh
-python3 scripts/compose.py
-./scripts/dev.sh test-model
-node web/music-test.mjs
-./scripts/dev.sh test-web --probe-controls
-```
-
-### Camp model
-
-The camp comprises a weathered granite kopje, an acacia shade canopy, three dry
-grass beds and an open meeting ground. The irregular summit rises about
-five metres above camp; a broad sloping flank connects it to the ground.
-Support triangles, shelter footprints and canopy volumes supply both
-the Blender model and the body/camera checks.
-The camp model contains 2,444 triangles and uses the existing
-material atlas and static mesh pass.
-Broken surface fissures and irregular mineral flecks conform to the
-walkable rock surface and give the slope a coarse weathered appearance.
-
-The current workspace passes 120 logic checks and 13 native checks. The
-asset check covers the open meeting ground, upward-facing soil, terrain
-clearance, summit elevation, mesh-to-support triangle agreement, ascent,
-descent and cliff-edge support.
-
-Nine 640×480 browser scenes, including distant, ramp and summit views,
-pass rendering and WebGL checks. Nine controller checks cover walking up
-the ramp, standing and looking around on the summit, jumping and landing,
-following the ramp back to ground and remaining unharmed.
-Screens: [camp views](previews/blender/camp-sheet.png).
-Evidence: [rock controller checks](previews/blender/camp-climb-controls.json).
-Camp frame rate and physical screen appearance have not been measured
-on R36S for this build.
-
-```sh
-./scripts/dev.sh test
-./scripts/dev.sh test-model
-./scripts/dev.sh web
-./scripts/dev.sh test-web
-./scripts/dev.sh model-views
-./scripts/dev.sh model-views --stability
-./scripts/dev.sh model-views --wildlife
-node web/rare-wildlife-test.mjs
-./scripts/dev.sh package aarch64-unknown-linux-gnu wasm32-unknown-emscripten
-```
-
-Run the installed game with `--benchmark water 360`, then repeat with
-`ridge` and `pride`. Compare the default to `SAVANNA_ACTOR_STREAM=0` with
-the order reversed in the second trial. For a matching frame from either
-mode, run `--capture <scene> <output.png> --zh`. Benchmarks and captures
-use fixed showcase scenes and do not write the player's save.
+掌机配置为 640×480、均衡画质、32 帧循环上限。
+本次构建未部署至 R36S，帧率、屏幕稳定性、碰撞与主观操作体验尚需实机验收。
+本次改动随 `main` 推送，由工作流构建并发布到商店开发频道；正式版本仍需在真机验收后再打标签。

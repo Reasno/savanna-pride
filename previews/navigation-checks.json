@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "top_marker_pixels": {
+    "visible": 0,
+    "offscreen": 274
+  },
+  "checks": [
+    "Visible overhead marker suppresses top exclamation mark",
+    "Offscreen character restores top exclamation mark"
+  ]
+}

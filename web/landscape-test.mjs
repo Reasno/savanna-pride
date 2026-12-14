@@ -41,7 +41,7 @@ export async function testLandscape(browser, url, output) {
     seed.pride.recruited = false; seed.pride.cub = false;
     seed.pride.stores = 10;
     seed.player.hunger = 100; seed.player.health = 100;
-    seed.campaign.scenes_seen = 255;
+    seed.campaign.scenes_seen = 32767;
     seed.wild.next_event = 600; seed.wild.raid_checked = true;
     seed.wild.dens_seen = [true,true,true]; seed.wild.safe_for = [600,600,600];
     seed.animals = []; seed.time = 90;
@@ -75,7 +75,7 @@ export async function testLandscape(browser, url, output) {
       }
     }
     for (const [site,position,chapter] of [
-      ["spring",{x:-10,z:-41},6], ["jade",{x:37,z:-12},7],
+      ["spring",{x:-10,z:-41},6], ["jade",{x:37,z:-12},6],
     ]) {
       const game = structuredClone(seed);
       game.chapter = 6; game.story.chapter = 6;
@@ -92,7 +92,7 @@ export async function testLandscape(browser, url, output) {
     for (const zh of [true,false]) {
       const game = structuredClone(initialGame);
       game.chapter = 0; game.story.chapter = 0;
-      game.campaign.scenes_seen = 255;
+      game.campaign.scenes_seen = 32767;
       game.player.pos = {x:0,z:3};
       await load(game,{yaw:0.8,pitch:0.52},zh);
       await tap("KeyO");

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "package": "com.reasno.savanna-pride-1.1.2-wasm32-unknown-emscripten-full.gzl",
+      "files_audited": 102,
+      "sha256": "6fae12018e006399d25686cf7a355a3bd5bbae2a52334dc206ae6bb071405268"
+    },
+    {
+      "package": "com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl",
+      "files_audited": 98,
+      "sha256": "1d69a60f2bf0354ed39d08a7d68b4a9d78fb3e7770d2193d09ba42b6c10782dc"
+    }
+  ]
+}

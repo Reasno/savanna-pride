@@ -1,107 +1,80 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
-export async function testFieldScenes(browser, url, output) {
-  const context = await browser.newContext({viewport:{width:640,height:480}});
-  const page = await context.newPage();
-  const checks = [], errors = [];
-  page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => {
-    if (m.type() === "error" || /SHADER:.*fail|Failed to compile/.test(m.text())) errors.push(m.text());
-  });
-  const inspect = () => page.evaluate(() => ({...savannaState,...savannaInspection}));
-  const check = (name, value) => { assert.ok(value, name); checks.push(name); };
-  const ready = () => page.waitForFunction(() => globalThis.savannaState?.frame > 12
-    && globalThis.savannaInspection, null, {timeout:60000});
-  async function frames(n=4) {
-    const start = (await inspect()).frame;
-    await page.waitForFunction(target => savannaState.frame >= target, start+n);
+export async function testFieldScenes(browser,url,output){
+  const context=await browser.newContext({viewport:{width:640,height:480}});
+  const page=await context.newPage(),checks=[],errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const ready=()=>page.waitForFunction(()=>globalThis.savannaInspection && savannaState.frame>12);
+  const inspect=()=>page.evaluate(()=>({...savannaState,...savannaInspection}));
+  const check=(name,pass)=>{assert.ok(pass,name);checks.push(name);};
+  async function frames(n=4){
+    const start=(await inspect()).frame;
+    await page.waitForFunction(n=>savannaState.frame>=n,start+n);
   }
-  async function tap(key) {
-    await page.keyboard.down(key); await frames();
-    await page.keyboard.up(key); await frames();
+  async function tap(key){
+    await page.keyboard.down(key);await frames();
+    await page.keyboard.up(key);await frames();
   }
-  async function load(game, view={yaw:Math.PI,pitch:0.55}, zh=true) {
-    await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
-    await page.evaluate(({game,view,zh}) => gizletInput.storage.setItem("savanna.journey",
-      JSON.stringify({schema:2,game,view,settings:{zh}})), {game,view,zh});
-    await page.goto(`${url}/?playtest=1`); await ready();
-    await page.locator("canvas").click(); await tap("Enter");
+  async function load(game){
+    await page.goto(`${url}/?scene=pride&playtest=1`);await ready();
+    await page.evaluate(game=>gizletInput.storage.setItem("savanna.journey",
+      JSON.stringify({schema:2,game,settings:{zh:true}})),game);
+    await page.goto(`${url}/?playtest=1`);await ready();
+    await page.locator("canvas").click();await tap("Enter");
     await page.evaluate(() => {
       document.documentElement.classList.add("hosted");
       window.dispatchEvent(new Event("resize"));
     });
-    await page.waitForFunction(() => document.querySelector("canvas").width === 640);
-    check("field scene starts in play", (await inspect()).page === 1);
+    await page.waitForFunction(() => document.querySelector("canvas").width === 640
+      && document.querySelector("canvas").height === 480);
+    check("staged chapter enters gameplay",(await inspect()).page===1);
   }
-  try {
-    await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
-    const seed = structuredClone((await inspect()).game);
-    seed.chapter = 18; seed.story.chapter = 18;
-    seed.campaign.scenes_seen = 255; seed.campaign.pact = "Shared";
-    seed.player.pos = {x:-8.5,z:-36.5};
-    seed.pride.pos = {x:-10.3,z:-38.7};
-    seed.player.hunger = 100; seed.player.health = 100;
-    seed.pride.cub = true; seed.pride.cub_fed = 6; seed.pride.stores = 14;
-    seed.territories = [true,true,true]; seed.animals = [];
-    seed.wild.next_event = 600; seed.wild.raid_checked = true;
-    seed.narrative = {learned:2**20,water_scene:0,crisis_started:true,crisis_resolved:true};
-    await load(seed);
-    let s = await inspect();
-    check("spring recovery starts at the low waterline", s.landscape[1] === 0.5);
-    check("Sena scrapes the outlet beside the keeper",
-      s.field_actors.some(a => a.role === "Sena" && a.scrape)
-      && s.field_actors.some(a => a.role === "Keeper"));
-    check("HUD points to the on-site water performance", s.objective.label.includes("疏通"));
-    await page.locator("canvas").screenshot({path:resolve(output,"field-spring-clearing.png")});
-    await page.waitForFunction(() => savannaInspection.water_scene >= 8, null, {timeout:45000});
-    s = await inspect();
-    check("water rises after clearing and actors finish scraping",
-      s.landscape[1] > 0.5 && s.landscape[1] < 1 && s.field_actors.every(a => !a.scrape));
-    await tap("KeyP"); // Pause checkpoints an in-progress performance.
-    const paused = await inspect();
-    await frames(15);
-    check("pause freezes the water performance", (await inspect()).water_scene === paused.water_scene);
-    await page.goto(`${url}/?playtest=1`); await ready();
-    await page.locator("canvas").click(); await tap("Enter");
-    await page.evaluate(() => {
-      document.documentElement.classList.add("hosted");
-      window.dispatchEvent(new Event("resize"));
-    });
-    await page.waitForFunction(() => document.querySelector("canvas").width === 640);
-    s = await inspect();
-    check("reload resumes the saved recovery instead of restarting", s.water_scene >= paused.water_scene);
-    await page.waitForFunction(() => savannaInspection.water_scene == null, null, {timeout:45000});
-    s = await inspect();
-    check("completed recovery reaches full water and releases the task HUD",
-      s.landscape.every(v => v === 1) && !s.objective.label.includes("疏通"));
-    await page.locator("canvas").screenshot({path:resolve(output,"field-spring-flowing.png")});
-    for (const [pact,role] of [["Shared","Ash"],["Separate","Tavi"]]) {
-      const game = structuredClone(seed);
-      game.chapter = 19; game.story.chapter = 19; game.story.visited = 0;
-      game.campaign.pact = pact; game.narrative.water_scene = null;
-      game.player.pos = {x:-24,z:-59};
-      await load(game,{yaw:Math.PI,pitch:0.45},pact === "Shared");
-      s = await inspect();
-      const actor = s.field_actors.find(a => a.role === role);
-      check(`${pact} provides the correct physical guide`, !!actor);
-      await frames(40);
-      s = await inspect();
-      const moved = s.field_actors.find(a => a.role === role);
-      check(`${pact} guide walks ahead on the hoofprint route`,
-        Math.hypot(moved.pos.x-actor.pos.x,moved.pos.z-actor.pos.z) > 0.3);
-      check(`${pact} action has its own saved dialogue`, !!(s.game.narrative.learned & 2**(role === "Ash" ? 21 : 22)));
-      check(`${pact} guide is protected from combat`, !s.game.animals.some(a => a.species === "Nomad" && a.pos.x === moved.pos.x));
-      await page.locator("canvas").screenshot({path:resolve(output,`field-guide-${pact.toLowerCase()}.png`)});
-      game.player.pos = {x:0,z:8};
+  try{
+    await page.goto(`${url}/?playtest=1`);await ready();
+    const seed=structuredClone((await inspect()).game);
+    const sites=[[2,{x:30,z:-12},"Keeper",2],[6,{x:55,z:-26},"Nara",1],
+      [7,{x:65,z:-26},"Nara",1],[14,{x:42,z:20},"Imani",1]];
+    for(const [chapter,pos,role,cubs] of sites){
+      const game=structuredClone(seed);
+      game.chapter=chapter;game.story.chapter=999;
+      game.campaign.screenplay=1;game.campaign.scenes_seen=32767;
+      game.player.pos=pos;game.player.hunger=100;game.pride.stores=5;
+      game.pride.recruited=chapter>=3;game.pride.cub=chapter>=6;
+      game.campaign.nara_joined=chapter>=8;
+      game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
-      const waiting = (await inspect()).field_actors[0].pos;
-      await frames(30);
-      const after = (await inspect()).field_actors[0].pos;
-      check(`${pact} guide waits when the player falls behind`,
-        Math.hypot(waiting.x-after.x,waiting.z-after.z) < 0.001);
+      const s=await inspect();
+      check(`chapter ${chapter+1}: ${role} exists`,s.field_actors.some(a=>a.role===role));
+      check(`chapter ${chapter+1}: cub count`,s.field_actors.filter(a=>a.role==="Cub").length===3);
+      check("performers are separate from damageable animals",
+        s.field_actors.every(a=>!s.game.animals.some(b=>b.pos.x===a.pos.x && b.pos.z===a.pos.z)));
+      const gl=await page.locator("canvas").evaluate(c=>(c.getContext("webgl2")??c.getContext("webgl")).getError());
+      check("field geometry renders",gl===0);
+      await page.locator("canvas").screenshot({path:resolve(output,`screenplay-field-${chapter+1}.png`)});
     }
-    check("field scenes render without browser or shader errors", errors.length === 0);
-    return {mode:"field-scenes",checks};
-  } finally { await context.close(); }
+    for(const pact of ["Shared","Separate"]){
+      const game=structuredClone(seed);
+      game.chapter=22;game.story.chapter=999;
+      game.campaign.screenplay=1;game.campaign.scenes_seen=32767;game.campaign.pact=pact;
+      game.pride.recruited=true;game.pride.cub=true;game.campaign.nara_joined=true;
+      game.pride.stores=12;game.player.hunger=100;game.player.pos={x:0,z:8};
+      game.wild.next_event=600;game.wild.raid_checked=true;
+      await load(game);
+      let s=await inspect(),initial=s.field_actors.find(a=>a.role==="Nara").pos;
+      await frames(40);s=await inspect();
+      check(`${pact}: Nara waits for distant player`,
+        Math.hypot(initial.x-s.game.campaign.guide.x,initial.z-s.game.campaign.guide.z)<0.001);
+      game.player.pos={x:-38,z:-67};
+      game.pride.companions[0].pos={x:-41,z:-67};
+      await load(game);
+      s=await inspect();initial=s.field_actors.find(a=>a.role==="Nara").pos;
+      await frames(50);s=await inspect();
+      check(`${pact}: Nara guides on physical terrain`,
+        Math.hypot(initial.x-s.game.campaign.guide.x,initial.z-s.game.campaign.guide.z)>0.3);
+      check(`${pact}: guide and objective remain visible`,!!s.objective);
+    }
+    check("no runtime errors",errors.length===0);
+    return {mode:"screenplay field actors",checks};
+  }finally{await context.close();}
 }

@@ -1,0 +1,86 @@
+{
+  "checks": [
+    "staged game starts",
+    "ambush-entry: visible frames stay continuous",
+    "ambush-entry: live animals enter outside view",
+    "ambush-entry: visible live animals keep their identities",
+    "ambush-entry: WebGL submits the scene",
+    "staged game starts",
+    "mother-escort: visible frames stay continuous",
+    "mother-escort: live animals enter outside view",
+    "mother-escort: visible live animals keep their identities",
+    "mother-escort: WebGL submits the scene",
+    "staged game starts",
+    "pride-gathering: visible frames stay continuous",
+    "pride-gathering: live animals enter outside view",
+    "pride-gathering: visible live animals keep their identities",
+    "pride-gathering: WebGL submits the scene",
+    "staged game starts",
+    "elephant-exodus: visible frames stay continuous",
+    "elephant-exodus: live animals enter outside view",
+    "elephant-exodus: visible live animals keep their identities",
+    "elephant-exodus: WebGL submits the scene",
+    "staged game starts",
+    "cub-homecoming: visible frames stay continuous",
+    "cub-homecoming: live animals enter outside view",
+    "cub-homecoming: visible live animals keep their identities",
+    "cub-homecoming: WebGL submits the scene",
+    "staged game starts",
+    "animal-crowding: visible frames stay continuous",
+    "animal-crowding: live animals enter outside view",
+    "animal-crowding: visible live animals keep their identities",
+    "animal-crowding: WebGL submits the scene",
+    "no browser runtime errors"
+  ],
+  "traces": [
+    {
+      "name": "ambush-entry",
+      "frames": 215,
+      "maximumStep": 0.3750027365613472,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    },
+    {
+      "name": "mother-escort",
+      "frames": 215,
+      "maximumStep": 0.16274919100540403,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    },
+    {
+      "name": "pride-gathering",
+      "frames": 215,
+      "maximumStep": 0.25500074037117565,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    },
+    {
+      "name": "elephant-exodus",
+      "frames": 215,
+      "maximumStep": 0.21525014746187487,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    },
+    {
+      "name": "cub-homecoming",
+      "frames": 215,
+      "maximumStep": 0.18150474223859056,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    },
+    {
+      "name": "animal-crowding",
+      "frames": 215,
+      "maximumStep": 0.463330977575134,
+      "jumps": [],
+      "births": [],
+      "disappearances": []
+    }
+  ],
+  "errors": []
+}

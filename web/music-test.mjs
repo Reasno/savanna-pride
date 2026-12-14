@@ -70,7 +70,8 @@ export async function testMusic(browser, url) {
     await ready(); await page.locator("canvas").click();
     check("all four Ogg streams load in the browser", (await inspect()).music.tracks.length === 4);
     const seed = structuredClone((await inspect()).game);
-    seed.chapter = 18; seed.story.chapter = 18; seed.campaign.scenes_seen = 255;
+    seed.chapter = 0; seed.story.chapter = 0; seed.campaign.scenes_seen = 32767;
+    seed.campaign.steps = 0; seed.campaign.meals = 0;
     seed.player.health = 100; seed.player.hunger = 100;
     seed.player.pos = {x:0,z:8}; seed.animals = [];
     seed.wild.encounter = null; seed.wild.raid_checked = true;

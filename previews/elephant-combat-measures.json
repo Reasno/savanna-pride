@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "method": "elephant_showdown_standardized_combat_pressure: fixed 26 damage per hit; same player position; one enemy counter; lateral escape",
+  "baseline": {
+    "species": "Buffalo",
+    "health": 180,
+    "hits_to_kill": 7,
+    "unavoided_damage": 25,
+    "lateral_escape_health": 100,
+    "food": 4
+  },
+  "current": {
+    "species": "Elephant",
+    "health": 780,
+    "hits_to_kill": 30,
+    "unavoided_damage": 48,
+    "lateral_escape_health": 100,
+    "food": 8
+  },
+  "boundary": "Deterministic simulation; does not establish handheld performance or subjective combat feel."
+}

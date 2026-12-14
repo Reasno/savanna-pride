@@ -1,414 +1,141 @@
-# Savanna Pride · 狮群：旷野之心
+# 狮群：旷野之心 · Savanna Pride
 
-A third-person 3D savanna adventure for Gizlet OS. Hunt with a lion pride,
-raise a rescued cub, secure three territories and confront the ridge king.
-The 24-chapter journey has eight illustrated story scenes with four pages each, three upgrade
-paths, discoveries and a den to manage.
+第三人称草原冒险。扮演一头无姓名的流浪雄狮，与塞娜、纳拉、
+伊玛妮和科拉共同狩猎、守护幼崽、建立领地，走过二十四章旅程。
+十五处图文演出，每处四页叙述，交代相遇、抉择和归途。
+狮群壮大时穿插三项主线食物任务：与塞娜合猎后准备 5 份，
+纳拉加入驻猎后准备 10 份，伊玛妮与科拉会合后准备 20 份。
+目标按当前食物储备判断；已有足够食物时直接完成，不扣除食物。
+狩猎收集和驻猎产出都计入。任务栏显示当前数量，金色感叹号引导寻找猎物，
+达标后继续主线，之后进食不会重开任务。
 
-The original score shares a D-Dorian theme across four scenes: open flute and
-plucked strings in the wild, warm wooden tines at camp, sparse flute and
-strings during the story, and low skin drums with strings in combat.
-Scene changes crossfade over 1.8 seconds. Combat music stays through brief
-alert gaps and plays below exploration volume to leave room for attack cues.
-Pause menus lower the music; the music setting and loss of focus mute it.
-Rebuild the score with `python3 scripts/compose.py` (NumPy, SoundFile and FFmpeg).
-An audition of exploration, camp, story and combat is in
-`previews/music/savanna-suite.mp3`, with 24 seconds per scene.
+## 旅程与角色
 
-## Play
+[SCREENPLAY.zh.md](SCREENPLAY.zh.md) 是游戏主线、图文叙述与现场台词的内容来源。
+[SCREENPLAY.en.md](SCREENPLAY.en.md) 提供对应的英文任务标题、提示、剧情正文与对白。
+构建时生成二十四章任务和对话表。现场字幕随行动解锁，图文在对应剧情节点播放。
+用水抉择、赤岩之王决战和战后归途在行动前呈现；沟谷救援在接近母子后呈现。
+按 A 阅读，B 跳过，旅程日志可回看已解锁内容。
 
-Start at the Sungrass den. Stalk to approach
-prey quietly, sprint to close the gap, and pounce when in range. Collect a
-catch with X to add it to the pride's shared food. Roar at a territory stone after
-clearing nearby threats. Break line of sight with rocks, then step out to
-counter. Orange marks show where an enemy is about to strike. The bottom
-prompt indicates where the attack is coming from and when to counter.
-Fallen animals rest on their side. Once all available food is collected,
-the catch becomes a skeleton; a partly collected catch keeps its remaining food.
-Completed contested hunts also leave bones at the site.
-From the start, giraffes and elephants can appear in open ground
-away from camps and story meeting points. Every two minutes of active play,
-the world rolls a 12% chance for a giraffe or an 8% chance for an elephant;
-each species has at most one animal on the map. These large animals remain
-peaceful until injured. Their heavy strikes have a 0.9-second warning,
-resist bites and roars, and can quickly defeat a lone lion. Bring hunters
-from the Pride page and dodge during the warning. Leaving their patrol
-range lets you disengage. A giraffe yields six meals and an elephant eight,
-subject to carrying capacity. Replacement animals use the same rare roll.
-The circular radar keeps the player in the center and north at the top.
-Distant gold and purple objectives stay inside the radar's rim.
-The lower-left bronze status frame groups the level badge, health, stamina,
-food stock and fullness. Health numbers are displayed inside the health bar.
-The outer ridges
-follow continuous asymmetric curves shared by terrain, body collision and
-camera limits. Atlas terrain colors stay within the same outline.
-Every region is accessible from the start. The outer perimeter, rocks and
-tree canopies remain physical obstacles.
-Wildlife and companions steer around obstacles during ordinary travel.
-Blocked routes are replanned within their accessible territory; committed
-pounces and charges keep their telegraphed direction.
-Lion locomotion uses Blender skeletal actions with planted paws, bent joints,
-head motion and tail sway. The jump includes a paw tuck, forward reach and
-landing pose. Current model and motion previews are in `previews/blender/`.
-Follow the gold exclamation point to your next
-story objective. Follow the
-worn meadow path around the hyena patrols to drink at Jade Waterhole.
-Territory claims secure food and water supply. Important story actors appear
-when their chapters begin, so exploration cannot kill them ahead of their tasks.
-Purple exclamation points mark active encounters. Sneak past
-unaware hyenas with L2 or drive them off to rescue a lioness. Chase
-scavengers away from a carcass to collect up to three meals, as space permits.
-Press X at the site to finish either encounter. If you leave the site,
-its guards turn back. Main objectives use gold.
-After meeting Sena, go to the ambush marker. She circles to the far side
-of the zebra while you close in with L2. Pounce with A and collect the
-meat with X. If it bolts, Sena's interception slows it enough to catch on foot.
-At Jade Waterhole, follow the cub's pawprints into the ravine. Hold L2 to
-approach and press X as soon as the rescue prompt appears. If the hyenas
-spot you, fall back to the water's edge and approach quietly again, or
-drive them off.
-If you leave an escort behind, the objective points back to the waiting
-companion. When herding the zebra, walk to the marker behind it, then
-stay a few steps behind it at a walk. Ground arrows and the map mark the bend.
-At the ford, the Reed pride attacks in turns. Dodge the lunge and pounce
-during recovery. When a guard is badly wounded and close enough, Y can
-drive them away. The mission counts each of the three guards and the
-territory claim. Walk Nara back to the den for five portions and clues to the spring.
-At the slope entrance, look for the ochre markings on the rocks. Follow
-the wet stone to Splitrock Spring, an uneven shallow pool bordered by
-stone clusters and reeds. Observe the keeper from the bank, then
-walk both paths around the spring. At the bank, press X to share the
-water in turns and make peace with Ash. On the side trail, press Y to
-keep a separate water route. The atlas marks both spots. The separate
-route has a guard at the south stone.
-At the claim, shared water brings stores up to at least 14 meals and
-separate water brings them up to at least 18.
-When the journey turns north, follow the hoofprints along the ridge and press
-X by the scout to send two meals to the cubs. Continue toward the ridge
-king. If you're injured, eat from the pause menu before heading in.
-After the fight, meet the young lion at the horizon marker and
-follow him past the acacia to the den.
+进入章节、关键阶段变化和继续存档时，画面交代当前行动的缘由。
+右侧任务栏显示目的、下一步动作和进度；地图标出目的地，旅程页保留当前缘由与操作。
+战斗预警出现时暂停旁白阅读计时，离开战斗后继续。插画下方提示返回旷野后的当前动作，
+从日志回看插画时可按 B 返回日志。
 
-Jade Waterhole and Splitrock Spring begin with shallow water and dry banks.
-After the first drink, Jade's water rises and its banks become greener. The
-water agreement begins Splitrock's recovery; securing both springs restores
-full water levels and green shores. These visual stages follow saved story
-progress. Exploring or drinking early does not secure the pride's water supply.
+第三章在碧水潭留下气味并退开后完成，随后播放对应插画，阅读或跳过后继续第四章。
+打开旅程日志是可选操作，不影响第三章进度。
 
-Eat from shared food anywhere via the pause menu, or press X when the
-interaction prompt says **Eat**. At the shore, X drinks when stamina is
-low and offers an available meal when stamina is full. At camp, X can feed
-an immature cub one meal. At zero fullness, the lion automatically eats one shared meal.
-Once both springs are connected, the lion can eat early when below 36
-fullness outside camp.
+塞娜参与相遇、合猎和营地防卫；纳拉参与护崽、领地事务、探路与回营；
+伊玛妮和科拉在渡口相认后加入狮群。幼崽使用独立模型参与泉边护崽、
+沟谷救援、母狮同行和回营演出。守泉者带两只幼崽在水边出现。
+主角与四位猎手构成五头成年狮，幼崽单独计入食物消耗。
 
-When you secure a water route, stationed hunters add food as time
-passes. In **Journal → Pride**,
-choose a member and preview the daily food balance and raid risk before
-assigning a duty. Every recruited hunter can hunt with you when not occupied
-by a story mission. You can bring multiple hunters; each follows and attacks,
-and an injured hunter returns to recover. Other duties bring food home
-or guard the den. A working den guard also gives the cub two growth points
-per meal instead of one, at the same food cost. Each hunting route takes one hunter.
-The daily estimate includes three meals for the player. Press X on the
-Pride page to see today's actual stock changes and yesterday's settlement.
-Each occupied enemy outpost adds 10 percentage points to the daily raid
-chance. A working den guard cuts the total to one third, rounded up.
-During a raid the guard intercepts and attacks the invaders, even while
-the player is away. Raiders can injure the guard; a heavily injured or unfed guard
-cannot fight. After combat the guard returns to its post. Defense resumes
-after loading a save, and the result settles without the player returning.
-Drive off raiders before they steal up to two meals. At zero food,
-assigned duties pause until you collect food. The Pride page highlights the
-empty food reserve and marks paused assignments. Sena
-joins the first zebra ambush even when there is no food in reserve.
+任务包括独自狩猎、闪避与反击、留下气味、让出残肉、协同驱猎、
+营地防卫、救援、本能抉择、跟随母狮、勘察兽迹、渡口战斗、
+大象狩猎、姊妹相认、用水协议及赤岩之王战斗。
+共饮与分守两条路线分别确认边界；纳拉承担两条路线的归途引导。
+同伴会绕过岩石前进，玩家落后时停下，金色感叹号指回等候的同伴。
+任务角色在对应章节出现，主线完成后可继续探索。
 
-To keep a trail safe, find a red outpost on the map and drive off its
-guards. Y scatters nearby badly wounded guards. When the site turns
-purple, approach the ring and press Y to secure it for your pride.
-The site turns green and its guards will not return. Outposts that
-remain unmarked can be reoccupied after ten minutes.
+## 操作
 
-Chapter illustrations pause play. Through hunting, raising the cub and
-choosing how to share water, the solitary hunter learns to trust the pride.
-Sena speaks plainly about risk, Nara expects dependable duties, and the
-young lion learns to lead the way home. Each scene shows the next action.
-Press A to read on or B to skip; replay any
-unlocked scene in **Journal → Journey**.
-The Chinese story text is also available in [STORY.zh.md](STORY.zh.md).
+| 输入 | 动作 |
+| --- | --- |
+| 左摇杆 / 方向键 | 移动、菜单选择 |
+| 右摇杆 / L1、R1 | 转动镜头 |
+| A | 扑击、菜单确认、继续阅读 |
+| B | 移动时闪避，空杆跳跃；菜单返回 |
+| X | 执行当前提示的收集、饮水、进食或交互 |
+| Y | 吼叫、宣示、驱散重伤守卫 |
+| L2 | 潜行 |
+| R2 | 冲刺 |
+| Start | 游戏内菜单，可进入旅程日志和狮群排班 |
+| Select | 直接打开旅程日志 |
+| FN | Gizlet 系统菜单，调节音量与亮度 |
 
-Field subtitles name the speaker and follow the drought, the search for
-water and the herd's northern passage. Combat warnings take priority.
-At camp, X opens a conversation when the prompt says **Talk at camp**;
-food collection, feeding and a needed meal take priority. A or X advances
-one line, and B closes the conversation. Reading pauses hunger, supplies
-and combat, and preserves the camera direction.
-In **Journal → Journey**, X switches between illustrated chapters and
-**Field memories**. Select a memory with Up/Down and press A to replay
-its conversation. Discovered landmarks also record short field notes.
-Memories persist in the save.
+键盘默认使用方向键移动、Q/E 转镜头、R/F 调整俯仰，
+Enter/Space 扑击或确认、J 返回或跳跃、I 交互、K 吼叫、
+Shift 冲刺、Control 潜行、P 菜单、O 日志。
+实际映射由 Gizlet device-input 统一读取。
 
-Tavi is the cub rescued in the ravine. His camp dialogue changes as he
-grows, and he leads the pride home at the end. Sena, Nara, Imani and Kora
-are the four hunters on the duty roster. The water agreement determines
-who brings the ridge warning and the closing words of the journey.
-On the shared-water route, an Ash envoy visits the den after the finale.
+金色感叹号标出主线目的地，紫色感叹号标出野外遭遇。
+底部提示决定 X 的当前动作；多个目标靠近时选择最近的交互目标。
+生命、体力与共享食物显示在左下角，任务信息显示在右侧。
+敌人攻击前有地面预警，镜头外攻击也提示方向。侧推摇杆按 B 闪避，
+再趁收招按 A 反击。渡口守卫依次扑击，重伤时可靠近按 Y 吼退。
 
-Before the northern journey, an exposed den can face one additional
-raid. Return to fight or assign a working den guard. A successful defense
-keeps the food; an expired raid takes at most two portions, recorded in
-the ledger. Nara's response reflects the actual result. Stocking the den
-and hunting rebuild the reserve while the chapter objectives remain available.
+营地岩丘侧面有连续缓坡，沿宽窄变化的坡面步行即可到达岩顶，再沿坡返回地面。
+在高处朝岩沿外推摇杆并按 B 可跃下。狮子越过岩沿后自然下落，
+落地时缓冲，镜头随高度移动；腾空期间无法再次起跳。地面闪避保持短距离移动。
 
-In chapter 17, the HUD and map show two marked water choices. Approach
-Splitrock Spring and press X to share it, or follow the east trail to its
-gold ring and press Y to keep a separate water path.
+## 狩猎与经营
 
-If both shared food and fullness run out, the lion collapses from hunger.
-On defeat, a short retreat scene shows the cause and any loss of food
-before play resumes at the den. Story, territories and upgrades remain.
-A completed journey stays open for exploration, encounters and family growth.
+瞪羚提供一份食物，斑马与疣猪两份，水牛四份，大象八份。
+收集的食物计入共享储备；库存已满时，主线猎获可按 X 确认完成，储备不增加。
+X 在体力不足的水边饮水；体力充足且需要进食时，
+吃下一份食物。饱腹归零时自动消耗一份储备，只有储备也为零才饿倒。
+落败后经历倒下、淡黑、回营恢复，任务、领地与升级进度保留。
 
-| Control | Action | Default keyboard |
-| --- | --- | --- |
-| Left stick / D-pad | Move | WASD / arrows |
-| Right stick | Camera | R / F vertical |
-| L1 / R1 | Turn camera | Q / E |
-| A | Leap forward, bite, and spring back to the takeoff point / confirm | Space / Enter / K |
-| B | Step back; tilt the stick and tap B to dodge that way / menu back | J / Backspace |
-| X | Context action: collect, drink, feed, speak | I |
-| Y | Roar / territory claim | U |
-| L2 | Stalk | Z |
-| R2 | Sprint | C |
-| R3 | Hide / show the HUD | Controller right-stick click |
-| Select | Journal / map / pride / skills | O |
-| Start | Open pause menu / resume | P |
+第 12 章「大战大象」由塞娜与纳拉协同狩猎。日辉草原的其他活猎物
+沿地形撤往相邻猎场，整章停留在外侧；尸体仍可收集。
+看清地面预警，按 B 避开重踏，再绕到侧身按 A 趁收招攻击。
+按 X 确认猎获后继续找水，撤离的猎物沿地形回到撤离前的位置，
+到达后恢复正常游荡；读档保留回程与目的地。
 
-Input follows the player's Gizlet key mapping and A/B preference.
-Movement is relative to the camera: left and right follow the screen,
-and pushing up moves into the view. Stick deflection controls movement
-speed. The right stick turns the view in the direction it is pushed;
-Settings offers vertical inversion. The viewing direction is preserved
-when you close the pause menu or journal, and when you continue a saved journey.
-The B dodge has a jump animation: the lion pushes off with its hind legs,
-tucks its paws in midair, and reaches forward before landing.
-On Gizlet OS, choose **Save & exit game** from the Start menu to return
-to the Launcher.
+在狮群页面选择猎手，安排打猎、驻猎供食、营地守卫或待命。
+第 5 章自动安排塞娜打猎，第 9 章安排纳拉驻猎，第 18 章安排伊玛妮驻猎，
+旁白说明排班结果。玩家可随后自行调整；库存为零仍可推进主线合猎，
+驻猎产出暂停，收集到食物后自动恢复已有排班。
+分守路线击退南坡守卫后，一次性获得八份食物，受储备容量限制；共饮结盟没有食物奖励。
+驻猎按已占用猎场提供食物，干旱影响泉边猎场。日需包括主角三份、
+每位成年同伴两份以及幼崽一份。排班页显示预计收支，按 X 查看今日实际账本
+和昨日结算。库存耗尽时暂停工作，补充食物后恢复。
 
-## Build
+营地守卫会迎战鬣狗，玩家不在营地也可结算防卫；
+重伤或缺食物时无法作战。突袭超时损失最多两份，损失写入账本。
+守卫降低由敌对据点产生的每日遇袭概率，并提高幼崽成长效率。
 
-Rust stable, CMake, Python 3.11+ and libclang are required. The desktop
-build compiles raylib's C sources. Gizlet OS packages link Runtime 1's
-ARM64 raylib. ARM64 packaging uses Zig 0.15.2 (or `uv` to obtain it)
-and `unsquashfs`, and downloads a SHA-256-pinned official Runtime image.
-It does not compile C++.
+野外可以救援受困雌狮、争夺猎物或守住据点。
+潜行绕过鬣狗，或击退它们后按提示交互。离开巡猎范围，追兵会折返。
+守住据点后其守卫不再回归，收益随存档保存。
+稀有长颈鹿和大象在旷野出现，受到攻击才反击，适合带猎手围猎。
+长颈鹿以直立前腿承重，后腿保留自然的膝跗弯曲；游荡接近目标时逐渐减速，
+停下后四蹄固定着地。
+各区域可自由进入；地图边缘、岩石与树冠保留真实碰撞和镜头约束。
 
-Browser packages require Emscripten 7.0.1 and Rust's
-`wasm32-unknown-emscripten` target. Activate the SDK with `emsdk_env.sh`
-or set `EMSDK` to its installed directory. Both targets use the same Rust game,
-renderer and embedded assets.
+## 构建与验证
 
-```
-./scripts/dev.sh run
-./scripts/dev.sh build
-./scripts/dev.sh test
-./scripts/dev.sh test-model
-./scripts/dev.sh package
-./scripts/dev.sh package wasm32-unknown-emscripten
-./scripts/dev.sh serve
-./scripts/preview.sh
+工程使用 Rust、raylib 与 Gizlet device-input，掌机和浏览器共用逻辑、
+模型、任务与输入映射。三维模型和动画来自 `assets/blender/savanna.blend`，
+运行时使用导出的模型资源。故事图像的制作说明见
+[assets/screenplay/README.md](assets/screenplay/README.md)。
+
+```sh
+scripts/dev.sh test
+scripts/dev.sh test-model
+scripts/dev.sh web
+scripts/dev.sh test-web
+node web/localization-test.mjs
+node web/elephant-test.mjs
+scripts/dev.sh package aarch64-unknown-linux-gnu wasm32-unknown-emscripten
 ```
 
-Open `http://127.0.0.1:4173` after `serve` to play the browser build.
-The page has on-screen controls and a switch for showing the current
-keyboard labels. The hosted Gizlet player supplies its own controls.
+Rust、Emscripten 与 ARM64 交叉链接环境按项目脚本配置。
+浏览器测试需 Playwright 和 Chromium。开发缓存默认写入
+`/tmp/savanna-pride-build`；正式 `.gzl` 包写入 `dist/`。
+打包脚本核对文件清单、内部校验和、ELF/WASM 格式、嵌入模型与音乐、
+凭据和本机路径。外部包校验和记录在 `dist/SHA256SUMS.txt`。
+具体检查结果和实机验收边界见 [VALIDATION.md](VALIDATION.md)。
 
-`./scripts/preview.sh` opens a three.js model viewer on
-`http://127.0.0.1:4175/web/preview/`. It reads `assets/models/savanna.spm`
-directly, so every animal can be orbited, inspected per LOD, scrubbed
-frame by frame and overlaid with its bone origins.
+存档写入 `GIZLET_SAVE_DIR` 或 Gizlet 浏览器播放器存储。
+自动保存、暂停保存与备用档恢复共用同一套存档格式。
+掌机渲染为 640×480、均衡画质、32 帧循环上限；
+当前版本的实际帧率和操作体验需在 R36S 上验收。
 
-Packages are written to `dist/`, with version, targets and listing
-metadata read from `gizlet.toml`. Each archive is audited before delivery:
-file allowlist, checksums, permissions, executable format, Runtime ABI,
-embedded Blender assets and host-path / credential patterns. To audit a package again:
+## 音乐与许可
 
-```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl
-```
-
-To build the handheld and browser packages together:
-
-```
-./scripts/dev.sh package aarch64-unknown-linux-gnu wasm32-unknown-emscripten
-```
-
-## Blender assets
-
-`assets/blender/savanna.blend` contains 111 editable meshes for the animals and
-world. It includes UVs, armatures and eight keyed actions for ten animal models,
-including separate adult male,
-female and cub sculptures. Each animal has a 26-bone rig. The hips, ribs,
-neck, jaw, segmented tail and four joints per leg can be posed independently.
-Foot travel is calibrated to the distance the animal moves. Lions gather and
-extend in a gallop, giraffes use a lateral walking sequence, and elephants
-keep ground contact at running speed. Scenery includes
-acacias, shrubs, grass, flowers, rocks, dens, territory stones, bones,
-terrain, water and boundary meshes. Each asset has a named collection.
-Enable its collection in Blender to edit it.
-
-The male lion's continuous skin and mane are reconstructed from the CC0
-Grab3D sculpt, with standing landmarks fitted to the game's bone rig.
-The reference source, three-view studies and license are in
-`references/open-models/`. Acacia crowns, thickets, grass and wildflowers
-use silhouettes from the same reference library.
-
-The shared material atlas uses generated surface swatches, with UVs and
-vertex colors controlling their placement and tint. Provenance and hashes
-are in `assets/models/textures.json`. Blender 5.3.1 exports three animal
-detail levels and sampled bone matrices into `assets/models/savanna.spm`.
-The runtime blends up to four bones at a joint and uses one transform for
-rigid vertices. Models and materials are embedded in both
-packages. Per-model triangle counts are recorded in `assets/models/manifest.json`.
-
-```
-./scripts/blender-models.sh export
-```
-
-`export` reads the edited `.blend` and updates the game assets. Rebuild and
-run the model previews after exporting. `scripts/blender-models.sh create`
-recreates the source scene from the modeling script and the game's collision
-height field; it overwrites mesh edits in the `.blend`.
-Terrain and blocking ridges must remain aligned with that collision data.
-
-The camp has an open meeting ground, dry grass beds, an acacia canopy,
-and a weathered granite kopje with an irregular outline and gently rounded
-summit. Lions climb its broad sloping flank, jump and land on the rock,
-look across the grassland, and return along the same slope.
-Broken fissures and irregular mineral flecks give the exposed stone a
-coarse weathered surface.
-The elevated rock marks the camp from the surrounding grassland.
-The rock triangles, shelter footprints and canopy volumes are shared
-with the body and camera collision checks. `scripts/blender-models.sh camp`
-rebuilds only the camp in the saved Blender scene and exports the assets;
-other meshes and animal actions are preserved. Camp views are available
-through `host.html?scene=camp-front`, `camp-side`, `camp-overview`, `camp-far`,
-`camp-ramp` and `camp-summit`.
-
-## Verify
-
-```
-./scripts/dev.sh test
-npm ci --prefix web
-web/node_modules/.bin/playwright install chromium
-./scripts/dev.sh test-web
-./scripts/dev.sh test-web --story
-./scripts/dev.sh test-web --landscape
-```
-
-`test` runs rendering-independent progression, combat and persistence
-checks, including a 25,000-frame mixed-input simulation, ground contact and
-lion mesh deformation at all three detail levels. `test-model` checks
-the camera, save and exit behavior, story replay and animal rendering;
-it uses the desktop graphics dependency.
-`test-web` runs
-the compiled game through keyboard events and a simulated standard Gamepad
-API controller, both on its own page and in a CSP-restricted frame with an
-opaque origin and path prefix. It checks screen-relative movement, camera
-direction, analog speed, deadzones, menu behavior and a hunt–collect–return
-expedition using input controls. It also checks mapping, saves across reload,
-backup recovery and screen sizes, then captures the current renderer.
-Run `./scripts/dev.sh test-web --lifecycle` for the reload and focus checks.
-They verify saving during a standalone page reload and on a Gizlet player
-deactivation message while drawing is suspended. An installed Chromium
-executable can be selected with `SAVANNA_BROWSER_EXECUTABLE`.
-The story checks capture all 32 pages in both languages at 640×480 and
-verify that reading pauses the simulation and completing a scene records it.
-The native app checks cover replay and skipping from the journal.
-The landscape checks load dry and restored water sources from saves,
-verify full-map access and task actor timing, and capture matching views.
-
-Terrain, rocks, water and vegetation use immutable indexed mesh buffers. A drawing
-pass shares the camera matrix and caches the shader, diffuse texture and
-color across those meshes. The animal pass keeps each model's indices and
-texture coordinates in GPU buffers. Once per frame it uploads the positions
-and lighting colors for the visible animated animals together. Four buffers
-rotate so the next upload has its own space while the GPU draws earlier frames.
-The shader selects desktop GLSL or GLES from the active runtime and uses
-medium fragment precision on GLES. On Gizlet OS, 24 drawing buffers handle the
-2D batches. Drawing resources are released before the custom batch and
-window. The 640×480 handheld loop cap is 32; the default retains 4× MSAA.
-The performance reference is
-[Rust + raylib handheld performance](https://gizlet.io/blog/agent-raylib-performance).
-
-For repeated rendering measurements, run the release executable with
-`--benchmark water 960 --small` (also `ridge` or `pride`). It rotates the camera
-and animates a fixed scene at balanced quality, discards 90 warmup frames,
-then prints timing percentiles and exits without writing a save.
-On Gizlet OS, run
-`gizlet run com.reasno.savanna-pride --benchmark water 960`.
-`SAVANNA_MESH_BUFFERS=1` selects the single-buffer comparison;
-`SAVANNA_ACTOR_STREAM=0` selects a per-triangle stream for animated animals;
-`SAVANNA_MSAA=0` disables MSAA for a separate handheld comparison.
-Frame-loop timings include submission and presentation waits; they do not
-measure physical panel scanout. Keep device, scene and settings identical
-across trials.
-
-After `./scripts/dev.sh web`, `./scripts/dev.sh model-views` captures
-the actual lion mesh from multiple angles, at 640×480 and 1024×768, with
-walk, run, jump, pounce, crouch and roar poses. Use `model-views --jump`
-to capture just the 30 jump frames. The full set also includes the lioness,
-cub and dark-maned rival. A browser preview is available at
-`http://127.0.0.1:4173/host.html?scene=model-three-quarter` while serving.
-
-Latest verification scope and hardware limitations are in `VALIDATION.md`.
-After the southern claim, the task marker leads to Sena scraping sediment
-from the spring outlet. Water flows along the bank, the pool rises and
-shore colors recover over an 18-second field performance. It waits while
-you are away and resumes from a saved checkpoint. The water agreement
-also determines who meets you on the northern hoofprint trail: an Ash
-scout on shared water, or Tavi on separate water. The guide walks ahead
-and waits when you fall behind; both routes retain the same campaign goals.
-`./scripts/dev.sh test-web --field-scenes` checks the outlet performance,
-pause and reload, both guides and their waiting behavior at 640×480.
-`cargo run --no-default-features --locked --example rare_wildlife` measures
-solo and group combat with the same fixed encounter.
-`node web/rare-wildlife-test.mjs` checks real controller attacks and hunting
-assistance in the browser; `model-views --wildlife` captures both models
-and their remains.
-The Store workflow builds and tests both packages. A main-branch push
-publishes to the development channel; a `v<version>` tag publishes to the
-stable channel when a GitHub repository is connected.
-
-## Progress
-
-Gizlet OS saves use `GIZLET_SAVE_DIR`. Standalone desktop saves use
-`~/.local/share/savanna-pride`. Browser saves use the Gizlet guest storage
-bridge after it is ready. The game saves when you pause. In the browser it
-also pauses and saves when the page goes into the background or the player
-deactivates it. Settings changes are saved if play is interrupted. On
-Gizlet OS, closing the game through the system menu also saves progress.
-Native writes are atomic. Both versions retain a valid
-previous checkpoint for recovery. New Journey requires confirmation before
-replacing progress. No network connection is needed after assets have loaded.
-
-## Art and license
-
-Warm ochre grasslands, jade water and layered sandstone surround original
-stylized animals. The lion has a continuous sculpted torso, layered
-head-to-shoulder mane, rounded ears, amber eyes, a pale muzzle and a curved
-tufted tail. Its four jointed legs use planted stance and lifted swing
-phases; pouncing reaches with both forepaws and roaring opens the jaw.
-Zebra stripes and hyena spots use the body's own surface with blended edges.
-The lion's skin shares vertex colors across faces, the near-view legs use
-smooth twelve-sided sections, and broad fur locks follow the mane continuously.
-Distant hills draw as a smooth background outside the playable perimeter.
-Art provenance is documented in ASSETS.md.
-Original code and assets follow LICENSE; third-party components keep
-their own notices.
-
-Source images and generation records live in `assets/art/`.
-`scripts/prepare-art.py` creates runtime textures and `scripts/store-art.py`
-exports the listing cover, icon and pattern; both require Pillow.
-`scripts/fonts.py FONT_SOURCE_DIRECTORY` uses fontTools to rebuild the
-bundled CJK subset from the source font and OFL notices.
+原创配乐分别用于旷野、营地、剧情与战斗，场景间以 1.8 秒交叉淡化。
+暂停降低音乐音量，失去焦点或关闭音乐时静音。
+`python3 scripts/compose.py` 可重新生成配乐。
+第三方模型来源与授权见 `references/open-models/README.zh.md`；
+分发许可见 [LICENSE](LICENSE)，第三方许可随包附带。

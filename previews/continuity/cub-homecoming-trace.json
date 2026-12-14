@@ -1,0 +1,377 @@
+{
+  "frames": 215,
+  "maximumStep": 0.18150474223859056,
+  "jumps": [],
+  "births": [],
+  "disappearances": [],
+  "before": {
+    "animal-0": {
+      "pos": {
+        "x": -10,
+        "z": -12
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-1": {
+      "pos": {
+        "x": 9,
+        "z": 26
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-2": {
+      "pos": {
+        "x": -17,
+        "z": 18
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-3": {
+      "pos": {
+        "x": 16,
+        "z": 37
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-6": {
+      "pos": {
+        "x": -43.51976776123047,
+        "z": -14.435623168945312
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-7": {
+      "pos": {
+        "x": 64.08611297607422,
+        "z": 57.31744384765625
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-8": {
+      "pos": {
+        "x": 14.746498107910156,
+        "z": -63.69073486328125
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-9": {
+      "pos": {
+        "x": -75.41261291503906,
+        "z": -35.076332092285156
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-10": {
+      "pos": {
+        "x": -13.575458526611328,
+        "z": -30.163772583007812
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-11": {
+      "pos": {
+        "x": 63.4129524230957,
+        "z": -8.86567497253418
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-12": {
+      "pos": {
+        "x": -11.665863037109375,
+        "z": -59.87173843383789
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-13": {
+      "pos": {
+        "x": 12.008438110351562,
+        "z": -33.05875015258789
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-14": {
+      "pos": {
+        "x": 7.356208801269531,
+        "z": -20.46282958984375
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-15": {
+      "pos": {
+        "x": 9.227676391601562,
+        "z": -11.34173583984375
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-16": {
+      "pos": {
+        "x": 9.814567565917969,
+        "z": -32.72217559814453
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-17": {
+      "pos": {
+        "x": -71.93389129638672,
+        "z": 23.699478149414062
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-18": {
+      "pos": {
+        "x": -33.789024353027344,
+        "z": -47.712860107421875
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-19": {
+      "pos": {
+        "x": 27.262557983398438,
+        "z": -17.852867126464844
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-20": {
+      "pos": {
+        "x": 11.964492797851562,
+        "z": 59.91258239746094
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-21": {
+      "pos": {
+        "x": -33.03886032104492,
+        "z": -58.390357971191406
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-22": {
+      "pos": {
+        "x": -28.166152954101562,
+        "z": 19.215301513671875
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-23": {
+      "pos": {
+        "x": -51.545040130615234,
+        "z": -58.52509307861328
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-24": {
+      "pos": {
+        "x": -73.35476684570312,
+        "z": 35.29837417602539
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-25": {
+      "pos": {
+        "x": 78.6916732788086,
+        "z": -19.209640502929688
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-26": {
+      "pos": {
+        "x": 25.357452392578125,
+        "z": -61.227577209472656
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-27": {
+      "pos": {
+        "x": 6.96649169921875,
+        "z": 30.152603149414062
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-28": {
+      "pos": {
+        "x": -21.527252197265625,
+        "z": -50.3358154296875
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-29": {
+      "pos": {
+        "x": 10.440101623535156,
+        "z": -62.27976989746094
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-30": {
+      "pos": {
+        "x": -8.606689453125,
+        "z": 53.38536071777344
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-31": {
+      "pos": {
+        "x": 26.248641967773438,
+        "z": 16.107666015625
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-32": {
+      "pos": {
+        "x": -27.961875915527344,
+        "z": 43.522857666015625
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-33": {
+      "pos": {
+        "x": 20.99603271484375,
+        "z": -1.5131912231445312
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-34": {
+      "pos": {
+        "x": 24.79785919189453,
+        "z": 35.753135681152344
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-35": {
+      "pos": {
+        "x": 75.39308166503906,
+        "z": 26.745986938476562
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-36": {
+      "pos": {
+        "x": -69.75218200683594,
+        "z": -2.6773834228515625
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-37": {
+      "pos": {
+        "x": 1.9111328125,
+        "z": 57.91162109375
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-38": {
+      "pos": {
+        "x": 67.48841094970703,
+        "z": -53.79235076904297
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-39": {
+      "pos": {
+        "x": -18.570796966552734,
+        "z": -45.340736389160156
+      },
+      "visible": true,
+      "alive": true
+    },
+    "animal-104": {
+      "pos": {
+        "x": -22,
+        "z": -5
+      },
+      "visible": true,
+      "alive": false
+    },
+    "sena": {
+      "pos": {
+        "x": 27.015968322753906,
+        "z": -8.699231147766113
+      },
+      "visible": true
+    },
+    "companion-0": {
+      "pos": {
+        "x": 46.61862564086914,
+        "z": -31.743558883666992
+      },
+      "visible": true
+    },
+    "companion-1": {
+      "pos": {
+        "x": 9.520671844482422,
+        "z": 8.362228393554688
+      },
+      "visible": true
+    },
+    "companion-2": {
+      "pos": {
+        "x": 13.881118774414062,
+        "z": 7.525756359100342
+      },
+      "visible": true
+    },
+    "field-0": {
+      "pos": {
+        "x": 36,
+        "z": -15
+      },
+      "visible": true
+    },
+    "field-1": {
+      "pos": {
+        "x": 34.599998474121094,
+        "z": -16.399999618530273
+      },
+      "visible": true
+    },
+    "field-2": {
+      "pos": {
+        "x": 33,
+        "z": -16.799999237060547
+      },
+      "visible": true
+    },
+    "field-3": {
+      "pos": {
+        "x": 48.95682907104492,
+        "z": -32.63644790649414
+      },
+      "visible": true
+    }
+  }
+}

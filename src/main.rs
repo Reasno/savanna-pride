@@ -238,6 +238,12 @@ fn main() {
         app.camera.yaw = -0.48;
         app.settings.zh = args.iter().any(|a| a == "--zh");
         app.game.player.yaw = 0.4;
+        if name.starts_with("tableau-") {
+            app.camera = scene::Camera::new(app.game.campaign.guide);
+            app.camera.yaw = -0.7;
+            app.camera.pitch = 0.27;
+            app.camera.distance = 16.;
+        }
         if name.starts_with("camp-") {
             app.game.player.pos = CAMP + V2::new(0., -3.8);
             app.camera = scene::Camera::new(CAMP + V2::new(0., 1.));
@@ -257,12 +263,13 @@ fn main() {
                 app.game.pride.yaw = std::f32::consts::PI;
                 app.game.campaign.guide = CAMP + V2::new(-1.1, 9.4);
             }
-            if name == "camp-ramp" {
-                app.game.player.pos = CAMP + V2::new(5., 5.);
+            if name == "camp-slope" {
+                app.game.player.pos = CAMP + V2::new(5.2, -2.5);
                 app.game.player.yaw = 0.;
-                app.camera = scene::Camera::new(app.game.player.pos);
-                app.camera.yaw = 0.55;
-                app.camera.pitch = 0.32;
+                app.camera = scene::Camera::new(CAMP + V2::new(0., 1.));
+                app.camera.yaw = -0.4;
+                app.camera.pitch = 0.6;
+                app.camera.distance = 24.;
             }
         }
         if name == "spring" || name == "spring-wide" {
@@ -360,7 +367,9 @@ fn main() {
         }
         if matches!(name.as_str(), "den" | "den-assignment") {
             app.game = Game::showcase("pride");
-            app.game.chapter = savanna_pride::campaign::OPEN_NORTH;
+            app.game.chapter = 24;
+            app.game.campaign.nara_joined = true;
+            app.game.campaign.sisters_joined = true;
             app.game.territories = [true; 3];
             app.game.pride.stores = 14;
             app.game.update(0.016, Default::default(), &app.world);

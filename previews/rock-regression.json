@@ -1,0 +1,697 @@
+{
+  "status": "passed",
+  "reports": {
+    "rocks": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "scene": "camp boulders",
+          "checks": [
+            {
+              "name": "continues the seeded camp journey",
+              "pass": true,
+              "detail": {
+                "position": [
+                  6,
+                  6
+                ],
+                "chapter": 8,
+                "page": 1
+              }
+            },
+            {
+              "name": "renders at 640x480",
+              "pass": true
+            },
+            {
+              "name": "rock 1: B launches a climbing leap",
+              "pass": true,
+              "detail": {
+                "attack": 0,
+                "coat": 0,
+                "dodge_direction": {
+                  "x": 0,
+                  "z": 1
+                },
+                "evade": 0.04000000283122063,
+                "health": 100,
+                "hunger": 99.68311309814453,
+                "invulnerable": 0,
+                "jump": 1.1004897356033325,
+                "jump_elapsed": 0.20000000298023224,
+                "jump_v": 3.8000001907348633,
+                "ledge_jump": true,
+                "level": 6,
+                "phase": 4.723509311676025,
+                "points": 5,
+                "pos": {
+                  "x": 6,
+                  "z": 7.625002861022949
+                },
+                "roar": 0,
+                "rock_jump": true,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 5.000009536743164,
+                "stalking": false,
+                "stamina": 94.20001220703125,
+                "xp": 0,
+                "yaw": 0
+              }
+            },
+            {
+              "name": "rock 1: lands on a higher stone",
+              "pass": true,
+              "detail": {
+                "before": 0.7801727056503296,
+                "height": 1.3849598169326782,
+                "position": [
+                  6,
+                  9.859996795654297
+                ],
+                "peak": 2.29870343208313
+              }
+            },
+            {
+              "name": "rock 1: supported body and camera",
+              "pass": true
+            },
+            {
+              "name": "rock 2: B launches a climbing leap",
+              "pass": true,
+              "detail": {
+                "attack": 0,
+                "coat": 0,
+                "dodge_direction": {
+                  "x": 0.25201138854026794,
+                  "z": 0.9677242636680603
+                },
+                "evade": 0.04000000283122063,
+                "health": 100,
+                "hunger": 99.31143188476562,
+                "invulnerable": 0,
+                "jump": 0.37953615188598633,
+                "jump_elapsed": 0.20000000298023224,
+                "jump_v": 3.8000001907348633,
+                "ledge_jump": true,
+                "level": 6,
+                "phase": 1.9866957664489746,
+                "points": 5,
+                "pos": {
+                  "x": 6.346515655517578,
+                  "z": 11.190621376037598
+                },
+                "roar": 0,
+                "rock_jump": true,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 4.999996185302734,
+                "stalking": false,
+                "stamina": 94.20001220703125,
+                "xp": 0,
+                "yaw": 0.2534201145172119
+              }
+            },
+            {
+              "name": "rock 2: lands on a higher stone",
+              "pass": true,
+              "detail": {
+                "before": 1.3849598169326782,
+                "height": 2.2418506145477295,
+                "position": [
+                  6.976541519165039,
+                  13.609930992126465
+                ],
+                "peak": 2.7662527561187744
+              }
+            },
+            {
+              "name": "rock 2: supported body and camera",
+              "pass": true
+            },
+            {
+              "name": "rock 3: B launches a climbing leap",
+              "pass": true,
+              "detail": {
+                "attack": 0,
+                "coat": 0,
+                "dodge_direction": {
+                  "x": -0.32787129282951355,
+                  "z": 0.9447224140167236
+                },
+                "evade": 0.04000000283122063,
+                "health": 100,
+                "hunger": 98.93804168701172,
+                "invulnerable": 0,
+                "jump": 1.133124828338623,
+                "jump_elapsed": 0.20000000298023224,
+                "jump_v": 3.8000001907348633,
+                "ledge_jump": true,
+                "level": 6,
+                "phase": 6.214727878570557,
+                "points": 5,
+                "pos": {
+                  "x": 6.52571964263916,
+                  "z": 14.908926010131836
+                },
+                "roar": 0,
+                "rock_jump": true,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 4.999997615814209,
+                "stalking": false,
+                "stamina": 94.20001220703125,
+                "xp": 0,
+                "yaw": -0.3309636116027832
+              }
+            },
+            {
+              "name": "rock 3: lands on a higher stone",
+              "pass": true,
+              "detail": {
+                "before": 2.2418506145477295,
+                "height": 3.045397996902466,
+                "position": [
+                  5.869973182678223,
+                  16.798377990722656
+                ],
+                "peak": 3.6240999698638916
+              }
+            },
+            {
+              "name": "rock 3: supported body and camera",
+              "pass": true
+            },
+            {
+              "name": "rock 4: B launches a climbing leap",
+              "pass": true,
+              "detail": {
+                "attack": 0,
+                "coat": 0,
+                "dodge_direction": {
+                  "x": -0.8213390707969666,
+                  "z": 0.5704404711723328
+                },
+                "evade": 0.04000000283122063,
+                "health": 100,
+                "hunger": 98.56305694580078,
+                "invulnerable": 0,
+                "jump": 0.5728349685668945,
+                "jump_elapsed": 0.20000000298023224,
+                "jump_v": 3.8000001907348633,
+                "ledge_jump": true,
+                "level": 6,
+                "phase": 2.8734052181243896,
+                "points": 5,
+                "pos": {
+                  "x": 4.7406325340271,
+                  "z": 17.582731246948242
+                },
+                "roar": 0,
+                "rock_jump": true,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 4.999995708465576,
+                "stalking": false,
+                "stamina": 94.20001220703125,
+                "xp": 0,
+                "yaw": -0.9604316353797913
+              }
+            },
+            {
+              "name": "rock 4: lands on a higher stone",
+              "pass": true,
+              "detail": {
+                "before": 3.045397996902466,
+                "height": 3.6225714683532715,
+                "position": [
+                  3.919295310974121,
+                  18.153173446655273
+                ],
+                "peak": 4.393434524536133
+              }
+            },
+            {
+              "name": "rock 4: supported body and camera",
+              "pass": true
+            },
+            {
+              "name": "rock 5: B launches a climbing leap",
+              "pass": true,
+              "detail": {
+                "attack": 0,
+                "coat": 0,
+                "dodge_direction": {
+                  "x": -0.9952135682106018,
+                  "z": -0.09772483259439468
+                },
+                "evade": 0.04800000041723251,
+                "health": 100,
+                "hunger": 98.11677551269531,
+                "invulnerable": 0,
+                "jump": 0.5884237289428711,
+                "jump_elapsed": 0.19200000166893005,
+                "jump_v": 3.936000108718872,
+                "ledge_jump": true,
+                "level": 6,
+                "phase": 4.47062349319458,
+                "points": 5,
+                "pos": {
+                  "x": 2.352687358856201,
+                  "z": 18.878314971923828
+                },
+                "roar": 0,
+                "rock_jump": true,
+                "skills": [
+                  0,
+                  0,
+                  0
+                ],
+                "speed": 5.000001430511475,
+                "stalking": false,
+                "stamina": 94.07200622558594,
+                "xp": 0,
+                "yaw": -0.9637520909309387
+              }
+            },
+            {
+              "name": "rock 5: lands on a higher stone",
+              "pass": true,
+              "detail": {
+                "before": 3.9222347736358643,
+                "height": 4.78434944152832,
+                "position": [
+                  -0.10001683235168457,
+                  18.6374568939209
+                ],
+                "peak": 5.434257984161377
+              }
+            },
+            {
+              "name": "rock 5: supported body and camera",
+              "pass": true
+            },
+            {
+              "name": "summit exceeds four meters",
+              "pass": true
+            },
+            {
+              "name": "leaps down from the summit",
+              "pass": true
+            },
+            {
+              "name": "landing preserves health and planted support",
+              "pass": true
+            },
+            {
+              "name": "no browser errors",
+              "pass": true,
+              "detail": []
+            }
+          ]
+        }
+      ]
+    },
+    "controls": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "standalone gamepad",
+          "checks": [
+            {
+              "name": "fresh game begins with the playable hunt",
+              "pass": true
+            },
+            {
+              "name": "left stick right",
+              "pass": true
+            },
+            {
+              "name": "left stick left",
+              "pass": true
+            },
+            {
+              "name": "left stick forward",
+              "pass": true
+            },
+            {
+              "name": "left stick back",
+              "pass": true
+            },
+            {
+              "name": "half deflection gives half movement speed",
+              "pass": true
+            },
+            {
+              "name": "deadzone keeps the lion still",
+              "pass": true
+            },
+            {
+              "name": "right stick turns right",
+              "pass": true
+            },
+            {
+              "name": "right stick turns left",
+              "pass": true
+            },
+            {
+              "name": "right stick looks up",
+              "pass": true
+            },
+            {
+              "name": "right stick looks down",
+              "pass": true
+            },
+            {
+              "name": "L2 stalks",
+              "pass": true
+            },
+            {
+              "name": "R2 sprints",
+              "pass": true
+            },
+            {
+              "name": "B starts the dedicated jump",
+              "pass": true
+            },
+            {
+              "name": "jump lands",
+              "pass": true
+            },
+            {
+              "name": "Y roars",
+              "pass": true
+            },
+            {
+              "name": "Start pauses the world",
+              "pass": true
+            },
+            {
+              "name": "Start resumes with the same view",
+              "pass": true
+            },
+            {
+              "name": "journal opens",
+              "pass": true
+            },
+            {
+              "name": "journal closes with the same view",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "live gazelle hunted through controller",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "collecting does not skip the opening",
+              "pass": true
+            },
+            {
+              "name": "eating uses the same reserve",
+              "pass": true
+            },
+            {
+              "name": "controller reaches waypoint",
+              "pass": true
+            },
+            {
+              "name": "returning opens the completed opening scene",
+              "pass": true
+            },
+            {
+              "name": "skipping scene returns to the next task",
+              "pass": true
+            },
+            {
+              "name": "no runtime errors",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "mode": "sandboxed gamepad",
+          "checks": [
+            {
+              "name": "fresh game begins with the playable hunt",
+              "pass": true
+            },
+            {
+              "name": "left stick right",
+              "pass": true
+            },
+            {
+              "name": "left stick left",
+              "pass": true
+            },
+            {
+              "name": "left stick forward",
+              "pass": true
+            },
+            {
+              "name": "left stick back",
+              "pass": true
+            },
+            {
+              "name": "half deflection gives half movement speed",
+              "pass": true
+            },
+            {
+              "name": "deadzone keeps the lion still",
+              "pass": true
+            },
+            {
+              "name": "right stick turns right",
+              "pass": true
+            },
+            {
+              "name": "right stick turns left",
+              "pass": true
+            },
+            {
+              "name": "right stick looks up",
+              "pass": true
+            },
+            {
+              "name": "right stick looks down",
+              "pass": true
+            },
+            {
+              "name": "L2 stalks",
+              "pass": true
+            },
+            {
+              "name": "R2 sprints",
+              "pass": true
+            },
+            {
+              "name": "B starts the dedicated jump",
+              "pass": true
+            },
+            {
+              "name": "jump lands",
+              "pass": true
+            },
+            {
+              "name": "Y roars",
+              "pass": true
+            },
+            {
+              "name": "Start pauses the world",
+              "pass": true
+            },
+            {
+              "name": "Start resumes with the same view",
+              "pass": true
+            },
+            {
+              "name": "journal opens",
+              "pass": true
+            },
+            {
+              "name": "journal closes with the same view",
+              "pass": true
+            },
+            {
+              "name": "no runtime errors",
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "landscape": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "landscape",
+          "checks": [
+            "jade dry: landscape follows saved chapter (0, [0,0])",
+            "jade dry: all regions remain traversable",
+            "jade dry: future king and rescue guards are absent",
+            "jade dry: scene renders without WebGL errors",
+            "jade restored: landscape follows saved chapter (18, [1,1])",
+            "jade restored: all regions remain traversable",
+            "jade restored: future king and rescue guards are absent",
+            "jade: recovery preserves the same camera",
+            "jade restored: scene renders without WebGL errors",
+            "spring dry: landscape follows saved chapter (0, [0,0])",
+            "spring dry: all regions remain traversable",
+            "spring dry: future king and rescue guards are absent",
+            "spring dry: scene renders without WebGL errors",
+            "spring restored: landscape follows saved chapter (18, [1,1])",
+            "spring restored: all regions remain traversable",
+            "spring restored: future king and rescue guards are absent",
+            "spring: recovery preserves the same camera",
+            "spring restored: scene renders without WebGL errors",
+            "early spring: the shore offers drinking",
+            "early spring: drinking restores stamina and records its source",
+            "early jade: the shore offers drinking",
+            "early jade: drinking restores stamina and records its source",
+            "Chinese atlas shows the whole map at the start",
+            "English atlas shows the whole map at the start",
+            "landscape scenes have no browser or shader errors"
+          ]
+        }
+      ]
+    },
+    "lifecycle": {
+      "status": "passed",
+      "browser": "159.0.8154.6",
+      "results": [
+        {
+          "mode": "standalone lifecycle",
+          "checks": [
+            {
+              "name": "reload restores the exact camera heading and pitch",
+              "pass": true,
+              "detail": {
+                "before": [
+                  -1.1405699253082275,
+                  0.11999999731779099
+                ],
+                "after": [
+                  -1.1405699253082275,
+                  0.11999999731779099
+                ]
+              }
+            },
+            {
+              "name": "saving after backup recovery keeps the valid backup",
+              "pass": true,
+              "detail": {
+                "primary": 2,
+                "backup": 2
+              }
+            },
+            {
+              "name": "page exit saves even with rendering suspended",
+              "pass": true,
+              "detail": {
+                "movement": 2.1514502760082093,
+                "after": [
+                  -1.9553911685943604,
+                  2.89732027053833
+                ],
+                "position": [
+                  -1.9553911685943604,
+                  2.89732027053833
+                ]
+              }
+            },
+            {
+              "name": "held stick cannot move the pause selection until centered",
+              "pass": true,
+              "detail": {
+                "held": [
+                  2,
+                  0
+                ],
+                "afterCentering": [
+                  2,
+                  1
+                ]
+              }
+            },
+            {
+              "name": "an interruption in Settings keeps the latest choice on reload",
+              "pass": true
+            },
+            {
+              "name": "leaving a scene preview does not touch the journey save",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "mode": "hosted lifecycle",
+          "checks": [
+            {
+              "name": "reload restores the exact camera heading and pitch",
+              "pass": true,
+              "detail": {
+                "before": [
+                  -1.4056202173233032,
+                  0.11999999731779099
+                ],
+                "after": [
+                  -1.4056202173233032,
+                  0.11999999731779099
+                ]
+              }
+            },
+            {
+              "name": "saving after backup recovery keeps the valid backup",
+              "pass": true,
+              "detail": {
+                "primary": 2,
+                "backup": 2
+              }
+            },
+            {
+              "name": "host deactivation saves even with rendering suspended",
+              "pass": true,
+              "detail": {
+                "movement": 2.2500001879453673,
+                "saved": {
+                  "x": -2.2193763,
+                  "z": 2.3699589
+                },
+                "position": [
+                  -2.2193763256073,
+                  2.3699588775634766
+                ]
+              }
+            },
+            {
+              "name": "an interruption in Settings keeps the latest choice on reload",
+              "pass": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

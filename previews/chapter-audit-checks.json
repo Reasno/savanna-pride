@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checks": [
+    "Chapter 4: missing required catch restored after loading",
+    "Chapter 4: real X confirms a full-stock catch without adding food",
+    "Chapter 5: missing required catch restored after loading",
+    "Chapter 5: real X confirms a full-stock catch without adding food",
+    "Chapter 12: missing required catch restored after loading",
+    "Chapter 12: real X confirms a full-stock catch without adding food",
+    "Chapter 18: missing required catch restored after loading",
+    "Chapter 18: real X confirms a full-stock catch without adding food",
+    "Chapter 8: fourth-waypoint save loads and real X recruits Nara"
+  ]
+}

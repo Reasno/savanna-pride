@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "checks": [
+    "2/4 with an expired hyena shows dodge instructions and no empty marker",
+    "A real stick and B input completes the dodge and points away from the patrol",
+    "Reload preserves the damage and dodge without respawning a defeated target",
+    "Following the retreat marker completes chapter two without a defeat",
+    "An unfinished missing hyena is restored once and the HUD requests an attack"
+  ]
+}

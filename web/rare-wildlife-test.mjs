@@ -60,6 +60,10 @@ try {
       game.animals[0].alert=6;
       game.pride.command=group?"Hunt":"Idle";
       game.pride.home_duties=group?["Hunt","Hunt","Hunt"]:["Idle","Idle","Idle"];
+      // A lioness who has not joined keeps her old duty, so the group case
+      // must field the hunters it assigns.
+      game.campaign.nara_joined=group;
+      game.campaign.sisters_joined=group;
       game.pride.companions.forEach((c,i)=>Object.assign(c,{
         pos:{x:(i+1)*2,z:-37},health:120,cooldown:0,
       }));

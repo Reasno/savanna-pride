@@ -3,7 +3,6 @@ use crate::{
     content::*,
     food::FoodOut,
     game::{Event, Game},
-    pride::Duty,
 };
 
 #[derive(Clone, Copy)]
@@ -11,8 +10,8 @@ enum FieldAction {
     Story(Text),
     Encounter(Text),
     Collect(usize),
+    ConfirmCatch(usize),
     FeedCub,
-    MeetSena,
     RescueCub,
     Drink,
     Eat,
@@ -28,8 +27,10 @@ impl FieldAction {
                 text
             }
             Self::Collect(_) => Text("X  Collect food", "X  收集食物"),
+            Self::ConfirmCatch(_) => {
+                Text("X  Confirm catch · stores full", "X 确认猎获 · 库存已满")
+            }
             Self::FeedCub => Text("X  Feed the cub", "X  喂养幼狮"),
-            Self::MeetSena => Text("X  Meet Sena", "X  结识塞娜"),
             Self::RescueCub => CubRescue::Ready.prompt(),
             Self::Drink => Text("X  Drink", "X  饮水"),
             Self::Eat => Text("X  Eat", "X  进食"),
@@ -40,8 +41,26 @@ impl FieldAction {
 
 impl Game {
     fn field_action(&self) -> FieldAction {
+        if self.needs_dodge_practice() {
+            return FieldAction::Hint(self.objective_hint());
+        }
         if self.chapter == 16 && self.campaign.pact != WaterPact::Undecided {
-            return FieldAction::Hint(Text("Water agreement chosen", "用水约定已选定"));
+            let target = if self.campaign.pact == WaterPact::Shared {
+                SPRING + crate::math::V2::new(-8., 4.)
+            } else {
+                STONES[2]
+            };
+            if self.player.pos.dist(target) < 6. {
+                return FieldAction::Hint(
+                    if self.campaign.pact == WaterPact::Separate
+                        && !self.mainline_enemies_clear(&[120])
+                    {
+                        Text("Drive off the guard", "先击退南坡守卫")
+                    } else {
+                        Text("Y Confirm border", "Y 确认边界")
+                    },
+                );
+            }
         }
         if self.water_choice() == Some(WaterPact::Separate) {
             return if self.player.stamina < 20. || self.player.roar > 0. {
@@ -52,13 +71,18 @@ impl Game {
         }
         if self.story_interaction_ready() {
             return FieldAction::Story(match self.chapter {
-                4 => Text("X  Talk to Sena", "X  与塞娜交谈"),
-                9 | 11 => Text("X  Meet Nara", "X  接应纳拉"),
-                13 => Text("X  Observe the spring keeper", "X  观察守泉者"),
+                3 => Text("X  Make room for Sena", "X  退开，让塞娜进食"),
+                6 => Text("X  Restrain claws", "X  收敛利爪"),
+                7 => Text("X  Share the prey", "X  留出进食的位置"),
+                8 => Text("X  Share a meal", "X  留出进食的位置"),
+                9 => Text("X  Inspect the stone", "X  查看领地石"),
+                10 => Text("X  Inspect dry bed", "X  查看干河床"),
+                12 | 13 => Text("X  Inspect tracks", "X  查看蹄印"),
+                14 => Text("X  Recognize scent", "X  确认同群气味"),
+                15 => Text("X  Observe the shallows", "X  查看浅洼"),
+                19 => Text("X  Approach keeper", "X  接近守泉者"),
                 16 => Text("X  Share the spring", "X  选择分时共饮"),
-                18 => Text("X  Inspect the hoofprints", "X  查看新蹄印"),
-                20 => Text("X  Share two meals", "X  分享两份食物"),
-                22 => Text("X  Let the cub lead", "X  让幼狮带路"),
+                23 => Text("X  Reunite at home", "X  营地相聚"),
                 _ => Text("X  Continue story", "X  推进主线"),
             });
         }
@@ -80,12 +104,20 @@ impl Game {
             .animals
             .iter()
             .enumerate()
-            .filter(|(_, a)| a.corpse > 0. && a.food > 0 && access.contains(a.pos))
+            .filter(|(_, a)| {
+                a.corpse > 0.
+                    && a.food > 0
+                    && access.contains(a.pos)
+                    && (a.id != 104 || self.chapter >= 3)
+            })
             .map(|(i, a)| (i, p.dist(a.pos)))
             .filter(|(_, d)| *d < 4.)
             .min_by(|(_, a), (_, b)| a.total_cmp(b))
         {
-            return if self.food_space() == 0 {
+            return if self.food_space() == 0 && self.pending_mainline_catch(self.animals[index].id)
+            {
+                FieldAction::ConfirmCatch(index)
+            } else if self.food_space() == 0 {
                 FieldAction::Blocked(Text("Food stores full", "食物库存已满"))
             } else {
                 FieldAction::Collect(index)
@@ -94,19 +126,13 @@ impl Game {
         if self.at_den() && self.cub_needs_food() && !self.work_paused() {
             return FieldAction::FeedCub;
         }
-        if self.chapter == 2 && !self.pride.recruited && p.dist(LOOKOUT) < 6. {
-            return FieldAction::MeetSena;
-        }
         let at_jade = p.dist(WATER) < 15.;
         let near_water = at_jade || p.dist(SPRING) < 8.;
-        if near_water
-            && (self.chapter == 6 && at_jade
-                || self.player.stamina < self.player.max_stamina() - 1.)
-        {
+        if near_water && self.player.stamina < self.player.max_stamina() - 1. {
             return FieldAction::Drink;
         }
         for (i, point) in STONES.iter().enumerate() {
-            if self.chapter != [5, 10, 17][i] || self.territories[i] || p.dist(*point) >= 6. {
+            if self.chapter != [2, 10, 16][i] || self.territories[i] || p.dist(*point) >= 6. {
                 continue;
             }
             return FieldAction::Hint(if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
@@ -138,12 +164,6 @@ impl Game {
                 return FieldAction::Hint(self.herd_hint(zebra));
             }
         }
-        if self.chapter == 20 && p.dist(RIDGE_RENDEZVOUS) < 6. {
-            return FieldAction::Blocked(Text(
-                "Find two meals to share",
-                "先收集两份食物，再来支援邻群",
-            ));
-        }
         if self.meal_block_reason().is_some() {
             if let Some(id) = self.field_dialogue() {
                 return FieldAction::Talk(id);
@@ -171,12 +191,25 @@ impl Game {
                 self.resolve_wild_encounter();
             }
             FieldAction::Collect(index) => {
+                let id = self.animals[index].id;
                 let n = self.collect_food(self.animals[index].food);
+                self.mainline_collect(id, n);
                 self.animals[index].food -= n;
                 if n > 0 && self.animals[index].picked_clean() {
                     self.animals[index].corpse = self.animals[index].corpse.max(30.);
                 }
                 self.emit(Event::Collect, p);
+                self.save_due = true;
+            }
+            FieldAction::ConfirmCatch(index) => {
+                self.mainline_collect(self.animals[index].id, 1);
+                self.animals[index].food = 0;
+                self.animals[index].corpse = self.animals[index].corpse.max(30.);
+                self.notice(Text(
+                    "Catch confirmed; stores are full.",
+                    "已确认猎获，库存已满。",
+                ));
+                self.emit(Event::Quest, p);
                 self.save_due = true;
             }
             FieldAction::FeedCub => {
@@ -186,21 +219,12 @@ impl Game {
                 self.emit(Event::Feed, p);
                 self.save_due = true;
             }
-            FieldAction::MeetSena => {
-                self.pride.recruited = true;
-                self.pride.command = Duty::Hunt;
-                self.notice(Text(
-                    "Sena: I'll circle ahead. Get close without spooking it.",
-                    "塞娜：我绕到前面。你悄悄接近，别惊动斑马。",
-                ));
-                self.emit(Event::Quest, p);
-                self.save_due = true;
-            }
             FieldAction::RescueCub => {
                 self.pride.cub = true;
+                self.mark_mainline(1);
                 self.notice(Text(
-                    "Sena leads the cub back to the den.",
-                    "塞娜带着幼狮离开沟谷，回到营地。",
+                    "Nara shelters the cub; Sena stands between you.",
+                    "纳拉仍护着幼崽，塞娜停在你们之间。",
                 ));
                 self.emit(Event::Quest, p);
                 self.save_due = true;
@@ -208,9 +232,6 @@ impl Game {
             FieldAction::Drink => {
                 self.player.stamina = self.player.max_stamina();
                 self.stats.drinks += 1;
-                if self.chapter == 6 && p.dist(WATER) < 15. {
-                    self.story.visited |= 1;
-                }
                 self.emit(Event::Collect, p);
                 self.save_due = true;
                 self.notice(Text(
@@ -237,7 +258,7 @@ mod tests {
     };
 
     #[test]
-    fn water_only_claims_x_when_it_restores_stamina_or_advances_the_first_drink() {
+    fn water_only_claims_x_when_it_restores_stamina() {
         let mut g = Game::new(1);
         g.chapter = 7;
         g.player.pos = WATER + V2::new(-11., 0.);
@@ -257,9 +278,9 @@ mod tests {
         );
         assert!(matches!(g.field_action(), FieldAction::Hint(_)));
         g.chapter = 6;
-        assert!(matches!(g.field_action(), FieldAction::Drink));
+        assert!(matches!(g.field_action(), FieldAction::Hint(_)));
         g.interact();
-        assert_eq!((g.stats.drinks, g.pride.stores), (2, 1));
+        assert_eq!((g.stats.drinks, g.pride.stores), (1, 1));
     }
 
     #[test]
@@ -289,7 +310,7 @@ mod tests {
         assert_eq!(g.progress(), (0, 1));
         g.player.pos = WATER + V2::new(-11., 0.);
         g.interact();
-        assert_eq!(g.progress(), (1, 1));
+        assert_eq!(g.progress(), (0, 1));
     }
 
     #[test]
@@ -304,7 +325,7 @@ mod tests {
         assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Undecided, 2));
         g.prepare_claim();
         g.interact();
-        assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Separate, 2));
+        assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Separate, 1));
 
         g.campaign.pact = WaterPact::Undecided;
         g.player.pos = SPRING + V2::new(6.2, 0.);

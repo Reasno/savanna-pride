@@ -153,6 +153,9 @@ def verify(path):
         for asset in ("savanna.spm", "materials.png"):
             if (ROOT / "assets/models" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current Blender asset: {asset}")
+        for asset in ("bereaved-reunion.png", "own-way.png", "bereaved-home.png"):
+            if (ROOT / "assets/screenplay" / asset).read_bytes() not in executable:
+                raise ValueError(f"Executable does not embed the branch illustration: {asset}")
         for scene in ("wild", "camp", "story", "battle"):
             asset = f"score-{scene}.ogg"
             if (ROOT / "assets/audio" / asset).read_bytes() not in executable:

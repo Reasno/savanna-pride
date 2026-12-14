@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.0250001123693395,
+            "after": [
+              -2.0035159587860107,
+              2.2941925525665283
+            ],
+            "position": [
+              -2.0035159587860107,
+              2.2941925525665283
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ],
+            "after": [
+              -1.4250001907348633,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.2954503395488413,
+            "saved": {
+              "x": -2.2710967,
+              "z": 2.3334846
+            },
+            "position": [
+              -2.271096706390381,
+              2.333484649658203
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ use savanna_pride::{
     content::{CAMP, WATER},
     game::Game,
     math::V2,
+    wild::RIVAL_DENS,
     world,
 };
 use serde_json::json;
@@ -103,6 +104,7 @@ fn main() {
         "{}",
         json!({"points": points, "cliffs": cliffs, "barriers": barriers,
         "camp":[CAMP.x,world::height(CAMP),CAMP.z],
+        "rival_dens":RIVAL_DENS.map(|den|[den.pos.x,den.pos.z]),
         "shelter":world::CAMP_SHELTER.map(|(p,radius,top)|json!({"offset":[p.x,p.z],"radius":radius,"top":top})),
         "camp_canopies":world::CAMP_CANOPIES,
         "camp_rock":{"vertices":world::camp_rock_vertices().as_slice(),"faces":world::CAMP_ROCK_FACES.as_slice(),

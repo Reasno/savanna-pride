@@ -35,7 +35,7 @@ impl Species {
             Self::Nomad => "lioness",
         }
     }
-    fn stride_phase(self, phase: &mut f32, speed: f32, dt: f32) {
+    pub(crate) fn stride_phase(self, phase: &mut f32, speed: f32, dt: f32) {
         crate::gait::advance(
             phase,
             self.model_name(),
@@ -211,6 +211,8 @@ pub struct Animal {
     pub story_returning: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub story_origin: Option<V2>,
+    #[serde(default)]
+    pub drinking: crate::drinking::Drinking,
 }
 impl Animal {
     pub(crate) fn new(id: u32, species: Species, pos: V2, phase: f32) -> Self {
@@ -247,6 +249,7 @@ impl Animal {
             story_fleeing: false,
             story_returning: false,
             story_origin: None,
+            drinking: crate::drinking::Drinking::new(id),
         }
     }
     pub fn alive(&self) -> bool {
@@ -256,6 +259,7 @@ impl Animal {
         self.alive() && self.departure.is_none()
     }
     pub(crate) fn begin_departure(&mut self, to: V2) {
+        self.stop_drinking();
         self.departure = Some(to);
         self.alert = 0.;
         self.windup = 0.;
@@ -916,6 +920,7 @@ impl Game {
             campaign: Campaign {
                 active: true,
                 screenplay: 1,
+                hunt_target: HuntTarget::Undecided,
                 ..Campaign::default()
             },
             food_ledger: FoodLedger::default(),
@@ -1065,6 +1070,7 @@ impl Game {
                 a.id < 1000
                     && a.pos.finite()
                     && a.home.finite()
+                    && a.drinking.valid()
                     && a.departure.is_none_or(|to| to.finite() && to.x.abs() < 150. && to.z.abs() < 150.)
                     && a.arrival.is_none_or(|to| to.finite() && to.x.abs() < 150. && to.z.abs() < 150.)
                     && a.story_origin.is_none_or(|p| p.finite() && p.x.abs() < 150. && p.z.abs() < 150.)
@@ -1278,7 +1284,6 @@ impl Game {
         self.player.roar = 7.;
         self.player.stamina -= 20.;
         self.stats.roars += 1;
-        self.prepare_claim();
         self.mainline_roar();
         self.scatter_wounded_guards();
         self.emit(Event::Roar, self.player.pos);
@@ -1325,6 +1330,7 @@ impl Game {
             return;
         }
         let a = &mut self.animals[index];
+        a.stop_drinking();
         let damage = if a.species == Species::Rival && a.cooldown < RIVAL_COUNTER_UNTIL {
             damage * 0.55
         } else {
@@ -1557,6 +1563,20 @@ impl Game {
         self.sync_story();
         self.events.clear();
         self.tick_narrative(dt, world);
+        if self.campaign.instinct_performance > 0. {
+            self.campaign.instinct_performance = (self.campaign.instinct_performance - dt).max(0.);
+            let stroke = ((self.campaign.instinct_performance - 2.6) / 0.6).clamp(0., 1.);
+            self.player.attack = stroke * 0.4;
+            self.player.jump = if stroke > 0. {
+                (stroke * std::f32::consts::PI).sin() * 0.35
+            } else {
+                0.
+            };
+            if self.campaign.instinct_performance == 0. {
+                self.advance_story();
+            }
+            return;
+        }
         if self.resolve_empty_stomach() {
             return;
         }
@@ -1934,9 +1954,51 @@ impl Game {
         }
     }
 
+    /// The ended dry season leaves a little more prey on the plains.
+    fn settle_wet_season(&mut self, world: &World) {
+        if !self.wet_season() {
+            return;
+        }
+        // Stable slots: each one enters once per save, then respawns like
+        // ordinary prey.
+        const RETURNING_PREY: [(u32, Species, V2, f32); 6] = [
+            (90, Species::Gazelle, V2::new(-40., 18.), 0.4),
+            (91, Species::Gazelle, V2::new(26., 52.), 2.1),
+            (92, Species::Gazelle, V2::new(66., 42.), 4.2),
+            (93, Species::Zebra, V2::new(-56., 44.), 1.3),
+            (94, Species::Zebra, V2::new(40., -44.), 5.1),
+            (95, Species::Buffalo, V2::new(2., -66.), 3.4),
+        ];
+        let access = self.access();
+        for (id, species, pos, yaw) in RETURNING_PREY {
+            if self.animals.len() >= 60 || self.animals.iter().any(|a| a.id == id) {
+                continue;
+            }
+            let home = world.resolve_body(pos, yaw, species.body());
+            let start = crate::continuity::wildlife_entry(
+                world,
+                self.player.pos,
+                home,
+                yaw,
+                species.body(),
+            );
+            if start.dist(self.player.pos) <= crate::continuity::VISIBLE_WILDLIFE_RADIUS
+                || !access.body_clear(start, yaw, species.body())
+            {
+                continue;
+            }
+            let mut animal = Animal::new(id, species, start, yaw);
+            animal.home = home;
+            animal.arrival = (start.dist(home) > 0.1).then_some(home);
+            self.animals.push(animal);
+            self.save_due = true;
+        }
+    }
+
     fn update_animals(&mut self, dt: f32, world: &World) {
         world.begin_navigation_frame();
         self.sync_elephant_exodus(world);
+        self.settle_wet_season(world);
         let player = self.player.pos;
         let protected = player.dist(CAMP) < 9.;
         let access = self.access();
@@ -2027,6 +2089,7 @@ impl Game {
                 continue;
             }
             if a.alive() && (a.departure.is_some() || a.arrival.is_some()) {
+                a.stop_drinking();
                 let destination = a.arrival.or(a.departure).unwrap_or(HERD_BEND);
                 if let Some(pos) = crate::continuity::unseen_relocation(
                     world,
@@ -2101,6 +2164,7 @@ impl Game {
                 a.rage = next;
             }
             if !a.alive() {
+                a.stop_drinking();
                 if a.id == 104 && self.chapter < 3 {
                     continue;
                 }
@@ -2155,6 +2219,7 @@ impl Game {
                 continue;
             }
             if a.stun > 0. {
+                a.stop_drinking();
                 a.stun = (a.stun - dt).max(0.);
                 a.cooldown = (a.cooldown - dt).max(0.);
                 // Impulse movement ignores the camp guard; ordinary AI keeps
@@ -2226,6 +2291,21 @@ impl Game {
             }
             if a.species.large() && a.health < a.species.health() && !returning {
                 a.alert = 6.;
+            }
+            let ordinary_drinker = a.id < 100
+                && !(a.id == 0 && self.chapter == 0)
+                && matches!(
+                    a.species,
+                    Species::Gazelle | Species::Zebra | Species::Warthog | Species::Buffalo
+                )
+                && !a.story_fleeing
+                && !a.story_returning;
+            if ordinary_drinker && a.alert == 0. && !returning {
+                if a.update_drinking(dt, world, access) {
+                    continue;
+                }
+            } else {
+                a.stop_drinking();
             }
             if a.charge > 0. {
                 let start = a.pos;
@@ -2937,6 +3017,9 @@ impl Game {
         }
     }
     fn advance_story(&mut self) {
+        if self.campaign.instinct_performance > 0. {
+            return;
+        }
         if self.food_mission().is_some() {
             self.sync_story();
             return;
@@ -3307,6 +3390,216 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::drinking::DrinkPhase;
+
+    fn drinking_game(species: Species, source: V2) -> Game {
+        let mut g = Game::default();
+        g.chapter = 10;
+        g.player.pos = source + V2::new(-28., 0.);
+        g.pride.recruited = false;
+        let mut prey = Animal::new(81, species, source + V2::new(13., 9.), 0.);
+        prey.drinking.cooldown = 0.;
+        g.animals = vec![prey];
+        g
+    }
+
+    #[test]
+    fn common_prey_walk_to_both_banks_drink_and_return_without_changing_food() {
+        let world = World::default();
+        for source in [WATER, SPRING] {
+            for species in [
+                Species::Gazelle,
+                Species::Zebra,
+                Species::Warthog,
+                Species::Buffalo,
+            ] {
+                for hz in [30, 60] {
+                    let mut g = drinking_game(species, source);
+                    let home = g.animals[0].home;
+                    let mut drank = false;
+                    let mut lowered = false;
+                    for _ in 0..hz * 95 {
+                        g.update_animals(1. / hz as f32, &world);
+                        let a = &g.animals[0];
+                        assert!(
+                            world.body_clear(a.pos, a.yaw, species.body()),
+                            "{species:?}: {:?}",
+                            a.pos
+                        );
+                        assert!(g.access().body_clear(a.pos, a.yaw, species.body()));
+                        if a.drinking.phase == DrinkPhase::Drinking {
+                            drank = true;
+                            lowered |= a.drinking.weight() > 0.99;
+                            assert!(a.pos.dist(a.drinking.bank) < 0.4);
+                            assert_eq!(a.speed, 0.);
+                            let level = if source == WATER {
+                                -0.72
+                            } else {
+                                SPRING_WATER_LEVEL
+                            };
+                            assert!(height(a.pos) > level, "feet must remain on the bank");
+                        }
+                        if drank && a.drinking.phase == DrinkPhase::Grazing {
+                            assert!(a.pos.dist(home) < 0.16);
+                            assert!(a.drinking.cooldown >= 110.);
+                            break;
+                        }
+                    }
+                    let a = &g.animals[0];
+                    assert!(
+                        drank && lowered,
+                        "{species:?} {source:?} {hz}: {:?}",
+                        a.drinking
+                    );
+                    assert_eq!(
+                        a.drinking.phase,
+                        DrinkPhase::Grazing,
+                        "{species:?} {source:?}"
+                    );
+                    assert_eq!(a.health, species.health());
+                    assert_eq!(a.food, 0);
+                    assert_eq!(g.stats.hunts, 0);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn drinking_prey_flee_or_counter_when_the_player_disturbs_them() {
+        let world = World::default();
+        for species in [
+            Species::Gazelle,
+            Species::Zebra,
+            Species::Warthog,
+            Species::Buffalo,
+        ] {
+            let mut g = drinking_game(species, WATER);
+            for _ in 0..1800 {
+                g.update_animals(1. / 30., &world);
+                if g.animals[0].drinking.phase == DrinkPhase::Drinking {
+                    break;
+                }
+            }
+            assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Drinking);
+            g.player.pos = g.animals[0].pos + V2::new(0., 2.);
+            let before = g.animals[0].pos;
+            g.update_animals(0.05, &world);
+            assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+            assert!(g.animals[0].alert > 0.);
+            assert_eq!(g.animals[0].drinking.weight(), 0.);
+            assert!(g.animals[0].pos.dist(before) > 0.);
+            g.animals[0].drinking.phase = DrinkPhase::Drinking;
+            g.hurt_animal(0, 1.);
+            assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+            g.update_animals(0.05, &world);
+            if species == Species::Buffalo {
+                let mut countered = false;
+                for _ in 0..90 {
+                    g.update_animals(1. / 30., &world);
+                    countered |= g.animals[0].windup > 0.;
+                    assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+                }
+                assert!(
+                    countered,
+                    "wounded buffalo must counter after its hit reaction"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn drinking_state_survives_save_and_missing_fields_accept_old_saves() {
+        let world = World::default();
+        let mut g = drinking_game(Species::Zebra, WATER);
+        for _ in 0..1800 {
+            g.update_animals(1. / 30., &world);
+            if g.animals[0].drinking.weight() > 0.99 {
+                break;
+            }
+        }
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Drinking);
+        let mut loaded: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+        for _ in 0..30 {
+            g.update_animals(1. / 30., &world);
+            loaded.update_animals(1. / 30., &world);
+        }
+        assert_eq!(g.animals[0].pos, loaded.animals[0].pos);
+        assert_eq!(
+            g.animals[0].drinking.elapsed,
+            loaded.animals[0].drinking.elapsed
+        );
+        let mut old = serde_json::to_value(&g.animals[0]).unwrap();
+        old.as_object_mut().unwrap().remove("drinking");
+        let animal: Animal = serde_json::from_value(old).unwrap();
+        assert_eq!(animal.drinking.phase, DrinkPhase::Grazing);
+        assert!(animal.drinking.valid());
+    }
+
+    #[test]
+    fn drinking_does_not_move_story_prey_or_seek_locked_and_distant_water() {
+        let world = World::default();
+        for (id, chapter) in [(103, 10), (118, 11), (0, 0)] {
+            let mut g = drinking_game(Species::Gazelle, WATER);
+            g.animals[0].id = id;
+            g.chapter = chapter;
+            g.update_animals(0.05, &world);
+            assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+        }
+        let mut g = drinking_game(Species::Gazelle, WATER);
+        g.animals[0].home = V2::new(-50., 30.);
+        g.animals[0].pos = g.animals[0].home;
+        g.player.pos = g.animals[0].home + V2::new(0., 20.);
+        g.update_animals(0.05, &world);
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+        let mut restricted = Animal::new(82, Species::Gazelle, V2::new(26., -10.), 0.);
+        restricted.drinking.cooldown = 0.;
+        assert!(!restricted.update_drinking(
+            0.05,
+            &world,
+            Access {
+                east: 31.,
+                north: -34.
+            }
+        ));
+    }
+
+    #[test]
+    fn blocked_water_trips_time_out_and_dead_or_departing_prey_stop_drinking() {
+        let world = World::default();
+        let mut g = drinking_game(Species::Gazelle, WATER);
+        g.animals[0].drinking.phase = DrinkPhase::Going;
+        g.animals[0].drinking.bank = WATER;
+        g.animals[0].drinking.elapsed = 45.;
+        g.update_animals(0.05, &world);
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+        g.animals[0].drinking.phase = DrinkPhase::Drinking;
+        g.animals[0].begin_departure(WATER);
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+        g.animals[0].departure = None;
+        g.animals[0].drinking.phase = DrinkPhase::Drinking;
+        g.animals[0].health = 0.;
+        g.animals[0].respawn = 60.;
+        g.update_animals(0.05, &world);
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+    }
+
+    #[test]
+    fn drinking_schedule_is_staggered_and_far_wildlife_stays_asleep() {
+        let world = World::default();
+        let mut g = drinking_game(Species::Gazelle, WATER);
+        g.player.pos = V2::new(-60., 40.);
+        g.update_animals(0.05, &world);
+        assert_eq!(g.animals[0].drinking.phase, DrinkPhase::Grazing);
+        assert_ne!(
+            Animal::new(6, Species::Gazelle, WATER, 0.)
+                .drinking
+                .cooldown,
+            Animal::new(7, Species::Gazelle, WATER, 0.)
+                .drinking
+                .cooldown,
+        );
+    }
+
     fn tick(g: &mut Game, w: &World, n: usize, c: Control) {
         for _ in 0..n {
             g.update(1. / 60., c, w);
@@ -3513,7 +3806,7 @@ mod tests {
     fn elephant_showdown_standardized_combat_pressure() {
         let world = World::with_solids(vec![]);
         let mut results = Vec::new();
-        for species in [Species::Buffalo, Species::Elephant] {
+        for species in [Species::Buffalo, Species::Elephant, Species::Giraffe] {
             let mut g = Game::default();
             g.chapter = 24;
             g.player.pos = V2::new(0., -15.);
@@ -3552,6 +3845,7 @@ mod tests {
         }
         assert_eq!(results[0], (Species::Buffalo, 7, 25., 4));
         assert_eq!(results[1], (Species::Elephant, 30, 48., 8));
+        assert_eq!(results[2], (Species::Giraffe, 20, 42., 6));
         println!("combat pressure (species, 26-damage hits, unavoided hit, food): {results:?}");
     }
     #[test]

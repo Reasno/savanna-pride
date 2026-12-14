@@ -570,12 +570,27 @@ def export():
 
 if MODE=="giraffe":
     rebuild_animal("giraffe")
+elif MODE=="drinking":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import quadruped_motion
+    quadruped_motion.add_drinking(ROOT)
 elif MODE=="camp":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_camp
     savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
+elif MODE=="water":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import savanna_water
+    savanna_water.rebuild(Builder, mix, ROOT, json.loads(Path(INPUT[0]).read_text()))
+elif MODE=="dens":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import savanna_dens
+    savanna_dens.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE=="create":
     create()
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import savanna_dens
+    savanna_dens.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE!="export":
-    raise ValueError("Expected create, giraffe, camp or export")
+    raise ValueError("Expected create, giraffe, drinking, camp, water, dens or export")
 export()

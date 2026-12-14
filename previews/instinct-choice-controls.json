@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "chapter 7, choice 1, zh: read/skip, explicit choice, save and reload",
+    "chapter 7, choice 2, zh: read/skip, explicit choice, save and reload",
+    "chapter 12, choice 1, zh: read/skip, explicit choice, save and reload",
+    "chapter 12, choice 2, zh: read/skip, explicit choice, save and reload",
+    "chapter 17, choice 1, zh: read/skip, explicit choice, save and reload",
+    "chapter 17, choice 2, zh: read/skip, explicit choice, save and reload",
+    "chapter 7, choice 1, en: read/skip, explicit choice, save and reload",
+    "chapter 7, choice 2, en: read/skip, explicit choice, save and reload",
+    "chapter 12, choice 1, en: read/skip, explicit choice, save and reload",
+    "chapter 12, choice 2, en: read/skip, explicit choice, save and reload",
+    "chapter 17, choice 1, en: read/skip, explicit choice, save and reload",
+    "chapter 17, choice 2, en: read/skip, explicit choice, save and reload"
+  ],
+  "errors": []
+}

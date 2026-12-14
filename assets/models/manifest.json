@@ -153,6 +153,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -240,6 +241,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -480,6 +482,36 @@
         44,
         44,
         44
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "rival_den_ground_0",
+      "triangles": [
+        588,
+        588,
+        588
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "rival_den_ground_1",
+      "triangles": [
+        624,
+        624,
+        624
+      ],
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "name": "rival_den_ground_2",
+      "triangles": [
+        656,
+        656,
+        656
       ],
       "bones": 0,
       "clips": []
@@ -1155,6 +1187,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -1166,9 +1199,9 @@
     {
       "name": "water_0",
       "triangles": [
-        82,
-        82,
-        82
+        104,
+        104,
+        104
       ],
       "bones": 0,
       "clips": []
@@ -1176,9 +1209,9 @@
     {
       "name": "water_1",
       "triangles": [
-        54,
-        54,
-        54
+        55,
+        55,
+        55
       ],
       "bones": 0,
       "clips": []
@@ -1194,6 +1227,7 @@
       "clips": [
         "air",
         "bite",
+        "drink",
         "idle",
         "land",
         "roar",
@@ -1203,6 +1237,6 @@
       ]
     }
   ],
-  "bytes": 17461987,
-  "sha256": "c1488c48d9f1e57e99981afe2b7a98c4d4a87b09a55727d6ba5efb4fa4a4e5f0"
+  "bytes": 18233297,
+  "sha256": "63e2c47dc913dc7d8d74eef98fa5cbd00cf1546894f748282f0ddea574871fa9"
 }

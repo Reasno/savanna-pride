@@ -1,0 +1,38 @@
+{
+  "logic": 175,
+  "native": 20,
+  "controller": [
+    {
+      "mode": "standalone gamepad",
+      "checks": 29,
+      "passed": true
+    },
+    {
+      "mode": "sandboxed gamepad",
+      "checks": 21,
+      "passed": true
+    }
+  ],
+  "model_views": [
+    "three-quarter",
+    "front",
+    "side",
+    "rear",
+    "face",
+    "lioness",
+    "jump-12"
+  ],
+  "model_errors": [],
+  "packages": [
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "files": 98,
+      "sha256": "177d7d82f373982ff63a3871ce2c5b5cc1d6eda516fd00aef7d0da14ceb0ec0e"
+    },
+    {
+      "target": "wasm32-unknown-emscripten",
+      "files": 102,
+      "sha256": "4827c1d3be52e81fa2e2ee86e5ed6bc8508adbefa0356827e84a3633ab664dbf"
+    }
+  ]
+}

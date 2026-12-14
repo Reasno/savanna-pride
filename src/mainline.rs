@@ -24,8 +24,23 @@ impl Game {
         if let Some(mission) = self.food_mission() {
             return (mission.title, mission.context);
         }
+        if let Some(brief) = self.instinct_brief() {
+            return brief;
+        }
         let steps = self.campaign.steps;
         match self.chapter {
+            11 if self.campaign.hunt_target != crate::campaign::HuntTarget::Undecided => (
+                if self.hunt_species() == Species::Giraffe {
+                    Text("Hunt the giraffe together", "与同伴猎杀长颈鹿")
+                } else {
+                    Text("Hunt the elephant together", "与同伴猎杀大象")
+                },
+                if self.hunt_species() == Species::Giraffe {
+                    Text("Sena and Nara help you surround the giraffe. Avoid its kicks, attack its flank and collect six portions before seeking water.", "塞娜和纳拉协助围住长颈鹿。避开踢击、攻击侧身，收下六份食物后继续找水。")
+                } else {
+                    Text("Sena and Nara help you surround the elephant. Avoid heavy stomps, attack its flank and collect eight portions before seeking water.", "塞娜和纳拉协助围住大象。避开重踏、攻击侧身，收下八份食物后继续找水。")
+                },
+            ),
             2 if steps & 1 != 0 => (
                 Text("Give the mother space", "让守泉母狮安心"),
                 Text(
@@ -85,8 +100,8 @@ impl Game {
             16 if self.campaign.pact == WaterPact::Separate => (
                 Text("Secure the eastern ground", "守住东侧猎场"),
                 Text(
-                    "You chose separate hunting grounds. Follow Nara to the south slope, defeat its guard and mark your border.",
-                    "你选择分守东侧。跟纳拉到南坡，击退占据领地石的守卫，再宣示这一侧的猎场。",
+                    "You chose to claim the eastern hunting ground. Follow Nara to the south slope, defeat its guard and mark your border.",
+                    "你选择独占东侧猎场。跟纳拉到南坡，击退占据领地石的守卫，再宣示这一侧的猎场。",
                 ),
             ),
             18 if steps & 1 != 0 && !self.campaign.raid_done => (
@@ -163,6 +178,9 @@ impl Game {
         }
     }
     pub fn story_due(&self, scene: &StoryScene) -> bool {
+        if self.story_choice_pending(scene.chapter) {
+            return true;
+        }
         self.story_unlocked(scene)
             && self.campaign.scenes_seen & scene.bit() == 0
             && if scene.before_action() || scene.chapter == 6 && self.chapter == 6 {
@@ -223,17 +241,6 @@ impl Game {
                 {
                     self.mark_mainline(4);
                 }
-            }
-            6 if self.campaign.steps & 1 != 0
-                && self.campaign.instinct == Instinct::Undecided
-                && p.dist(CUB) < 8. =>
-            {
-                self.campaign.instinct = Instinct::Threat;
-                self.mark_mainline(2);
-                self.notice(Text(
-                    "Sena steps between you and the cub.",
-                    "塞娜靠近，熟悉的气味截住了扑击。你退开半步。",
-                ));
             }
             8 if p.dist(LOOKOUT) < 20. => self.mark_mainline(4),
             9 if p.dist(STONES[2]) < 6. => self.mark_mainline(1),
@@ -511,12 +518,12 @@ impl Game {
                     s.prompt(),
                 )
             }),
+            6 if self.campaign.instinct != Instinct::Undecided => {
+                at(CUB, Text("Give Nara space", "留出距离，等待纳拉"))
+            }
             6 => at(
                 CUB,
-                Text(
-                    "X Restrain claws / Y Expose threat",
-                    "X 收敛利爪 / Y 释放杀意",
-                ),
+                Text("Choose in the illustrated scene", "在插图剧情中作出抉择"),
             ),
             7 if self.campaign.guide.dist(PAINTED_STONES) >= 8. => self.mainline_escort(),
             7 if self.animals.iter().any(|a| {
@@ -580,7 +587,11 @@ impl Game {
                         .iter()
                         .any(|a| a.id == crate::campaign::HERD_ID && a.alive())
                     {
-                        Text("B · Evade stomp / A · Flank", "B 避开重踏 · A 攻击侧身")
+                        if self.hunt_species() == Species::Giraffe {
+                            Text("B · Evade kicks / A · Flank", "B 避开踢击 · A 攻击侧身")
+                        } else {
+                            Text("B · Evade stomp / A · Flank", "B 避开重踏 · A 攻击侧身")
+                        }
                     } else {
                         prompt
                     },
@@ -617,7 +628,10 @@ impl Game {
             ),
             16 if self.campaign.pact == WaterPact::Undecided => at(
                 SPRING,
-                Text("Choose share or separate", "选择泉边共饮或东侧分守"),
+                Text(
+                    "Choose in the illustrated scene",
+                    "在插图剧情中选择用水路线",
+                ),
             ),
             16 if self.campaign.pact == WaterPact::Separate
                 && !self.mainline_enemies_clear(&[120]) =>
@@ -669,6 +683,22 @@ impl Game {
         }
     }
     fn mainline_escort(&self) -> Option<(V2, Text)> {
+        if self.finding_own_way() {
+            return Some((
+                self.story_route()
+                    .get(self.campaign.site as usize)
+                    .copied()
+                    .unwrap_or(CAMP),
+                if self.chapter == 23 && self.campaign.site >= 3 {
+                    Text("X · Reunite at camp", "X 在营地相聚")
+                } else {
+                    Text(
+                        "Read the trail · Find your own way",
+                        "辨认来路 · 沿通路自行返回",
+                    )
+                },
+            ));
+        }
         let (from, to) = self.story_guide()?;
         if self.chapter == 13 && !self.campaign.flagged {
             return Some((from, Text("Inspect · X", "X 查看新鲜蹄印")));
@@ -740,6 +770,9 @@ mod tests {
             g.chapter = chapter;
             g.pride.recruited = true;
             g.sync_story();
+            if chapter == 11 {
+                assert!(g.choose_story_route(11, 0));
+            }
             g.campaign.steps = if matches!(chapter, 4 | 17) { 7 } else { 0 };
             let pos = CAMP + V2::new(25., -20.);
             let mut catch = Animal::new(id, Species::Zebra, pos, 0.);
@@ -1129,6 +1162,12 @@ mod tests {
         defeat(g, &[150, 151]);
     }
     fn checkpoint(g: &mut Game, expected: usize) {
+        if g.campaign.instinct_performance > 0. {
+            let world = World::with_solids(vec![]);
+            while g.campaign.instinct_performance > 0. {
+                g.update(0.05, crate::game::Control::default(), &world);
+            }
+        }
         assert_eq!(
             g.chapter,
             expected,
@@ -1168,6 +1207,15 @@ mod tests {
     }
     fn follow(g: &mut Game, world: &World) {
         let chapter = g.chapter;
+        if g.finding_own_way() {
+            for &point in g.story_route() {
+                act(g, world, point, false, false);
+            }
+            if chapter == 23 {
+                act(g, world, CAMP, true, false);
+            }
+            return;
+        }
         for _ in 0..5000 {
             if g.chapter != chapter {
                 return;
@@ -1196,165 +1244,161 @@ mod tests {
         let world = World::with_solids(vec![]);
         for instinct in [Instinct::Restraint, Instinct::Threat] {
             for pact in [WaterPact::Shared, WaterPact::Separate] {
-                let mut g = Game::new(1);
-                g.wild.next_event = 600.;
-                g.wild.raid_checked = true;
-                // Combat is verified separately; here damage resolves actual
-                // mission actors while interactions drive the chapter state.
-                let prey = g.animals[0].pos;
-                defeat(&mut g, &[0]);
-                act(&mut g, &world, prey, true, false);
-                assert_eq!(g.chapter, 0, "collecting alone cannot finish the opening");
-                act(&mut g, &world, prey, true, false);
-                act(&mut g, &world, CAMP, false, false);
-                checkpoint(&mut g, 1);
-                let site = WATER + V2::new(-18., 8.);
-                act(&mut g, &world, site, false, false);
-                g.update(
-                    0.05,
-                    Control {
-                        jump: true,
-                        ..Default::default()
-                    },
-                    &world,
-                );
-                defeat(&mut g, &[105]);
-                act(&mut g, &world, site, false, false);
-                act(&mut g, &world, LOOKOUT, false, false);
-                checkpoint(&mut g, 2);
-                act(&mut g, &world, WATER + V2::new(-9., 0.), false, true);
-                act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
-                checkpoint(&mut g, 3);
-                assert_eq!(g.members(), 1);
-                act(&mut g, &world, LOOKOUT, true, false);
-                act(&mut g, &world, LOOKOUT + V2::new(2., 0.), true, false);
-                act(&mut g, &world, CAMP, false, false);
-                checkpoint(&mut g, 4);
-                assert_eq!(g.members(), 2);
-                assert!(g.assign_duty(0, Duty::Hunt));
-                let zebra = g.animals.iter().find(|a| a.id == AMBUSH_ID).unwrap().pos;
-                g.player.stalking = true;
-                g.player.pos = zebra + V2::new(0., -6.);
-                g.track_mainline(0.);
-                let p = g.player.pos;
-                act(&mut g, &world, p, false, true);
-                defeat(&mut g, &[AMBUSH_ID]);
-                act(&mut g, &world, zebra, true, false);
-                checkpoint(&mut g, 5);
-                supply_pride(&mut g, &world);
-                act(&mut g, &world, CAMP, false, false);
-                raid(&mut g, &world);
-                act(&mut g, &world, CAMP, false, false);
-                checkpoint(&mut g, 6);
-                defeat(&mut g, &CUB_PURSUERS);
-                act(&mut g, &world, CUB, true, false);
-                assert_eq!(g.chapter, 6, "rescue still requires an instinct");
-                act(
-                    &mut g,
-                    &world,
-                    CUB,
-                    instinct == Instinct::Restraint,
-                    instinct == Instinct::Threat,
-                );
-                checkpoint(&mut g, 7);
-                follow(&mut g, &world);
-                act(&mut g, &world, PAINTED_STONES, true, false);
-                checkpoint(&mut g, 8);
-                assert_eq!(g.members(), 3);
-                assert!(g.assign_duty(1, Duty::Forage));
-                g.player.pos = LOOKOUT;
-                g.player.stalking = true;
-                g.track_mainline(0.);
-                act(&mut g, &world, LOOKOUT, false, true);
-                act(&mut g, &world, LOOKOUT, true, false);
-                checkpoint(&mut g, 9);
-                supply_pride(&mut g, &world);
-                act(&mut g, &world, STONES[2], false, true);
-                act(&mut g, &world, STONES[2], true, false);
-                act(&mut g, &world, STONES[2] + V2::new(12., 0.), false, false);
-                checkpoint(&mut g, 10);
-                g.update(0.01, Control::default(), &world);
-                defeat(&mut g, &[210, 211, 212]);
-                act(&mut g, &world, STONES[1], false, true);
-                act(&mut g, &world, STONES[1], true, false);
-                checkpoint(&mut g, 11);
-                let buffalo = g
-                    .animals
-                    .iter()
-                    .find(|a| a.id == crate::campaign::HERD_ID)
-                    .unwrap()
-                    .pos;
-                defeat(&mut g, &[crate::campaign::HERD_ID]);
-                act(&mut g, &world, buffalo, true, false);
-                checkpoint(&mut g, 12);
-                act(&mut g, &world, HERD_TRACKS[0], true, false);
-                act(&mut g, &world, HERD_TRACKS[0], false, true);
-                checkpoint(&mut g, 13);
-                act(&mut g, &world, HERD_TRACKS[0], true, false);
-                follow(&mut g, &world);
-                checkpoint(&mut g, 14);
-                act(&mut g, &world, NACRE_FORD, true, false);
-                act(&mut g, &world, PAINTED_STONES, false, false);
-                checkpoint(&mut g, 15);
-                supply_pride(&mut g, &world);
-                assert_eq!(g.members(), 5);
-                act(&mut g, &world, SPRING_BANK, true, false);
-                act(&mut g, &world, SPRING + V2::new(0., 16.), false, false);
-                checkpoint(&mut g, 16);
-                act(
-                    &mut g,
-                    &world,
-                    if pact == WaterPact::Shared {
-                        SPRING
-                    } else {
-                        SIDE_SPRING
-                    },
-                    pact == WaterPact::Shared,
-                    pact == WaterPact::Separate,
-                );
-                assert_eq!(g.chapter, 16, "selecting a route cannot finish it");
-                g.update(0.01, Control::default(), &world);
-                if pact == WaterPact::Separate {
-                    defeat(&mut g, &[120]);
+                for hunt in 0..2 {
+                    let mut g = Game::new(1);
+                    g.wild.next_event = 600.;
+                    g.wild.raid_checked = true;
+                    // Combat is verified separately; here damage resolves actual
+                    // mission actors while interactions drive the chapter state.
+                    let prey = g.animals[0].pos;
+                    defeat(&mut g, &[0]);
+                    act(&mut g, &world, prey, true, false);
+                    assert_eq!(g.chapter, 0, "collecting alone cannot finish the opening");
+                    act(&mut g, &world, prey, true, false);
+                    act(&mut g, &world, CAMP, false, false);
+                    checkpoint(&mut g, 1);
+                    let site = WATER + V2::new(-18., 8.);
+                    act(&mut g, &world, site, false, false);
+                    g.update(
+                        0.05,
+                        Control {
+                            jump: true,
+                            ..Default::default()
+                        },
+                        &world,
+                    );
+                    defeat(&mut g, &[105]);
+                    act(&mut g, &world, site, false, false);
+                    act(&mut g, &world, LOOKOUT, false, false);
+                    checkpoint(&mut g, 2);
+                    act(&mut g, &world, WATER + V2::new(-9., 0.), false, true);
+                    act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
+                    checkpoint(&mut g, 3);
+                    assert_eq!(g.members(), 1);
+                    act(&mut g, &world, LOOKOUT, true, false);
+                    act(&mut g, &world, LOOKOUT + V2::new(2., 0.), true, false);
+                    act(&mut g, &world, CAMP, false, false);
+                    checkpoint(&mut g, 4);
+                    assert_eq!(g.members(), 2);
+                    assert!(g.assign_duty(0, Duty::Hunt));
+                    let zebra = g.animals.iter().find(|a| a.id == AMBUSH_ID).unwrap().pos;
+                    g.player.stalking = true;
+                    g.player.pos = zebra + V2::new(0., -6.);
+                    g.track_mainline(0.);
+                    let p = g.player.pos;
+                    act(&mut g, &world, p, false, true);
+                    defeat(&mut g, &[AMBUSH_ID]);
+                    act(&mut g, &world, zebra, true, false);
+                    checkpoint(&mut g, 5);
+                    supply_pride(&mut g, &world);
+                    act(&mut g, &world, CAMP, false, false);
+                    raid(&mut g, &world);
+                    act(&mut g, &world, CAMP, false, false);
+                    checkpoint(&mut g, 6);
+                    defeat(&mut g, &CUB_PURSUERS);
+                    act(&mut g, &world, CUB, true, false);
+                    assert_eq!(g.chapter, 6, "rescue still requires an instinct");
+                    assert!(g.choose_story_route(6, usize::from(instinct == Instinct::Threat)));
+                    g.update(0.01, Control::default(), &world);
+                    checkpoint(&mut g, 7);
+                    follow(&mut g, &world);
+                    act(&mut g, &world, PAINTED_STONES, true, false);
+                    checkpoint(&mut g, 8);
+                    assert_eq!(g.members(), 3);
+                    assert!(g.assign_duty(1, Duty::Forage));
+                    g.player.pos = LOOKOUT;
+                    g.player.stalking = true;
+                    g.track_mainline(0.);
+                    act(&mut g, &world, LOOKOUT, false, true);
+                    act(&mut g, &world, LOOKOUT, true, false);
+                    checkpoint(&mut g, 9);
+                    supply_pride(&mut g, &world);
+                    act(&mut g, &world, STONES[2], false, true);
+                    act(&mut g, &world, STONES[2], true, false);
+                    act(&mut g, &world, STONES[2] + V2::new(12., 0.), false, false);
+                    checkpoint(&mut g, 10);
+                    g.update(0.01, Control::default(), &world);
+                    defeat(&mut g, &[210, 211, 212]);
+                    act(&mut g, &world, STONES[1], false, true);
+                    act(&mut g, &world, STONES[1], true, false);
+                    checkpoint(&mut g, 11);
+                    assert!(g.choose_story_route(11, hunt));
+                    let buffalo = g
+                        .animals
+                        .iter()
+                        .find(|a| a.id == crate::campaign::HERD_ID)
+                        .unwrap()
+                        .pos;
+                    defeat(&mut g, &[crate::campaign::HERD_ID]);
+                    act(&mut g, &world, buffalo, true, false);
+                    checkpoint(&mut g, 12);
+                    act(&mut g, &world, HERD_TRACKS[0], true, false);
+                    act(&mut g, &world, HERD_TRACKS[0], false, true);
+                    checkpoint(&mut g, 13);
+                    act(&mut g, &world, HERD_TRACKS[0], true, false);
+                    follow(&mut g, &world);
+                    checkpoint(&mut g, 14);
+                    act(&mut g, &world, NACRE_FORD, true, false);
+                    act(&mut g, &world, PAINTED_STONES, false, false);
+                    checkpoint(&mut g, 15);
+                    supply_pride(&mut g, &world);
+                    assert_eq!(g.members(), 5);
+                    act(&mut g, &world, SPRING_BANK, true, false);
+                    act(&mut g, &world, SPRING + V2::new(0., 16.), false, false);
+                    checkpoint(&mut g, 16);
+                    assert!(g.choose_story_route(16, usize::from(pact == WaterPact::Separate)));
+                    assert_eq!(g.chapter, 16, "selecting a route cannot finish it");
+                    g.update(0.01, Control::default(), &world);
+                    if pact == WaterPact::Separate {
+                        defeat(&mut g, &[120]);
+                    }
+                    let gifts = g.food_today().gifts;
+                    follow(&mut g, &world);
+                    checkpoint(&mut g, 17);
+                    assert_eq!(g.food_today().gifts, gifts);
+                    assert!(g.assign_duty(1, Duty::Forage));
+                    let zebra = g.animals.iter().find(|a| a.id == AMBUSH_ID).unwrap().pos;
+                    g.player.pos = zebra + V2::new(0., -6.);
+                    g.player.stalking = true;
+                    g.track_mainline(0.);
+                    let p = g.player.pos;
+                    act(&mut g, &world, p, false, true);
+                    defeat(&mut g, &[AMBUSH_ID]);
+                    act(&mut g, &world, zebra, true, false);
+                    checkpoint(&mut g, 18);
+                    defeat(&mut g, &[130]);
+                    act(&mut g, &world, CAMP, false, false);
+                    defeat(&mut g, &[150, 151]);
+                    act(&mut g, &world, CAMP, false, false);
+                    g.player.hunger = 50.;
+                    g.wild.meal_cooldown = 0.;
+                    act(&mut g, &world, CAMP, true, false);
+                    checkpoint(&mut g, 19);
+                    defeat(&mut g, &[140, 141]);
+                    act(&mut g, &world, WATER + V2::new(-8., 0.), true, false);
+                    act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
+                    checkpoint(&mut g, 20);
+                    act(&mut g, &world, HERD_TRACKS[0], false, true);
+                    act(&mut g, &world, RIDGE_RENDEZVOUS, false, false);
+                    checkpoint(&mut g, 21);
+                    defeat(&mut g, &[40]);
+                    act(&mut g, &world, BOSS, false, false);
+                    checkpoint(&mut g, 22);
+                    follow(&mut g, &world);
+                    checkpoint(&mut g, 23);
+                    follow(&mut g, &world);
+                    checkpoint(&mut g, 24);
+                    assert!(g.boss_dead && g.territories.iter().all(|&v| v));
+                    assert_eq!((g.campaign.instinct, g.campaign.pact), (instinct, pact));
+                    assert_eq!(
+                        g.hunt_species(),
+                        if hunt == 0 {
+                            Species::Elephant
+                        } else {
+                            Species::Giraffe
+                        }
+                    );
                 }
-                let gifts = g.food_today().gifts;
-                follow(&mut g, &world);
-                checkpoint(&mut g, 17);
-                assert_eq!(g.food_today().gifts, gifts);
-                assert!(g.assign_duty(1, Duty::Forage));
-                let zebra = g.animals.iter().find(|a| a.id == AMBUSH_ID).unwrap().pos;
-                g.player.pos = zebra + V2::new(0., -6.);
-                g.player.stalking = true;
-                g.track_mainline(0.);
-                let p = g.player.pos;
-                act(&mut g, &world, p, false, true);
-                defeat(&mut g, &[AMBUSH_ID]);
-                act(&mut g, &world, zebra, true, false);
-                checkpoint(&mut g, 18);
-                defeat(&mut g, &[130]);
-                act(&mut g, &world, CAMP, false, false);
-                defeat(&mut g, &[150, 151]);
-                act(&mut g, &world, CAMP, false, false);
-                g.player.hunger = 50.;
-                g.wild.meal_cooldown = 0.;
-                act(&mut g, &world, CAMP, true, false);
-                checkpoint(&mut g, 19);
-                defeat(&mut g, &[140, 141]);
-                act(&mut g, &world, WATER + V2::new(-8., 0.), true, false);
-                act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
-                checkpoint(&mut g, 20);
-                act(&mut g, &world, HERD_TRACKS[0], false, true);
-                act(&mut g, &world, RIDGE_RENDEZVOUS, false, false);
-                checkpoint(&mut g, 21);
-                defeat(&mut g, &[40]);
-                act(&mut g, &world, BOSS, false, false);
-                checkpoint(&mut g, 22);
-                follow(&mut g, &world);
-                checkpoint(&mut g, 23);
-                follow(&mut g, &world);
-                checkpoint(&mut g, 24);
-                assert!(g.boss_dead && g.territories.iter().all(|&v| v));
-                assert_eq!((g.campaign.instinct, g.campaign.pact), (instinct, pact));
             }
         }
     }

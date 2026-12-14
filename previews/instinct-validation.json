@@ -1,0 +1,33 @@
+{
+  "version": "1.1.3",
+  "status": "passed",
+  "logic": { "passed": 182, "failed": 0 },
+  "native": { "passed": 21, "failed": 0 },
+  "font": { "glyphs": 1037, "missing_runtime_chinese": 0 },
+  "branch_and_season_browser": { "passed": 21, "report": "instinct-checks.json" },
+  "localization_browser": { "passed": 48, "report": "instinct-localization-checks.json" },
+  "explicit_choice_controls": { "passed": 12, "report": "instinct-choice-controls.json" },
+  "prey_drinking_browser": { "passed": 12, "report": "instinct-drinking-checks.json" },
+  "full_browser_regression": { "passed": 269, "report": "instinct-full-regression.json" },
+  "elephant_combat_browser": {
+    "passed": 37,
+    "standing_health": 74,
+    "dodged_health": 122,
+    "initial_health": 122,
+    "report": "instinct-elephant-checks.json"
+  },
+  "packages": [
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "audited_files": 98,
+      "sha256": "b048ed38e82e69c2e466cb1bfeb04869da7f497e755c6f342edf3ca9da63f584"
+    },
+    {
+      "target": "wasm32-unknown-emscripten",
+      "audited_files": 102,
+      "sha256": "8921f306647e6aad615499c659125720eeed36b11ff415a1dfd22df9a57fbb6c"
+    }
+  ],
+  "store_listing": { "errors": 0, "warnings": 0 },
+  "handheld_validation": "pending"
+}

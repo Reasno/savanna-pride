@@ -44,9 +44,13 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
 
 impl Game {
     pub fn food_mission(&self) -> Option<&'static FoodMission> {
-        self.campaign
-            .food_mission
-            .and_then(|id| FOOD_MISSIONS.get(id as usize))
+        self.campaign.food_mission.and_then(|id| {
+            if self.cub_killed() && id > 0 {
+                crate::instinct::BEREAVED_FOOD_MISSIONS.get(id as usize - 1)
+            } else {
+                FOOD_MISSIONS.get(id as usize)
+            }
+        })
     }
 
     pub(crate) fn begin_food_mission(&mut self) {

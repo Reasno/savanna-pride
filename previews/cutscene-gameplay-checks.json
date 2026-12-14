@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "mode": "narrative clarity",
+      "checks": [
+        "chapter 1 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 1 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (en): resumed purpose, HUD, map, journal and reading time"
+      ]
+    },
+    {
+      "mode": "pride food missions",
+      "checks": [
+        "5 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (zh): 5 existing completes without spending",
+        "5 portions (zh): 7 existing completes without spending",
+        "10 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (zh): 10 existing completes without spending",
+        "10 portions (zh): 12 existing completes without spending",
+        "20 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (zh): 20 existing completes without spending",
+        "20 portions (zh): 22 existing completes without spending",
+        "5 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (en): 5 existing completes without spending",
+        "5 portions (en): 7 existing completes without spending",
+        "10 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (en): 10 existing completes without spending",
+        "10 portions (en): 12 existing completes without spending",
+        "20 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (en): 20 existing completes without spending",
+        "20 portions (en): 22 existing completes without spending"
+      ]
+    },
+    {
+      "mode": "common prey drinking",
+      "checks": [
+        "Gazelle: walk, lower head, drink, raise head, return",
+        "Gazelle: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Gazelle: controller bite and food collection at bank",
+        "Zebra: walk, lower head, drink, raise head, return",
+        "Zebra: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Zebra: controller bite and food collection at bank",
+        "Warthog: walk, lower head, drink, raise head, return",
+        "Warthog: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Warthog: controller bite and food collection at bank",
+        "Buffalo: walk, lower head, drink, raise head, return",
+        "Buffalo: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Buffalo: controller bite and food collection at bank"
+      ],
+      "errors": []
+    }
+  ]
+}

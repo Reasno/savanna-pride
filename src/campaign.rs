@@ -70,17 +70,20 @@ pub enum WaterPact {
     Shared,
     Separate,
 }
-pub const WATER_CHOICES: [(V2, Text); 2] = [
-    (SPRING, Text("X  Share", "X  共饮")),
-    (SIDE_SPRING, Text("Y  Separate", "Y  分守")),
-];
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HuntTarget {
+    Undecided,
+    #[default]
+    Elephant,
+    Giraffe,
+}
 impl WaterPact {
     pub fn preview(self) -> Text {
         match self {
-            Self::Shared => Text("Spring X · Ally", "泉边 X · 结盟"),
+            Self::Shared => Text("Share the spring · Ally", "泉边共饮 · 结盟"),
             Self::Separate => Text(
-                "East trail Y · Guard fight, +8 food",
-                "东侧支道 Y · 战守卫，胜利+8份",
+                "Eastern ground · Guard fight, +8 food",
+                "东侧独占 · 战守卫，胜利+8份",
             ),
             Self::Undecided => Text("Choose a water agreement", "选择用水协议"),
         }
@@ -103,6 +106,7 @@ pub struct Campaign {
     pub site: u8,
     pub flagged: bool,
     pub pact: WaterPact,
+    pub hunt_target: HuntTarget,
     pub supply_income: f64,
     pub supply_cost: f64,
     pub cub_food_clock: f64,
@@ -117,6 +121,9 @@ pub struct Campaign {
     pub screenplay: u8,
     pub steps: u32,
     pub instinct: Instinct,
+    pub instinct_performance: f32,
+    pub instinct_camp_seen: u8,
+    pub instinct_camp_remaining: f32,
     pub nara_joined: bool,
     pub sisters_joined: bool,
     pub food_mission: Option<u8>,
@@ -390,9 +397,12 @@ impl Access {
 impl Campaign {
     pub fn valid(&self) -> bool {
         self.site <= 4
+            && (0.0..=3.2).contains(&self.instinct_performance)
+            && self.instinct_camp_seen < 8
+            && (0.0..=12.0).contains(&self.instinct_camp_remaining)
             && self.food_mission.is_none_or(|id| id < 3)
             && self.food_missions_done < 8
-            && self.scenes_seen < 1u16 << STORY_SCENES.len()
+            && u32::from(self.scenes_seen) < 1u32 << STORY_SCENES.len()
             && self.steps < 1 << 16
             && self.raid_loss <= 2
             && (0.0..=180.0).contains(&self.raid_time)
@@ -424,7 +434,7 @@ impl Game {
             ),
             11 if self.pending_mainline_catch(HERD_ID) => (
                 HERD_ID,
-                Species::Elephant,
+                self.hunt_species(),
                 AMBUSH_ZEBRA + V2::new(-3., 6.),
                 false,
             ),
@@ -503,6 +513,10 @@ impl Game {
             u32::from(self.territories[0])
         }
     }
+    /// The rains return with the final chapter: the plains stay green.
+    pub fn wet_season(&self) -> bool {
+        self.chapter >= CHAPTERS.len()
+    }
     /// Surface recovery at Jade and Splitrock; secured supply is counted by waters().
     pub fn landscape(&self) -> [f32; 2] {
         if self.chapter >= 18 {
@@ -514,6 +528,20 @@ impl Game {
                 if self.chapter >= 17 { 0.5 } else { 0. },
             ]
         }
+    }
+    /// Both pools rise within their authored shore footprint.
+    pub fn water_offset(&self, pool: usize) -> f32 {
+        if self.wet_season() {
+            0.
+        } else {
+            -[0.12, 0.10][pool] - (1. - self.landscape()[pool]) * [0.32, 0.30][pool]
+        }
+    }
+    pub fn cub_killed(&self) -> bool {
+        self.campaign.instinct == Instinct::Threat
+    }
+    pub fn finding_own_way(&self) -> bool {
+        self.cub_killed() && matches!(self.chapter, 22 | 23)
     }
     pub fn members(&self) -> u32 {
         1 + u32::from(self.pride.recruited)
@@ -533,6 +561,14 @@ impl Game {
         }
     }
     pub(crate) fn migrate_campaign(&mut self) {
+        if self.chapter < 11 {
+            self.campaign.hunt_target = HuntTarget::Undecided;
+        }
+        if self.cub_killed() {
+            self.pride.cub = false;
+            self.pride.cub_fed = 0;
+            self.campaign.cub_food_clock = 0.;
+        }
         if self.campaign.screenplay != 1 {
             self.campaign.screenplay = 1;
             self.campaign.nara_joined = self.chapter >= 8;
@@ -604,9 +640,15 @@ impl Game {
         self.opening_prey_health();
         if self.chapter == 11 {
             for a in &mut self.animals {
-                if a.id == HERD_ID && a.alive() && a.species == Species::Buffalo {
-                    a.health = a.health / Species::Buffalo.health() * Species::Elephant.health();
-                    a.species = Species::Elephant;
+                let species = if self.campaign.hunt_target == HuntTarget::Giraffe {
+                    Species::Giraffe
+                } else {
+                    Species::Elephant
+                };
+                if a.id == HERD_ID && a.alive() && a.species != species {
+                    a.health = a.health / a.species.health() * species.health();
+                    a.max_health = species.health();
+                    a.species = species;
                     self.save_due = true;
                 }
             }
@@ -748,7 +790,7 @@ impl Game {
             ),
             11 => self.summon_animal(
                 HERD_ID,
-                Species::Elephant,
+                self.hunt_species(),
                 AMBUSH_ZEBRA + V2::new(-3., 6.),
                 2.,
             ),
@@ -854,17 +896,16 @@ impl Game {
         )
     }
     pub fn story_interaction_ready(&self) -> bool {
+        if self.campaign.instinct_performance > 0. {
+            return false;
+        }
         if self.food_mission().is_some() {
             return false;
         }
         let p = self.player.pos;
         match self.chapter {
             3 => !self.pride.recruited && p.dist(LOOKOUT) < 6.,
-            6 => {
-                self.campaign.steps & 1 != 0
-                    && self.campaign.instinct == Instinct::Undecided
-                    && p.dist(CUB) < 8.
-            }
+            6 => false,
             7 => {
                 p.dist(PAINTED_STONES) < 6.
                     && self.campaign.guide.dist(PAINTED_STONES) < 8.
@@ -880,25 +921,12 @@ impl Game {
             13 => self.campaign.site == 0 && p.dist(HERD_TRACKS[0]) < 6.,
             14 => p.dist(NACRE_FORD) < 6.,
             15 => p.dist(SPRING) < 8.,
-            16 => self.water_choice() == Some(WaterPact::Shared),
+            16 => false,
             19 => p.dist(WATER) < 12. && self.mainline_enemies_clear(&[140, 141]),
-            23 => p.dist(CAMP) < 6. && self.campaign.guide.dist(CAMP) < 9.,
+            23 => {
+                p.dist(CAMP) < 6. && (self.finding_own_way() || self.campaign.guide.dist(CAMP) < 9.)
+            }
             _ => false,
-        }
-    }
-    pub(crate) fn water_choice(&self) -> Option<WaterPact> {
-        if !self.choosing_water() {
-            return None;
-        }
-        let [(spring, _), (side, _)] = WATER_CHOICES;
-        let shared = self.player.pos.dist(spring);
-        let separate = self.player.pos.dist(side);
-        if separate < 7. && (shared >= 8. || separate < shared) {
-            Some(WaterPact::Separate)
-        } else if shared < 8. {
-            Some(WaterPact::Shared)
-        } else {
-            None
         }
     }
     pub fn choosing_water(&self) -> bool {
@@ -914,16 +942,12 @@ impl Game {
                 self.pride.command = crate::pride::Duty::Idle;
                 self.restore_mainline_catch();
             }
-            6 => self.campaign.instinct = Instinct::Restraint,
             7 => {
                 self.campaign.nara_joined = true;
             }
             8 => self.mark_mainline(8),
             14 => {
                 self.campaign.sisters_joined = true;
-            }
-            16 => {
-                self.campaign.pact = WaterPact::Shared;
             }
             _ => {}
         }
@@ -933,6 +957,9 @@ impl Game {
         true
     }
     pub fn story_guide(&self) -> Option<(V2, V2)> {
+        if self.finding_own_way() {
+            return None;
+        }
         match self.chapter {
             7 | 13 | 22 | 23 => Some((
                 self.campaign.guide,
@@ -997,7 +1024,7 @@ impl Game {
         let destination = self.story_route().get(self.campaign.site as usize).copied();
         if let Some(point) = destination {
             if p.dist(point) < 6.
-                && self.campaign.guide.dist(point) < 7.
+                && (self.finding_own_way() || self.campaign.guide.dist(point) < 7.)
                 && (self.chapter != 13 || self.campaign.flagged)
             {
                 self.campaign.site += 1;
@@ -1135,16 +1162,6 @@ impl Game {
             1 => (210..220).contains(&a.id),
             2 => self.campaign.pact == WaterPact::Separate && a.id == SLOPE_GUARD,
             _ => false,
-        }
-    }
-    pub(crate) fn prepare_claim(&mut self) {
-        if self.water_choice() == Some(WaterPact::Separate) {
-            self.campaign.pact = WaterPact::Separate;
-            self.notice(Text(
-                "Follow Nara to the eastern border.",
-                "纳拉在东侧通路等候。跟随她到领地石。",
-            ));
-            self.save_due = true;
         }
     }
     pub(crate) fn story_reward(&mut self, chapter: usize) {
@@ -1319,7 +1336,8 @@ mod tests {
         );
         g.player.pos = CUB;
         g.player.stalking = true;
-        assert!(g.story_interact());
+        g.interact();
+        assert!(g.choose_story_route(6, 0));
         assert_eq!(g.campaign.instinct, Instinct::Restraint);
         g.update(1. / 60., Control::default(), &terrain);
         assert_eq!(g.chapter, CUB_RESCUE_CHAPTER + 1);

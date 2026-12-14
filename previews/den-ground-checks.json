@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "index": 0,
+      "position": [
+        -64,
+        -8
+      ],
+      "walked": 2.329650402069092,
+      "declared": true,
+      "persisted": true,
+      "webgl": 0
+    },
+    {
+      "index": 1,
+      "position": [
+        56,
+        0
+      ],
+      "walked": 2.3328003883361816,
+      "declared": true,
+      "persisted": true,
+      "webgl": 0
+    },
+    {
+      "index": 2,
+      "position": [
+        14,
+        -58
+      ],
+      "walked": 2.3296356201171875,
+      "declared": true,
+      "persisted": true,
+      "webgl": 0
+    }
+  ],
+  "errors": []
+}

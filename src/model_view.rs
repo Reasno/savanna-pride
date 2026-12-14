@@ -84,6 +84,15 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         };
         p.phase = frame * TAU / samples;
     }
+    if live_species.is_some() && name.contains("-drink-") {
+        p.drinking = 1.;
+        p.drink_phase = name
+            .rsplit('-')
+            .next()
+            .and_then(|n| n.parse::<f32>().ok())
+            .unwrap_or(0.)
+            / 32.;
+    }
     if name == "model-pounce" {
         p.attack = savanna_pride::game::BITE_CYCLE - 0.055;
     }

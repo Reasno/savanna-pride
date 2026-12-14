@@ -32,12 +32,12 @@ fn screenplay() {
         "L2 收低身体 · Y 向纳拉轻吼 · X 留出进食位置",
         "Y 宣示南坡 · X 查看边界 · 退开休整",
         "击退三只守卫 · Y 宣示 · X 查看干河床",
-        "L2 接近大象 · B 避开重踏 · A 攻击侧身 · X 收集",
+        "插图中选择猎物 · B 避开重击 · A 攻击侧身 · X 收集",
         "到北岭前沿 · X 查看气味 · Y 回应低吼",
         "跟随纳拉 · X 查看蹄印 · 到达观察位置",
         "到渡口边缘 · L2 伏低 · X 确认气味 · 返回集合处",
         "X 查看浅洼 · 避开守卫 · 退离近岸",
-        "选择共饮或分守 · 跟随纳拉 · Y 确认边界",
+        "选择共饮或独占 · 跟随纳拉 · Y 确认边界",
         "L2 接近 · Y 驱赶 · A 扑击 · X 收集",
         "击退越界雄狮 · 回营赶走鬣狗 · 补充饱腹",
         "到碧水潭 · 驱散鬣狗 · X 接近守泉者 · 退开",
@@ -106,7 +106,7 @@ fn screenplay() {
             {
                 gate = 3;
             }
-            if line.contains("分支 B") || line.contains("分守路线") || line.contains("分守结语")
+            if line.contains("分支 B") || line.contains("独占路线") || line.contains("独占结语")
             {
                 gate = 4;
             }
@@ -240,10 +240,13 @@ fn screenplay() {
             );
         }
     }
-    output.push_str("];\npub const STORY_SCENES: [StoryScene; 15] = [\n");
-    assert_eq!(scenes.len(), 15);
+    output.push_str("];\npub const STORY_SCENES: [StoryScene; 16] = [\n");
+    assert_eq!(scenes.len(), 16);
+    // Keep published scene indices and save bits stable.
+    scenes.sort_by_key(|scene| if scene.0 == 11 { usize::MAX } else { scene.0 });
     for (id, (chapter, title, english_title, lines, english_pages)) in scenes.iter().enumerate() {
-        writeln!(output, "StoryScene {{ chapter: {chapter}, id: {id}, illustration: {id}, title: Text({english_title:?}, {title:?}), lines: &[").unwrap();
+        let illustration = if *chapter == 11 { 5 } else { id };
+        writeln!(output, "StoryScene {{ chapter: {chapter}, id: {id}, illustration: {illustration}, title: Text({english_title:?}, {title:?}), lines: &[").unwrap();
         for (line, english_line) in lines.iter().zip(english_pages) {
             writeln!(output, "Text({english_line:?}, {line:?}),").unwrap();
         }

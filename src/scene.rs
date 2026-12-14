@@ -426,6 +426,7 @@ pub struct Scene {
     water_loc: i32,
     water_offset_loc: i32,
     recovery_loc: i32,
+    verdant_loc: i32,
     dither_loc: i32,
 }
 impl Scene {
@@ -523,6 +524,11 @@ impl Scene {
         let mut g = Geometry::default();
         den(&mut g);
         chunks.push(Chunk::new(&g, CAMP, 17., false));
+        for (i, den) in RIVAL_DENS.iter().enumerate() {
+            g.clear();
+            crate::model_render::prop(&mut g, &format!("rival_den_ground_{i}"), [1.; 3]);
+            chunks.push(Chunk::new(&g, den.pos, 7., false));
+        }
         for (i, p) in STONES.iter().enumerate() {
             g.clear();
             g.transform = Transform::new([p.x, height(*p), p.z], i as f32, 1.);
@@ -619,6 +625,7 @@ impl Scene {
             uniform float waterPhase;
             uniform float ditherPass;
             uniform vec2 recovery;
+            uniform float verdant;
             void main() {
                 float d = 1.0 / gl_FragCoord.w;
                 float fog = smoothstep(32.0, 100.0, d);
@@ -647,9 +654,15 @@ impl Scene {
                     float spring = 1.0 - smoothstep(7.0, 19.0, distance(worldXZ, vec2(-10.0, -46.0)));
                     float green = max(jade * recovery.x, spring * recovery.y);
                     c.rgb = mix(c.rgb, c.rgb * vec3(0.70, 1.19, 0.69), green * 0.68);
+                    // The ended dry season leaves the whole plain green.
+                    float meadow = smoothstep(-65.0, -45.0, worldXZ.y);
+                    vec3 fresh = vec3(c.r * 0.64, max(c.g, c.r * 0.92), c.b * 0.60);
+                    c.rgb = mix(c.rgb, fresh, verdant * meadow * 0.65);
                 }
                 if (grassFade.y > 0.0) {
                     c.a *= 1.0 - smoothstep(grassFade.x, grassFade.y, d);
+                    vec3 fresh = vec3(c.r * 0.60, max(c.g, c.r * 1.06), c.b * 0.58);
+                    c.rgb = mix(c.rgb, fresh, verdant * 0.7);
                 }
                 if (ditherPass > 0.0) {
                     vec2 pixel = mod(floor(gl_FragCoord.xy), 4.0);
@@ -699,6 +712,7 @@ impl Scene {
             let water_loc = r::GetShaderLocation(shader, c"waterPhase".as_ptr());
             let water_offset_loc = r::GetShaderLocation(shader, c"waterOffset".as_ptr());
             let recovery_loc = r::GetShaderLocation(shader, c"recovery".as_ptr());
+            let verdant_loc = r::GetShaderLocation(shader, c"verdant".as_ptr());
             let dither_loc = r::GetShaderLocation(shader, c"ditherPass".as_ptr());
             let mut dynamic = if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
                 Geometry::indexed()
@@ -736,6 +750,7 @@ impl Scene {
                 water_loc,
                 water_offset_loc,
                 recovery_loc,
+                verdant_loc,
                 dither_loc,
             }
         }
@@ -768,6 +783,13 @@ impl Scene {
                 self.recovery_loc,
                 recovery.as_ptr().cast(),
                 r::ShaderUniformDataType::SHADER_UNIFORM_VEC2 as i32,
+            );
+            let verdant = if game.wet_season() { 1f32 } else { 0f32 };
+            r::SetShaderValue(
+                self.shader,
+                self.verdant_loc,
+                (&verdant as *const f32).cast(),
+                r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
             );
             r::SetShaderValue(
                 self.shader,
@@ -820,7 +842,7 @@ impl Scene {
                 }
             }
             for (i, surface) in self.water.iter().enumerate() {
-                let offset = -(1. - recovery[i]) * if i == 0 { 0.32 } else { 0.30 };
+                let offset = game.water_offset(i);
                 let mut bounds = Bounds {
                     center: surface.bounds.center,
                     half: surface.bounds.half,
@@ -972,6 +994,12 @@ impl Scene {
                 },
                 phase: a.phase,
                 speed: a.speed,
+                drinking: if a.alive() && a.alert == 0. && a.stun == 0. {
+                    a.drinking.weight()
+                } else {
+                    0.
+                },
+                drink_phase: a.drinking.elapsed / 1.8,
                 jump: a.strike_lift(),
                 jump_pose: JumpPose::None,
                 attack: if a.charge > 0. {
@@ -1033,6 +1061,8 @@ impl Scene {
         }
         let lion = &game.player;
         let pose = Pose {
+            drinking: 0.,
+            drink_phase: 0.,
             pos: lion.pos,
             yaw: lion.yaw,
             scale: 1.,
@@ -1094,6 +1124,11 @@ impl Scene {
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             animals::lion(g, &p, false, 0);
         }
+        if game.campaign.instinct_performance > 0. && game.cub_killed() {
+            let mut fallen = Pose::still(savanna_pride::content::CUB + V2::new(1.4, -1.), 0., 0.35);
+            fallen.dead = true;
+            animals::fallen_cub(g, &fallen);
+        }
         for actor in &field_actors {
             let opacity = ((38. - actor.pos.dist(camera.focus)) / 6.).clamp(0., 1.);
             if opacity <= 0. {
@@ -1110,11 +1145,20 @@ impl Scene {
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
+            if game.campaign.instinct_performance > 0. {
+                if actor.role == FieldRole::Nara {
+                    p.stalk = true;
+                    p.yaw = (savanna_pride::content::CUB + V2::new(1.4, -1.) - p.pos).angle();
+                }
+            }
             p.attack = if actor.scrape && !is_cub {
                 (clock * 1.6).fract() * 0.25
             } else {
                 0.
             };
+            if actor.role == FieldRole::Sena && game.campaign.instinct_performance > 2.6 {
+                p.attack = 0.3;
+            }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
@@ -1186,10 +1230,6 @@ impl Scene {
             }
         }
         g.transform = Transform::default();
-        if game.choosing_water() {
-            g.ground_ring(SIDE_SPRING, 2.4, 0.27, 0xf3d48c);
-            g.ground_ring(SPRING_BANK, 1.8, 0.21, 0x9dd7bf);
-        }
         if game.chapter >= OPEN_SLOPE && SPRING_BANK.dist(camera.focus) < 38. {
             water_side_trail(g);
         }

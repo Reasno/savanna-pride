@@ -187,6 +187,11 @@ pub fn actor_with_contact(g: &mut Geometry, p: &Pose, name: &str, coat: u32, ter
         JumpPose::Landing(t) => model.sample("land", t, &mut matrices),
         JumpPose::None => {}
     }
+    if p.drinking > 0. && !p.dead {
+        let mut drinking = [IDENTITY; MAX_BONES];
+        model.sample("drink", p.drink_phase, &mut drinking);
+        mix_palette(&mut matrices, &drinking, p.drinking);
+    }
     if p.attack > 0. {
         let mut strike = [IDENTITY; MAX_BONES];
         let elapsed = BITE_CYCLE - p.attack;

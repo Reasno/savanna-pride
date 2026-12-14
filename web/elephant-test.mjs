@@ -58,7 +58,8 @@ try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const game = structuredClone((await inspect()).game);
   game.chapter=11;game.story.chapter=999;game.campaign.steps=0;
-  game.campaign.screenplay=1;game.campaign.scenes_seen=32767;
+  game.campaign.screenplay=1;game.campaign.scenes_seen=65535;
+  game.campaign.hunt_target="Elephant";
   game.campaign.nara_joined=true;game.campaign.sisters_joined=false;
   game.pride.recruited=true;game.pride.cub=true;game.pride.stores=18;
   game.player.pos={x:-35,z:27};game.player.yaw=Math.PI;
@@ -71,7 +72,7 @@ try {
   const elephant = s.game.animals.find(a=>a.id===118);
   check("mainline target is a single elephant",elephant?.species==="Elephant"
     && s.game.animals.filter(a=>a.id===118).length===1);
-  check("chapter title and goal describe elephant",JSON.stringify(s.localized_chapters[11]).includes("大象"));
+  check("chapter goal describes elephant",s.chapter_goal.includes("大象"));
   check("prey visibly begin a saved exodus",s.game.animals.some(a=>a.story_fleeing && a.departure));
   check("HUD directs flanking and stomp evasion",JSON.stringify(s.objective).includes("重踏")
     || JSON.stringify(s).includes("B 避开重踏"));
@@ -161,6 +162,10 @@ try {
   await page.locator("canvas").screenshot({path:resolve(output,"chapter12-elephant-exodus.png")});
   // A real attack input must hurt the elephant and draw a heavy counter.
   const fight=structuredClone(s.game),target=fight.animals.find(a=>a.id===118);
+  // Stage the attack on open ground instead of beside the exodus route's rocks.
+  target.pos={x:-35,z:27};target.home={...target.pos};
+  target.arrival=null;target.departure=null;
+  target.story_fleeing=false;target.story_returning=false;
   fight.player.pos={x:target.pos.x+3.8,z:target.pos.z};fight.player.yaw=-Math.PI/2;
   fight.player.attack=0;fight.player.bite_origin=null;
   target.yaw=0;
@@ -170,7 +175,16 @@ try {
   const beforeState=await inspect(),before=beforeState.game;
   const capacity=beforeState.food_capacity;
   if(!process.argv.includes("--return")){
-  await input([1]); await frames(80); await input();
+  for(let i=0;i<24;i++){
+    const current=await inspect(),a=current.game.animals.find(a=>a.id===118);
+    if(a.health<before.animals.find(a=>a.id===118).health)break;
+    const dx=a.pos.x-current.game.player.pos.x,dz=a.pos.z-current.game.player.pos.z;
+    const length=Math.hypot(dx,dz)||1,yaw=current.camera.yaw;
+    await input([1],[(-dx*Math.cos(yaw)+dz*Math.sin(yaw))/length,
+      -(dx*Math.sin(yaw)+dz*Math.cos(yaw))/length,0,0]);
+    await frames(8);
+  }
+  await input();
   s=await inspect();
   await page.locator("canvas").screenshot({path:resolve(output,"chapter12-elephant-combat.png")});
   check("controller A damages the elephant",s.game.animals.find(a=>a.id===118).health
@@ -183,15 +197,22 @@ try {
   heavy.strike_path=null;heavy.stun=0;
   warning.player.invulnerable=0;warning.player.attack=0;warning.player.bite_origin=null;
   warning.pride.health=0;warning.campaign.nara_joined=false;
-  await load(warning);await frames(45);
+  async function finishHeavyStrike() {
+    const end=(await inspect()).game.time+0.65;
+    await page.waitForFunction(t=>savannaInspection.game.time>=t,end,{timeout:60000});
+  }
+  await load(warning);await finishHeavyStrike();
   const standing=(await inspect()).game.player.health;
   await load(warning);
   await input([0],[1,0,0,0]);await frames(2);
   check("controller B starts a directional dodge",(await inspect()).game.player.jump>0);
-  await input();await frames(45);
+  await input();await finishHeavyStrike();
   const dodged=(await inspect()).game.player.health;
-  check("directional dodge avoids the elephant heavy strike",standing<warning.player.health
-    && dodged===warning.player.health);
+  assert.ok(standing<warning.player.health && dodged===warning.player.health,
+    `directional dodge avoids the elephant heavy strike: ${JSON.stringify({
+      standing,dodged,initial:warning.player.health,
+    })}`);
+  checks.push("directional dodge avoids the elephant heavy strike");
   measures.push({standing,dodged,initialHealth:warning.player.health});
   }
   // Collecting a staged kill with full stores must still finish the hunt.
@@ -205,7 +226,7 @@ try {
   for(let i=0;i<12 && s.page===7;i++){await tap(1);s=await inspect();}
   await frames(6);s=await inspect();
   const returning=structuredClone(s.game);
-  returning.campaign.scenes_seen=32767;
+  returning.campaign.scenes_seen=65535;
   returning.player.pos={x:65,z:-65};returning.player.attack=0;returning.player.bite_origin=null;
   const traveler=returning.animals.find(a=>a.id===1);
   const origin=traveler.story_origin;
@@ -225,7 +246,7 @@ try {
     && returned.departure===undefined && distance(returned.pos,origin)<0.15);
   measures.push({returnedPrey:returned.id,origin,position:returned.pos});
   await load(saved,false);s=await inspect();
-  check("English chapter title is localized",JSON.stringify(s.localized_chapters[11]).includes("Elephant Showdown"));
+  check("English chapter title is localized",JSON.stringify(s.localized_chapters[11]).includes("Hunt on the Plains"));
   check("WebGL renders elephant and exodus",await page.locator("canvas").evaluate(c=>
     (c.getContext("webgl2")??c.getContext("webgl")).getError())===0);
   check("no page errors",errors.length===0);

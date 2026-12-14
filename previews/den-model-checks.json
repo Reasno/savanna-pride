@@ -1,0 +1,31 @@
+{
+  "den_models": [
+    {
+      "name": "rival_den_ground_0",
+      "vertices": 1325,
+      "height_offset": [
+        0.044999690005028015,
+        0.04500030434371638
+      ],
+      "sha256": "5c4d65bf29638ef3ae43c1f577295239e7d3b5b589e4f5bfe6e27ed64125961b"
+    },
+    {
+      "name": "rival_den_ground_1",
+      "vertices": 1450,
+      "height_offset": [
+        0.04499989918754643,
+        0.04500011017807992
+      ],
+      "sha256": "313ba7c3ffa3d84ccfc0dadef22e4dd9276561776da9030f52b4eb3619bf08b4"
+    },
+    {
+      "name": "rival_den_ground_2",
+      "vertices": 1333,
+      "height_offset": [
+        0.04499986681275914,
+        0.06500012383094145
+      ],
+      "sha256": "8857daef72072380a18d280fbdf386aa9d3027dc0f289f118976236dee26e012"
+    }
+  ]
+}

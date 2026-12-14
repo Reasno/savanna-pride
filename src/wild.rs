@@ -1118,6 +1118,7 @@ mod tests {
             assert!(
                 g.animals
                     .iter()
+                    .filter(|a| a.species == Species::Hyena)
                     .all(|a| a.health == Species::Hyena.health())
             );
             assert_eq!(g.duty(3), Duty::Guard);

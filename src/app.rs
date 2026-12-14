@@ -400,17 +400,14 @@ impl App {
             Page::Journal => match self.tab {
                 0 => 1,
                 1 if self.memories_open => self.game.field_memories().len().max(1),
-                1 => STORY_SCENES
-                    .iter()
-                    .take_while(|s| self.game.story_unlocked(s))
-                    .count()
-                    .max(1),
+                1 => self.story_journal_indices().len().max(1),
                 2 => 3,
                 3 => 4,
                 _ => 10,
             },
             Page::Settings => 7,
             Page::Confirm => 2,
+            Page::Story if self.story_choice_active() => 2,
             _ => 1,
         };
         if nav != 0 {
@@ -524,7 +521,11 @@ impl App {
                                 self.open_dialogue(id, Page::Journal);
                             }
                         }
-                        1 => self.open_story(self.choice, Page::Journal),
+                        1 => {
+                            if let Some(&index) = self.story_journal_indices().get(self.choice) {
+                                self.open_story(index, Page::Journal);
+                            }
+                        }
                         2 => {
                             if self.game.upgrade(self.choice) {
                                 self.toast(Text("Your pride grows stronger", "狮群更强大了"));
@@ -609,7 +610,34 @@ impl App {
                 }
             }
             Page::Story => {
-                if back || ok && self.story_line + 1 == STORY_SCENES[self.story_scene].lines.len() {
+                let chapter = STORY_SCENES[self.story_scene].chapter;
+                if self.story_choice_active() {
+                    let shortcut = if chapter == 6 && c.hit(B::X) {
+                        Some(0)
+                    } else if chapter == 6 && c.hit(B::Y) {
+                        Some(1)
+                    } else {
+                        None
+                    };
+                    if (ok || shortcut.is_some())
+                        && self
+                            .game
+                            .choose_story_route(chapter, shortcut.unwrap_or(self.choice))
+                    {
+                        self.game.campaign.scenes_seen |= STORY_SCENES[self.story_scene].bit();
+                        self.page = self.story_return;
+                        self.save();
+                        self.refresh_briefing();
+                    }
+                } else if back
+                    && self.story_return == Page::Play
+                    && self.game.story_choice_pending(chapter)
+                {
+                    self.story_line = STORY_SCENES[self.story_scene].lines.len() - 1;
+                    self.choice = 0;
+                } else if back
+                    || ok && self.story_line + 1 == STORY_SCENES[self.story_scene].lines.len()
+                {
                     if self.story_return == Page::Play {
                         self.game.campaign.scenes_seen |= STORY_SCENES[self.story_scene].bit();
                         self.save();
@@ -617,6 +645,7 @@ impl App {
                     self.page = self.story_return;
                 } else if ok {
                     self.story_line += 1;
+                    self.choice = 0;
                 }
             }
             Page::Dialogue => {
@@ -695,27 +724,30 @@ impl App {
             )
         }
     }
+    pub fn story_choice_active(&self) -> bool {
+        let scene = &STORY_SCENES[self.story_scene];
+        self.page == Page::Story
+            && self.story_return == Page::Play
+            && self.story_line + 1 == scene.lines.len()
+            && self.game.story_choice_pending(scene.chapter)
+    }
+    pub fn story_replaying(&self) -> bool {
+        self.story_return == Page::Journal
+    }
+    pub fn story_journal_indices(&self) -> Vec<usize> {
+        let mut indices: Vec<_> = STORY_SCENES
+            .iter()
+            .enumerate()
+            .filter(|(_, scene)| self.game.story_unlocked(scene))
+            .map(|(index, _)| index)
+            .collect();
+        indices.sort_by_key(|&index| STORY_SCENES[index].chapter);
+        indices
+    }
     pub fn story_words(&self) -> Text {
-        if STORY_SCENES[self.story_scene].chapter == 7
-            && self.game.campaign.instinct == savanna_pride::campaign::Instinct::Threat
-        {
-            match self.story_line {
-                0 => {
-                    return Text(
-                        "Beneath the painted rock, Nara stayed close to Sena. Your growl in the ravine still lingered in her scent. When you approached, she drew tighter around the cub behind her.",
-                        "彩绘岩下，纳拉贴着塞娜停住。你在沟谷发出的低吼，还压在她的气味里。你一靠近，她便挡紧身后的幼崽。",
-                    );
-                }
-                1 => {
-                    return Text(
-                        "You stepped farther back, letting her approach the meat first. Sena stayed between you. After a mouthful, Nara looked up to make sure your claws were still held.",
-                        "你退得更远，让她先靠近残肉。塞娜留在中间。纳拉吃过一口，抬头确认你的爪子仍收着。",
-                    );
-                }
-                _ => {}
-            }
-        }
-        STORY_SCENES[self.story_scene].lines[self.story_line]
+        self.game
+            .instinct_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            .unwrap_or(STORY_SCENES[self.story_scene].lines[self.story_line])
     }
     fn start_retreat(&mut self) {
         self.page = Page::Retreat;
@@ -747,6 +779,7 @@ impl App {
         {
             self.story_scene = i;
             self.story_line = 0;
+            self.choice = 0;
             self.story_return = return_to;
             self.page = Page::Story;
         }
@@ -949,6 +982,8 @@ mod tests {
             let mut app = App::load();
             app.path = dir.join(format!("{index}.json"));
             app.game = Game::new(1);
+            app.game.campaign.hunt_target = savanna_pride::campaign::HuntTarget::Elephant;
+            app.game.campaign.pact = savanna_pride::campaign::WaterPact::Shared;
             app.has_save = true;
             app.game.chapter = scene.chapter + usize::from(!scene.before_action());
             let preceding = if scene.before_action() {
@@ -960,6 +995,8 @@ mod tests {
                 0
             };
             app.game.campaign.scenes_seen = preceding;
+            app.game.campaign.pact = savanna_pride::campaign::WaterPact::Shared;
+            app.game.campaign.hunt_target = savanna_pride::campaign::HuntTarget::Elephant;
             app.page = Page::Play;
             assert!(app.maybe_story(), "scene {index}");
             assert_eq!((app.story_scene, app.story_line), (index, 0));
@@ -1012,7 +1049,7 @@ mod tests {
         controls.pressed = 0;
         for _ in 0..12 {
             app.update(0.016, &mut controls);
-            assert_eq!((app.page, app.game.chapter), (Page::Play, 6));
+            assert_eq!((app.page, app.game.chapter), (Page::Play, 7));
         }
         app.game.campaign.scenes_seen = 32767;
         app.save();
@@ -1033,7 +1070,11 @@ mod tests {
         app.game = Game::new(1);
         app.has_save = true;
         for (index, scene) in STORY_SCENES.iter().enumerate() {
+            app.game = Game::new(1);
             app.game.chapter = scene.chapter + usize::from(!scene.before_action());
+            app.game.campaign.pact = savanna_pride::campaign::WaterPact::Shared;
+            app.game.campaign.hunt_target = savanna_pride::campaign::HuntTarget::Elephant;
+            app.game.campaign.scenes_seen = 0;
             let before = serde_json::to_value(&app.game).unwrap();
             app.open_story(index, Page::Play);
             let mut controls = Controls {

@@ -4,7 +4,8 @@ English text for the 24 chapters. Dialogue lines follow the Chinese screenplay's
 
 Mainline food tasks follow chapters 5, 9 and 15. Prepare 5 portions for life
 with Sena, 10 for Nara and her cub, and 20 for the five adults and cub after
-the sisters join. Each task uses current shared stores, including hunted and
+the sisters join. The cub counts toward care and consumption only while alive.
+Each task uses current shared stores, including hunted and
 foraged food. Sufficient existing stores complete it immediately without
 spending any food. The next chapter waits until completion; the HUD shows
 the amount and gold exclamation marks guide hunting and collection.
@@ -137,12 +138,16 @@ Narrator: You hold your claws and lower your nose.
 Narrator: Nara still shields the cub.
 Sena: Keep that distance.
 Narrator: You step back without striking.
-Narrator: Your growl points toward the cub.
-Nara: Back away.
-Narrator: Sena comes close and brushes your mane.
-Sena: Smell me. Step back.
-Narrator: The familiar scent stops your pounce.
-Narrator: You hold your body and take half a step back.
+Narrator: You lower your shoulders and pounce toward the cub behind Nara.
+Nara: Back away!
+Narrator: Sena turns and leaps, too late to stop you.
+Narrator: A brief cry ends beneath the rocks.
+Narrator: The cub is dead.
+Narrator: Nara gathers it beneath her belly and licks it again and again.
+Narrator: The small body does not move.
+Sena: Step back.
+Narrator: You withdraw. Nara does not look at you.
+Narrator: Her muzzle stays against the cub until the ravine wind cools.
 [Pages]
 Page 1:
 Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, shielding a newborn cub. Hyenas watched her escape route.
@@ -151,7 +156,7 @@ A northern male's scent covered the old boundary. Mothers without shelter had ta
 Page 3:
 When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your claws and the low sound in your throat tightened before your feet moved.
 Page 4:
-Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. You could hold your claws and sniff gently, or let the threat sound in your growl.
+Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly. You could hold your claws and withdraw, or pounce toward that unfamiliar scent and kill it.
 
 ### Chapter 8: Reunion beneath the Rocks
 Goal: Escort the family
@@ -165,7 +170,7 @@ Narrator: Nara moves toward your flank.
 Nara: Your claws are held.
 Narrator: She still keeps the cub behind her.
 Narrator: Nara stops beside Sena.
-Nara: Your scent is still too close.
+Nara: Do not come close.
 Narrator: You step back and leave room beside the prey.
 Narrator: Press X to make room for her to eat.
 Narrator: After eating, Nara approaches again.
@@ -230,10 +235,10 @@ Narrator: Three guards retreat. Leave your scent last.
 Sena: No dampness in the riverbed.
 Narrator: The ford is dry. The herd did not stay.
 
-### Chapter 12: Elephant Showdown
-Goal: Hunt the elephant together
-Context: The ford is dry. An elephant holds Sungrass while other prey leave along the trails. Hunt it with Sena and Nara to feed the search for water.
-Hint: L2 approach · B evade stomp · A attack flank · X collect
+### Chapter 12: Hunt on the Plains
+Goal: Choose an elephant or giraffe for a group hunt
+Context: The ford is dry and herds leave along old trails. An elephant remains on the plains, a giraffe by the trees. Choose one with Sena and Nara to feed the search for water.
+Hint: Choose prey in the illustration · B evade · A flank · X collect
 [Dialogue]
 Narrator: Hoofbeats fade as prey leave the grassland.
 Narrator: An elephant blocks the trail, dust rising beneath its feet.
@@ -245,6 +250,15 @@ Narrator: It is recovering. Press A to pounce.
 Narrator: The elephant falls, leaving eight portions.
 Narrator: Blood scent travels toward the northern ridge.
 Narrator: A male growls in the distance.
+[Pages]
+Page 1:
+Only dry mud remained at the ford. Sena and Nara stopped beside you. Distant hoofbeats faded along the old trail. Before seeking water again, you needed food.
+Page 2:
+An elephant stood deep in the plains. Its stomps could throw up dust; its heavy body could feed the pride for several meals. Sena scented the wind and moved toward its flank.
+Page 3:
+A giraffe remained beneath the trees. It was easier to surround, but its long legs could badly hurt a lion standing too close. Nara crouched on the other side and waited for your choice.
+Page 4:
+The elephant is harder to hunt and yields eight portions; the giraffe yields six. Sena and Nara will help with either. Choose one, collect the catch, then seek water together.
 
 ### Chapter 13: Ember Shadows
 Goal: Identify the threat
@@ -515,4 +529,4 @@ Nara led you back to camp. Sena approached first and brushed your mane, as when 
 Page 3:
 Splitrock still gathered fresh tracks. Sena's ambush flank and Nara's chosen trail stayed at your nose. Hunters waited downwind; patrols walked the camp's edge. You no longer had to chase alone into the midday sun.
 Page 4:
-When you lay down, familiar scents surrounded you. A low roar crossed the dry river toward the wild. The dry season had not ended. Your wandering had.
+When you lay down, familiar scents surrounded you. A low roar crossed the dry river toward the wild. The dry season and your wandering were both over.

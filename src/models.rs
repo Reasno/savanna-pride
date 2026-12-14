@@ -327,9 +327,13 @@ mod tests {
             assert!(model.lods[0].indices.len() / 3 <= budget, "{name}");
             assert!(model.lods[2].indices.len() < model.lods[1].indices.len());
             assert!(model.lods[1].indices.len() < model.lods[0].indices.len());
-            for clip in [
+            let mut clips = vec![
                 "idle", "walk", "run", "stalk", "bite", "roar", "air", "land",
-            ] {
+            ];
+            if matches!(name, "gazelle" | "zebra" | "warthog" | "buffalo") {
+                clips.push("drink");
+            }
+            for clip in clips {
                 let mut matrices = [IDENTITY; MAX_BONES];
                 for i in 0..=32 {
                     model.sample(clip, i as f32 / 32., &mut matrices);

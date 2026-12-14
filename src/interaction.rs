@@ -41,6 +41,12 @@ impl FieldAction {
 
 impl Game {
     fn field_action(&self) -> FieldAction {
+        if self.story_choice_pending(self.chapter) {
+            return FieldAction::Hint(Text(
+                "Choose in the illustrated scene",
+                "在插图剧情中作出选择",
+            ));
+        }
         if self.needs_dodge_practice() {
             return FieldAction::Hint(self.objective_hint());
         }
@@ -62,17 +68,9 @@ impl Game {
                 );
             }
         }
-        if self.water_choice() == Some(WaterPact::Separate) {
-            return if self.player.stamina < 20. || self.player.roar > 0. {
-                FieldAction::Hint(Text("Wait until you can roar", "等吼叫恢复后再分守"))
-            } else {
-                FieldAction::Hint(Text("Y  Mark a separate path", "Y  标记分守水道"))
-            };
-        }
         if self.story_interaction_ready() {
             return FieldAction::Story(match self.chapter {
                 3 => Text("X  Make room for Sena", "X  退开，让塞娜进食"),
-                6 => Text("X  Restrain claws", "X  收敛利爪"),
                 7 => Text("X  Share the prey", "X  留出进食的位置"),
                 8 => Text("X  Share a meal", "X  留出进食的位置"),
                 9 => Text("X  Inspect the stone", "X  查看领地石"),
@@ -81,7 +79,6 @@ impl Game {
                 14 => Text("X  Recognize scent", "X  确认同群气味"),
                 15 => Text("X  Observe the shallows", "X  查看浅洼"),
                 19 => Text("X  Approach keeper", "X  接近守泉者"),
-                16 => Text("X  Share the spring", "X  选择分时共饮"),
                 23 => Text("X  Reunite at home", "X  营地相聚"),
                 _ => Text("X  Continue story", "X  推进主线"),
             });
@@ -323,18 +320,13 @@ mod tests {
         assert!(matches!(g.field_action(), FieldAction::Hint(_)));
         g.interact();
         assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Undecided, 2));
-        g.prepare_claim();
-        g.interact();
-        assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Separate, 1));
-
-        g.campaign.pact = WaterPact::Undecided;
-        g.player.pos = SPRING + V2::new(6.2, 0.);
-        assert!(g.player.pos.dist(SIDE_SPRING) < 7.);
-        assert!(matches!(g.field_action(), FieldAction::Story(_)));
-        g.prepare_claim();
+        g.mainline_roar();
         assert_eq!(g.campaign.pact, WaterPact::Undecided);
+        assert!(g.choose_story_route(16, 1));
+        assert_eq!((g.campaign.pact, g.pride.stores), (WaterPact::Separate, 2));
+        assert!(!g.choose_story_route(16, 0));
         g.interact();
-        assert_eq!(g.campaign.pact, WaterPact::Shared);
+        assert_eq!(g.campaign.pact, WaterPact::Separate);
     }
 
     #[test]

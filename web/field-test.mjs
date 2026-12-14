@@ -102,7 +102,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
     && s.interaction === "刚吃过，稍等再进食。");
 
   s = await load("pact", () => {});
-  check("the overlap nearest the side trail offers Y only", s.interaction === "Y  标记分守水道");
+  check("the overlap nearest the side trail offers Y only", s.interaction === "Y  标记独占水道");
   await tap(3);
   s = await inspect();
   check("pressing X on the side trail does not share water or spend food",

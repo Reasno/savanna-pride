@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "scope": "elephant chapter",
+  "checks": [
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "mainline target is a single elephant",
+    "chapter goal describes elephant",
+    "prey visibly begin a saved exodus",
+    "HUD directs flanking and stomp evasion",
+    "no migrating animal disappears",
+    "migration never jumps inside the draw radius",
+    "migration has a continuous route",
+    "migrating animals keep walking to their destination",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "reload keeps every migrating animal on its route",
+    "reload never moves a visible migrating animal",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "controller A damages the elephant",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "controller B starts a directional dodge",
+    "directional dodge avoids the elephant heavy strike",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "full-stock X confirms elephant hunt",
+    "full-stock catch does not inflate food",
+    "chapter completion starts returning to the saved position",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "return survives save reload",
+    "prey restores its pre-migration position",
+    "chapter enters gameplay",
+    "staged save retains chapter",
+    "English chapter title is localized",
+    "WebGL renders elephant and exodus",
+    "no page errors"
+  ],
+  "measures": [
+    {
+      "migrationFrames": 182,
+      "maximumStep": 22.69,
+      "offscreenRelocations": 10,
+      "migrating": 20,
+      "travelled": 16,
+      "progressed": 16,
+      "arrived": 14,
+      "remaining": {
+        "0": 0,
+        "1": 0,
+        "2": 18.23,
+        "3": 0,
+        "6": 0,
+        "10": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 49.26,
+        "20": 0,
+        "22": 23.87,
+        "24": 60.63,
+        "27": 0,
+        "30": 25.01,
+        "31": 0,
+        "34": 0,
+        "36": 0,
+        "37": 15.81
+      }
+    },
+    {
+      "playerHealth": 122,
+      "elephantHealth": 744
+    },
+    {
+      "standing": 74,
+      "dodged": 122,
+      "initialHealth": 122
+    },
+    {
+      "returnedPrey": 1,
+      "origin": {
+        "x": 9,
+        "z": 26
+      },
+      "position": {
+        "x": 9,
+        "z": 26
+      }
+    }
+  ],
+  "errors": []
+}

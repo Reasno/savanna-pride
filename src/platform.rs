@@ -108,13 +108,21 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "dialogue": [app.dialogue_id, app.dialogue_line],
                 "memories_open": app.memories_open,
                 "subtitle": app.game.narrative.subtitle.as_ref().filter(|_| app.field_subtitle_visible()).map(|s| {
-                    let line = savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line];
-                    serde_json::json!({"speaker":line.speaker.get(app.settings.zh), "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
+                    serde_json::json!({"speaker":app.game.dialogue_speaker(s.dialogue, s.line).get(app.settings.zh), "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
                 }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
                 "photo": app.photo,
             });
+            data["wet_season"] = serde_json::json!(app.game.wet_season());
+            data["story_choice_active"] = serde_json::json!(app.story_choice_active());
+            data["water_offset"] =
+                serde_json::json!([app.game.water_offset(0), app.game.water_offset(1)]);
+            data["instinct_performance_text"] = serde_json::json!(
+                app.game
+                    .instinct_performance_text()
+                    .map(|t| t.get(app.settings.zh))
+            );
             data["chapter_goal"] = app.game.chapter_brief().0.get(app.settings.zh).into();
             data["chapter_context"] = app.game.chapter_brief().1.get(app.settings.zh).into();
             data["objective_hint"] = app.game.objective_hint().get(app.settings.zh).into();

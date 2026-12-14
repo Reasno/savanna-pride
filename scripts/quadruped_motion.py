@@ -25,7 +25,7 @@ RUN = {
     "elephant": ((0,.50,.18,.68),.57,.081,.025),
 }
 
-def animate(name,rig,legs,spec,gait):
+def animate(name,rig,legs,spec,gait,only=None):
     sh,cr,fr,rr,_,_,_,_,_,_,fam=spec
     walk,run,_,_=gait
     cat=fam=="cat"
@@ -35,8 +35,28 @@ def animate(name,rig,legs,spec,gait):
     rest={b.name:b.matrix_local.copy() for b in rig.data.bones}
     inv={n:m.inverted() for n,m in rest.items()}
     rig.animation_data_create()
-    for action_name,frames,loop in (("idle",24,True),("walk",32,True),("run",40,True),("stalk",32,True),
-                                    ("bite",21,False),("roar",17,False),("air",25,False),("land",17,False)):
+    actions=[("idle",24,True),("walk",32,True),("run",40,True),("stalk",32,True),
+             ("bite",21,False),("roar",17,False),("air",25,False),("land",17,False)]
+    if name in ("gazelle","zebra","warthog","buffalo"):
+        actions.append(("drink",32,True))
+    # Fit the lowered muzzle while the support limbs flex under the chest.
+    compression={"gazelle":.35,"zebra":.25,"buffalo":.50,"warthog":.12}.get(name,0)
+    if compression:
+        mouth={"gazelle":(-.14,.49),"zebra":(-.38,.68),
+               "buffalo":(-.22,.61),"warthog":(-.27,.67)}[name]
+        head=V(spec[6]); shoulder=V((0,sh,fr))
+        delta=head-shoulder
+        def muzzle(a,b):
+            def rotate(y,z,t):
+                return y*math.cos(t)-z*math.sin(t),y*math.sin(t)+z*math.cos(t)
+            y,z=rotate(delta.y,delta.z,a)
+            my,mz=rotate(mouth[0],mouth[1],a+b)
+            return sh-compression+y+my,fr+z+mz
+        choices=((i*.025,j*.025) for i in range(20,73) for j in range(0,49))
+        drink_neck,drink_skull=min(choices,key=lambda ab:
+            (muzzle(*ab)[0]-.06)**2*12+(muzzle(*ab)[1]-1.35)**2+.006*ab[1]**2)
+    for action_name,frames,loop in actions:
+        if only is not None and action_name not in only: continue
         action=bpy.data.actions.new(rig.name+" / "+action_name)
         action["clip"],action["frames"],action["loop"]=action_name,frames,loop
         action.use_fake_user=True
@@ -98,6 +118,10 @@ def animate(name,rig,legs,spec,gait):
                 jaw=(.51 if cat or fam=="hound" else .11)*math.sin(math.pi*min(1,t/.56))
             elif action_name=="roar":
                 neck=-.23*math.sin(math.pi*t); jaw=.57*math.sin(math.pi*t)
+            elif action_name=="drink":
+                bob=-compression
+                neck=drink_neck+.012*math.sin(ph)
+                jaw=.025*(.5+.5*math.sin(ph*2))
             elif fam=="giraffid":
                 # Keep the four support limbs still while the neck breathes.
                 neck=.008*math.sin(ph)
@@ -106,7 +130,7 @@ def animate(name,rig,legs,spec,gait):
             body("loin",pitch)
             body("ribs",flex)
             body("neck",neck)
-            body("skull",-.26*(pitch+flex+neck))
+            body("skull",drink_skull+.008*math.sin(ph*2) if action_name=="drink" else -.26*(pitch+flex+neck))
             body("jaw",jaw)
             for j in range(4):
                 wave=math.sin(ph-j*.49)
@@ -207,3 +231,27 @@ def animate(name,rig,legs,spec,gait):
         action["slot"]=rig.animation_data.action_slot.identifier
     rig.animation_data.action=None
     for b in rig.pose.bones: b.matrix_basis=Matrix.Identity(4)
+
+def add_drinking(root):
+    """Add water actions to existing rigs without replacing meshes or clips."""
+    import json
+    from quadrupeds import SPEC
+    gaits=json.loads((root/"assets/models/gaits.json").read_text())
+    def game(v):
+        return V((v.x,v.z,-v.y))
+    for name in ("gazelle","zebra","warthog","buffalo"):
+        rig=bpy.data.objects[name+" rig"]
+        legs=[]
+        for fore in (True,False):
+            for side in (-1,1):
+                label=("F" if fore else "H")+("L" if side<0 else "R")
+                joints=[label+s for s in ("_upper","_lower","_cannon","_foot")]
+                points=[game(rig.data.bones[j].head_local) for j in joints]
+                toe=game(rig.data.bones[joints[-1]].tail_local)
+                legs.append((fore,side,points,toe,joints))
+        for action in list(bpy.data.actions):
+            if action.name==rig.name+" / drink":
+                bpy.data.actions.remove(action,do_unlink=True)
+        animate(name,rig,legs,SPEC[name],gaits[name],only={"drink"})
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(root/"assets/blender/savanna.blend"),check_existing=False)

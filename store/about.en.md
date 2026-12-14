@@ -13,25 +13,26 @@ Waterhole and earns a first territory.
 
 **Act II · Bloodline in flight**: a cub cries from the ravine. Drive the hyenas
 off, walk the wall road with the mother, scout the south slope and the ford, and
-finally face an elephant on open grass.
+finally choose an elephant or giraffe hunt on open grass.
 
 **Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters
-split at a drying seam in the rock. Sharing the spring or dividing the ground,
+split at a drying seam in the rock. Sharing the spring or claiming the eastern ground,
 each choice has its price.
 
 **Act IV · Heart of the wild**: patience at the bank, the road into the narrow
 valley, and the last fight with the ridge king. The story ends at the dry-river
-camp: the drought is not over, but his wandering is.
+camp: the drought and his wandering are both over.
 
-Twenty-four chapters, fifteen illustrated scenes of four pages each, and field
-dialogue that unlocks as you act. Sheathing your claws or showing threat,
-sharing the water or holding a border, changes what is said and how it closes.
+Twenty-four chapters, sixteen illustrated scenes of four pages each, and field
+dialogue that unlocks as you act. Instinct, prey and water choices are confirmed
+on the final illustrated page. Sparing or killing the cub, sharing the water or
+claiming the eastern ground, changes what is said and how it closes.
 
 ## Survival and hunting
 
 Stalk close, then pounce. Every prey animal has its own speed, stamina and
-counter: a gazelle feeds one portion, zebra and warthog two, buffalo four, an
-elephant eight. Hunger and stamina pull against each other: when fullness runs
+counter: a gazelle feeds one portion, zebra and warthog two, buffalo four, a
+giraffe six and elephant eight. Hunger and stamina pull against each other: when fullness runs
 out a stored meal is eaten automatically, and only empty stores with empty
 fullness kill. Defeat and starvation both recover at camp with progress kept.
 
@@ -60,11 +61,13 @@ sideways to slip them and answer during the recovery.
 - The cub rescue can be retried: fall back to the water when spotted, wait for
   the hyenas to return to the ravine, then stalk again.
 - A guide waits when you fall behind; the gold marker points back at her.
+- The ravine choice changes Nara's response and whether she leads the return.
+- After the ending, greener plains, higher water and a few more prey mark the end of the dry season.
 - Saves are automatic with a backup copy; difficulty, camera sensitivity, music
   and sound are adjustable.
 
 ## Credits
 
-The fifteen story scenes use AI-generated illustrations in one storybook style.
+The story scenes use AI-generated illustrations in one storybook style.
 Music and sound effects are original. The handheld and browser builds share the
 same objectives, models and input rules.

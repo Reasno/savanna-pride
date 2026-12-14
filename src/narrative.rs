@@ -211,6 +211,11 @@ mod tests {
             g.campaign.raid_started = true;
             g.campaign.raid_done = true;
             g.tick_narrative(0.05, &world);
+            if chapter == 22 {
+                assert!(g.finding_own_way());
+                assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
+                continue;
+            }
             if matches!(chapter, 4 | 8 | 17) {
                 assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
                 g.tick_narrative(4.1, &world);
@@ -366,6 +371,38 @@ impl Narrative {
 }
 impl Game {
     pub fn dialogue_words(&self, id: usize, line: usize) -> Text {
+        if id == 11 && self.hunt_species() == crate::game::Species::Giraffe {
+            match line {
+                1 => {
+                    return Text(
+                        "A giraffe grazes beneath the trees, its long legs planted in the dust.",
+                        "长颈鹿在树下取食，长腿立在尘土中。",
+                    );
+                }
+                2 => {
+                    return Text(
+                        "Sena approaches the giraffe's flank first.",
+                        "塞娜先逼近长颈鹿侧面。",
+                    );
+                }
+                5 => {
+                    return Text(
+                        "It is about to kick. Press B to evade.",
+                        "它要踢击了。按 B 闪开。",
+                    );
+                }
+                7 => {
+                    return Text(
+                        "The giraffe falls, leaving six portions.",
+                        "长颈鹿倒下，留下六份食物。",
+                    );
+                }
+                _ => {}
+            }
+        }
+        if let Some(words) = self.instinct_dialogue(id, line) {
+            return words;
+        }
         if line == 0 && id == self.chapter && self.pride.stores == 0 {
             match id {
                 4 => {
@@ -467,8 +504,9 @@ impl Game {
             20 if line == 0 => HERD_TRACKS[0],
             20 => RIDGE_RENDEZVOUS,
             21 => self.boss_clue(),
+            22 if self.finding_own_way() => self.player.pos,
             22 => self.campaign.guide,
-            23 if line < 2 => self.campaign.guide,
+            23 if line < 2 && !self.finding_own_way() => self.campaign.guide,
             23 => CAMP,
             _ => return None,
         })
@@ -480,7 +518,7 @@ impl Game {
         if matches!(id, 4 | 8 | 17) && line == 0 {
             return self.campaign.steps & 1 != 0;
         }
-        let Some(row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
+        let Some(_row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
             return false;
         };
         if !self
@@ -489,7 +527,7 @@ impl Game {
         {
             return false;
         }
-        let role = match row.speaker.1 {
+        let role = match self.dialogue_speaker(id, line).1 {
             "塞娜" => FieldRole::Sena,
             "纳拉" => FieldRole::Nara,
             "伊玛妮" => FieldRole::Imani,
@@ -571,6 +609,9 @@ impl Game {
     /// Field actors have no health or combat collision.
     pub fn field_actors(&self) -> Vec<FieldActor> {
         let mut actors = self.narrative.actors.clone();
+        if self.cub_killed() && actors.len() > 3 {
+            actors.remove(3);
+        }
         if actors.is_empty() {
             actors = self
                 .field_targets()
@@ -727,12 +768,14 @@ impl Game {
                 target,
                 if walking { 4.2 } else { 0. },
             );
-            add(
-                FieldRole::Cub,
-                mother + V2::new(1.4, -1.),
-                target,
-                if walking { 4.2 } else { 0. },
-            );
+            if !self.cub_killed() {
+                add(
+                    FieldRole::Cub,
+                    mother + V2::new(1.4, -1.),
+                    target,
+                    if walking { 4.2 } else { 0. },
+                );
+            }
             if self.chapter == 6 && self.campaign.steps & 1 != 0 {
                 add(
                     FieldRole::Sena,
@@ -757,7 +800,7 @@ impl Game {
                 );
             }
         }
-        if !matches!(self.chapter, 6 | 7 | 23) {
+        if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 23) {
             let site = if self.pride.cub {
                 CAMP + V2::new(1.8, -2.)
             } else {
@@ -808,6 +851,25 @@ impl Game {
                 );
                 add(FieldRole::Kora, site + V2::new(5., 4.), self.player.pos, 0.);
             }
+        }
+        if self.finding_own_way() {
+            let forward = V2::from_angle(self.player.yaw);
+            let side = V2::new(-forward.z, forward.x);
+            let sisters = self.player.pos - forward * 6. + side * 4.;
+            add(
+                FieldRole::Sena,
+                self.player.pos - side * 3. - forward * 2.,
+                self.player.pos,
+                0.,
+            );
+            add(FieldRole::Nara, sisters, sisters + side * 2., 0.);
+            add(FieldRole::Kora, sisters + side * 2., self.player.pos, 0.);
+            add(
+                FieldRole::Imani,
+                self.player.pos - forward * 8. + side * 7.,
+                self.player.pos,
+                0.,
+            );
         }
         for actor in &mut actors {
             if actor.role == FieldRole::Cub && actor.speed == 0. {
@@ -890,6 +952,9 @@ impl Game {
             || self.narrative.presentation_paused
             || self.combat_hint(world).is_some()
         {
+            return;
+        }
+        if self.tick_instinct_camp(dt) {
             return;
         }
         if let Some(s) = self.narrative.subtitle.as_ref() {

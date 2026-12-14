@@ -51,7 +51,8 @@ try {
       game.chapter = chapter;
       game.story.chapter = chapter;
       game.campaign.screenplay = 1;
-      game.campaign.scenes_seen = 32767;
+      game.campaign.scenes_seen = 65535;
+      game.campaign.hunt_target = "Elephant";
       game.campaign.instinct = "Restraint";
       game.campaign.pact = "Shared";
       game.pride.recruited = chapter >= 4;
@@ -87,7 +88,7 @@ try {
     game.chapter = 8;
     game.story.chapter = 8;
     game.campaign.screenplay = 1;
-    game.campaign.scenes_seen = 32767 & ~(1 << 4);
+    game.campaign.scenes_seen = 65535 & ~(1 << 4);
     game.campaign.instinct = "Threat";
     game.pride.stores = 10;
     await load(game, zh);
@@ -98,7 +99,7 @@ try {
       assert.equal(chinese(state.story_text.words), zh);
       assert.ok(state.story_text.words.length > (zh ? 30 : 90));
       assert.ok(state.story_text.words.includes(
-        zh ? (line === 0 ? "低吼" : "塞娜") : (line === 0 ? "growl" : "Sena")));
+        zh ? (line === 0 ? "腹下空着" : "塞娜") : (line === 0 ? "belly was empty" : "Sena")));
       await page.locator("canvas").screenshot({
         path: resolve(output, `reunion-threat-${line}-${zh ? "zh" : "en"}.png`),
       });

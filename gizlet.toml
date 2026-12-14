@@ -6,7 +6,7 @@ category = "game"
 subcategories = ["adventure", "simulation", "action"]
 platform = "native"
 runtime = 1
-description = "A nameless lion builds a pride through four acts of the dry season, from a first kill to the ridge king, in a 24-chapter adventure with fifteen illustrated scenes."
+description = "A nameless lion builds a pride through four acts of the dry season, from a first kill to the ridge king, in a 24-chapter adventure with sixteen illustrated scenes."
 color = "#305653"
 icon = "store/icon.png"
 cover = "store/cover.jpg"
@@ -17,7 +17,7 @@ screenshots = ["store/screenshots/water.png", "store/screenshots/pride.png", "st
 zh-CN = "狮群：旷野之心"
 
 [descriptions]
-zh-CN = "一头无名的流浪雄狮走进旱季草原，从第一次捕猎到赤岩之王，四幕二十四章讲完成家与归途。十五处图文演出，五种猎物，四头并肩的雌狮。"
+zh-CN = "一头无名的流浪雄狮走进旱季草原，从第一次捕猎到赤岩之王，四幕二十四章讲完成家与归途。十六处图文演出，六种猎物，四头并肩的雌狮。"
 
 [about]
 en = "store/about.en.md"

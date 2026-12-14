@@ -1,10 +1,13 @@
 pub mod campaign;
+mod choices;
 pub mod content;
 mod continuity;
+pub mod drinking;
 mod food;
 pub use food::FoodDay;
 pub mod gait;
 pub mod game;
+pub mod instinct;
 mod interaction;
 mod mainline;
 pub mod math;

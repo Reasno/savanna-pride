@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
 export async function testStories(browser, url, output) {
-  const chapters = [0,2,3,6,7,9,12,14,15,16,17,19,21,22,23];
+  const chapters = [0,2,3,6,7,9,12,14,15,16,17,19,21,22,23,11];
   const context = await browser.newContext({ viewport: { width:640, height:480 } });
   const page = await context.newPage();
   const errors = [], checks = [];
@@ -26,10 +26,11 @@ export async function testStories(browser, url, output) {
         await ready();
         const game = structuredClone(seed);
         // All other scenes are read; this scene is eligible for replay.
-        game.chapter = chapter + Number(![16,21,22].includes(chapter));
+        game.chapter = chapter + Number(![11,16,21,22].includes(chapter));
         game.story.chapter = game.chapter;
         game.campaign.screenplay = 1;
-        game.campaign.scenes_seen = 32767 & ~(1 << scene);
+        game.campaign.scenes_seen = 65535 & ~(1 << scene);
+        game.campaign.hunt_target = "Elephant";
         game.campaign.instinct = "Restraint";
         game.campaign.pact = "Shared";
         game.player.hunger = 65;
@@ -72,7 +73,7 @@ export async function testStories(browser, url, output) {
         checks.push(`scene ${scene + 1}: four pages, freeze and save (${zh ? "zh" : "en"})`);
       }
     }
-    for (const unread of [0,32767]) {
+    for (const unread of [0,65535]) {
       await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
       const game = structuredClone(seed);
       game.chapter = 6;
@@ -93,7 +94,7 @@ export async function testStories(browser, url, output) {
       assert.equal(entered.game.chapter, 6, JSON.stringify({
         page:entered.page,chapter:entered.game.chapter,campaign:entered.game.campaign,
       }));
-      if (unread === 0) {
+      {
         for (let line = 0; line < 4; line++) {
           assert.deepEqual((await inspect()).story,[3,line]);
           await tap("Enter");
@@ -101,7 +102,7 @@ export async function testStories(browser, url, output) {
       }
       const current = await inspect();
       assert.equal(current.page,1);
-      assert.equal(current.game.chapter,6);
+      assert.equal(current.game.chapter,7);
       assert.equal(current.game.campaign.scenes_seen & ~15,0);
       for (let i=0;i<6;i++) {
         await tap("Enter");
@@ -117,6 +118,6 @@ export async function testStories(browser, url, output) {
         : "premature future read flags are cleared on load without replaying future art");
     }
     assert.deepEqual(errors,[]);
-    return {mode:"15 screenplay scenes",checks};
+    return {mode:"16 screenplay scenes",checks};
   } finally { await context.close(); }
 }

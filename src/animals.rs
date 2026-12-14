@@ -15,6 +15,8 @@ pub struct Pose {
     pub scale: f32,
     pub phase: f32,
     pub speed: f32,
+    pub drinking: f32,
+    pub drink_phase: f32,
     pub jump: f32,
     pub jump_pose: JumpPose,
     pub attack: f32,
@@ -31,6 +33,8 @@ impl Pose {
             scale,
             phase: 0.,
             speed: 0.,
+            drinking: 0.,
+            drink_phase: 0.,
             jump: 0.,
             jump_pose: JumpPose::None,
             attack: 0.,
@@ -106,6 +110,12 @@ pub fn cub(g: &mut Geometry, p: &Pose) {
     setup(g, p);
     crate::model_render::actor_with_contact(g, p, "cub", 0, true);
 }
+pub fn fallen_cub(g: &mut Geometry, p: &Pose) {
+    let start = g.vertices.len();
+    setup(g, p);
+    crate::model_render::actor(g, p, "cub", 0);
+    rest_on_side(&mut g.vertices[start..], p, 1.50);
+}
 pub fn lion(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
     setup(g, p);
     crate::model_render::actor_with_contact(
@@ -177,6 +187,20 @@ fn rest_on_side(vertices: &mut [f32], p: &Pose, angle: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn fallen_cub_lies_on_its_side_even_with_actor_streaming() {
+        let mut g = Geometry::default();
+        g.actors = Some(Default::default());
+        let p = Pose::still(V2::new(65., -30.), 0., 0.35);
+        fallen_cub(&mut g, &p);
+        assert!(!g.vertices.is_empty());
+        let max = g
+            .vertices
+            .chunks_exact(3)
+            .map(|v| v[1] - height(V2::new(v[0], v[2])))
+            .fold(0f32, f32::max);
+        assert!(max < 0.5, "fallen cub height {max}");
+    }
     #[test]
     fn all_actors_and_remains_render_finite_geometry_with_uvs() {
         for species in [

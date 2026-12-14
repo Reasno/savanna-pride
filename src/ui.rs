@@ -97,6 +97,8 @@ impl Ui {
             include_str!("mainline.rs"),
             include_str!("provisions.rs"),
             include_str!("interaction.rs"),
+            include_str!("instinct.rs"),
+            include_str!("choices.rs"),
             include_str!("../SCREENPLAY.zh.md"),
             include_str!("../build.rs")
         );
@@ -567,20 +569,7 @@ impl Ui {
                 }
             }
         };
-        if g.choosing_water() {
-            let [(spring, shared), (side, separate)] = WATER_CHOICES;
-            let x0 = marker_x(spring);
-            let x1 = marker_x(side);
-            if (x0 - x1).abs() < 100. {
-                let middle = ((x0 + x1) * 0.5).clamp(98., w - 98.);
-                let order = if x0 <= x1 { 1. } else { -1. };
-                target_marker(spring, middle - order * 50., Some(shared));
-                target_marker(side, middle + order * 50., Some(separate));
-            } else {
-                target_marker(spring, x0, Some(shared));
-                target_marker(side, x1, Some(separate));
-            }
-        } else if let Some((pos, _)) = objective {
+        if let Some((pos, _)) = objective {
             target_marker(pos, marker_x(pos), None);
         }
         self.world_labels(g, &a.camera);
@@ -706,7 +695,10 @@ impl Ui {
             13.,
             SOFT,
         );
-        let briefing = a.current_briefing();
+        let briefing = g
+            .instinct_performance_text()
+            .or_else(|| g.instinct_camp_words())
+            .or_else(|| a.current_briefing());
         let field_line = g
             .narrative
             .subtitle
@@ -714,10 +706,9 @@ impl Ui {
             .filter(|_| a.field_subtitle_visible());
         let spoken = briefing.map(|words| (None, words)).or_else(|| {
             field_line.map(|subtitle| {
-                let row =
-                    savanna_pride::narrative::DIALOGUES[subtitle.dialogue].lines[subtitle.line];
+                let speaker = g.dialogue_speaker(subtitle.dialogue, subtitle.line);
                 (
-                    (row.speaker.1 != "旁白").then_some(row.speaker),
+                    (speaker.1 != "旁白").then_some(speaker),
                     g.dialogue_words(subtitle.dialogue, subtitle.line),
                 )
             })
@@ -825,14 +816,8 @@ impl Ui {
             18.,
             width - 24. - self.width(&number, 13.),
         );
-        let action = if game.choosing_water() {
-            [WaterPact::Shared, WaterPact::Separate]
-                .into_iter()
-                .flat_map(|pact| self.wrapped_lines(pact.preview().get(self.zh), 14., action_width))
-                .collect()
-        } else {
-            self.wrapped_lines(hint.unwrap_or(chapter.hint).get(self.zh), 14., action_width)
-        };
+        let action =
+            self.wrapped_lines(hint.unwrap_or(chapter.hint).get(self.zh), 14., action_width);
         let action_y = top + 8. + title.len() as f32 * 21.;
         let bottom = action_y + action.len() as f32 * 18. + 9.;
         panel(left, top, width, bottom - top);
@@ -864,7 +849,15 @@ impl Ui {
     fn story(&mut self, a: &App) {
         let w = self.width;
         let scene = &STORY_SCENES[a.story_scene];
-        let idx = scene.illustration as usize;
+        let idx = if a.game.cub_killed() && scene.chapter == 7 {
+            15
+        } else if a.game.cub_killed() && scene.chapter == 22 {
+            16
+        } else if a.game.cub_killed() && scene.chapter == 23 {
+            17
+        } else {
+            scene.illustration as usize
+        };
         let bytes: &[u8] = match idx {
             0 => include_bytes!("../assets/screenplay/0.png"),
             1 => include_bytes!("../assets/screenplay/1.png"),
@@ -880,6 +873,9 @@ impl Ui {
             11 => include_bytes!("../assets/screenplay/11.png"),
             12 => include_bytes!("../assets/screenplay/12.png"),
             13 => include_bytes!("../assets/screenplay/13.png"),
+            15 => include_bytes!("../assets/screenplay/bereaved-reunion.png"),
+            16 => include_bytes!("../assets/screenplay/own-way.png"),
+            17 => include_bytes!("../assets/screenplay/bereaved-home.png"),
             _ => include_bytes!("../assets/screenplay/14.png"),
         };
         if self.story.is_none_or(|c| c.0 != idx) {
@@ -897,7 +893,8 @@ impl Ui {
         }
         fill(0., 0., w, 480., 0x112829, 255);
         let imgw = (w - 44.).min(504.);
-        let picture_w = imgw.min(464.);
+        let choosing = a.story_choice_active();
+        let picture_w = imgw.min(if choosing { 320. } else { 464. });
         let imgh = picture_w * 9. / 16.;
         let x = (w - imgw) / 2.;
         let y = 45.;
@@ -921,16 +918,65 @@ impl Ui {
             16.,
             SOFT,
         );
-        panel(x, 310., imgw, 98.);
+        let text_y = if choosing { 234. } else { 310. };
+        panel(x, text_y, imgw, 98.);
         self.wrap(
             a.story_words().get(self.zh),
             x + 12.,
-            317.,
+            text_y + 7.,
             17.,
             imgw - 24.,
             INK,
         );
-        let next = a.story_next();
+        if choosing {
+            for (i, (label, effect)) in Game::story_choices(scene.chapter)
+                .unwrap()
+                .into_iter()
+                .enumerate()
+            {
+                let top = 337. + i as f32 * 53.;
+                panel(x, top, imgw, 48.);
+                if a.choice == i {
+                    fill(x, top, 3., 48., GOLD, 255);
+                }
+                self.text(
+                    label,
+                    x + 12.,
+                    top + 3.,
+                    17.,
+                    if a.choice == i { GOLD } else { INK },
+                );
+                self.wrap(
+                    effect.get(self.zh),
+                    x + 12.,
+                    top + 24.,
+                    14.,
+                    imgw - 24.,
+                    SOFT,
+                );
+            }
+            if scene.chapter == 6 {
+                let end = self.chip("X", Text("Restrain claws", "收敛利爪"), x, 451.);
+                self.chip("Y", Text("Kill the cub", "杀死幼崽"), x + end + 14., 451.);
+            } else {
+                self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);
+                self.right(
+                    Text("Stick / arrows · Choose", "摇杆 / 方向键 · 选择").get(self.zh),
+                    x + imgw,
+                    455.,
+                    14.,
+                    SOFT,
+                );
+            }
+            return;
+        }
+        let next = if a.story_replaying() {
+            a.game
+                .story_choice_result(scene.chapter)
+                .unwrap_or(a.story_next())
+        } else {
+            a.story_next()
+        };
         let next_rows = self.wrapped_lines(next.get(self.zh), 15., imgw - 25.);
         let next_y = 447. - next_rows.len() as f32 * 18.;
         self.quest_mark(x + 9., next_y + 8., 8.);
@@ -947,7 +993,16 @@ impl Ui {
             x,
             451.,
         );
-        self.chip("B", Text("Skip", "跳过"), x + imgw - 75., 451.);
+        self.chip(
+            "B",
+            if a.story_replaying() {
+                Text("Back", "返回")
+            } else {
+                Text("Skip", "跳过")
+            },
+            x + imgw - 75.,
+            451.,
+        );
     }
     fn quest_mark(&self, x: f32, y: f32, radius: f32) {
         self.exclamation(x, y, radius, GOLD);
@@ -1202,24 +1257,7 @@ impl Ui {
             segment(zebra, bend, GOLD);
             mark(bend, 3., GOLD, false);
         }
-        if g.choosing_water() {
-            for pair in EAST_WATER_TRAIL.windows(2) {
-                segment(pair[0], pair[1], GOLD);
-            }
-            for (index, (pos, _)) in WATER_CHOICES.into_iter().enumerate() {
-                let at = clamp_pin(pos);
-                let offset = if index == 0 { -12. } else { 12. };
-                line(at.x, at.z, at.x + offset, at.z, GOLD);
-                self.center(
-                    if index == 0 { "X" } else { "Y" },
-                    at.x + offset,
-                    at.z - 14.,
-                    15.,
-                    GOLD,
-                );
-            }
-        }
-        let main = objective.filter(|_| !g.choosing_water()).map(clamp_pin);
+        let main = objective.map(clamp_pin);
         if let Some(event) = &g.wild.encounter {
             let mut at = clamp_pin(event.pos);
             if let Some(main) = main.filter(|p| p.dist(at) < 21.) {
@@ -1504,25 +1542,8 @@ impl Ui {
         let p = g.player.pos;
         dot(cx + p.x * scale, cy + p.z * scale, 6., 0x193933);
         self.map_dot(p, cx, cy, scale, INK, 5.);
-        let objective = g
-            .objective()
-            .filter(|_| !g.choosing_water())
-            .map(|(pos, _)| pos);
+        let objective = g.objective().map(|(pos, _)| pos);
         self.map_objectives(g, objective, V2::new(cx, cy), scale, 10.);
-        if g.choosing_water() {
-            for pair in EAST_WATER_TRAIL.windows(2) {
-                self.map_segment(V2::new(cx, cy), scale, pair[0], pair[1], GOLD);
-            }
-            for (index, (pos, label)) in WATER_CHOICES.into_iter().enumerate() {
-                let at = V2::new(cx, cy) + pos * scale;
-                self.quest_mark(at.x, at.z, 7.);
-                if index == 0 {
-                    self.right(label.get(self.zh), at.x - 6., at.z + 10., 14., GOLD);
-                } else {
-                    self.text(label, at.x + 6., at.z + 10., 14., GOLD);
-                }
-            }
-        }
         self.txt("N", cx, y + 8., 15., INK);
         let tx = w - 218.;
         self.text(Text("NEXT FOOTSTEPS", "下一段足迹"), tx, 126., 15., GOLD);
@@ -1668,7 +1689,14 @@ impl Ui {
         let list_y = heading_y + 26.;
         let visible = ((429. - list_y) / 43.).floor().max(1.) as usize;
         let start = a.choice.saturating_sub(visible - 1);
-        for (i, scene) in STORY_SCENES.iter().enumerate().skip(start).take(visible) {
+        for (i, index) in a
+            .story_journal_indices()
+            .into_iter()
+            .enumerate()
+            .skip(start)
+            .take(visible)
+        {
+            let scene = &STORY_SCENES[index];
             let y = list_y + (i - start) as f32 * 43.;
             let unlocked = g.story_unlocked(scene);
             self.option(
@@ -1723,7 +1751,6 @@ impl Ui {
     fn dialogue(&self, a: &App) {
         fill(0., 0., self.width, 480., 0x0d2225, 110);
         let dialogue = &savanna_pride::narrative::DIALOGUES[a.dialogue_id];
-        let row = dialogue.lines[a.dialogue_line];
         panel(24., 264., self.width - 48., 191.);
         self.text(dialogue.title, 40., 277., 15., SOFT);
         self.right(
@@ -1733,9 +1760,10 @@ impl Ui {
             15.,
             SOFT,
         );
-        let named = row.speaker.1 != "旁白";
+        let speaker = a.game.dialogue_speaker(a.dialogue_id, a.dialogue_line);
+        let named = speaker.1 != "旁白";
         if named {
-            self.text(row.speaker, 40., 309., 21., GOLD);
+            self.text(speaker, 40., 309., 21., GOLD);
         }
         self.wrap(
             a.game

@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${TMPDIR:-/tmp}/savanna-pride-build/native}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${GIZLET_BUILD_CACHE:-/tmp/savanna-pride-build}/native}"
 case "${1:-}" in
   run) shift; cargo run --release --locked -- "$@" ;;
   build) cargo build --release --locked ;;

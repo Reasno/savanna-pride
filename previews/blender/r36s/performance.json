@@ -1,0 +1,471 @@
+{
+  "device": "R36S",
+  "binary_sha256": "faa28dfe47f942dddbbff479b6ebfae8df75449c9319c1be3f6bdc540aac1f48",
+  "settings": "640x480, balanced, 4x MSAA requested, cap 32, four mesh buffers",
+  "timing": "Two repeated, counterbalanced trials, 90 warmup + 360 sample frames per trial. Frame loop; no panel scanout instrumentation.",
+  "runs": [
+    {
+      "trial": 1,
+      "scene": "pride",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 34.99568000000153,
+          "mean_ms": 27.426320752777773,
+          "p95_ms": 30.268165000000735,
+          "p99_ms": 33.2646780000001
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 45.92271399999959,
+          "mean_ms": 36.22067705555554,
+          "p95_ms": 41.190824999999265,
+          "p99_ms": 42.59604199999956
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 27.60853968759868,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 5.830279999999632,
+          "mean_ms": 0.6069019249999944,
+          "p95_ms": 4.859052000000474,
+          "p99_ms": 5.234126999999589
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 1,
+      "scene": "pride",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 33.960868999999505,
+          "mean_ms": 19.461472011111077,
+          "p95_ms": 23.09129100000007,
+          "p99_ms": 26.458794999999924
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 46.77581799999864,
+          "mean_ms": 31.680246161111135,
+          "p95_ms": 33.689625000000945,
+          "p99_ms": 37.30912400000008
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.565411294926836,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.2916850000007685,
+          "mean_ms": 0.5785558555555687,
+          "p95_ms": 5.056214999999753,
+          "p99_ms": 5.819779999999497
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 1,
+      "scene": "water",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 27.966676000000135,
+          "mean_ms": 21.96665106388902,
+          "p95_ms": 24.686962000000534,
+          "p99_ms": 26.654206999999985
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 41.39906800000048,
+          "mean_ms": 31.49435649722227,
+          "p95_ms": 32.62564999999995,
+          "p99_ms": 35.01288500000044
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.75172034672935,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 5.601034999999754,
+          "mean_ms": 0.5377145972221756,
+          "p95_ms": 4.826678000000584,
+          "p99_ms": 5.383164999999579
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 1,
+      "scene": "water",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 19.178382999999855,
+          "mean_ms": 13.513262180555545,
+          "p95_ms": 15.439886000001124,
+          "p99_ms": 16.18041100000056
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 31.661714000000174,
+          "mean_ms": 31.251452377777778,
+          "p95_ms": 31.348762000000363,
+          "p99_ms": 31.404178000000726
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.998512834273203,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.525596000001244,
+          "mean_ms": 0.6185975138889126,
+          "p95_ms": 5.362165999999391,
+          "p99_ms": 6.175022000000752
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 1,
+      "scene": "ridge",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 112.70551199999979,
+          "mean_ms": 27.788128599999993,
+          "p95_ms": 31.471550000000903,
+          "p99_ms": 35.262543999998286
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 122.13049800000064,
+          "mean_ms": 33.99624186388895,
+          "p95_ms": 38.66154800000032,
+          "p99_ms": 50.12115200000089
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 29.415016048059336,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 5.971151000000674,
+          "mean_ms": 0.5725929972222321,
+          "p95_ms": 4.882677000001223,
+          "p99_ms": 5.46482999999931
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 1,
+      "scene": "ridge",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 23.840853999999467,
+          "mean_ms": 16.343648197222272,
+          "p95_ms": 17.93095200000039,
+          "p99_ms": 19.790574999998256
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 33.51229399999944,
+          "mean_ms": 31.261190019444438,
+          "p95_ms": 31.33038700000057,
+          "p99_ms": 31.6174629999999
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.988545521715608,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.316184999999308,
+          "mean_ms": 0.6083885277777688,
+          "p95_ms": 5.234709999999865,
+          "p99_ms": 6.075564999999727
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "pride",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 25.56689700000092,
+          "mean_ms": 19.164091099999965,
+          "p95_ms": 21.936315999999678,
+          "p99_ms": 24.57875300000012
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 38.29872100000031,
+          "mean_ms": 31.450953480555604,
+          "p95_ms": 32.56323200000111,
+          "p99_ms": 34.1591930000007
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.79553842837372,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.350891999998609,
+          "mean_ms": 0.5618031861111255,
+          "p95_ms": 4.975715999999686,
+          "p99_ms": 5.658491000000154
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "pride",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 36.9786689999998,
+          "mean_ms": 29.036262977777714,
+          "p95_ms": 33.27342300000069,
+          "p99_ms": 36.22501999999983
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 50.78642600000016,
+          "mean_ms": 38.27297262222217,
+          "p95_ms": 43.866505000000444,
+          "p99_ms": 47.41133899999994
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 26.12809853759248,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 9.778769000000409,
+          "mean_ms": 0.6763655055556193,
+          "p95_ms": 5.119795999999788,
+          "p99_ms": 6.2467690000005405
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "water",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 16.980140000001143,
+          "mean_ms": 13.310306091666648,
+          "p95_ms": 15.042936000000395,
+          "p99_ms": 15.95670699999907
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 31.530170999999996,
+          "mean_ms": 31.249730452777804,
+          "p95_ms": 31.32163399999932,
+          "p99_ms": 31.42954900000028
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 32.00027601873633,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.508388000000309,
+          "mean_ms": 0.6226207055556,
+          "p95_ms": 5.483203000000714,
+          "p99_ms": 6.225770000000352
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "water",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 28.184832999999188,
+          "mean_ms": 22.21277226666666,
+          "p95_ms": 25.20669500000139,
+          "p99_ms": 27.08731700000122
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 37.9630190000011,
+          "mean_ms": 31.53743953888888,
+          "p95_ms": 32.82718200000012,
+          "p99_ms": 36.00685700000028
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.70834457778026,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.152563000000555,
+          "mean_ms": 0.5484442999999298,
+          "p95_ms": 4.929050000001212,
+          "p99_ms": 5.570701999999983
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "ridge",
+      "comparison": "stream=1",
+      "metrics": {
+        "actor_stream": true,
+        "draw_and_upload": {
+          "max_ms": 24.87391100000025,
+          "mean_ms": 16.480392855555547,
+          "p95_ms": 18.43522999999969,
+          "p99_ms": 22.16380899999848
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 32.227820999999324,
+          "mean_ms": 31.256519444444425,
+          "p95_ms": 31.33504899999906,
+          "p99_ms": 31.457546999998698
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 31.993325481341824,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 6.629718000001006,
+          "mean_ms": 0.604323863888914,
+          "p95_ms": 5.229168000001394,
+          "p99_ms": 6.054857000000524
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    },
+    {
+      "trial": 2,
+      "scene": "ridge",
+      "comparison": "stream=0",
+      "metrics": {
+        "actor_stream": false,
+        "draw_and_upload": {
+          "max_ms": 116.52215600000027,
+          "mean_ms": 28.48703395555554,
+          "p95_ms": 32.214112000001904,
+          "p99_ms": 35.31912200000065
+        },
+        "frame_cap": 32,
+        "frame_including_present_wait": {
+          "max_ms": 123.24753900000118,
+          "mean_ms": 34.715453191666775,
+          "p95_ms": 40.11604999999996,
+          "p99_ms": 50.86137800000046
+        },
+        "frames": 360,
+        "height": 480,
+        "indexed_effects": false,
+        "loop_fps": 28.805615599454242,
+        "measurement": "raylib frame loop; physical panel presentation is not measured",
+        "mesh_buffers": "4",
+        "msaa_override": null,
+        "update": {
+          "max_ms": 7.119998000000294,
+          "mean_ms": 0.6244233138889318,
+          "p95_ms": 5.085087999999516,
+          "p99_ms": 6.409805999998852
+        },
+        "warmup_frames": 90,
+        "width": 640
+      }
+    }
+  ],
+  "fixed_frame_rgb": {
+    "water": {
+      "pixels": 307200,
+      "changed_pixels": 0,
+      "changed_over_2": 0,
+      "highest_channel_delta": 0,
+      "mean_channel_delta": 0.0
+    },
+    "ridge": {
+      "pixels": 307200,
+      "changed_pixels": 0,
+      "changed_over_2": 0,
+      "highest_channel_delta": 0,
+      "mean_channel_delta": 0.0
+    },
+    "pride": {
+      "pixels": 307200,
+      "changed_pixels": 0,
+      "changed_over_2": 0,
+      "highest_channel_delta": 0,
+      "mean_channel_delta": 0.0
+    },
+    "edge": {
+      "pixels": 307200,
+      "changed_pixels": 0,
+      "changed_over_2": 0,
+      "highest_channel_delta": 0,
+      "mean_channel_delta": 0.0
+    }
+  },
+  "archive_sha256": "4a6857cbb348f65162e289964f39330e07163919626de39c243118a86487dce7"
+}

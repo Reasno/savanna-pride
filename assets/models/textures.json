@@ -1,0 +1,13 @@
+{
+  "source": "assets/art/blender-material-atlas.jpg",
+  "production": "TRAE GenerateImage; cropped material swatches, neutral luminance detail, padded atlas",
+  "source_sha256": "a047b413e6d61bcd871ae7905bb5d7775bf28590bf3896ac6571f25eaf63fafc",
+  "face_pigment_source": "assets/art/lion-anatomy-reference.jpg",
+  "face_pigment_sha256": "d3a56a29acb0ae2be95618d89a8defb7e0b0d2de999ceaaeb75f5ce07ccb01cf",
+  "texture": "assets/models/materials.png",
+  "texture_sha256": "408ece63ec0009b6f5e008c58236d0f0a9d54a80c2cd2054d8e112caa7b55414",
+  "size": [
+    1024,
+    1024
+  ]
+}

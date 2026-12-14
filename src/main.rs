@@ -3,10 +3,11 @@ mod app;
 mod audio;
 mod combat_sound;
 mod geometry;
-mod lake;
 mod lion;
+mod model_render;
 mod model_view;
 mod platform;
+mod profile;
 mod scene;
 mod ui;
 use app::{App, Controls, Page};
@@ -30,7 +31,8 @@ struct Runtime {
     suspended: bool,
     frames: u32,
     capture: Option<String>,
-    model_view: Option<String>,
+    model_view: Option<model_view::Studio>,
+    profile: Option<profile::Profile>,
 }
 impl Runtime {
     fn suspend(&mut self) {
@@ -42,8 +44,13 @@ impl Runtime {
         self.suspended = true;
     }
     fn frame(&mut self) {
-        let dt = unsafe { r::GetFrameTime() }.clamp(0.001, 0.05);
-        let active = platform::active() || self.capture.is_some();
+        let started = unsafe { r::GetTime() };
+        let dt = if self.capture.is_some() || self.profile.is_some() {
+            1. / 32.
+        } else {
+            unsafe { r::GetFrameTime() }.clamp(0.001, 0.05)
+        };
+        let active = platform::active() || self.capture.is_some() || self.profile.is_some();
         if active {
             self.suspended = false;
             let f = self.input.read(unsafe { r::GetTime() });
@@ -54,17 +61,26 @@ impl Runtime {
             {
                 self.armed = true;
             }
-            if self.armed && self.capture.is_none() {
+            if self.armed && self.capture.is_none() && self.profile.is_none() {
                 self.controls.read(&f);
                 self.app.update(dt, &mut self.controls);
             }
         } else {
             self.suspend();
         }
-        if self.app.settings.sound {
-            for e in &self.app.game.events {
-                self.audio.cue(*e);
+        if self.profile.is_some() {
+            // Repeatable rendering load; simulation and saves stay untouched.
+            self.app.clock = self.frames as f32 / 32.;
+            self.app.camera.yaw += 0.004;
+            self.app.game.player.phase = self.app.clock * 4.;
+            self.app.game.player.speed = 3.;
+            for animal in &mut self.app.game.animals {
+                animal.phase = self.app.clock * 4.;
+                animal.speed = 3.;
             }
+        }
+        if self.app.settings.sound {
+            self.audio.cue_frame(&self.app.game.events);
             if self.app.menu_sound {
                 self.audio.play(7);
             }
@@ -84,12 +100,13 @@ impl Runtime {
             }),
         );
         let (w, h) = unsafe { (r::GetScreenWidth(), r::GetScreenHeight()) };
+        let updated = unsafe { r::GetTime() };
         unsafe {
             r::BeginDrawing();
             r::ClearBackground(geometry::rgb(0xaec4b0));
         }
-        if let Some(name) = &self.model_view {
-            model_view::draw(name);
+        if let Some(studio) = &self.model_view {
+            studio.draw();
         } else {
             if matches!(self.app.page, Page::Play | Page::Pause | Page::Retreat)
                 && self.app.retreat_darkness() < 1.
@@ -110,8 +127,18 @@ impl Runtime {
             }
             self.ui.draw(&self.app, w, h);
         }
+        let drawn = unsafe { r::GetTime() };
         unsafe {
             r::EndDrawing();
+        }
+        if let Some(profile) = &mut self.profile {
+            if profile.record(
+                (updated - started) * 1000.,
+                (drawn - updated) * 1000.,
+                (unsafe { r::GetTime() } - started) * 1000.,
+            ) {
+                self.app.quit = true;
+            }
         }
         self.frames += 1;
         platform::observe(&self.app, self.frames);
@@ -139,18 +166,27 @@ fn main() {
     unsafe {
         r::SetTraceLogLevel(r::TraceLogLevel::LOG_WARNING as i32);
         if cfg!(feature = "gizlet-os") {
-            r::SetConfigFlags(r::ConfigFlags::FLAG_MSAA_4X_HINT as u32);
+            if !std::env::var("SAVANNA_MSAA").is_ok_and(|v| v == "0") {
+                r::SetConfigFlags(r::ConfigFlags::FLAG_MSAA_4X_HINT as u32);
+            }
             r::InitWindow(0, 0, c"Savanna Pride".as_ptr());
         } else {
             r::SetConfigFlags(
                 r::ConfigFlags::FLAG_WINDOW_RESIZABLE as u32
-                    | r::ConfigFlags::FLAG_MSAA_4X_HINT as u32,
+                    | r::ConfigFlags::FLAG_MSAA_4X_HINT as u32
+                    | if cfg!(target_os = "macos") {
+                        r::ConfigFlags::FLAG_WINDOW_HIGHDPI as u32
+                    } else {
+                        0
+                    },
             );
-            r::InitWindow(1024, 768, c"Savanna Pride".as_ptr());
+            let (width, height) = if args.iter().any(|a| a == "--small") {
+                (640, 480)
+            } else {
+                (1024, 768)
+            };
+            r::InitWindow(width, height, c"Savanna Pride".as_ptr());
             r::SetWindowMinSize(640, 480);
-            if args.iter().any(|a| a == "--small") {
-                r::SetWindowSize(640, 480);
-            }
         }
         if !r::IsWindowReady() {
             eprintln!("Cannot initialize graphics");
@@ -164,7 +200,12 @@ fn main() {
     let mut app = App::load();
     let mut capture = None;
     let mut model_view = None;
-    if args.first().is_some_and(|a| a == "--capture") && args.len() >= 3 {
+    let benchmark = args.first().is_some_and(|a| a == "--benchmark");
+    if args
+        .first()
+        .is_some_and(|a| a == "--capture" || a == "--benchmark")
+        && args.len() >= 3
+    {
         let name = &args[1];
         if name.starts_with("model-") {
             model_view = Some(name.clone());
@@ -314,9 +355,19 @@ fn main() {
             app.retreat_clock = 1.2;
         }
         app.photo = args.iter().any(|a| a == "--photo");
-        capture = Some(args[2].clone());
+        if !benchmark {
+            capture = Some(args[2].clone());
+        }
+    }
+    if benchmark {
+        app.settings.quality = 1;
+        app.settings.music = false;
+        app.settings.sound = false;
     }
     let scene = scene::Scene::new(&app.world);
+    let model_view = model_view
+        .as_deref()
+        .map(|name| model_view::prepare(name, scene.model_texture()));
     let runtime = Runtime {
         app,
         scene,
@@ -329,6 +380,9 @@ fn main() {
         frames: 0,
         capture,
         model_view,
+        profile: benchmark.then(|| {
+            profile::Profile::new(args.get(2).and_then(|s| s.parse().ok()).unwrap_or(960))
+        }),
     };
     #[cfg(not(target_os = "emscripten"))]
     {
@@ -340,7 +394,7 @@ fn main() {
         {
             runtime.frame();
         }
-        if runtime.capture.is_none() {
+        if runtime.capture.is_none() && runtime.profile.is_none() {
             runtime.app.checkpoint_on_exit();
         }
         drop(runtime);

@@ -14,7 +14,9 @@ const browser = await chromium.launch({
 const errors = [];
 const jump = Array.from({length:30},(_,i)=>`jump-${i}`);
 const stability = process.argv.includes("--stability");
-const scenes = process.argv.includes("--wildlife") ? [
+const scenes = process.argv.includes("--gaits") ?
+  ["gazelle","zebra","warthog","buffalo","hyena","giraffe","elephant"].flatMap(s=>
+    [0,5,10,15,20].map(i=>`animal-${s}-run-${i}`)) : process.argv.includes("--wildlife") ? [
   "animal-giraffe", "animal-elephant", "corpse-giraffe", "corpse-elephant", "bones-giraffe", "bones-elephant",
 ] : stability ? [
   "three-quarter", "rear", "lioness", "rival",

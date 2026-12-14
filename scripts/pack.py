@@ -24,15 +24,72 @@ WEB_FILES = {"index.html", "game.js", "savanna_pride.wasm", "player.js", "handhe
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
-def manifest(package):
+def wasm_memory(data):
+    """Reconstruct active data segments, including zero ranges omitted by wasm-opt."""
+    def number(pos):
+        value = 0
+        for shift in range(0, 35, 7):
+            if pos >= len(data):
+                raise ValueError("Truncated WASM integer")
+            byte = data[pos]
+            pos += 1
+            value |= (byte & 127) << shift
+            if byte < 128:
+                return value, pos
+        raise ValueError("Invalid WASM integer")
+    pos = 8
+    while pos < len(data):
+        section = data[pos]
+        size, start = number(pos + 1)
+        end = start + size
+        if end > len(data):
+            raise ValueError("Truncated WASM section")
+        if section == 11:
+            count, cursor = number(start)
+            segments, limit = [], 0
+            for _ in range(count):
+                flag, cursor = number(cursor)
+                if flag == 2:
+                    memory, cursor = number(cursor)
+                    if memory != 0:
+                        raise ValueError("Expected the default WASM memory")
+                elif flag != 0:
+                    raise ValueError("Expected active WASM data segments")
+                if data[cursor] != 0x41:
+                    raise ValueError("Expected a constant WASM data offset")
+                offset, cursor = number(cursor + 1)
+                if data[cursor] != 0x0b:
+                    raise ValueError("Invalid WASM data offset")
+                length, cursor = number(cursor + 1)
+                if cursor + length > end or offset + length > 256 * 1024 * 1024:
+                    raise ValueError("WASM data exceeds audit bounds")
+                segments.append((offset, cursor, length))
+                limit = max(limit, offset + length)
+                cursor += length
+            if cursor != end:
+                raise ValueError("Unexpected bytes after WASM data")
+            memory = bytearray(limit)
+            for offset, cursor, length in segments:
+                memory[offset:offset+length] = data[cursor:cursor+length]
+            return memory
+        pos = end
+    raise ValueError("Missing WASM asset data")
+
+def manifest(package, version=None):
+    version = version or os.environ.get("SAVANNA_PACKAGE_VERSION", SPEC["version"])
+    if version != SPEC["version"] and not re.fullmatch(re.escape(SPEC["version"]) + r"-dev\.[0-9]+", version):
+        raise ValueError("Package version must match gizlet.toml or its numbered development version")
     fields = ("id", "name", "names", "kind", "category", "platform", "version",
               "description", "descriptions", "color", "runtime")
-    return {**{k: SPEC[k] for k in fields}, **package, "schema": 3, "icon": "icon.png"}
+    return {**{k: SPEC[k] for k in fields}, **package, "version": version, "schema": 3, "icon": "icon.png"}
 
 def licenses(metadata, sysroot, toolchain=None):
     files = {"licenses/" + f.name: f.read_bytes() for f in (ROOT / "assets").glob("*-OFL.txt")}
     files["licenses/ASSETS.md"] = (ROOT / "ASSETS.md").read_bytes()
     files["licenses/Savanna-Pride.txt"] = (ROOT / "LICENSE").read_bytes()
+    files["licenses/Grab3D-Lion-CC0.txt"] = (
+        ROOT / "references/open-models/source/Grab3D-Lion-CC0.txt"
+    ).read_bytes()
     for p in json.loads(metadata.read_text())["packages"]:
         if p["name"] == "savanna-pride":
             continue
@@ -68,7 +125,8 @@ def verify(path):
         web = package["target"].startswith("wasm32")
         entry = package["entry"]
         required = {"manifest.json", "CHECKSUMS", "icon.png", "licenses/ASSETS.md",
-                    "licenses/Savanna-Pride.txt", "licenses/Barlow-OFL.txt", "licenses/Noto-OFL.txt"}
+                    "licenses/Savanna-Pride.txt", "licenses/Barlow-OFL.txt", "licenses/Noto-OFL.txt",
+                    "licenses/Grab3D-Lion-CC0.txt"}
         required |= WEB_FILES if web else {entry}
         if not required <= names:
             raise ValueError(f"Missing files: {required - names}")
@@ -78,7 +136,7 @@ def verify(path):
             if f.filename not in required and not re.fullmatch(r"licenses/[A-Za-z0-9_.+/-]+", f.filename):
                 raise ValueError(f"Unexpected archive member: {f.filename}")
         sums = "".join(f"{sha(raw[n])}  {n}\n" for n in sorted(names - {"CHECKSUMS"}))
-        if sums.encode() != raw["CHECKSUMS"] or spec != manifest(package):
+        if sums.encode() != raw["CHECKSUMS"] or spec != manifest(package, spec["version"]):
             raise ValueError("Manifest or checksum mismatch")
         if web:
             if raw["savanna_pride.wasm"][:8] != b"\0asm\x01\0\0\0":
@@ -91,6 +149,10 @@ def verify(path):
                 raise ValueError("Entry must be a Linux ARM64 ELF")
             if not (z.getinfo(entry).external_attr >> 16) & 0o111 or b"libraylib.so.600\0" not in elf:
                 raise ValueError("Invalid executable mode or runtime ABI")
+        executable = wasm_memory(raw["savanna_pride.wasm"]) if web else raw[entry]
+        for asset in ("savanna.spm", "materials.png"):
+            if (ROOT / "assets/models" / asset).read_bytes() not in executable:
+                raise ValueError(f"Executable does not embed the current Blender asset: {asset}")
         for name, data in raw.items():
             match = SECRET.search(data) or (None if name.startswith("licenses/") else LOCAL.search(data))
             if match:
@@ -102,7 +164,7 @@ def pack(package, files):
     files["manifest.json"] = (json.dumps(manifest(package), ensure_ascii=False, indent=2) + "\n").encode()
     files["CHECKSUMS"] = "".join(f"{sha(files[n])}  {n}\n" for n in sorted(files)).encode()
     output = Path(os.environ.get("SAVANNA_PACKAGE_OUTPUT", ROOT / "dist"))
-    dest = output / f'{SPEC["id"]}-{SPEC["version"]}-{package["target"]}-{package["tier"]}.gzl'
+    dest = output / f'{SPEC["id"]}-{manifest(package)["version"]}-{package["target"]}-{package["tier"]}.gzl'
     with tempfile.TemporaryDirectory(prefix="savanna-package-") as tmp:
         candidate = Path(tmp) / dest.name
         with zipfile.ZipFile(candidate, "w") as z:

@@ -45,16 +45,20 @@ export async function testCombatCues({ page, frame, output, schema, inspect, fra
     globalThis.savannaInspection?.game.animals.some(
       a => a.species === "Rival" && a.windup > 0 && a.windup < 0.31,
     ));
+  const launch = await inspect();
   await input([1,0,0,0], [0,1]);
   await frames(2);
+  check("B starts a jump even while A is held", (await inspect()).game.player.jump > 0);
   await input([0,0,0,0], [1]); // Release the stick and B while continuing to hold attack.
-  await charged();
+  await frame.waitForFunction(() => globalThis.savannaInspection?.game.player.jump === 0);
+  const landed = await inspect();
   await stopped();
   await input();
   s = await inspect();
+  const lateral = Math.hypot(landed.x-launch.x,landed.z-launch.z);
   check("a short directional B input clears the lane even with attack held",
-    s.game.player.health === health && standing < s.game.player.health && Math.abs(s.x) > 2.25,
-    { standing, sidestep:s.game.player.health, lateral:s.x });
+    s.game.player.health === health && standing < s.game.player.health && lateral > 2.25,
+    { standing, sidestep:s.game.player.health, travel:lateral });
 
   s = await load("counter");
   const before = boss(s).health;

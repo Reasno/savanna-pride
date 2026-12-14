@@ -1,7 +1,6 @@
 use crate::{
     animals::{self, JumpPose, Pose},
     geometry::*,
-    lake,
 };
 use raylib_sys as r;
 use savanna_pride::{
@@ -368,12 +367,14 @@ pub struct Scene {
     chunks: Vec<Chunk>,
     horizon: Vec<Chunk>,
     grass: Vec<Chunk>,
+    barriers: Vec<Chunk>,
     water: [Chunk; 2],
     material: r::Material,
     ground_material: r::Material,
     shader: r::Shader,
     dynamic: Geometry,
     dynamic_mesh: DynamicMesh,
+    actor_stream: Option<crate::model_render::ActorStream>,
     shadows: Geometry,
     shadow_mesh: DynamicMesh,
     fog_loc: i32,
@@ -383,6 +384,9 @@ pub struct Scene {
     water_loc: i32,
 }
 impl Scene {
+    pub fn model_texture(&self) -> r::Texture2D {
+        unsafe { (*self.material.maps).texture }
+    }
     pub fn new(world: &World) -> Self {
         let mut chunks = Vec::new();
         let mut horizon = Vec::new();
@@ -393,30 +397,11 @@ impl Scene {
             for ix in -4..4 {
                 let center = V2::new(ix as f32 * 24. + 12., iz as f32 * 24. + 12.);
                 let mut g = Geometry::default();
-                for z in 0..12 {
-                    for x in 0..12 {
-                        let px = ix as f32 * 24. + x as f32 * 2.;
-                        let pz = iz as f32 * 24. + z as f32 * 2.;
-                        let p = V2::new(px, pz);
-                        let corners = [
-                            p,
-                            p + V2::new(0., 2.),
-                            p + V2::new(2., 2.),
-                            p + V2::new(2., 0.),
-                        ];
-                        let points = corners.map(|p| [p.x, height(p), p.z]);
-                        if let Some(level) = lake::cell_level(corners) {
-                            let surface = if level == savanna_pride::world::SPRING_WATER_LEVEL {
-                                &mut spring_water
-                            } else {
-                                &mut water
-                            };
-                            lake::bank_and_water(&mut g, surface, points, level, ground_color);
-                        } else {
-                            g.painted_quad(points, corners.map(ground_color));
-                        }
-                    }
-                }
+                crate::model_render::prop(
+                    &mut g,
+                    &format!("terrain_{}_{}", ix + 4, iz + 4),
+                    [1.; 3],
+                );
                 chunks.push(Chunk::new(&g, center, 18., true));
                 g.clear();
                 let mut blades = Geometry::default();
@@ -440,27 +425,33 @@ impl Scene {
                 }
             }
         }
-        for side in 0..perimeter().len() {
-            let a = perimeter()[side];
-            let delta = perimeter()[(side + 1) % perimeter().len()] - a;
-            let pieces = (delta.len() / 5.).ceil() as usize;
-            let point = |i: usize| a + delta * (i as f32 / pieces as f32);
-            for start in (0..pieces).step_by(6) {
-                let mut g = Geometry::default();
-                let end = (start + 6).min(pieces);
-                for i in start..end {
-                    cliff_face(&mut g, point(i), point(i + 1), 1.);
-                }
-                let first = point(start);
-                let last = point(end);
-                chunks.push(Chunk::new(
-                    &g,
-                    (first + last) * 0.5,
-                    first.dist(last) * 0.5 + 4.,
-                    false,
-                ));
-            }
+        crate::model_render::prop(&mut water, "water_0", [1.; 3]);
+        crate::model_render::prop(&mut spring_water, "water_1", [1.; 3]);
+        let mut perimeter_models: Vec<_> = savanna_pride::models::library()
+            .models
+            .keys()
+            .filter(|name| name.starts_with("perimeter_"))
+            .collect();
+        perimeter_models.sort();
+        for name in perimeter_models {
+            let mut g = Geometry::default();
+            crate::model_render::prop(&mut g, name, [1.; 3]);
+            let bounds = Bounds::new(&g);
+            chunks.push(Chunk::new(
+                &g,
+                V2::new(bounds.center[0], bounds.center[2]),
+                bounds.half[0].hypot(bounds.half[2]),
+                false,
+            ));
         }
+        let barriers = [0, 6, 12]
+            .map(|chapter| {
+                let mut g = Geometry::default();
+                crate::model_render::prop(&mut g, &format!("barrier_{chapter}"), [1.; 3]);
+                Chunk::new(&g, V2::default(), 130., false)
+            })
+            .into_iter()
+            .collect();
         for group in world.wall.chunks(6) {
             let mut g = Geometry::default();
             boundary(&mut g, group);
@@ -480,16 +471,15 @@ impl Scene {
                 V2::from_angle(theta),
                 HORIZON_SETBACK + (i as f32 * 3.1).sin() * 5. + 5.,
             );
-            g.smooth_ellipsoid(
-                [p.x, 2., p.z],
+            g.transform = Transform::new([p.x, 2., p.z], 0., 1.);
+            crate::model_render::prop(
+                &mut g,
+                "horizon",
                 [
                     HORIZON_RADII.x,
                     9. + (i as f32 * 1.5).sin() * 5.,
                     HORIZON_RADII.z,
                 ],
-                if p.z < 0. { 0x788b85 } else { 0xa9b5a0 },
-                4,
-                7,
             );
             horizon.push(Chunk::new(&g, p, 21., false));
         }
@@ -499,25 +489,47 @@ impl Scene {
         for (i, p) in STONES.iter().enumerate() {
             g.clear();
             g.transform = Transform::new([p.x, height(*p), p.z], i as f32, 1.);
-            g.blob([0., 0.4, 0.], [1.7, 0.65, 1.35], 0xa5865c);
-            g.blob([0., 1.65, 0.], [0.8, 1.6, 0.56], 0xc6ab78);
-            for j in 0..3 {
-                g.beam(
-                    [-0.3 + j as f32 * 0.28, 1.4, 0.52],
-                    [-0.3 + j as f32 * 0.28, 2.1, 0.52],
-                    0.045,
-                    0.045,
-                    0x7f5f40,
-                    5,
-                );
-            }
+            crate::model_render::prop(&mut g, "territory_stone", [1.; 3]);
             chunks.push(Chunk::new(&g, *p, 4., false));
         }
-        let shader_header = if cfg!(any(feature = "gizlet-os", target_os = "emscripten")) {
+        g.clear();
+        for (offset, scale) in [
+            (V2::new(-4.8, -2.1), [1.35, 0.65, 0.85]),
+            (V2::new(-3.4, -3.2), [0.72, 0.42, 0.63]),
+            (V2::new(-2.2, -3.8), [0.95, 0.55, 0.68]),
+            (V2::new(3.8, -2.7), [0.55, 0.31, 0.76]),
+            (V2::new(5.3, -1.2), [0.83, 0.46, 0.61]),
+            (V2::new(4.4, 2.2), [0.48, 0.24, 0.38]),
+        ] {
+            let p = SPRING + offset;
+            g.transform = Transform::new([p.x, height(p), p.z], offset.x, 1.);
+            crate::model_render::prop(&mut g, "rock", scale);
+        }
+        for offset in [V2::new(-5.2, 0.9), V2::new(-3.4, 3.), V2::new(2.7, -3.3)] {
+            for blade in 0..5 {
+                let p = SPRING
+                    + offset
+                    + V2::from_angle(blade as f32 * 2.4) * (0.12 + blade as f32 * 0.06);
+                g.transform = Transform::new([p.x, height(p), p.z], blade as f32, 1.);
+                crate::model_render::prop(&mut g, "grass", [0.6, 1.3, 0.6]);
+            }
+        }
+        chunks.push(Chunk::new(&g, SPRING, 9., false));
+        let gl = unsafe { r::rlGetVersion() };
+        let shader_header = if gl == 6 {
+            "#version 300 es
+            precision mediump float;
+            in highp vec2 fragTexCoord;
+            in lowp vec4 fragColor;
+            out vec4 finalColor;
+            #define SAMPLE texture
+            #define OUTPUT finalColor
+            "
+        } else if gl == 5 {
             "#version 100
-            precision highp float;
-            varying vec2 fragTexCoord;
-            varying vec4 fragColor;
+            precision mediump float;
+            varying highp vec2 fragTexCoord;
+            varying lowp vec4 fragColor;
             #define SAMPLE texture2D
             #define OUTPUT gl_FragColor
             "
@@ -530,6 +542,28 @@ impl Scene {
             #define OUTPUT finalColor
             "
         };
+        let vertex_header = if gl == 6 {
+            "#version 300 es\nprecision highp float;\n#define IN in\n#define OUT out"
+        } else if gl == 5 {
+            "#version 100\nprecision highp float;\n#define IN attribute\n#define OUT varying"
+        } else {
+            "#version 330\n#define IN in\n#define OUT out\n#define highp\n#define lowp"
+        };
+        let vertex_shader = CString::new(format!(
+            "{vertex_header}
+            IN vec3 vertexPosition;
+            IN vec2 vertexTexCoord;
+            IN vec4 vertexColor;
+            uniform mat4 mvp;
+            OUT highp vec2 fragTexCoord;
+            OUT lowp vec4 fragColor;
+            void main() {{
+                fragTexCoord = vertexTexCoord;
+                fragColor = vertexColor;
+                gl_Position = mvp * vec4(vertexPosition, 1.0);
+            }}"
+        ))
+        .unwrap();
         let glsl = format!(
             "{shader_header}{}",
             "
@@ -571,10 +605,23 @@ impl Scene {
             "
         );
         unsafe {
-            let shader =
-                r::LoadShaderFromMemory(std::ptr::null(), CString::new(glsl).unwrap().as_ptr());
+            let shader = r::LoadShaderFromMemory(
+                vertex_shader.as_ptr(),
+                CString::new(glsl).unwrap().as_ptr(),
+            );
             let mut material = r::LoadMaterialDefault();
             material.shader = shader;
+            let atlas = include_bytes!("../assets/models/materials.png");
+            let image =
+                r::LoadImageFromMemory(c".png".as_ptr(), atlas.as_ptr(), atlas.len() as i32);
+            let mut atlas_texture = r::LoadTextureFromImage(image);
+            r::UnloadImage(image);
+            r::GenTextureMipmaps(&mut atlas_texture);
+            r::SetTextureFilter(
+                atlas_texture,
+                r::TextureFilter::TEXTURE_FILTER_TRILINEAR as i32,
+            );
+            (*material.maps).texture = atlas_texture;
             let mut ground_material = r::LoadMaterialDefault();
             ground_material.shader = shader;
             let bytes = include_bytes!("../assets/terrain.png");
@@ -592,10 +639,18 @@ impl Scene {
             let grass_fade_loc = r::GetShaderLocation(shader, c"grassFade".as_ptr());
             let terrain_loc = r::GetShaderLocation(shader, c"terrainPass".as_ptr());
             let water_loc = r::GetShaderLocation(shader, c"waterPhase".as_ptr());
+            let mut dynamic = if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
+                Geometry::indexed()
+            } else {
+                Geometry::default()
+            };
+            let actor_stream = crate::model_render::ActorStream::new();
+            dynamic.actors = actor_stream.as_ref().map(|_| Default::default());
             Self {
                 chunks,
                 horizon,
                 grass,
+                barriers,
                 water: [
                     Chunk::new(&water, WATER, 12., false),
                     Chunk::new(&spring_water, SPRING, 8., false),
@@ -603,9 +658,14 @@ impl Scene {
                 material,
                 ground_material,
                 shader,
-                dynamic: Geometry::default(),
+                dynamic,
                 dynamic_mesh: DynamicMesh::default(),
-                shadows: Geometry::default(),
+                actor_stream,
+                shadows: if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
+                    Geometry::indexed()
+                } else {
+                    Geometry::default()
+                },
                 shadow_mesh: DynamicMesh::default(),
                 fog_loc,
                 light_loc,
@@ -707,6 +767,19 @@ impl Scene {
                     (&0f32 as *const f32).cast(),
                     r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
                 );
+            }
+            if game.chapter < 18 {
+                let index = if game.chapter < 6 {
+                    0
+                } else if game.chapter < 12 {
+                    1
+                } else {
+                    2
+                };
+                let barrier = &self.barriers[index];
+                if view.contains_bounds(&barrier.bounds) {
+                    pass.draw(barrier.mesh, self.material);
+                }
             }
         }
         let g = &mut self.dynamic;
@@ -899,7 +972,7 @@ impl Scene {
         let pride = &game.pride;
         if pride.pos.dist(camera.focus) < 55. {
             let mut p = Pose::still(pride.pos, pride.yaw, 0.86);
-            p.phase = clock * 5.;
+            p.phase = pride.stride_phase + if pride.speed < 0.2 { clock * 0.5 } else { 0. };
             p.speed = pride.speed;
             p.attack = pride.strike_timer();
             p.stalk = game.sneaking_to_cub();
@@ -943,7 +1016,7 @@ impl Scene {
                 1
             };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-            animals::lion(g, &p, false, 1);
+            animals::cub(g, &p);
         }
         if let Some((pos, to)) = game.story_guide() {
             if game.chapter != 23 && pos.dist(camera.focus) < 32. {
@@ -963,7 +1036,12 @@ impl Scene {
                         && view.contains_sphere(companion.pos, height(companion.pos) + 1.2, 3.5)
                     {
                         let mut p = Pose::still(companion.pos, companion.yaw, Companion::scale(i));
-                        p.phase = clock * 5.;
+                        p.phase = companion.stride_phase
+                            + if companion.speed < 0.2 {
+                                clock * 0.5
+                            } else {
+                                0.
+                            };
                         p.speed = companion.speed;
                         p.attack = companion.strike_timer();
                         p.stalk = game.sneaking_to_cub();
@@ -1026,43 +1104,6 @@ impl Scene {
         if game.choosing_water() {
             g.ground_ring(SIDE_SPRING, 2.0, 0.12, 0xe4bc70);
         }
-        if game.access().contains(SPRING) && SPRING.dist(camera.focus) < 65. {
-            for (offset, scale) in [
-                (V2::new(-4.8, -2.1), [1.35, 0.65, 0.85]),
-                (V2::new(-3.4, -3.2), [0.72, 0.42, 0.63]),
-                (V2::new(-2.2, -3.8), [0.95, 0.55, 0.68]),
-                (V2::new(3.8, -2.7), [0.55, 0.31, 0.76]),
-                (V2::new(5.3, -1.2), [0.83, 0.46, 0.61]),
-                (V2::new(4.4, 2.2), [0.48, 0.24, 0.38]),
-            ] {
-                let p = SPRING + offset;
-                g.blob([p.x, height(p) + scale[1] * 0.35, p.z], scale, 0x8b7961);
-            }
-            for (cluster, offset) in [V2::new(-5.2, 0.9), V2::new(-3.4, 3.), V2::new(2.7, -3.3)]
-                .into_iter()
-                .enumerate()
-            {
-                for blade in 0..5 {
-                    let p = SPRING
-                        + offset
-                        + V2::from_angle(blade as f32 * 2.4) * (0.12 + blade as f32 * 0.06);
-                    let h = 0.55 + ((blade + cluster * 2) % 4) as f32 * 0.16;
-                    let y = height(p);
-                    g.tri(
-                        [p.x - 0.07, y, p.z],
-                        [p.x + 0.07, y, p.z],
-                        [p.x + 0.14, y + h, p.z + 0.08],
-                        0x657f48,
-                    );
-                    g.tri(
-                        [p.x, y, p.z + 0.07],
-                        [p.x, y, p.z - 0.07],
-                        [p.x - 0.06, y + h * 0.88, p.z + 0.17],
-                        0x789052,
-                    );
-                }
-            }
-        }
         if game.chapter == savanna_pride::campaign::OPEN_SLOPE
             && game.campaign.site > 0
             && SPRING_BANK.dist(camera.focus) < 24.
@@ -1101,13 +1142,6 @@ impl Scene {
             }
         }
         g.transform = Transform::default();
-        let area = game.access();
-        for (p, q) in area.ridge_segments() {
-            if ((p + q) * 0.5).dist(camera.focus) < 40. {
-                cliff_face(g, p, q, 0.64);
-            }
-        }
-        g.transform = Transform::default();
         if lion.roar > 5. {
             let radius = (6. - lion.roar) * 10.;
             g.ground_ring(lion.pos, radius, 0.1, 0xead6a7);
@@ -1142,7 +1176,12 @@ impl Scene {
                 0xeedba1,
             );
         }
+        g.pad_uv();
+        shadows.pad_uv();
         self.dynamic_mesh.draw(g, self.material);
+        if let (Some(stream), Some(batch)) = (&mut self.actor_stream, &g.actors) {
+            stream.draw(batch, self.material);
+        }
         unsafe {
             // Depth test against rocks, actors and water, but neither overlay
             // writes depth; overlapping shadows and fading grass stay stable.
@@ -1323,69 +1362,9 @@ fn wet_rock_trail(g: &mut Geometry) {
         );
     }
 }
-fn ground_color(p: V2) -> u32 {
-    let mix = landscape(p);
-    let patch = (1. + (p.x * 0.09).sin() * (p.z * 0.13).cos()) * 0.5;
-    let grassland = blend(0xbaaf70, 0xc7b97a, patch);
-    let sandstone = blend(0xb58450, 0xbfa070, patch);
-    let lakebank = blend(0xa5ab6d, 0xc2b780, patch);
-    let base = blend(blend(grassland, sandstone, mix.ridge), lakebank, mix.shore);
-    let wear = ((3.4 - east_bank_trail_gap(p)) / 2.1).clamp(0., 1.);
-    blend(base, blend(0xb09262, 0xc3a16c, patch), wear * 0.65)
-}
-fn cliff_face(g: &mut Geometry, from: V2, to: V2, rise: f32) {
-    let tangent = (to - from).unit();
-    let outside = V2::new(tangent.z, -tangent.x);
-    let ridge_y = |p: V2| {
-        rise * (2.75
-            + (p.x * 0.28 + p.z * 0.35).sin() * 0.78
-            + (p.x * 0.44 - p.z * 0.63).sin() * 0.3)
-    };
-    let point = |p: V2, h: f32| [p.x, height(p) + h, p.z];
-    let a = point(from, -0.7);
-    let b = point(to, -0.7);
-    let a_step = point(from, ridge_y(from) * 0.48);
-    let b_step = point(to, ridge_y(to) * 0.48);
-    let av = point(from + outside * 1.1, ridge_y(from));
-    let bv = point(to + outside * 1.1, ridge_y(to));
-    let back_a = from + outside * 4.1;
-    let back_b = to + outside * 4.1;
-    let stone = |p| blend(ground_color(p), 0xa27c5a, 0.48);
-    let base_a = ground_color(from);
-    let base_b = ground_color(to);
-    let seam_a = stone(from);
-    let seam_b = stone(to);
-    let cap_a = blend(seam_a, 0xc8a47b, 0.35);
-    let cap_b = blend(seam_b, 0xc8a47b, 0.35);
-    g.painted_quad([a, b, b_step, a_step], [base_a, base_b, seam_b, seam_a]);
-    g.painted_quad([a_step, b_step, bv, av], [seam_a, seam_b, cap_b, cap_a]);
-    g.painted_quad(
-        [
-            av,
-            bv,
-            point(back_b, ridge_y(back_b) + 0.20),
-            point(back_a, ridge_y(back_a) + 0.20),
-        ],
-        [cap_a, cap_b, ground_color(back_b), ground_color(back_a)],
-    );
-}
 fn den(g: &mut Geometry) {
     g.transform = Transform::new([CAMP.x, height(CAMP), CAMP.z], 0., 1.);
-    g.blob([-3.1, 1.2, 1.7], [2.1, 2.5, 2.3], 0xb59a6e);
-    g.blob([3.1, 1.15, 1.7], [1.8, 2.1, 2.4], 0xac9067);
-    g.blob([0., 3.5, 2.4], [4.5, 1.05, 2.2], 0xc2a779);
-    g.blob([0., 1.25, 3.5], [2.8, 1.7, 0.5], 0x6b634b);
-    for i in 0..10 {
-        let a = i as f32 * TAU / 10.;
-        g.beam(
-            [a.sin() * 1.6, 0.1, 1. + a.cos()],
-            [a.sin() * 1.9, 0.12, 1. + a.cos() * 1.4],
-            0.05,
-            0.025,
-            0xcfb876,
-            5,
-        );
-    }
+    crate::model_render::prop(g, "den", [1.; 3]);
     g.transform = Transform::default();
 }
 fn boundary(g: &mut Geometry, wall: &[WallBoulder]) {
@@ -1395,106 +1374,53 @@ fn boundary(g: &mut Geometry, wall: &[WallBoulder]) {
             boulder.yaw,
             boulder.scale,
         );
-        let ridge = landscape(boulder.pos).ridge;
-        let base = blend(0xa59266, 0xac7750, ridge);
-        let light = blend(0xc0ab80, 0xc49564, ridge);
-        if boulder.tall {
-            g.rock([3.6, 3.3], 7.1, boulder.yaw, blend(base, light, 0.25));
-        } else {
-            g.rock([3.1, 2.8], 4., boulder.yaw, blend(base, light, 0.35));
-        }
+        crate::model_render::prop(
+            g,
+            "ridge_rock",
+            if boulder.tall {
+                [3.6 / 3.1, 7.1 / 4., 3.3 / 2.8]
+            } else {
+                [1.; 3]
+            },
+        );
     }
     g.transform = Transform::default();
 }
 fn draw_prop(g: &mut Geometry, p: &Prop) {
     g.transform = Transform::new([p.pos.x, height(p.pos), p.pos.z], p.yaw, p.scale);
+    let name = match p.kind {
+        PropKind::Acacia => "acacia",
+        PropKind::Bush => "bush",
+        PropKind::Rock => "rock",
+        PropKind::PaintedRock => "painted_rock",
+        PropKind::Grass => "grass",
+        PropKind::Flower => "flower",
+        PropKind::Bone => "bone",
+    };
+    let first = g.colors.len();
     let mix = landscape(p.pos);
-    match p.kind {
-        PropKind::Acacia => {
-            g.beam([0., 0., 0.], [0.24, 2.6, 0.], 0.23, 0.14, 0x786143, 7);
-            let leaf = blend(
-                blend(blend(0x617b52, 0x829052, p.tint), 0x9c8d55, mix.ridge * 0.6),
-                0x607b4a,
-                mix.shore * 0.65,
-            );
-            for branch in ACACIA_BRANCHES {
-                g.beam([0.24, 2.3, 0.], branch, 0.15, 0.055, 0x786143, 5);
-                let [(center, radii), (crown, crown_radii)] = acacia_leaves(branch);
-                g.blob(center, radii, leaf);
-                g.blob(crown, crown_radii, blend(leaf, 0xb3bb74, 0.25));
-            }
-        }
-        PropKind::PaintedRock => g.painted_rock([1.17, 0.97], 1.39, p.tint, 0xc9a27a),
-        PropKind::Rock => {
-            g.rock(
-                [1.17, 0.97],
-                1.39,
-                p.tint,
-                blend(
-                    blend(0xa59266, 0xc0ab80, p.tint),
-                    blend(0xac7750, 0xc49564, p.tint),
-                    mix.ridge,
-                ),
-            );
-        }
-        PropKind::Bush => {
-            g.blob(
-                [0., 0.36, 0.],
-                [0.9, 0.65, 0.7],
-                blend(
-                    blend(blend(0x7b8950, 0xa4a462, p.tint), 0x9a8454, mix.ridge * 0.7),
-                    0x69874e,
-                    mix.shore * 0.7,
-                ),
-            );
-            g.blob([0.48, 0.24, 0.3], [0.6, 0.42, 0.6], 0x929755);
-        }
-        PropKind::Grass | PropKind::Flower => {
-            let c = if p.kind == PropKind::Flower {
-                0xc2bd81
-            } else {
-                blend(
-                    blend(blend(0xa49e5f, 0xc5b874, p.tint), 0x9d854f, mix.ridge * 0.7),
-                    0x728350,
-                    mix.shore * 0.75,
-                )
-            };
-            let c = blend(blend(ground_color(p.pos), 0x807048, 0.18), c, 0.6);
-            let stem = 1. + 0.32 * mix.shore - 0.22 * mix.ridge;
-            for i in 0..3 {
-                let x = i as f32 * 0.15 - 0.15;
-                g.grass_blade(
-                    [
-                        [x - 0.075, -0.04, 0.],
-                        [x + 0.075, -0.04, 0.],
-                        [x + 0.12, stem * (0.45 + i as f32 * 0.14), 0.08],
-                    ],
-                    c,
-                );
-                g.grass_blade(
-                    [
-                        [0., -0.04, x + 0.075],
-                        [0., -0.04, x - 0.075],
-                        [-0.08, stem * (0.4 + i as f32 * 0.13), x + 0.1],
-                    ],
-                    c,
-                );
-            }
-            if p.kind == PropKind::Flower {
-                g.blob([0.2, 0.5, 0.], [0.1, 0.075, 0.1], 0xf0dc9f);
-            }
-        }
-        PropKind::Bone => {
-            g.beam([0., 0.08, -1.], [0., 1.2, -0.3], 0.13, 0.1, 0xe1d4ad, 6);
-            g.beam([0., 1.2, -0.3], [0., 1.35, 0.5], 0.1, 0.09, 0xe1d4ad, 6);
-            g.beam([0., 1.35, 0.5], [0., 0.1, 1.], 0.09, 0.05, 0xe1d4ad, 6);
-        }
+    let stem = if matches!(p.kind, PropKind::Grass | PropKind::Flower) {
+        1. + 0.32 * mix.shore - 0.22 * mix.ridge
+    } else {
+        1.
+    };
+    crate::model_render::prop(g, name, [1., stem, 1.]);
+    for c in g.colors[first..].chunks_exact_mut(4) {
+        let warmth = 0.94 + p.tint * 0.10;
+        c[0] = (c[0] as f32 * warmth).min(255.) as u8;
+        c[1] = (c[1] as f32 * (1. - mix.ridge * 0.07 + mix.shore * 0.04)).min(255.) as u8;
     }
 }
 impl Drop for Scene {
     fn drop(&mut self) {
         unsafe {
-            for c in self.chunks.iter().chain(&self.grass).chain(&self.horizon) {
+            for c in self
+                .chunks
+                .iter()
+                .chain(&self.grass)
+                .chain(&self.horizon)
+                .chain(&self.barriers)
+            {
                 r::UnloadMesh(c.mesh);
             }
             for surface in &self.water {

@@ -37,6 +37,13 @@ function checkErrors(page) {
     if (message.type() === "error" || /Failed to compile|SHADER:.*fail|TEXTURE:.*fail|Cannot initialize/.test(message.text())) failures.push(message.text());
   });
 }
+async function checkGraphics(canvas, scene) {
+  const error = await canvas.evaluate(c => {
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    return gl?.getError() ?? -1;
+  });
+  assert.equal(error, 0, `${scene}: WebGL scene submission`);
+}
 try {
   const lifecycleOnly = process.argv.includes("--lifecycle");
   if (process.argv.includes("--companions")) {
@@ -155,6 +162,7 @@ try {
     const canvas = frame.locator("canvas");
     const size = await canvas.evaluate(c => [c.width,c.height]);
     assert.deepEqual(size,[1024,768]);
+    await checkGraphics(canvas, scene);
     await canvas.screenshot({path:resolve(output,`${scene}.png`)});
   }
   await page.setViewportSize({width:640,height:480});
@@ -163,6 +171,7 @@ try {
     const frame = await ready(page, true);
     const canvas = frame.locator("canvas");
     assert.deepEqual(await canvas.evaluate(c => [c.width,c.height]), [640,480], scene);
+    await checkGraphics(canvas, scene);
     await canvas.screenshot({path:resolve(output,`${scene}-zh-640.png`)});
   }
   await page.setViewportSize({width:1280,height:720});

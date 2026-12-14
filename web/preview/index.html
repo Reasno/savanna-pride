@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>狮群 · 模型预览</title>
+<style>
+  :root {
+    --ink: #10161a;
+    --panel: rgba(14, 20, 24, .86);
+    --line: rgba(255, 255, 255, .1);
+    --text: #e8e3d6;
+    --muted: #94a09b;
+    --gold: #e0b34a;
+    --sand: #c8a171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #0d1215; color: var(--text);
+    font: 13px/1.45 "Avenir Next", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; display: grid;
+    grid-template-columns: 232px 1fr 268px; grid-template-rows: 48px 1fr; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px;
+    padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+    backdrop-filter: blur(12px); z-index: 3; }
+  header h1 { font-size: 14px; font-weight: 600; letter-spacing: .16em; margin: 0; }
+  header h1 span { color: var(--gold); }
+  .tabs { display: flex; gap: 4px; margin-left: 6px; }
+  .tab { border: 1px solid transparent; background: none; color: var(--muted);
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .tab[aria-selected="true"] { color: var(--ink); background: var(--sand); font-weight: 600; }
+  .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); overflow: hidden;
+    display: flex; flex-direction: column; z-index: 2; }
+  aside.right { border-right: 0; border-left: 1px solid var(--line); }
+  .search { margin: 12px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .05); color: var(--text); font: inherit; outline: none; }
+  .search:focus { border-color: var(--sand); }
+  .list { overflow-y: auto; padding: 0 8px 16px; flex: 1; }
+  .group { color: var(--muted); font-size: 11px; letter-spacing: .12em; padding: 12px 8px 6px; }
+  .item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: none; border: 0; color: var(--text); padding: 7px 8px; border-radius: 7px;
+    cursor: pointer; font: inherit; }
+  .item:hover { background: rgba(255, 255, 255, .06); }
+  .item[aria-current="true"] { background: rgba(224, 179, 74, .16); color: #fff; }
+  .item small { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .stage { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #badge { position: absolute; left: 18px; bottom: 16px; color: var(--muted); font-size: 12px;
+    pointer-events: none; }
+  #badge b { color: var(--text); font-weight: 600; }
+  .panel { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .panel h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: .02em; }
+  .panel .sub { color: var(--muted); font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .row label { color: var(--muted); width: 40px; flex: none; font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
+    color: var(--text); border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #221a08; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); }
+  .play { display: flex; gap: 8px; align-items: center; }
+  .btn { border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text);
+    border-radius: 7px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .btn:hover { border-color: var(--sand); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin-top: 8px;
+    color: var(--muted); font-size: 12px; }
+  .kv b { color: var(--text); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 11px; padding: 10px 14px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0d1215;
+    z-index: 9; color: var(--muted); letter-spacing: .1em; transition: opacity .3s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  .err { color: #ff9a8a; padding: 16px; white-space: pre-wrap; }
+  #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; transform: translate(-50%, 6px); white-space: nowrap;
+    background: rgba(9, 14, 17, .82); border: 1px solid rgba(255, 255, 255, .12);
+    color: var(--text); font-size: 11px; line-height: 1; padding: 4px 8px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>狮群 <span>MODEL PREVIEW</span></h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-gallery" role="tab" aria-selected="true">动物图鉴</button>
+      <button class="tab" id="tab-inspect" role="tab" aria-selected="false">单体检查</button>
+    </div>
+    <span class="hint">左键旋转 · 滚轮缩放 · 右键平移</span>
+  </header>
+  <aside>
+    <input class="search" id="search" placeholder="搜索模型…" spellcheck="false">
+    <div class="list" id="list"></div>
+  </aside>
+  <div class="stage" id="stage">
+    <canvas id="view"></canvas>
+    <div id="tags"></div>
+    <div id="badge"></div>
+  </div>
+  <aside class="right">
+    <div class="panel" id="info"></div>
+    <div class="panel" id="clips" hidden></div>
+    <div class="panel" id="viewopts"></div>
+    <div class="note">模型与动作来自 <code>assets/blender/savanna.blend</code>。预览器和游戏读取同一份模型与动作数据。渲染使用 three.js r187（MIT）。<br><span id="asset-hash">资产校验中…</span></div>
+  </aside>
+</div>
+<div id="loading">正在载入模型库…</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const canvas = $('view');
+
+/* ---------------- 游戏资产解析 ---------------- */
+function parseSPM(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const dec = new TextDecoder();
+  let o = 0;
+  if (dec.decode(bytes.subarray(0, 4)) !== 'SPM3') throw new Error('模型资产格式不受支持');
+  o = 4;
+  const modelCount = view.getUint16(o, true); o += 2;
+  const models = new Map();
+  const str = () => {
+    const n = view.getUint16(o, true); o += 2;
+    const s = dec.decode(bytes.subarray(o, o + n)); o += n;
+    return s;
+  };
+  for (let m = 0; m < modelCount; m++) {
+    const name = str();
+    const boneCount = view.getUint8(o); o += 1;
+    const lods = [];
+    for (let l = 0; l < 3; l++) {
+      const vertexCount = view.getUint32(o, true); o += 4;
+      const indexCount = view.getUint32(o, true); o += 4;
+      const position = new Float32Array(vertexCount * 3);
+      const normal = new Float32Array(vertexCount * 3);
+      const uv = new Float32Array(vertexCount * 2);
+      const color = new Uint8Array(vertexCount * 4);
+      const bones = new Uint8Array(vertexCount * 4);
+      const weights = new Uint8Array(vertexCount * 4);
+      for (let v = 0; v < vertexCount; v++) {
+        position[v * 3] = view.getFloat32(o, true);
+        position[v * 3 + 1] = view.getFloat32(o + 4, true);
+        position[v * 3 + 2] = view.getFloat32(o + 8, true);
+        normal[v * 3] = view.getFloat32(o + 12, true);
+        normal[v * 3 + 1] = view.getFloat32(o + 16, true);
+        normal[v * 3 + 2] = view.getFloat32(o + 20, true);
+        uv[v * 2] = view.getFloat32(o + 24, true);
+        uv[v * 2 + 1] = view.getFloat32(o + 28, true);
+        color[v * 4] = bytes[o + 32];
+        color[v * 4 + 1] = bytes[o + 33];
+        color[v * 4 + 2] = bytes[o + 34];
+        color[v * 4 + 3] = bytes[o + 35];
+        bones.set(bytes.subarray(o + 36, o + 40), v * 4);
+        weights.set(bytes.subarray(o + 40, o + 44), v * 4);
+        o += 44;
+      }
+      const index = new Uint32Array(indexCount);
+      for (let i = 0; i < indexCount; i++) { index[i] = view.getUint32(o, true); o += 4; }
+      lods.push({ vertexCount, position, normal, uv, color, bones, weights, index });
+    }
+    const clips = new Map();
+    const clipCount = view.getUint8(o); o += 1;
+    for (let c = 0; c < clipCount; c++) {
+      const clipName = str();
+      const frames = view.getUint16(o, true); o += 2;
+      const loop = view.getUint8(o) !== 0; o += 1;
+      const data = new Float32Array(frames * boneCount * 12);
+      for (let i = 0; i < data.length; i++) { data[i] = view.getFloat32(o, true); o += 4; }
+      clips.set(clipName, { name: clipName, frames, loop, data });
+    }
+    models.set(name, { name, boneCount, lods, clips });
+  }
+  return { models };
+}
+
+/* ---------------- 颜色：sRGB 字节 -> 线性 ---------------- */
+const srgbLut = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  const c = i / 255;
+  srgbLut[i] = c < 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+/* ---------------- 蒙皮 ---------------- */
+const IDENTITY = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0]);
+
+function sampleClip(model, clip, t, out) {
+  const n = clip.frames;
+  const stride = model.boneCount * 12;
+  let f;
+  if (clip.loop) {
+    const wrapped = t - Math.floor(t);
+    f = wrapped * n;
+  } else {
+    f = Math.min(1, Math.max(0, t)) * (n - 1);
+  }
+  const a = Math.min(Math.floor(f), n - 1);
+  const b = clip.loop ? (a + 1) % n : Math.min(a + 1, n - 1);
+  const w = f - a;
+  const d = clip.data;
+  const baseA = a * stride, baseB = b * stride;
+  for (let i = 0; i < stride; i++) out[i] = d[baseA + i] + (d[baseB + i] - d[baseA + i]) * w;
+}
+
+function deform(mesh, matrices, outPos, outNormal) {
+  const { vertexCount, position, normal, bones, weights } = mesh;
+  for (let v = 0; v < vertexCount; v++) {
+    const x = position[v * 3], y = position[v * 3 + 1], z = position[v * 3 + 2];
+    const nx = normal[v * 3], ny = normal[v * 3 + 1], nz = normal[v * 3 + 2];
+    let px = 0, py = 0, pz = 0, ax = 0, ay = 0, az = 0;
+    for (let i = v * 4; i < v * 4 + 4 && weights[i]; i++) {
+      const p = bones[i] * 12;
+      const w = weights[i] / 255;
+      px += (matrices[p] * x + matrices[p + 1] * y + matrices[p + 2] * z + matrices[p + 3]) * w;
+      py += (matrices[p + 4] * x + matrices[p + 5] * y + matrices[p + 6] * z + matrices[p + 7]) * w;
+      pz += (matrices[p + 8] * x + matrices[p + 9] * y + matrices[p + 10] * z + matrices[p + 11]) * w;
+      ax += (matrices[p] * nx + matrices[p + 1] * ny + matrices[p + 2] * nz) * w;
+      ay += (matrices[p + 4] * nx + matrices[p + 5] * ny + matrices[p + 6] * nz) * w;
+      az += (matrices[p + 8] * nx + matrices[p + 9] * ny + matrices[p + 10] * nz) * w;
+    }
+    outPos[v * 3] = px; outPos[v * 3 + 1] = py; outPos[v * 3 + 2] = pz;
+    const len = Math.hypot(ax, ay, az) || 1;
+    outNormal[v * 3] = ax / len; outNormal[v * 3 + 1] = ay / len; outNormal[v * 3 + 2] = az / len;
+  }
+}
+
+/* ---------------- 渲染器 ---------------- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1518);
+scene.fog = new THREE.Fog(0x0f1518, 26, 46);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 300);
+
+scene.add(new THREE.HemisphereLight(0xbcd2e8, 0x4a3f30, 2.4));
+const key = new THREE.DirectionalLight(0xfff0d6, 2.6);
+key.position.set(3.5, 6, 4);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x9fc0e8, 0.9);
+fill.position.set(-4, 2.5, -3);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffd9a0, 0.7);
+rim.position.set(-1.5, 2, 5);
+scene.add(rim);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(60, 64),
+  new THREE.MeshStandardMaterial({ color: 0x1d2a26, roughness: 1, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.001;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(40, 40, 0x33443c, 0x22302b);
+grid.material.opacity = 0.5;
+grid.material.transparent = true;
+scene.add(grid);
+
+/* ---------------- 轨道相机 ---------------- */
+const orbit = { yaw: 0.72, pitch: 0.3, dist: 5.2, target: new THREE.Vector3(0, 0.7, 0), auto: false };
+function applyCamera() {
+  const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
+  camera.position.set(
+    orbit.target.x + Math.sin(orbit.yaw) * orbit.dist * cp,
+    orbit.target.y + sp * orbit.dist,
+    orbit.target.z + Math.cos(orbit.yaw) * orbit.dist * cp
+  );
+  camera.lookAt(orbit.target);
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    const scale = orbit.dist * 0.0016;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    orbit.target.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
+  } else {
+    orbit.yaw -= dx * 0.007;
+    orbit.pitch = Math.min(1.45, Math.max(0.02, orbit.pitch + dy * 0.006));
+  }
+  applyCamera();
+});
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  orbit.dist = Math.min(40, Math.max(0.8, orbit.dist * Math.exp(e.deltaY * 0.0012)));
+  applyCamera();
+}, { passive: false });
+
+/* ---------------- 资产 ---------------- */
+let library = null;
+let atlas = null;
+const loader = new THREE.TextureLoader();
+let actors = [];
+let mode = 'gallery';
+let current = null;
+let playing = true;
+let speed = 1;
+let lod = 0;
+let wireframe = false;
+let showSkeleton = false;
+const skeleton = new THREE.LineSegments(
+  new THREE.BufferGeometry(),
+  new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true, opacity: 0.85 })
+);
+skeleton.frustumCulled = false;
+skeleton.visible = false;
+scene.add(skeleton);
+
+function makeActor(name, opts = {}) {
+  const model = library.models.get(name);
+  if (!model) throw new Error('缺少模型 ' + name);
+  const level = opts.lod ?? 0;
+  const mesh = model.lods[level];
+  const geometry = new THREE.BufferGeometry();
+  const skinnedPos = new Float32Array(mesh.position);
+  const skinnedNormal = new Float32Array(mesh.normal);
+  geometry.setAttribute('position', new THREE.BufferAttribute(skinnedPos, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(skinnedNormal, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(mesh.uv, 2));
+  const color = new Float32Array(mesh.vertexCount * 3);
+  for (let v = 0; v < mesh.vertexCount; v++) {
+    color[v * 3] = srgbLut[mesh.color[v * 4]];
+    color[v * 3 + 1] = srgbLut[mesh.color[v * 4 + 1]];
+    color[v * 3 + 2] = srgbLut[mesh.color[v * 4 + 2]];
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  geometry.setIndex(new THREE.BufferAttribute(mesh.index, 1));
+  geometry.computeBoundingBox();
+  const bb = geometry.boundingBox.clone();
+  geometry.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+  const material = new THREE.MeshStandardMaterial({
+    map: atlas, vertexColors: true, roughness: 0.82, metalness: 0,
+    side: THREE.DoubleSide, wireframe
+  });
+  const object = new THREE.Mesh(geometry, material);
+  object.userData.name = name;
+  const matrices = new Float32Array(model.boneCount * 12);
+  matrices.set(IDENTITY, 0);
+  const actor = {
+    name, model, level, mesh, object, geometry, skinnedPos, skinnedNormal, matrices,
+    clip: model.clips.has('idle') ? 'idle' : null, frame: 0, time: 0, bbox: bb,
+    tick(dt) {
+      const active = this.clip ? model.clips.get(this.clip) : null;
+      if (!active) return;
+      this.time = (this.time + dt * speed * (active.frames / 24)) % 1e6;
+      sampleClip(model, active, this.time, this.matrices);
+      deform(this.mesh, this.matrices, this.skinnedPos, this.skinnedNormal);
+      geometry.attributes.position.needsUpdate = true;
+      geometry.attributes.normal.needsUpdate = true;
+    }
+  };
+  object.frustumCulled = false;
+  if (opts.scale) object.scale.setScalar(opts.scale);
+  object.position.set(opts.x ?? 0, opts.y ?? 0, opts.z ?? 0);
+  object.rotation.y = opts.rotation ?? 0;
+  return actor;
+}
+
+function disposeActors() {
+  for (const a of actors) {
+    scene.remove(a.object);
+    a.geometry.dispose();
+    a.object.material.dispose();
+    if (a.tag) a.tag.remove();
+    if (a.label) { scene.remove(a.label); a.label.material.map.dispose(); a.label.material.dispose(); }
+  }
+  actors = [];
+}
+
+const projected = new THREE.Vector3();
+function updateTags() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const a of actors) {
+    if (!a.tag) continue;
+    projected.copy(a.tagAnchor).project(camera);
+    a.tag.style.display = projected.z < 1 ? '' : 'none';
+    a.tag.style.left = `${(projected.x * 0.5 + 0.5) * w}px`;
+    a.tag.style.top = `${(-projected.y * 0.5 + 0.5) * h}px`;
+  }
+}
+
+/* ---------------- 图鉴 ---------------- */
+const ANIMALS = ['lion', 'lioness', 'cub', 'gazelle', 'zebra', 'giraffe', 'buffalo', 'hyena', 'warthog', 'elephant'];
+const LABELS = {
+  lion: '雄狮', lioness: '雌狮', cub: '幼狮', gazelle: '瞪羚', zebra: '斑马',
+  giraffe: '长颈鹿', buffalo: '水牛', hyena: '鬣狗', warthog: '疣猪', elephant: '大象'
+};
+
+function boundsOf(name, level = 0) {
+  const p = library.models.get(name).lods[level].position;
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.length; i += 3) {
+    box.expandByPoint(v.set(p[i], p[i + 1], p[i + 2]));
+  }
+  return box;
+}
+
+function buildGallery() {
+  disposeActors();
+  mode = 'gallery';
+  current = null;
+  skeleton.visible = false;
+  const columns = 5;
+  const items = ANIMALS.map(name => {
+    const box = boundsOf(name, 1);
+    const height = Math.max(0.2, box.max.y - box.min.y);
+    const width = Math.max(0.2, box.max.x - box.min.x);
+    const scale = Math.min(1.62 / height, 1.95 / width);
+    return {
+      name, box, scale,
+      width: width * scale,
+      depth: (box.max.z - box.min.z) * scale
+    };
+  });
+  const cellX = 2.35, gapZ = 1.0;
+  const rowCounts = [];
+  for (let i = 0; i < items.length; i += columns) rowCounts.push(items.slice(i, i + columns).length);
+  const rows = rowCounts.length;
+  const rowDepth = rowCounts.map((_, r) =>
+    Math.max(...items.slice(r * columns, r * columns + columns).map(it => it.depth)));
+  const rowZ = [];
+  let cursor = -(rowDepth.reduce((a, b) => a + b, 0) + gapZ * (rows - 1)) / 2;
+  rowDepth.forEach(d => { rowZ.push(cursor + d / 2); cursor += d + gapZ; });
+  items.forEach((it, i) => {
+    const col = i % columns, row = Math.floor(i / columns);
+    const inRow = rowCounts[row];
+    const x = (col - (inRow - 1) / 2) * cellX;
+    const z = rowZ[row];
+    const actor = makeActor(it.name, { lod: 1 });
+    const box = it.box;
+    const cx = (box.max.x + box.min.x) / 2, cz = (box.max.z + box.min.z) / 2;
+    actor.object.scale.setScalar(it.scale);
+    actor.object.position.set(x - cx * it.scale, -box.min.y * it.scale, z - cz * it.scale);
+    actor.object.rotation.y = Math.PI * 0.08;
+    scene.add(actor.object);
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = LABELS[it.name] ?? it.name;
+    $('tags').appendChild(tag);
+    actor.tag = tag;
+    actor.tagAnchor = new THREE.Vector3(x, 0.03, z + it.depth * 0.42);
+    actors.push(actor);
+  });
+  const totalWidth = (columns - 1) * cellX + 2.1;
+  const totalDepth = rowDepth.reduce((a, b) => a + b, 0) + gapZ * (rows - 1);
+  orbit.target.set(0, 1.1, 0);
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  orbit.dist = Math.max(
+    (totalWidth / 2) / Math.tan(hfov / 2),
+    (totalDepth / 2) / Math.tan(vfov / 2) * Math.sin(0.58)
+  ) * 1.1;
+  orbit.yaw = 0.03;
+  orbit.pitch = 0.58;
+  orbit.auto = true;
+  applyCamera();
+  $('badge').innerHTML = `图鉴按统一高度缩放 · <b>${ANIMALS.length}</b> 种动物 · 点击查看细节`;
+  $('clips').hidden = true;
+  $('info').innerHTML = `<h2>动物图鉴</h2><div class="sub">点击任意动物进入单体检查，可逐帧看动作。</div>`;
+  markList();
+  renderViewOptions();
+  $('tab-gallery').setAttribute('aria-selected', 'true');
+  $('tab-inspect').setAttribute('aria-selected', 'false');
+}
+
+/* ---------------- 单体 ---------------- */
+const LOOP_ORDER = ['idle', 'walk', 'run', 'stalk', 'air', 'land', 'bite', 'roar'];
+const CLIP_LABELS = {
+  idle: '待机', walk: '行走', run: '奔跑', stalk: '潜行',
+  air: '腾空', land: '落地', bite: '扑咬', roar: '吼叫'
+};
+
+function inspect(name, keepCamera = false) {
+  disposeActors();
+  mode = 'inspect';
+  skeleton.visible = showSkeleton;
+  const actor = makeActor(name, { lod });
+  current = actor;
+  const box = actor.bbox;
+  const height = Math.max(0.2, box.max.y - box.min.y);
+  const center = box.getCenter(new THREE.Vector3());
+  actor.object.position.set(-center.x, -box.min.y, -center.z);
+  scene.add(actor.object);
+  actors.push(actor);
+  if (actor.model.clips.size) {
+    actor.clip = actor.model.clips.has('idle') ? 'idle' : [...actor.model.clips.keys()][0];
+    actor.time = 0;
+    actor.frame = 0;
+    actor.tick(0);
+    updateSkeleton(actor);
+  }
+  if (!keepCamera) {
+    const fit = Math.max(1.2, box.getSize(new THREE.Vector3()).length());
+    orbit.target.set(0, height * 0.52, 0);
+    orbit.dist = fit * 1.25;
+    orbit.yaw = 0.72;
+    orbit.pitch = 0.22;
+    orbit.auto = false;
+    applyCamera();
+  }
+  $('clips').hidden = false;
+  $('badge').innerHTML = `<b>${LABELS[name] ?? name}</b> · ${name}`;
+  renderInfo();
+  renderClips();
+  renderViewOptions();
+  markList();
+  $('tab-gallery').setAttribute('aria-selected', 'false');
+  $('tab-inspect').setAttribute('aria-selected', 'true');
+}
+
+/* ---------------- 面板 ---------------- */
+function renderInfo() {
+  const a = current;
+  if (!a) return;
+  const tris = a.mesh.index.length / 3;
+  const size = a.bbox.getSize(new THREE.Vector3());
+  $('info').innerHTML = `
+    <h2>${LABELS[a.name] ?? a.name}</h2>
+    <div class="sub">${a.name}</div>
+    <div class="kv">
+      <span>三角面</span><b>${tris.toLocaleString()}</b>
+      <span>骨骼</span><b>${a.model.boneCount || '—'}</b>
+      <span>动作</span><b>${a.model.clips.size || '—'}</b>
+      <span>尺寸</span><b>${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m</b>
+    </div>`;
+}
+
+function renderClips() {
+  const a = current;
+  const host = $('clips');
+  if (!a || !a.model.clips.size) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  const names = LOOP_ORDER.filter(n => a.model.clips.has(n));
+  for (const n of a.model.clips.keys()) if (!names.includes(n)) names.push(n);
+  const clip = a.clip ? a.model.clips.get(a.clip) : null;
+  host.innerHTML = `
+    <div class="chips">${names.map(n =>
+      `<button class="chip" data-clip="${n}" aria-pressed="${n === a.clip}">${CLIP_LABELS[n] ?? n}</button>`
+    ).join('')}</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="play">${playing ? '暂停' : '播放'}</button>
+      <span class="sub" id="frame-label">${clip ? `帧 ${Math.round(a.frame) + 1} / ${clip.frames}` : ''}</span>
+    </div>
+    <div class="row"><input type="range" id="scrub" min="0" max="${clip ? clip.frames - 1 : 0}" step="1" value="${clip ? Math.round(a.frame) : 0}"></div>
+    <div class="row"><label>速度</label><input type="range" id="speed" min="0.1" max="2" step="0.1" value="${speed}"><span class="sub" id="speed-label">${speed.toFixed(1)}×</span></div>`;
+  host.querySelectorAll('[data-clip]').forEach(btn => btn.onclick = () => {
+    a.clip = btn.dataset.clip;
+    a.time = 0; a.frame = 0;
+    renderClips();
+    sampleFrame(0);
+  });
+  $('play').onclick = () => { playing = !playing; renderClips(); };
+  $('scrub').oninput = e => {
+    a.frame = Number(e.target.value);
+    playing = false;
+    sampleFrame(a.frame);
+    $('frame-label').textContent = `帧 ${a.frame + 1} / ${clip.frames}`;
+    $('play').textContent = '播放';
+  };
+  $('speed').oninput = e => {
+    speed = Number(e.target.value);
+    $('speed-label').textContent = `${speed.toFixed(1)}×`;
+  };
+}
+
+function sampleFrame(frame) {
+  const a = current;
+  if (!a || !a.clip) return;
+  const clip = a.model.clips.get(a.clip);
+  a.time = frame / clip.frames;
+  sampleClip(a.model, clip, a.time, a.matrices);
+  deform(a.mesh, a.matrices, a.skinnedPos, a.skinnedNormal);
+  a.geometry.attributes.position.needsUpdate = true;
+  a.geometry.attributes.normal.needsUpdate = true;
+  updateSkeleton(a);
+}
+
+function renderViewOptions() {
+  const host = $('viewopts');
+  host.innerHTML = `
+    <div class="row"><label>精度</label><div class="chips">${[0,1,2].map(l =>
+      `<button class="chip" data-lod="${l}" aria-pressed="${l === lod}">LOD ${l}</button>`).join('')}</div></div>
+    <div class="row"><label>显示</label><div class="chips">
+      <button class="chip" id="wire" aria-pressed="${wireframe}">线框</button>
+      ${current && current.model.boneCount ? `<button class="chip" id="bones" aria-pressed="${showSkeleton}">骨骼</button>` : ''}
+    </div></div>`;
+  host.querySelectorAll('[data-lod]').forEach(btn => btn.onclick = () => {
+    lod = Number(btn.dataset.lod);
+    if (mode === 'inspect') inspect(current.name, true);
+    else buildGallery();
+  });
+  $('wire').onclick = () => {
+    wireframe = !wireframe;
+    for (const a of actors) a.object.material.wireframe = wireframe;
+    renderViewOptions();
+  };
+  const bones = $('bones');
+  if (bones) bones.onclick = () => {
+    showSkeleton = !showSkeleton;
+    skeleton.visible = showSkeleton;
+    renderViewOptions();
+  };
+}
+
+function updateSkeleton(a) {
+  if (!showSkeleton || !a.model.boneCount) return;
+  const count = a.model.boneCount;
+  const pos = new Float32Array(count * 6 * 3);
+  const col = new Float32Array(count * 6 * 3);
+  const axis = [[0.09, 0, 0, 1, .35, .3], [0, 0.09, 0, .45, 1, .4], [0, 0, 0.09, .45, .6, 1]];
+  for (let b = 0; b < count; b++) {
+    const m = b * 12, o = b * 18;
+    const x = a.matrices[m + 3], y = a.matrices[m + 7], z = a.matrices[m + 11];
+    axis.forEach((ax, i) => {
+      const base = o + i * 6;
+      pos[base] = x; pos[base + 1] = y; pos[base + 2] = z;
+      pos[base + 3] = x + ax[0]; pos[base + 4] = y + ax[1]; pos[base + 5] = z + ax[2];
+      col[base] = ax[3]; col[base + 1] = ax[4]; col[base + 2] = ax[5];
+      col[base + 3] = ax[3]; col[base + 4] = ax[4]; col[base + 5] = ax[5];
+    });
+  }
+  skeleton.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  skeleton.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+
+/* ---------------- 列表 ---------------- */
+function markList() {
+  document.querySelectorAll('.item').forEach(el => {
+    el.setAttribute('aria-current', el.dataset.name === (mode === 'inspect' ? current?.name : '') ? 'true' : 'false');
+  });
+}
+
+function buildList(filter = '') {
+  const host = $('list');
+  const q = filter.trim().toLowerCase();
+  const rigged = [], props = [];
+  for (const [name, model] of library.models) {
+    if (q && !name.toLowerCase().includes(q)) continue;
+    (model.boneCount ? rigged : props).push(name);
+  }
+  rigged.sort((a, b) => ANIMALS.indexOf(a) - ANIMALS.indexOf(b) || a.localeCompare(b));
+  const rows = [];
+  if (rigged.length) {
+    rows.push('<div class="group">动物 · 带骨架</div>');
+    for (const name of rigged) {
+      const m = library.models.get(name);
+      rows.push(`<button class="item" data-name="${name}">${LABELS[name] ?? name}<small>${m.lods[0].index.length / 3 | 0}</small></button>`);
+    }
+  }
+  if (props.length) {
+    rows.push('<div class="group">场景 · 道具</div>');
+    for (const name of props.slice(0, 400)) {
+      rows.push(`<button class="item" data-name="${name}">${name}</button>`);
+    }
+  }
+  host.innerHTML = rows.join('');
+  host.querySelectorAll('.item').forEach(el => el.onclick = () => select(el.dataset.name));
+  markList();
+}
+
+function select(name) {
+  if (!library.models.get(name)) return;
+  inspect(name);
+}
+
+/* ---------------- 事件 ---------------- */
+$('tab-gallery').onclick = () => { if (mode !== 'gallery') buildGallery(); };
+$('tab-inspect').onclick = () => { if (mode !== 'inspect') select(current?.name ?? 'lion'); };
+$('search').oninput = e => buildList(e.target.value);
+addEventListener('keydown', e => {
+  if (!current || mode !== 'inspect') return;
+  if (e.code === 'Space') { playing = !playing; renderClips(); e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+    const clip = current.clip ? current.model.clips.get(current.clip) : null;
+    if (!clip) return;
+    playing = false;
+    current.frame = (current.frame + (e.code === 'ArrowRight' ? 1 : -1) + clip.frames) % clip.frames;
+    sampleFrame(current.frame);
+    renderClips();
+    e.preventDefault();
+  }
+});
+
+const raycaster = new THREE.Raycaster();
+canvas.addEventListener('click', e => {
+  if (mode !== 'gallery') return;
+  const rect = canvas.getBoundingClientRect();
+  const pointer = new THREE.Vector2(
+    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+    -((e.clientY - rect.top) / rect.height) * 2 + 1
+  );
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(actors.map(a => a.object), false)[0];
+  if (hit) inspect(hit.object.userData.name);
+});
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ---------------- 主循环 ---------------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (orbit.auto) {
+    orbit.yaw += dt * 0.12;
+    applyCamera();
+  }
+  if (mode === 'gallery') {
+    for (const a of actors) a.tick(dt);
+    updateTags();
+  } else if (current) {
+    const clip = current.clip ? current.model.clips.get(current.clip) : null;
+    if (clip && playing) {
+      current.frame += dt * speed * 24;
+      if (current.frame >= clip.frames) current.frame %= clip.frames;
+      sampleFrame(current.frame);
+      const labelEl = $('frame-label');
+      if (labelEl) labelEl.textContent = `帧 ${Math.floor(current.frame) + 1} / ${clip.frames}`;
+      const scrub = $('scrub');
+      if (scrub) scrub.value = Math.floor(current.frame);
+    }
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+async function boot() {
+  const stamp = Date.now();
+  const [spm, tex] = await Promise.all([
+    fetch(`../../assets/models/savanna.spm?v=${stamp}`, { cache: 'no-store' }).then(r => {
+      if (!r.ok) throw new Error('模型下载失败 ' + r.status);
+      return r.arrayBuffer();
+    }),
+    loader.loadAsync(`../../assets/models/materials.png?v=${stamp}`)
+  ]);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  atlas = tex;
+  library = parseSPM(spm);
+  const digest = await crypto.subtle.digest('SHA-256', spm).catch(() => null);
+  const hash = digest
+    ? [...new Uint8Array(digest).slice(0, 4)].map(b => b.toString(16).padStart(2, '0')).join('')
+    : 'n/a';
+  const stampEl = $('asset-hash');
+  if (stampEl) stampEl.textContent = `当前载入资产：${(spm.byteLength / 1048576).toFixed(1)} MB · SHA-256 ${hash}…`;
+  buildList();
+  resize();
+  inspect('lion');
+  $('loading').classList.add('done');
+  requestAnimationFrame(frame);
+}
+boot().catch(err => {
+  $('loading').innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'err';
+  box.textContent = '载入失败：' + err.message;
+  $('loading').appendChild(box);
+});
+</script>
+</body>
+</html>

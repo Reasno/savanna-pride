@@ -1,0 +1,428 @@
+//! Blender-exported, indexed meshes and sampled skeletal actions.
+//! No graphics context is needed to load, inspect or animate the asset library.
+use std::{collections::HashMap, sync::OnceLock};
+
+pub type Point = [f32; 3];
+pub type Matrix = [f32; 12];
+pub const IDENTITY: Matrix = [1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0.];
+pub const MAX_BONES: usize = 32;
+
+#[derive(Clone, Copy)]
+pub struct Vertex {
+    pub position: Point,
+    pub normal: Point,
+    pub uv: [f32; 2],
+    pub color: [u8; 4],
+    pub bones: [u8; 4],
+    pub weights: [u8; 4],
+}
+pub struct Mesh {
+    pub vertices: Vec<Vertex>,
+    pub indices: Vec<u32>,
+}
+pub struct Clip {
+    pub looping: bool,
+    pub frames: Vec<Vec<Matrix>>,
+}
+pub struct Model {
+    pub lods: [Mesh; 3],
+    pub bones: usize,
+    pub clips: HashMap<String, Clip>,
+}
+pub struct Library {
+    pub models: HashMap<String, Model>,
+}
+
+struct Reader<'a>(&'a [u8]);
+impl<'a> Reader<'a> {
+    fn take(&mut self, n: usize) -> Result<&'a [u8], String> {
+        if self.0.len() < n {
+            return Err("Truncated Blender model archive".into());
+        }
+        let (head, tail) = self.0.split_at(n);
+        self.0 = tail;
+        Ok(head)
+    }
+    fn byte(&mut self) -> Result<u8, String> {
+        Ok(self.take(1)?[0])
+    }
+    fn word(&mut self) -> Result<usize, String> {
+        Ok(u16::from_le_bytes(self.take(2)?.try_into().unwrap()) as usize)
+    }
+    fn count(&mut self) -> Result<usize, String> {
+        let n = u32::from_le_bytes(self.take(4)?.try_into().unwrap()) as usize;
+        if n > 1_000_000 {
+            return Err("Invalid Blender mesh size".into());
+        }
+        Ok(n)
+    }
+    fn float(&mut self) -> Result<f32, String> {
+        let f = f32::from_le_bytes(self.take(4)?.try_into().unwrap());
+        if !f.is_finite() {
+            return Err("Non-finite Blender asset value".into());
+        }
+        Ok(f)
+    }
+    fn string(&mut self) -> Result<String, String> {
+        let n = self.word()?;
+        String::from_utf8(self.take(n)?.to_vec()).map_err(|_| "Invalid model name".into())
+    }
+}
+impl Library {
+    pub fn decode(bytes: &[u8]) -> Result<Self, String> {
+        let mut r = Reader(bytes);
+        if r.take(4)? != b"SPM3" {
+            return Err("Unsupported Blender model archive".into());
+        }
+        let mut models = HashMap::new();
+        for _ in 0..r.word()? {
+            let name = r.string()?;
+            let bones = r.byte()? as usize;
+            if bones > MAX_BONES {
+                return Err("Bone budget exceeded".into());
+            }
+            let mut lods = Vec::new();
+            for _ in 0..3 {
+                let vertices_count = r.count()?;
+                let index_count = r.count()?;
+                if vertices_count == 0 || index_count % 3 != 0 {
+                    return Err("Empty or incomplete Blender mesh".into());
+                }
+                let mut vertices = Vec::with_capacity(vertices_count);
+                for _ in 0..vertices_count {
+                    let position = [r.float()?, r.float()?, r.float()?];
+                    let normal = [r.float()?, r.float()?, r.float()?];
+                    let uv = [r.float()?, 1. - r.float()?];
+                    let color = r.take(4)?.try_into().unwrap();
+                    let vertex_bones: [u8; 4] = r.take(4)?.try_into().unwrap();
+                    let weights: [u8; 4] = r.take(4)?.try_into().unwrap();
+                    if weights.iter().map(|&v| v as u16).sum::<u16>() != 255
+                        || vertex_bones.iter().any(|&b| b as usize >= bones.max(1))
+                    {
+                        return Err("Invalid skinning weights".into());
+                    }
+                    vertices.push(Vertex {
+                        position,
+                        normal,
+                        uv,
+                        color,
+                        bones: vertex_bones,
+                        weights,
+                    });
+                }
+                let mut indices = Vec::with_capacity(index_count);
+                for _ in 0..index_count {
+                    let i = r.count()?;
+                    if i >= vertices_count {
+                        return Err("Blender mesh index outside vertex buffer".into());
+                    }
+                    indices.push(i as u32);
+                }
+                lods.push(Mesh { vertices, indices });
+            }
+            let mut clips = HashMap::new();
+            for _ in 0..r.byte()? {
+                let clip = r.string()?;
+                let count = r.word()?;
+                let looping = r.byte()? != 0;
+                if count < 2 || bones == 0 {
+                    return Err("Invalid Blender action".into());
+                }
+                let mut frames = Vec::with_capacity(count);
+                for _ in 0..count {
+                    let mut frame = Vec::with_capacity(bones);
+                    for _ in 0..bones {
+                        let mut matrix = IDENTITY;
+                        for value in &mut matrix {
+                            *value = r.float()?;
+                        }
+                        frame.push(matrix);
+                    }
+                    frames.push(frame);
+                }
+                if clips.insert(clip, Clip { looping, frames }).is_some() {
+                    return Err("Duplicate Blender action".into());
+                }
+            }
+            let model = Model {
+                lods: lods.try_into().ok().unwrap(),
+                bones,
+                clips,
+            };
+            if models.insert(name, model).is_some() {
+                return Err("Duplicate Blender asset".into());
+            }
+        }
+        if !r.0.is_empty() {
+            return Err("Unexpected data after Blender assets".into());
+        }
+        Ok(Self { models })
+    }
+}
+pub fn library() -> &'static Library {
+    static LIBRARY: OnceLock<Library> = OnceLock::new();
+    LIBRARY.get_or_init(|| {
+        Library::decode(include_bytes!("../assets/models/savanna.spm"))
+            .expect("The packaged Blender model library must pass the asset audit")
+    })
+}
+pub fn get(name: &str) -> &'static Model {
+    library()
+        .models
+        .get(name)
+        .unwrap_or_else(|| panic!("Missing Blender model: {name}"))
+}
+impl Model {
+    pub fn mesh(&self, detail: u8) -> &Mesh {
+        &self.lods[(2 - detail.min(2)) as usize]
+    }
+    pub fn sample(&self, clip: &str, t: f32, output: &mut [Matrix; MAX_BONES]) {
+        let clip = &self.clips[clip];
+        let count = clip.frames.len();
+        let frame = if clip.looping {
+            t.rem_euclid(1.) * count as f32
+        } else {
+            t.clamp(0., 1.) * (count - 1) as f32
+        };
+        let a = (frame.floor() as usize).min(count - 1);
+        let b = if clip.looping {
+            (a + 1) % count
+        } else {
+            (a + 1).min(count - 1)
+        };
+        let weight = frame - a as f32;
+        for (bone, matrix) in output[..self.bones].iter_mut().enumerate() {
+            for (i, value) in matrix.iter_mut().enumerate() {
+                let from = clip.frames[a][bone][i];
+                *value = from + (clip.frames[b][bone][i] - from) * weight;
+            }
+        }
+    }
+}
+pub fn transform(m: &Matrix, p: Point, direction: bool) -> Point {
+    std::array::from_fn(|i| {
+        m[i * 4] * p[0]
+            + m[i * 4 + 1] * p[1]
+            + m[i * 4 + 2] * p[2]
+            + if direction { 0. } else { m[i * 4 + 3] }
+    })
+}
+pub fn deform(v: &Vertex, matrices: &[Matrix; MAX_BONES]) -> (Point, Point) {
+    let first = &matrices[v.bones[0] as usize];
+    let p = transform(first, v.position, false);
+    let n = transform(first, v.normal, true);
+    if v.weights[0] == 255 {
+        return (p, n);
+    }
+    let weight = |i: usize| v.weights[i] as f32 * (1. / 255.);
+    let mut position = p.map(|x| x * weight(0));
+    let mut normal = n.map(|x| x * weight(0));
+    for i in 1..4 {
+        if v.weights[i] == 0 {
+            break;
+        }
+        let m = &matrices[v.bones[i] as usize];
+        let p = transform(m, v.position, false);
+        let n = transform(m, v.normal, true);
+        for axis in 0..3 {
+            position[axis] += p[axis] * weight(i);
+            normal[axis] += n[axis] * weight(i);
+        }
+    }
+    (position, normal)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn archive_rejects_truncated_or_unknown_data() {
+        let bytes = include_bytes!("../assets/models/savanna.spm");
+        for end in [0, 3, 8, bytes.len() / 2, bytes.len() - 1] {
+            assert!(Library::decode(&bytes[..end]).is_err());
+        }
+        assert!(Library::decode(b"SPM0").is_err());
+    }
+    #[test]
+    fn every_animal_has_lods_and_complete_finite_actions() {
+        for name in [
+            "lion", "lioness", "gazelle", "zebra", "warthog", "buffalo", "hyena", "giraffe",
+            "elephant", "cub",
+        ] {
+            let model = get(name);
+            let budget = if name == "lion" {
+                12500
+            } else if matches!(name, "lioness" | "cub") {
+                9000
+            } else {
+                4500
+            };
+            assert!(model.lods[0].indices.len() / 3 <= budget, "{name}");
+            assert!(model.lods[2].indices.len() < model.lods[1].indices.len());
+            assert!(model.lods[1].indices.len() < model.lods[0].indices.len());
+            for clip in [
+                "idle", "walk", "run", "stalk", "bite", "roar", "air", "land",
+            ] {
+                let mut matrices = [IDENTITY; MAX_BONES];
+                for i in 0..=32 {
+                    model.sample(clip, i as f32 / 32., &mut matrices);
+                    for v in &model.lods[0].vertices {
+                        let (p, n) = deform(v, &matrices);
+                        assert!(
+                            p.into_iter()
+                                .chain(n)
+                                .all(|x| x.is_finite() && x.abs() < 12.),
+                            "{name} {clip} {i}: {p:?}"
+                        );
+                    }
+                }
+                if model.clips[clip].looping {
+                    let mut end = [IDENTITY; MAX_BONES];
+                    model.sample(clip, 0., &mut matrices);
+                    model.sample(clip, 1., &mut end);
+                    assert_eq!(matrices, end, "{name}: {clip} must wrap continuously");
+                }
+            }
+        }
+    }
+    #[test]
+    fn blender_terrain_and_barriers_match_game_collision() {
+        use crate::{game::Game, math::V2, world};
+        for (name, model) in &library().models {
+            if name.starts_with("terrain_") {
+                for v in &model.lods[0].vertices {
+                    let [x, y, z] = v.position;
+                    if (x / 2. - (x / 2.).round()).abs() < 0.0001
+                        && (z / 2. - (z / 2.).round()).abs() < 0.0001
+                    {
+                        assert!((y - world::height(V2::new(x, z))).abs() < 0.0001, "{name}");
+                    }
+                }
+            }
+        }
+        for chapter in [0, 6, 12] {
+            let mut game = Game::new(1);
+            game.chapter = chapter;
+            let mesh = get(&format!("barrier_{chapter}")).mesh(2);
+            for (a, b) in game.access().ridge_segments() {
+                for p in [a, b] {
+                    assert!(
+                        mesh.vertices.iter().any(|v| {
+                            (v.position[0] - p.x).abs() < 0.0001
+                                && (v.position[2] - p.z).abs() < 0.0001
+                                && (v.position[1] - world::height(p) + 0.7).abs() < 0.0001
+                        }),
+                        "barrier {chapter} must use the collision boundary at {p:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_terrain_and_water_triangle_faces_up() {
+        for (name, model) in &library().models {
+            if !name.starts_with("terrain_") && !name.starts_with("water_") {
+                continue;
+            }
+            let mesh = model.mesh(2);
+            for face in mesh.indices.chunks_exact(3) {
+                let [a, b, c] =
+                    [face[0], face[1], face[2]].map(|i| mesh.vertices[i as usize].position);
+                let up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+                assert!(
+                    up >= 0.,
+                    "{name}: reversed face would expose the sky through the ground"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn lion_skin_stays_connected_through_all_actions_and_detail_levels() {
+        fn distance(a: Point, b: Point) -> f32 {
+            (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f32>().sqrt()
+        }
+        let lion = get("lion");
+        for (detail, mesh) in lion.lods.iter().enumerate() {
+            let mut matrices = [IDENTITY; MAX_BONES];
+            for (name, clip) in &lion.clips {
+                let count = clip.frames.len();
+                let intervals = if clip.looping { count } else { count - 1 };
+                for frame in 0..count {
+                    lion.sample(name, frame as f32 / intervals as f32, &mut matrices);
+                    let pose: Vec<_> = mesh
+                        .vertices
+                        .iter()
+                        .map(|v| deform(v, &matrices).0)
+                        .collect();
+                    for triangle in mesh.indices.chunks_exact(3) {
+                        for i in 0..3 {
+                            let (a, b) = (triangle[i] as usize, triangle[(i + 1) % 3] as usize);
+                            let rest =
+                                distance(mesh.vertices[a].position, mesh.vertices[b].position);
+                            let posed = distance(pose[a], pose[b]);
+                            // Allow coarse edges across flexing joints. Flag the much
+                            // larger spikes caused by attachment to an unrelated limb.
+                            assert!(
+                                posed < (rest + 0.50).max(2.8 * rest),
+                                "{name} frame {frame} LOD {detail}: edge {rest:.3} → {posed:.3} m",
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn feline_paws_plant_and_tuck_without_detached_vertices() {
+        for name in ["lion", "lioness"] {
+            let model = get(name);
+            let mesh = model.mesh(2);
+            let mut standing = [IDENTITY; MAX_BONES];
+            let mut compressed = [IDENTITY; MAX_BONES];
+            model.sample("land", 1., &mut standing);
+            model.sample("land", 0.4, &mut compressed);
+            let shoulder = mesh
+                .vertices
+                .iter()
+                .filter(|v| v.position[2].abs() < 0.45)
+                .max_by(|a, b| a.position[1].total_cmp(&b.position[1]))
+                .expect("the shoulder must be modeled");
+            assert!(
+                deform(shoulder, &compressed).0[1] < deform(shoulder, &standing).0[1] - 0.08,
+                "{name}: landing must absorb impact through body compression"
+            );
+            for (side, front) in [(-1., false), (1., false), (-1., true), (1., true)] {
+                let paw: Vec<_> = mesh
+                    .vertices
+                    .iter()
+                    .filter(|v| {
+                        v.position[1] < 0.16
+                            && v.position[0] * side > 0.1
+                            && (v.position[2] > 0.) == front
+                    })
+                    .collect();
+                assert!(!paw.is_empty());
+                let mut pose = [IDENTITY; MAX_BONES];
+                for action in ["walk", "run", "land"] {
+                    for frame in 0..24 {
+                        model.sample(action, frame as f32 / 24., &mut pose);
+                        let low = paw
+                            .iter()
+                            .map(|v| deform(v, &pose).0[1])
+                            .fold(f32::INFINITY, f32::min);
+                        assert!(low > -0.09 && low < 0.68, "{name} {action} {frame}: {low}");
+                    }
+                }
+                model.sample("air", 0.5, &mut pose);
+                assert!(
+                    paw.iter().all(|v| deform(v, &pose).0[1] > 0.42),
+                    "{name} must tuck every paw vertex"
+                );
+            }
+        }
+    }
+}

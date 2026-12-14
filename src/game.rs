@@ -21,6 +21,29 @@ pub enum Species {
     Nomad,
 }
 impl Species {
+    pub fn model_name(self) -> &'static str {
+        match self {
+            Self::Gazelle => "gazelle",
+            Self::Zebra => "zebra",
+            Self::Warthog => "warthog",
+            Self::Buffalo => "buffalo",
+            Self::Giraffe => "giraffe",
+            Self::Elephant => "elephant",
+            Self::Hyena => "hyena",
+            Self::Rival => "lion",
+            Self::Nomad => "lioness",
+        }
+    }
+    fn stride_phase(self, phase: &mut f32, speed: f32, dt: f32) {
+        crate::gait::advance(
+            phase,
+            self.model_name(),
+            speed,
+            dt,
+            if self == Self::Rival { 1.28 } else { 1. },
+            false,
+        );
+    }
     pub fn large(self) -> bool {
         matches!(self, Self::Giraffe | Self::Elephant)
     }
@@ -225,7 +248,11 @@ impl Animal {
         (BITE_CYCLE - elapsed).clamp(0., BITE_CYCLE)
     }
     pub fn strike_lift(&self) -> f32 {
-        bite_arc(self.strike_timer()).1 * if self.species.predator() { 0.85 } else { 0.16 }
+        if self.species.predator() {
+            bite_arc(self.strike_timer()).1 * 0.85
+        } else {
+            0.
+        }
     }
     fn melee_travel(&self) -> f32 {
         if self.species.predator() { 1.55 } else { 1.15 }
@@ -312,10 +339,11 @@ const RIVAL_COUNTER_UNTIL: f32 = 0.85;
 const RIVAL_CHASE_LIMIT: f32 = 18.;
 const RIVAL_ESCAPE_LIMIT: f32 = 24.;
 const DODGE_STAMINA: f32 = 9.;
-pub const DODGE_SPEED: f32 = 10.;
+pub const DODGE_FLIGHT: f32 = 0.32;
+pub const DODGE_SPEED: f32 = 2.4 / DODGE_FLIGHT;
 pub const DODGE_DURATION: f32 = 0.24;
-pub const DODGE_LAUNCH_SPEED: f32 = 6.5;
 pub const DODGE_GRAVITY: f32 = 17.;
+pub const DODGE_LAUNCH_SPEED: f32 = DODGE_GRAVITY * DODGE_FLIGHT * 0.5;
 pub const JUMP_LAND_TIME: f32 = 0.18;
 const SENA_STRIKE_INTERVAL: f32 = 1.2;
 const PACK_SETTLE_SECONDS: f32 = 0.93;
@@ -422,6 +450,8 @@ pub struct Companion {
     #[serde(skip)]
     pub speed: f32,
     #[serde(skip)]
+    pub stride_phase: f32,
+    #[serde(skip)]
     pub(crate) navigation: Navigation,
 }
 impl Companion {
@@ -439,6 +469,7 @@ fn home_companions() -> [Companion; 3] {
         health: 120.,
         cooldown: 0.,
         speed: 0.,
+        stride_phase: 0.,
         navigation: Navigation::default(),
     })
 }
@@ -451,6 +482,8 @@ pub struct Pride {
     pub cooldown: f32,
     #[serde(skip)]
     pub speed: f32,
+    #[serde(skip)]
+    pub stride_phase: f32,
     #[serde(skip)]
     pub(crate) navigation: Navigation,
     pub command: Duty,
@@ -471,6 +504,7 @@ impl Default for Pride {
             health: 120.,
             cooldown: 0.,
             speed: 0.,
+            stride_phase: 0.,
             navigation: Navigation::default(),
             command: Duty::Hunt,
             home_duties: pride::home_duties(),
@@ -1312,7 +1346,9 @@ impl Game {
         if self.retreat.is_some() {
             return;
         }
-        if self.player.evade > 0. || self.player.jump > 0.7 {
+        if self.player.evade > 0.
+            || self.player.jump > 0.56 * DODGE_LAUNCH_SPEED.powi(2) / (2. * DODGE_GRAVITY)
+        {
             if damage >= 1. {
                 self.stats.dodges += 1;
                 self.save_due = true;
@@ -1473,9 +1509,14 @@ impl Game {
             .dodge_direction
             .unwrap_or_else(|| V2::from_angle(p.yaw) * -1.);
         p.evade = (p.evade - dt).max(0.);
-        if p.evade == 0. {
-            p.dodge_direction = None;
-        }
+        let airborne = p.jump > 0. || p.jump_v > 0.;
+        let flight_time = if airborne {
+            ((p.jump_v + (p.jump_v * p.jump_v + 2. * DODGE_GRAVITY * p.jump).sqrt())
+                / DODGE_GRAVITY)
+                .clamp(0., dt)
+        } else {
+            0.
+        };
         p.stalking = input.stalk && !input.sprint && !evading;
         let strength = input.movement.len().min(1.);
         let moving = strength > 0.05;
@@ -1489,14 +1530,14 @@ impl Game {
             4.5
         };
         let footing = 1. - water_depth(p.pos) * 0.55;
-        let travel = if evading {
-            dodge_direction * (DODGE_SPEED * dodge_time * footing)
+        let travel = if airborne && p.dodge_direction.is_some() {
+            dodge_direction * (DODGE_SPEED * flight_time)
         } else if moving {
             input.movement.unit() * (speed * strength * dt * footing)
         } else {
             V2::default()
         };
-        let facing = if evading {
+        let facing = if airborne {
             p.yaw
         } else if moving {
             angle_lerp(p.yaw, travel.angle(), dt * 13.)
@@ -1550,7 +1591,7 @@ impl Game {
         }
         p.pos = next;
         p.yaw = yaw;
-        p.phase += p.speed * dt * 1.8;
+        crate::gait::advance(&mut p.phase, "lion", p.speed, dt, 1., p.stalking);
         self.stats.steps += p.speed * dt;
         // A hungry lion cannot catch its breath: low food saps stamina
         // recovery, so the hunt-and-eat loop matters before damage begins.
@@ -1569,11 +1610,12 @@ impl Game {
             p.hunger = (p.hunger - dt * 0.18).max(0.);
         }
         if p.jump_v != 0. || p.jump > 0. {
+            p.jump = (p.jump + p.jump_v * dt - 0.5 * DODGE_GRAVITY * dt * dt).max(0.);
             p.jump_v -= dt * DODGE_GRAVITY;
-            p.jump = (p.jump + p.jump_v * dt).max(0.);
             if p.jump == 0. {
                 p.jump_v = 0.;
                 p.landing = JUMP_LAND_TIME;
+                p.dodge_direction = None;
             }
         }
         if self.resolve_empty_stomach() {
@@ -1586,6 +1628,7 @@ impl Game {
         // out-of-range target keeps the stick free to close the distance.
         if input.attack
             && !evading
+            && !airborne
             && !input.jump
             && (!self.player.bite_held || !moving || aim.is_some())
         {
@@ -1728,7 +1771,7 @@ impl Game {
                         |_| true,
                     );
                     a.speed = a.pos.dist(before) / dt;
-                    a.phase += dt * a.speed * 1.8;
+                    a.species.stride_phase(&mut a.phase, a.speed, dt);
                 } else {
                     a.speed = 0.;
                 }
@@ -1820,6 +1863,7 @@ impl Game {
                 a.alert = 6.;
             }
             if a.charge > 0. {
+                let start = a.pos;
                 a.charge = (a.charge - dt).max(0.);
                 a.speed = CHARGE_SPEED;
                 let next = access
@@ -1837,7 +1881,8 @@ impl Game {
                 } else {
                     a.charge = 0.;
                 }
-                a.phase += dt * 16.;
+                a.speed = start.dist(a.pos) / dt;
+                a.species.stride_phase(&mut a.phase, a.speed, dt);
                 let to_player = player - a.pos;
                 let forward = V2::from_angle(a.yaw);
                 let nose = a.pos + forward * CHARGE_NOSE;
@@ -2043,7 +2088,7 @@ impl Game {
             a.pos = next;
             a.yaw = yaw;
             a.speed = a.pos.dist(before) / dt;
-            a.phase += dt * a.speed * 1.8;
+            a.species.stride_phase(&mut a.phase, a.speed, dt);
         }
         if warning {
             self.events.push(Event::Threat);
@@ -2160,6 +2205,14 @@ impl Game {
             );
         }
         self.pride.speed = self.pride.pos.dist(before) / dt;
+        crate::gait::advance(
+            &mut self.pride.stride_phase,
+            "lioness",
+            self.pride.speed,
+            dt,
+            0.86,
+            cover_cub,
+        );
         if self.pride.pos.dist(CAMP) < 8.
             || duty == Duty::Guard
                 && self.wild.encounter.is_none()
@@ -2268,6 +2321,14 @@ impl Game {
                 );
             }
             companion.speed = companion.pos.dist(before) / dt;
+            crate::gait::advance(
+                &mut companion.stride_phase,
+                if member == 3 { "lion" } else { "lioness" },
+                companion.speed,
+                dt,
+                Companion::scale(member),
+                self.sneaking_to_cub(),
+            );
             if companion.pos.dist(home) < 2.
                 || companion.pos.dist(CAMP) < 8.
                 || duty == Duty::Guard
@@ -3070,7 +3131,7 @@ mod tests {
                 );
                 let data = serde_json::to_vec(&g).unwrap();
                 g = serde_json::from_slice(&data).unwrap();
-                for _ in 0..20 {
+                for _ in 0..hz {
                     g.update(dt, Control::default(), &arena);
                 }
                 assert!(g.player.pos.dist(base.player.pos + target) < 0.001, "{hz}");
@@ -3113,7 +3174,7 @@ mod tests {
                 &arena,
             );
             let mut progress = g.player.jump_progress().unwrap();
-            assert!(progress < 0.1);
+            assert!((progress - dt / DODGE_FLIGHT).abs() < 0.0001);
             while g.player.jump > 0. {
                 g.update(dt, Control::default(), &arena);
                 if let Some(next) = g.player.jump_progress() {
@@ -3152,7 +3213,7 @@ mod tests {
             },
             &arena,
         );
-        while g.player.evade > 0. {
+        while g.player.jump > 0. {
             assert_eq!(g.player.attack, 0.);
             g.update(1. / 60., attack, &arena);
         }
@@ -3161,7 +3222,7 @@ mod tests {
         g.update(1. / 60., attack, &arena);
         assert!(
             g.player.attack > 0.,
-            "attack resumes once the dodge has finished"
+            "attack resumes as the paws return to the ground"
         );
     }
     #[test]

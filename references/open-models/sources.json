@@ -1,0 +1,639 @@
+{
+  "static": [
+    {
+      "slug": "low-poly-lion",
+      "page": "https://grab3d.com/models/animals/low-poly-lion/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/low-poly-lion/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/low-poly-lion/manifest.json",
+      "download": "https://grab3d.com/dl/low-poly-lion/low-poly-lion.glb",
+      "variant": "glb",
+      "triangles": 2998,
+      "sha256": "d3aca749eec510c9e5ea6fa9cb32c819d0713baaedaadc613228b66200417df1",
+      "bytes": 307868,
+      "origin": {
+        "method": "ai-assisted",
+        "detail": "Derived in Blender from the AI-assisted model \"lion\", whose base mesh and textures were generated with an AI image-to-3D tool (Meshy). This version was reduced to low poly and given a palette texture in Blender.",
+        "ai_content": true
+      },
+      "bounds_m": [
+        0.7679294347763062,
+        2.9619619846343994,
+        1.7592476606369019
+      ],
+      "scale_width_m": 3.435875902175903,
+      "source_yaw_rad": 0.4592095090470578,
+      "front": -1
+    },
+    {
+      "slug": "lion-male-standing",
+      "title": "Male lion, standing alert (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-lion-male-standing-e2078874",
+      "download": "https://cdn.3dassets.dev/assets/6531/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 4417,
+      "bytes": 216044,
+      "sha256": "c21cd7461a4c90485fcfc08dcbe470932d233ace5fd166747861989ec963ab76",
+      "bounds_m": [
+        1.0111801624298096,
+        4.075408458709717,
+        1.6592351198196411
+      ],
+      "scale_width_m": 4.7274738121032716,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "lioness",
+      "title": "lioness (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-lioness-a4576733",
+      "download": "https://cdn.3dassets.dev/assets/6541/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 5324,
+      "bytes": 259520,
+      "sha256": "410c6f074c2cc645010b4c4b72786a0b2fb8540c8d9a0721eedcb1c94f428387",
+      "bounds_m": [
+        0.6050733327865601,
+        3.578744411468506,
+        1.336670160293579
+      ],
+      "scale_width_m": 4.1513435173034665,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "lion-cub",
+      "title": "lion cub (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-lion-cub-c825e39f",
+      "download": "https://cdn.3dassets.dev/assets/6542/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 5324,
+      "bytes": 259544,
+      "sha256": "e314ef38e7dff9bc6d5a840aca42b95dcfa51fe530f85b73f02fbd9f6c014649",
+      "bounds_m": [
+        0.4214659035205841,
+        1.7181248664855957,
+        0.6979641914367676
+      ],
+      "scale_width_m": 1.9930248451232908,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "thomsons-gazelle",
+      "title": "Thomson's gazelle (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-thomsons-gazelle-93889d0d",
+      "download": "https://cdn.3dassets.dev/assets/6550/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 5832,
+      "bytes": 285372,
+      "sha256": "841a125deb584725f6b0abf24e32d79a022d32799fbab16a9f88d6bc8c0bae23",
+      "bounds_m": [
+        0.33113473653793335,
+        1.8383660316467285,
+        1.3342361450195312
+      ],
+      "scale_width_m": 2.1325045967102048,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "zebra",
+      "page": "https://grab3d.com/models/animals/zebra/",
+      "download": "https://grab3d.com/dl/zebra/zebra-light.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/zebra/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/zebra/manifest.json",
+      "triangles": 159532,
+      "variant": "glb_light",
+      "bytes": 5200408,
+      "sha256": "438162fc65653ac159853359aa3058bd244eff77e23ab19dbde3cd908f4517c7",
+      "origin": {
+        "method": "ai-assisted",
+        "detail": "Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and checked in Blender.",
+        "ai_content": true
+      },
+      "bounds_m": [
+        0.48501482605934143,
+        2.401888847351074,
+        1.7007874250411987
+      ],
+      "scale_width_m": 2.7861910629272457,
+      "source_yaw_rad": 0.02500145189273595,
+      "front": -1
+    },
+    {
+      "slug": "plains-zebra",
+      "title": "Plains zebra (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-plains-zebra-6fd05a16",
+      "download": "https://cdn.3dassets.dev/assets/6547/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 6608,
+      "bytes": 321812,
+      "sha256": "2abee08920bef1829dea961e9786f9aed678cb28ea134eb8587fd9d7c6731aa8",
+      "bounds_m": [
+        0.8001013398170471,
+        3.1465706825256348,
+        2.0750691890716553
+      ],
+      "scale_width_m": 3.6500219917297363,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "warthog",
+      "title": "Common warthog (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-warthog-683fe3be",
+      "download": "https://cdn.3dassets.dev/assets/6553/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 4712,
+      "bytes": 230020,
+      "sha256": "fdc450730649a54c6075e71d3e246d3abf5e963e1ab1b09550de2260ec5dae31",
+      "bounds_m": [
+        0.7580657005310059,
+        2.272456169128418,
+        1.2919224500656128
+      ],
+      "scale_width_m": 2.6360491561889647,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "cape-buffalo",
+      "title": "Cape buffalo (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-cape-buffalo-b920bae8",
+      "download": "https://cdn.3dassets.dev/assets/6539/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 5580,
+      "bytes": 272500,
+      "sha256": "4ed62f316390f38a9ce6cbf80fce0cd2f974790a74b3c99fe3a2ec1335679f33",
+      "bounds_m": [
+        1.6495224237442017,
+        3.8580827713012695,
+        2.048224925994873
+      ],
+      "scale_width_m": 4.4753760147094725,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "spotted-hyena",
+      "title": "spotted hyena (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-spotted-hyena-767ec4a0",
+      "download": "https://cdn.3dassets.dev/assets/6544/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 5583,
+      "bytes": 271984,
+      "sha256": "7dbf00cbc9ed48bb92d34ed61798329fb549ae442ad00e1c9bcf811bb90fb8cc",
+      "bounds_m": [
+        0.6429415345191956,
+        3.5102763175964355,
+        1.4238197803497314
+      ],
+      "scale_width_m": 4.071920528411865,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "giraffe",
+      "page": "https://grab3d.com/models/animals/giraffe/",
+      "download": "https://grab3d.com/dl/giraffe/giraffe-light.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/giraffe/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/giraffe/manifest.json",
+      "triangles": 214285,
+      "variant": "glb_light",
+      "bytes": 6808136,
+      "sha256": "698b5c24ec123c93779ad32e509447b9708f4fad4957ee562cc506cc07732998",
+      "origin": {
+        "method": "ai-assisted",
+        "detail": "Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and checked in Blender.",
+        "ai_content": true
+      },
+      "bounds_m": [
+        1.0256693363189697,
+        3.48366117477417,
+        5.199967384338379
+      ],
+      "scale_width_m": 7.202342884576142,
+      "source_yaw_rad": 0.0007011805657970438,
+      "front": -1
+    },
+    {
+      "slug": "reticulated-giraffe",
+      "title": "Reticulated giraffe (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-reticulated-giraffe-9d85623f",
+      "download": "https://cdn.3dassets.dev/assets/6535/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 7418,
+      "bytes": 362444,
+      "sha256": "1aa1eb74cfe9be94f6a887dd8cafccdb1795e541fdceb2576441bd0209d0641c",
+      "bounds_m": [
+        1.0062484741210938,
+        4.155507564544678,
+        5.265479564666748
+      ],
+      "scale_width_m": 7.293082143299615,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "african-elephant-bull",
+      "title": "African bush elephant bull, standing (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-african-elephant-bull-3c1c133e",
+      "download": "https://cdn.3dassets.dev/assets/6528/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 4763,
+      "bytes": 231964,
+      "sha256": "3bf7014a68678685eb88984e68975bee18afc3b9936e39600535d26274c81b76",
+      "bounds_m": [
+        2.1001598834991455,
+        5.965731620788574,
+        3.555877447128296
+      ],
+      "scale_width_m": 6.920248680114746,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "low-poly-elephant",
+      "page": "https://grab3d.com/models/animals/low-poly-elephant/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/low-poly-elephant/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/low-poly-elephant/manifest.json",
+      "download": "https://grab3d.com/dl/low-poly-elephant/low-poly-elephant.glb",
+      "variant": "glb",
+      "triangles": 3000,
+      "sha256": "bff76f4f1e2402b9e9d6564b0790df0845fa649efff6c2f02272f67e8fce6f7a",
+      "bytes": 308048,
+      "origin": {
+        "method": "ai-assisted",
+        "detail": "Derived in Blender from the AI-assisted model \"elephant\", whose base mesh and textures were generated with an AI image-to-3D tool (Meshy). This version was reduced to low poly and given a palette texture in Blender.",
+        "ai_content": true
+      },
+      "bounds_m": [
+        2.352292060852051,
+        5.435492992401123,
+        3.397796392440796
+      ],
+      "scale_width_m": 6.305171871185302,
+      "source_yaw_rad": 0.0018058529123445854,
+      "front": -1
+    },
+    {
+      "slug": "umbrella-acacia",
+      "title": "umbrella acacia (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-umbrella-acacia-bd1adeec",
+      "download": "https://cdn.3dassets.dev/assets/6559/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 3756,
+      "bytes": 182044,
+      "sha256": "abecf742311e1b64d8341158e9dddf9840690cdae24b51e2504fc6542db04785",
+      "bounds_m": [
+        7.362325191497803,
+        7.116966724395752,
+        4.854131698608398
+      ],
+      "scale_width_m": 8.54029722213745,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "olive-tree",
+      "page": "https://grab3d.com/models/nature/olive-tree/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/olive-tree/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/olive-tree/manifest.json",
+      "download": "https://grab3d.com/dl/olive-tree/olive-tree-light.glb",
+      "variant": "glb_light",
+      "triangles": 10210,
+      "sha256": "933e28b7631c0bb3dd096b3b0f83851f63817a41daa6d871d6756b44e8a9b340",
+      "bytes": 874880,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        4.326694011688232,
+        3.9271554946899414,
+        3.8533828258514404
+      ],
+      "scale_width_m": 5.337222779686771,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "bush",
+      "page": "https://grab3d.com/models/nature/bush/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/bush/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/bush/manifest.json",
+      "download": "https://grab3d.com/dl/bush/bush.glb",
+      "variant": "glb",
+      "triangles": 11570,
+      "sha256": "29e6c09939cf45327c9a1086515b78e383a62c30b0abe085f4348d30863bb695",
+      "bytes": 1410856,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        1.3270621299743652,
+        1.2633836269378662,
+        1.0907318592071533
+      ],
+      "scale_width_m": 1.5393920707702635,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "grass-clump",
+      "page": "https://grab3d.com/models/nature/grass-clump/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/grass-clump/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/grass-clump/manifest.json",
+      "download": "https://grab3d.com/dl/grass-clump/grass-clump.glb",
+      "variant": "glb",
+      "triangles": 5120,
+      "sha256": "ba15d17b41353b3fd987d53e2bc070425715bea2179af6fbcdf9c33970acf8c2",
+      "bytes": 1818516,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        0.6572572588920593,
+        0.6353259086608887,
+        0.3881290555000305
+      ],
+      "scale_width_m": 0.7624184203147888,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "dry-grass-tussock",
+      "title": "dry grass tussock (African Savanna Animals)",
+      "page": "https://3dassets.dev/assets/savanna-wildlife-dry-grass-tussock-0dc184e8",
+      "download": "https://cdn.3dassets.dev/assets/6563/v1/model.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "manifest_url": "https://3dassets.dev/api/v1/packs/savanna-wildlife",
+      "origin": {
+        "method": "ai-generated",
+        "detail": "See pack disclosures"
+      },
+      "variant": "cdn",
+      "triangles": 3360,
+      "bytes": 162344,
+      "sha256": "e360926174c17099e297df84c7f27d2fef8b984d794c4263c58db16c3f46122a",
+      "bounds_m": [
+        1.043862223625183,
+        1.0528590679168701,
+        0.599127471446991
+      ],
+      "scale_width_m": 1.2213165187835693,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "daisy-patch",
+      "page": "https://grab3d.com/models/nature/daisy-patch/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/daisy-patch/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/daisy-patch/manifest.json",
+      "download": "https://grab3d.com/dl/daisy-patch/daisy-patch.glb",
+      "variant": "glb",
+      "triangles": 11778,
+      "sha256": "24229bcd8bd66a1d2c10a6d05acc1fa709200704b5c1768da1583db124ef8c7a",
+      "bytes": 2220912,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        0.6136096715927124,
+        0.5587893724441528,
+        0.17377780377864838
+      ],
+      "scale_width_m": 0.7117872190475464,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "reed",
+      "page": "https://grab3d.com/models/nature/reed/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/reed/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/reed/manifest.json",
+      "download": "https://grab3d.com/dl/reed/reed.glb",
+      "variant": "glb",
+      "triangles": 14056,
+      "sha256": "4a27a378455eac8ee77d3ee66d9e561aaae0dd7601ba5cd0dff9dced4be6b021",
+      "bytes": 1392456,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        0.9123155474662781,
+        0.8129332065582275,
+        1.5909384489059448
+      ],
+      "scale_width_m": 2.2035684784846516,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "cattail",
+      "page": "https://grab3d.com/models/nature/cattail/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/cattail/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/cattail/manifest.json",
+      "download": "https://grab3d.com/dl/cattail/cattail.glb",
+      "variant": "glb",
+      "triangles": 9380,
+      "sha256": "3c96b2dca9ee1b4f47d179e39a7ac28ad6a8aea6a3635fae171f073505e93e54",
+      "bytes": 925740,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        1.0001015663146973,
+        1.0437650680541992,
+        1.5197319984436035
+      ],
+      "scale_width_m": 2.1049422306800953,
+      "source_yaw_rad": 0,
+      "front": -1
+    },
+    {
+      "slug": "dead-tree",
+      "page": "https://grab3d.com/models/nature/dead-tree/",
+      "license": "CC0-1.0",
+      "license_url": "https://grab3d.com/dl/dead-tree/LICENSE.txt",
+      "manifest_url": "https://grab3d.com/dl/dead-tree/manifest.json",
+      "download": "https://grab3d.com/dl/dead-tree/dead-tree.glb",
+      "variant": "glb",
+      "triangles": 13849,
+      "sha256": "590aec041883fc52d32ad6fb18398079e0c7e228d9e770208a9a2857841ee3af",
+      "bytes": 1639960,
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "bounds_m": [
+        3.4109129905700684,
+        2.8976311683654785,
+        4.509866237640381
+      ],
+      "scale_width_m": 6.24650129631384,
+      "source_yaw_rad": 0,
+      "front": -1
+    }
+  ],
+  "motion": [
+    {
+      "name": "elephant",
+      "file": "motion/elephant.glb",
+      "download": "https://gobkit.com/freebies/animal006/Elephant.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://gobkit.com/freebies",
+      "manifest_url": "https://gobkit.com/api/free",
+      "author": "Gobkit",
+      "animations": [
+        "idle",
+        "attack",
+        "dead",
+        "walk"
+      ],
+      "bones": 16,
+      "sha256": "ab6303c398e9bfcf5d247aec008c307d67398dca86362ac3db6d63a78940a19c"
+    },
+    {
+      "name": "lion",
+      "file": "motion/lion.glb",
+      "download": "https://gobkit.com/freebies/animal006/Lion.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://gobkit.com/freebies",
+      "manifest_url": "https://gobkit.com/api/free",
+      "author": "Gobkit",
+      "animations": [
+        "idle",
+        "attack",
+        "dead",
+        "walk"
+      ],
+      "bones": 16,
+      "sha256": "22f8b01f5b114857a6165fadc16fef38ae1e139fbd9c7abb0c95636fa4e2e06a"
+    },
+    {
+      "name": "zebra",
+      "file": "motion/zebra.glb",
+      "download": "https://gobkit.com/freebies/animal006/Zebra.glb",
+      "license": "CC0-1.0",
+      "license_url": "https://gobkit.com/freebies",
+      "manifest_url": "https://gobkit.com/api/free",
+      "author": "Gobkit",
+      "animations": [
+        "idle",
+        "attack",
+        "dead",
+        "walk"
+      ],
+      "bones": 16,
+      "sha256": "c4269bd53fbbb0d5a335af7ea8dcd31433e7cf7616b9d40b7354f67377742e33"
+    }
+  ]
+}

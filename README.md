@@ -38,10 +38,9 @@ the same ridge line.
 Wildlife and companions steer around obstacles during ordinary travel.
 Blocked routes are replanned within their accessible territory; committed
 pounces and charges keep their telegraphed direction.
-Lion strides coordinate shoulder motion with the front legs, flex the spine,
-absorb paw contact through the leg joints and carry a delayed sway into the tail.
-Walking, running and jump previews are in `previews/lion-walk-motion.gif`,
-`previews/lion-run-motion.gif` and `previews/lion-jump-motion.gif`.
+Lion locomotion uses Blender skeletal actions with planted paws, bent joints,
+head motion and tail sway. The jump includes a paw tuck, forward reach and
+landing pose. Current model and motion previews are in `previews/blender/`.
 Follow the gold exclamation point to your next
 story objective. The east bank opens after the first claim. Follow the
 worn meadow path around the hyena patrols to drink at Jade Waterhole.
@@ -174,20 +173,70 @@ renderer and embedded assets.
 ./scripts/dev.sh package
 ./scripts/dev.sh package wasm32-unknown-emscripten
 ./scripts/dev.sh serve
+./scripts/preview.sh
 ```
 
 Open `http://127.0.0.1:4173` after `serve` to play the browser build.
 The page has on-screen controls and a switch for showing the current
 keyboard labels. The hosted Gizlet player supplies its own controls.
 
+`./scripts/preview.sh` opens a three.js model viewer on
+`http://127.0.0.1:4175/web/preview/`. It reads `assets/models/savanna.spm`
+directly, so every animal can be orbited, inspected per LOD, scrubbed
+frame by frame and overlaid with its bone origins.
+
 Packages are written to `dist/`, with version, targets and listing
 metadata read from `gizlet.toml`. Each archive is audited before delivery:
-file allowlist, checksums, permissions, executable format, Runtime ABI
-and host-path / credential patterns. To audit a package again:
+file allowlist, checksums, permissions, executable format, Runtime ABI,
+embedded Blender assets and host-path / credential patterns. To audit a package again:
 
 ```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.0.2-aarch64-unknown-linux-gnu-lite.gzl
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.0-aarch64-unknown-linux-gnu-lite.gzl
 ```
+
+To build the handheld and browser packages together:
+
+```
+./scripts/dev.sh package aarch64-unknown-linux-gnu wasm32-unknown-emscripten
+```
+
+## Blender assets
+
+`assets/blender/savanna.blend` contains 111 editable meshes for the animals and
+world. It includes UVs, armatures and eight keyed actions for ten animal models,
+including separate adult male,
+female and cub sculptures. Each animal has a 26-bone rig. The hips, ribs,
+neck, jaw, segmented tail and four joints per leg can be posed independently.
+Foot travel is calibrated to the distance the animal moves. Lions gather and
+extend in a gallop, giraffes use a lateral walking sequence, and elephants
+keep ground contact at running speed. Scenery includes
+acacias, shrubs, grass, flowers, rocks, dens, territory stones, bones,
+terrain, water and boundary meshes. Each asset has a named collection.
+Enable its collection in Blender to edit it.
+
+The male lion's continuous skin and mane are reconstructed from the CC0
+Grab3D sculpt, with standing landmarks fitted to the game's bone rig.
+The reference source, three-view studies and license are in
+`references/open-models/`. Acacia crowns, thickets, grass and wildflowers
+use silhouettes from the same reference library.
+
+The shared material atlas uses generated surface swatches, with UVs and
+vertex colors controlling their placement and tint. Provenance and hashes
+are in `assets/models/textures.json`. Blender 5.3.1 exports three animal
+detail levels and sampled bone matrices into `assets/models/savanna.spm`.
+The runtime blends up to four bones at a joint and uses one transform for
+rigid vertices. Models and materials are embedded in both
+packages. Per-model triangle counts are recorded in `assets/models/manifest.json`.
+
+```
+./scripts/blender-models.sh export
+```
+
+`export` reads the edited `.blend` and updates the game assets. Rebuild and
+run the model previews after exporting. `scripts/blender-models.sh create`
+recreates the source scene from the modeling script and the game's collision
+height field; it overwrites mesh edits in the `.blend`.
+Terrain and blocking ridges must remain aligned with that collision data.
 
 ## Verify
 
@@ -200,9 +249,10 @@ web/node_modules/.bin/playwright install chromium
 ```
 
 `test` runs rendering-independent progression, combat and persistence
-checks, including a 25,000-frame mixed-input simulation. `test-model` checks
-the lion mesh budget, ground contact and finite geometry across locomotion,
-attack, crouch and roar poses; it uses the desktop graphics dependency.
+checks, including a 25,000-frame mixed-input simulation, ground contact and
+lion mesh deformation at all three detail levels. `test-model` checks
+the camera, save and exit behavior, story replay and animal rendering;
+it uses the desktop graphics dependency.
 `test-web` runs
 the compiled game through keyboard events and a simulated standard Gamepad
 API controller, both on its own page and in a CSP-restricted frame with an
@@ -218,12 +268,31 @@ The story checks capture all 32 pages in both languages at 640×480 and
 verify that reading pauses the simulation and completing a scene records it.
 The native app checks cover replay and skipping from the journal.
 
-Terrain, rocks, water and vegetation use immutable mesh buffers. A drawing
+Terrain, rocks, water and vegetation use immutable indexed mesh buffers. A drawing
 pass shares the camera matrix and caches the shader, diffuse texture and
-color across those meshes. On Gizlet OS, 24 drawing buffers handle the
+color across those meshes. The animal pass keeps each model's indices and
+texture coordinates in GPU buffers. Once per frame it uploads the positions
+and lighting colors for the visible animated animals together. Four buffers
+rotate so the next upload has its own space while the GPU draws earlier frames.
+The shader selects desktop GLSL or GLES from the active runtime and uses
+medium fragment precision on GLES. On Gizlet OS, 24 drawing buffers handle the
 2D batches. Drawing resources are released before the custom batch and
-window. The performance reference is
+window. The 640×480 handheld loop cap is 32; the default retains 4× MSAA.
+The performance reference is
 [Rust + raylib handheld performance](https://gizlet.io/blog/agent-raylib-performance).
+
+For repeated rendering measurements, run the release executable with
+`--benchmark water 960 --small` (also `ridge` or `pride`). It rotates the camera
+and animates a fixed scene at balanced quality, discards 90 warmup frames,
+then prints timing percentiles and exits without writing a save.
+On Gizlet OS, run
+`gizlet run com.reasno.savanna-pride --benchmark water 960`.
+`SAVANNA_MESH_BUFFERS=1` selects the single-buffer comparison;
+`SAVANNA_ACTOR_STREAM=0` selects a per-triangle stream for animated animals;
+`SAVANNA_MSAA=0` disables MSAA for a separate handheld comparison.
+Frame-loop timings include submission and presentation waits; they do not
+measure physical panel scanout. Keep device, scene and settings identical
+across trials.
 
 After `./scripts/dev.sh web`, `./scripts/dev.sh model-views` captures
 the actual lion mesh from multiple angles, at 640×480 and 1024×768, with

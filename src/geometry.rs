@@ -1,4 +1,4 @@
-//! Original low-poly meshes, with directional face lighting baked into colors.
+//! Mesh submission, transforms and gameplay effect geometry.
 use raylib_sys as r;
 use std::f32::consts::{PI, TAU};
 
@@ -75,7 +75,7 @@ impl Transform {
             rotation: yaw.sin_cos(),
         }
     }
-    fn point(self, p: P) -> P {
+    pub fn point(self, p: P) -> P {
         let (s, c) = self.rotation;
         add(
             self.pos,
@@ -86,20 +86,62 @@ impl Transform {
             ],
         )
     }
+    pub fn normal(self, p: P) -> P {
+        let (s, c) = self.rotation;
+        unit([p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s])
+    }
 }
 #[derive(Default)]
 pub struct Geometry {
     pub vertices: Vec<f32>,
     pub colors: Vec<u8>,
+    pub texcoords: Vec<f32>,
     pub transform: Transform,
+    indices: Vec<u16>,
+    sections: Vec<(usize, usize)>,
+    indexed: bool,
+    pub(crate) actors: Option<crate::model_render::ActorBatch>,
 }
 impl Geometry {
+    pub fn indexed() -> Self {
+        Self {
+            indexed: true,
+            ..Self::default()
+        }
+    }
+    /// Indices are local to a section since raylib's element type is u16.
+    pub fn elements(&mut self, count: usize, elements: impl IntoIterator<Item = u32>) -> bool {
+        if !self.indexed {
+            return false;
+        }
+        assert!(count <= 1 << 16);
+        let vertices = self.vertices.len() / 3;
+        let start = match self.sections.last() {
+            Some(&(start, _)) if vertices - start + count <= 1 << 16 => start,
+            _ => {
+                self.sections.push((vertices, self.indices.len()));
+                vertices
+            }
+        };
+        let base = (vertices - start) as u32;
+        self.indices
+            .extend(elements.into_iter().map(|i| (base + i) as u16));
+        true
+    }
     pub fn clear(&mut self) {
         self.vertices.clear();
         self.colors.clear();
+        self.texcoords.clear();
+        self.indices.clear();
+        self.sections.clear();
+        if let Some(actors) = &mut self.actors {
+            actors.clear();
+        }
         self.transform = Transform::default();
     }
     pub fn tri(&mut self, a: P, b: P, c: P, color: u32) {
+        self.pad_uv();
+        self.elements(3, 0..3);
         let a = self.transform.point(a);
         let b = self.transform.point(b);
         let c = self.transform.point(c);
@@ -116,90 +158,25 @@ impl Geometry {
         for p in [a, b, c] {
             self.vertices.extend(p);
             self.colors.extend(color);
+            self.texcoords.extend([0.004, 0.004]);
         }
     }
     pub fn quad(&mut self, a: P, b: P, c: P, d: P, color: u32) {
         self.tri(a, b, c, color);
         self.tri(a, c, d, color);
     }
-    pub fn painted_quad(&mut self, points: [P; 4], colors: [u32; 4]) {
-        for face in [[0, 1, 2], [0, 2, 3]] {
-            self.painted_tri(face.map(|i| points[i]), face.map(|i| colors[i]));
-        }
-    }
-    pub fn painted_tri(&mut self, [a, b, c]: [P; 3], colors: [u32; 3]) {
-        let normal = unit(cross(sub(b, a), sub(c, a)));
-        let shade = 0.69 + 0.31 * (-0.42 * normal[0] + 0.82 * normal[1] + 0.37 * normal[2]).max(0.);
-        self.colored_tri(
-            [a, b, c],
-            colors.map(|c| {
-                let c = rgb(c);
-                [
-                    (c.r as f32 * shade) as u8,
-                    (c.g as f32 * shade) as u8,
-                    (c.b as f32 * shade) as u8,
-                    255,
-                ]
-            }),
-        );
-    }
-    pub fn colored_tri(&mut self, points: [P; 3], colors: [[u8; 4]; 3]) {
-        for (point, color) in points.into_iter().zip(colors) {
-            self.vertices.extend(point);
-            self.colors.extend(color);
-        }
-    }
     pub fn translucent_quad(&mut self, points: [P; 4], color: [u8; 3], alpha: [u8; 4]) {
-        for i in [0, 1, 2, 0, 2, 3] {
+        self.pad_uv();
+        let logical = [0, 1, 2, 0, 2, 3];
+        let indexed = self.elements(4, logical.map(|i| i as u32));
+        let unique = [0, 1, 2, 3];
+        for &i in if indexed { &unique[..] } else { &logical[..] } {
             self.vertices.extend(points[i]);
             self.colors.extend([color[0], color[1], color[2], alpha[i]]);
-        }
-    }
-    pub fn grass_blade(&mut self, points: [P; 3], color: u32) {
-        let c = rgb(color);
-        for (p, alpha) in points.into_iter().zip([178, 178, 14]) {
-            self.vertices.extend(self.transform.point(p));
-            self.colors.extend([c.r, c.g, c.b, alpha]);
-        }
-    }
-    /// Vertex normals keep broad skin surfaces smooth at handheld mesh budgets.
-    pub fn smooth_tri(&mut self, points: [P; 3], normals: [P; 3], color: u32) {
-        self.shaded_tri(points, normals, [color; 3]);
-    }
-    pub fn shaded_tri(&mut self, points: [P; 3], normals: [P; 3], colors: [u32; 3]) {
-        let (s, c) = self.transform.rotation;
-        for ((point, normal), color) in points.into_iter().zip(normals).zip(colors) {
-            let base = rgb(color);
-            let normal = unit(normal);
-            let nx = normal[0] * c + normal[2] * s;
-            let nz = normal[2] * c - normal[0] * s;
-            let light = (-0.42 * nx + 0.82 * normal[1] + 0.37 * nz).max(0.);
-            let shade = 0.69 + 0.31 * light;
-            self.vertices.extend(self.transform.point(point));
-            self.colors.extend([
-                (base.r as f32 * shade) as u8,
-                (base.g as f32 * shade) as u8,
-                (base.b as f32 * shade) as u8,
-                255,
-            ]);
+            self.texcoords.extend([0.004, 0.004]);
         }
     }
     pub fn ellipsoid(&mut self, p: P, scale: P, color: u32, rings: usize, slices: usize) {
-        self.ellipsoid_surface(p, scale, color, rings, slices, false);
-    }
-    /// 连续法线让远山和动物曲面保持平滑的明暗。
-    pub fn smooth_ellipsoid(&mut self, p: P, scale: P, color: u32, rings: usize, slices: usize) {
-        self.ellipsoid_surface(p, scale, color, rings, slices, true);
-    }
-    fn ellipsoid_surface(
-        &mut self,
-        p: P,
-        scale: P,
-        color: u32,
-        rings: usize,
-        slices: usize,
-        smooth: bool,
-    ) {
         // Reuse the angular samples across adjacent faces. Primitive sizes
         // are small; all current models fit these stack arrays.
         assert!((1..=16).contains(&rings) && (3..=24).contains(&slices));
@@ -229,14 +206,7 @@ impl Geometry {
             for &lon in &longitudes[1..=slices] {
                 let c = point(upper, lon);
                 let d = point(lower, lon);
-                if smooth {
-                    let normal =
-                        |v: P| std::array::from_fn(|i| (v[i] - p[i]) / (scale[i] * scale[i]));
-                    self.smooth_tri([a, d, c], [normal(a), normal(d), normal(c)], color);
-                    self.smooth_tri([a, c, b], [normal(a), normal(c), normal(b)], color);
-                } else {
-                    self.quad(a, d, c, b, color);
-                }
+                self.quad(a, d, c, b, color);
                 a = d;
                 b = c;
             }
@@ -245,104 +215,6 @@ impl Geometry {
     }
     pub fn blob(&mut self, p: P, scale: P, c: u32) {
         self.ellipsoid(p, scale, c, 4, 7);
-    }
-    /// One weathered solid, with shared edges between its base and crown.
-    pub fn rock(&mut self, half: [f32; 2], top: f32, tint: f32, color: u32) {
-        self.rock_surface(half, top, tint, color, false);
-    }
-    pub fn painted_rock(&mut self, half: [f32; 2], top: f32, tint: f32, color: u32) {
-        self.rock_surface(half, top, tint, color, true);
-    }
-    fn rock_surface(&mut self, half: [f32; 2], top: f32, tint: f32, color: u32, painted: bool) {
-        let mut rings = [[[0.; 3]; 8]; 3];
-        for i in 0..8 {
-            let (s, c) = (i as f32 * TAU / 8.).sin_cos();
-            let facet = (i as f32 * 2.7 + tint * 5.).sin();
-            let x = s * half[0] * (0.96 + facet * 0.04);
-            let z = c * half[1] * (0.96 + facet * 0.04);
-            rings[0][i] = [x * 0.75, -0.32, z * 0.75];
-            rings[1][i] = [x, top * (0.22 + facet * 0.07), z];
-            rings[2][i] = [
-                x * 0.54 - half[0] * 0.10,
-                top * (0.88 + facet * 0.12),
-                z * 0.58 + half[1] * 0.08,
-            ];
-        }
-        for i in 0..8 {
-            let j = (i + 1) % 8;
-            self.quad(rings[0][i], rings[0][j], rings[1][j], rings[1][i], color);
-            let [a, b, c, d] = [rings[1][i], rings[1][j], rings[2][j], rings[2][i]];
-            self.tri(a, b, c, color);
-            if painted && (i == 0 || i == 7) {
-                self.pigmented_face([a, c, d], color);
-            } else {
-                self.tri(a, c, d, color);
-            }
-            self.tri(
-                [-half[0] * 0.12, top * 0.96, half[1] * 0.08],
-                rings[2][i],
-                rings[2][j],
-                blend(color, 0xe3cba0, 0.12),
-            );
-        }
-    }
-    fn pigmented_face(&mut self, [a, b, c]: [P; 3], stone: u32) {
-        // Vertex color puts the ochre in the rock itself. The face has no
-        // second layer and the pigment fades before the shared rock edges.
-        const STEPS: usize = 8;
-        let along = sub(b, a);
-        let up = sub(c, a);
-        let normal = cross(along, up);
-        let sample = |i: usize, j: usize| {
-            let u = i as f32 / STEPS as f32;
-            let v = j as f32 / STEPS as f32;
-            let point = add(a, add(mul(along, u), mul(up, v)));
-            let edge = (8. * u.min(v).min(1. - u - v)).clamp(0., 1.);
-            let stripe = v - 0.22 * u;
-            let gap = (stripe - 0.19).abs().min((stripe - 0.40).abs());
-            let paint = (1. - gap / 0.105).clamp(0., 1.) * edge;
-            (point, blend(stone, 0x8f3d29, 0.9 * paint))
-        };
-        for i in 0..STEPS {
-            for j in 0..STEPS - i {
-                let (p, cp) = sample(i, j);
-                let (q, cq) = sample(i + 1, j);
-                let (r, cr) = sample(i, j + 1);
-                self.shaded_tri([p, q, r], [normal; 3], [cp, cq, cr]);
-                if i + j + 2 <= STEPS {
-                    let (s, cs) = sample(i + 1, j + 1);
-                    self.shaded_tri([q, s, r], [normal; 3], [cq, cs, cr]);
-                }
-            }
-        }
-    }
-    pub fn beam(&mut self, a: P, b: P, ra: f32, rb: f32, color: u32, sides: usize) {
-        let axis = unit(sub(b, a));
-        let right = unit(cross(
-            axis,
-            if axis[1].abs() < 0.9 {
-                [0., 1., 0.]
-            } else {
-                [1., 0., 0.]
-            },
-        ));
-        let up = cross(axis, right);
-        let ring = |p: P, r: f32, i: usize| {
-            let theta = TAU * i as f32 / sides as f32;
-            add(
-                p,
-                add(mul(right, theta.cos() * r), mul(up, theta.sin() * r)),
-            )
-        };
-        for i in 0..sides {
-            let p = ring(a, ra, i);
-            let q = ring(a, ra, i + 1);
-            let s = ring(b, rb, i + 1);
-            let t = ring(b, rb, i);
-            self.quad(p, q, s, t, color);
-            self.tri(a, q, p, color);
-            self.tri(b, t, s, color);
-        }
     }
     pub fn ring(&mut self, p: P, radius: f32, width: f32, color: u32) {
         for i in 0..32 {
@@ -372,20 +244,8 @@ impl Geometry {
                     + 0.11;
         }
     }
-    pub fn draw(&self) {
-        unsafe {
-            r::rlSetTexture(0);
-            r::rlBegin(4);
-            for (p, c) in self
-                .vertices
-                .chunks_exact(3)
-                .zip(self.colors.chunks_exact(4))
-            {
-                r::rlColor4ub(c[0], c[1], c[2], c[3]);
-                r::rlVertex3f(p[0], p[1], p[2]);
-            }
-            r::rlEnd();
-        }
+    pub fn pad_uv(&mut self) {
+        self.texcoords.resize(self.vertices.len() / 3 * 2, 0.004);
     }
     pub fn upload(&self) -> r::Mesh {
         self.upload_with_usage(false)
@@ -403,33 +263,80 @@ impl Geometry {
         }
         unsafe {
             let mut m: r::Mesh = std::mem::zeroed();
-            m.vertexCount = (self.vertices.len() / 3) as i32;
-            m.triangleCount = m.vertexCount / 3;
-            m.vertices = buffer(&self.vertices);
-            m.colors = buffer(&self.colors);
-            let uv: Vec<f32> = self
-                .vertices
-                .chunks_exact(3)
-                .flat_map(|p| [p[0] / 12., p[2] / 12.])
-                .collect();
-            m.texcoords = buffer(&uv);
+            let count = self.vertices.len() / 3;
+            let mut uv = self.texcoords.clone();
+            uv.resize(count * 2, 0.004);
+            let mut unique = std::collections::HashMap::new();
+            let mut points = Vec::new();
+            let mut colors = Vec::new();
+            let mut texcoords = Vec::new();
+            let mut indices = Vec::new();
+            if !self.indices.is_empty() {
+                assert_eq!(self.sections.len(), 1);
+                m.indices = buffer(&self.indices);
+                m.vertexCount = count as i32;
+                m.vertices = buffer(&self.vertices);
+                m.colors = buffer(&self.colors);
+                m.texcoords = buffer(&uv);
+                m.triangleCount = self.indices.len() as i32 / 3;
+            } else if !dynamic && count <= u16::MAX as usize {
+                for i in 0..count {
+                    let p: [u32; 3] = std::array::from_fn(|j| self.vertices[i * 3 + j].to_bits());
+                    let c: [u8; 4] = self.colors[i * 4..i * 4 + 4].try_into().unwrap();
+                    let t = [uv[i * 2].to_bits(), uv[i * 2 + 1].to_bits()];
+                    let next = unique.len() as u16;
+                    let index = *unique.entry((p, c, t)).or_insert_with(|| {
+                        points.extend_from_slice(&self.vertices[i * 3..i * 3 + 3]);
+                        colors.extend(c);
+                        texcoords.extend_from_slice(&uv[i * 2..i * 2 + 2]);
+                        next
+                    });
+                    indices.push(index);
+                }
+                m.indices = buffer(&indices);
+                m.vertexCount = unique.len() as i32;
+                m.vertices = buffer(&points);
+                m.colors = buffer(&colors);
+                m.texcoords = buffer(&texcoords);
+            } else {
+                m.vertexCount = count as i32;
+                m.vertices = buffer(&self.vertices);
+                m.colors = buffer(&self.colors);
+                m.texcoords = buffer(&uv);
+            }
+            if self.indices.is_empty() {
+                m.triangleCount = count as i32 / 3;
+            }
             r::UploadMesh(&mut m, dynamic);
             m
         }
     }
 }
 
-/// Two bulk VBO updates per frame keep animated geometry off the rlgl immediate path.
+/// Four slots keep CPU skinning uploads away from in-flight Panfrost reads.
 pub struct DynamicMesh {
-    mesh: r::Mesh,
+    rings: Vec<MeshRing>,
+    slots: usize,
+}
+struct MeshRing {
+    meshes: [r::Mesh; 4],
+    slot: usize,
     capacity: usize,
+    index_capacity: usize,
 }
 impl Default for DynamicMesh {
     fn default() -> Self {
         Self {
-            mesh: unsafe { std::mem::zeroed() },
-            capacity: 0,
+            rings: Vec::new(),
+            slots: mesh_slots(),
         }
+    }
+}
+pub(crate) fn mesh_slots() -> usize {
+    if std::env::var("SAVANNA_MESH_BUFFERS").is_ok_and(|v| v == "1") {
+        1
+    } else {
+        4
     }
 }
 impl DynamicMesh {
@@ -438,52 +345,119 @@ impl DynamicMesh {
         if count == 0 {
             return;
         }
-        unsafe {
-            if count > self.capacity {
-                if self.capacity > 0 {
-                    r::UnloadMesh(self.mesh);
-                }
-                self.capacity = (count / 12288 + 1) * 12288;
-                let mut storage = Geometry::default();
-                storage.vertices.resize(self.capacity * 3, 0.);
-                storage.colors.resize(self.capacity * 4, 255);
-                self.mesh = storage.upload_dynamic();
-            }
-            r::UpdateMeshBuffer(
-                self.mesh,
-                0,
-                geometry.vertices.as_ptr().cast(),
-                (geometry.vertices.len() * 4) as i32,
-                0,
-            );
-            r::UpdateMeshBuffer(
-                self.mesh,
-                3,
-                geometry.colors.as_ptr().cast(),
-                geometry.colors.len() as i32,
-                0,
-            );
-            self.mesh.vertexCount = count as i32;
-            self.mesh.triangleCount = count as i32 / 3;
-            r::DrawMesh(
-                self.mesh,
+        let n = geometry.sections.len().max(1);
+        self.rings
+            .resize_with(n.max(self.rings.len()), || MeshRing {
+                meshes: unsafe { std::mem::zeroed() },
+                slot: 0,
+                capacity: 0,
+                index_capacity: 0,
+            });
+        let mut pass = MeshPass::new(material.shader);
+        for j in 0..n {
+            let (v0, i0) = geometry.sections.get(j).copied().unwrap_or((0, 0));
+            let (v1, i1) = geometry
+                .sections
+                .get(j + 1)
+                .copied()
+                .unwrap_or((count, geometry.indices.len()));
+            self.rings[j].draw(
+                self.slots,
+                &mut pass,
                 material,
-                r::Matrix {
-                    m0: 1.,
-                    m5: 1.,
-                    m10: 1.,
-                    m15: 1.,
-                    ..std::mem::zeroed()
-                },
+                &geometry.vertices[v0 * 3..v1 * 3],
+                &geometry.colors[v0 * 4..v1 * 4],
+                &geometry.texcoords[v0 * 2..v1 * 2],
+                &geometry.indices[i0..i1],
             );
         }
     }
 }
-impl Drop for DynamicMesh {
+impl MeshRing {
+    fn draw(
+        &mut self,
+        slots: usize,
+        pass: &mut MeshPass,
+        material: r::Material,
+        positions: &[f32],
+        colors: &[u8],
+        texcoords: &[f32],
+        indices: &[u16],
+    ) {
+        let count = positions.len() / 3;
+        unsafe {
+            if count > self.capacity || indices.len() > self.index_capacity {
+                for mesh in &mut self.meshes[..slots] {
+                    if !mesh.vboId.is_null() {
+                        r::UnloadMesh(*mesh);
+                    }
+                }
+                self.capacity = self.capacity.max(count.next_multiple_of(4096));
+                self.index_capacity = self
+                    .index_capacity
+                    .max(indices.len().next_multiple_of(12288));
+                let mut storage = Geometry::default();
+                storage.vertices.resize(self.capacity * 3, 0.);
+                storage.colors.resize(self.capacity * 4, 255);
+                if self.index_capacity > 0 {
+                    storage.indices.resize(self.index_capacity, 0);
+                    storage.sections.push((0, 0));
+                }
+                for mesh in &mut self.meshes[..slots] {
+                    *mesh = storage.upload_dynamic();
+                }
+            }
+            let slot = self.slot;
+            self.slot = (self.slot + 1) % slots;
+            let mesh = &mut self.meshes[slot];
+            r::UpdateMeshBuffer(
+                *mesh,
+                0,
+                positions.as_ptr().cast(),
+                std::mem::size_of_val(positions) as i32,
+                0,
+            );
+            r::UpdateMeshBuffer(*mesh, 3, colors.as_ptr().cast(), colors.len() as i32, 0);
+            if !texcoords.is_empty() {
+                r::UpdateMeshBuffer(
+                    *mesh,
+                    1,
+                    texcoords.as_ptr().cast(),
+                    std::mem::size_of_val(texcoords) as i32,
+                    0,
+                );
+            }
+            if !indices.is_empty() {
+                // WebGL requires a buffer to keep its original binding type.
+                // Bind the owner VAO so another mesh keeps its own element buffer.
+                r::rlEnableVertexArray(mesh.vaoId);
+                r::rlUpdateVertexBufferElements(
+                    *mesh.vboId.add(6),
+                    indices.as_ptr().cast(),
+                    std::mem::size_of_val(indices) as i32,
+                    0,
+                );
+            }
+            mesh.vertexCount = count as i32;
+            mesh.triangleCount = (if indices.is_empty() {
+                count
+            } else {
+                indices.len()
+            }) as i32
+                / 3;
+            pass.draw(*mesh, material);
+        }
+    }
+}
+impl Drop for MeshRing {
     fn drop(&mut self) {
         if self.capacity > 0 {
             unsafe {
-                r::UnloadMesh(self.mesh);
+                for mesh in self.meshes {
+                    if !mesh.vboId.is_null() {
+                        r::UnloadMesh(mesh);
+                    }
+                }
             }
         }
     }
@@ -556,6 +530,16 @@ impl MeshPass {
                 self.color = None;
                 return;
             }
+            self.bind_material(material);
+            if mesh.indices.is_null() {
+                r::rlDrawVertexArray(0, mesh.vertexCount);
+            } else {
+                r::rlDrawVertexArrayElements(0, mesh.triangleCount * 3, std::ptr::null());
+            }
+        }
+    }
+    pub(crate) fn bind_material(&mut self, material: r::Material) {
+        unsafe {
             let diffuse = &*material.maps;
             if self.texture != Some(diffuse.texture.id) {
                 r::rlActiveTextureSlot(0);
@@ -576,11 +560,6 @@ impl MeshPass {
                     1,
                 );
                 self.color = Some(color);
-            }
-            if mesh.indices.is_null() {
-                r::rlDrawVertexArray(0, mesh.vertexCount);
-            } else {
-                r::rlDrawVertexArrayElements(0, mesh.triangleCount * 3, std::ptr::null());
             }
         }
     }

@@ -2,7 +2,6 @@ use std::f32::consts::TAU;
 
 #[derive(Clone, Copy)]
 pub enum Voice {
-    Breath,
     Impact,
     Pain,
     Threat,
@@ -12,7 +11,6 @@ pub enum Voice {
 /// the bass fundamental keep the two growls audible on small speakers.
 pub fn samples(voice: Voice, variant: u32) -> Vec<i16> {
     let duration = match voice {
-        Voice::Breath => 0.14,
         Voice::Impact => 0.18,
         Voice::Pain => 0.31,
         Voice::Threat => 0.36,
@@ -30,9 +28,7 @@ pub fn samples(voice: Voice, variant: u32) -> Vec<i16> {
             let noise = (seed >> 8) as f32 / 8388608. - 1.;
             mid += 0.52 * (noise - mid);
             low += 0.085 * (mid - low);
-            let air = mid - low;
             let freq = match voice {
-                Voice::Breath => 118. - 40. * u,
                 Voice::Impact => 94. + 125. * (-36. * t).exp(),
                 Voice::Pain => 95. + 88. * (1. - u).powi(2),
                 Voice::Threat => 89. + 37. * u + 5. * (TAU * 13. * t).sin(),
@@ -40,7 +36,6 @@ pub fn samples(voice: Voice, variant: u32) -> Vec<i16> {
             phase += TAU * freq * (1. + 0.055 * variant as f32) / 22050.;
             let body = phase.sin() + 0.55 * (2. * phase).sin() + 0.27 * (3. * phase).sin();
             let value = match voice {
-                Voice::Breath => (air * 0.23 + low * 0.48 + body * 0.13) * (t * 65.).min(1.),
                 Voice::Impact => body * 0.34 + mid * 0.58 * (-55. * t).exp() + low * 0.40,
                 Voice::Pain => (body * 0.37 + low * 0.7) * (0.84 + 0.16 * (TAU * 24. * t).sin()),
                 Voice::Threat => {

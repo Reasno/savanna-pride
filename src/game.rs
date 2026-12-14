@@ -191,6 +191,8 @@ pub struct Animal {
     pub(crate) navigation: Navigation,
     #[serde(default)]
     pub sena_hit: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub departure: Option<V2>,
 }
 impl Animal {
     pub(crate) fn new(id: u32, species: Species, pos: V2, phase: f32) -> Self {
@@ -219,10 +221,22 @@ impl Animal {
             speed: 0.,
             navigation: Navigation::default(),
             sena_hit: false,
+            departure: None,
         }
     }
     pub fn alive(&self) -> bool {
         self.health > 0.
+    }
+    pub(crate) fn active(&self) -> bool {
+        self.alive() && self.departure.is_none()
+    }
+    pub(crate) fn begin_departure(&mut self, to: V2) {
+        self.departure = Some(to);
+        self.alert = 0.;
+        self.windup = 0.;
+        self.charge = 0.;
+        self.stun = 0.;
+        self.strike_path = None;
     }
     pub fn picked_clean(&self) -> bool {
         !self.alive() && self.species.food() > 0 && self.food == 0
@@ -958,6 +972,7 @@ impl Game {
                 a.id < 1000
                     && a.pos.finite()
                     && a.home.finite()
+                    && a.departure.is_none_or(|to| to.finite() && to.x.abs() < 150. && to.z.abs() < 150.)
                     && a.strike_path.is_none_or(|(s,e)| s.finite() && e.finite() && s.dist(e) < 3.)
                     && a.pos.x.abs() < 150.
                     && a.pos.z.abs() < 150.
@@ -1104,7 +1119,7 @@ impl Game {
         let mut open: Option<(f32, CombatHint)> = None;
         let mut lane_near = None;
         for a in &self.animals {
-            if !a.alive()
+            if !a.active()
                 || !a.species.dangerous()
                 || !access.contains(a.pos)
                 || a.species == Species::Rival && (self.boss_dead || self.chapter < BOSS_CHAPTER)
@@ -1168,7 +1183,7 @@ impl Game {
         self.emit(Event::Roar, self.player.pos);
         let p = self.player.pos;
         for a in &mut self.animals {
-            if a.alive() && a.pos.dist(p) < 16. {
+            if a.active() && a.pos.dist(p) < 16. {
                 a.alert = 5.;
                 if a.species.large() {
                     continue;
@@ -1205,7 +1220,7 @@ impl Game {
     }
 
     fn hurt_animal_from(&mut self, index: usize, damage: f32, attacker: V2) {
-        if !self.animals[index].alive() {
+        if !self.animals[index].active() || self.animals[index].id == HERD_ID {
             return;
         }
         let a = &mut self.animals[index];
@@ -1223,7 +1238,11 @@ impl Game {
         if killed {
             a.food = species.food();
             a.strike_path = None;
-            a.corpse = 60.;
+            a.corpse = if a.id == AMBUSH_ID && !assisted {
+                12.
+            } else {
+                60.
+            };
             a.respawn = if species.predator() {
                 300.
             } else if a.id == AMBUSH_ID {
@@ -1281,8 +1300,8 @@ impl Game {
             if species == Species::Rival {
                 self.boss_dead = true;
                 self.notice(Text(
-                    "The ridge king yields. The herd can pass.",
-                    "赤岩之王退走了，兽群可以穿过山谷。",
+                    "The ridge king falls. The herd can pass.",
+                    "赤岩之王败了，兽群可以穿过山谷。",
                 ));
             }
             self.gain_xp(species.xp());
@@ -1309,7 +1328,7 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(_, a)| {
-                a.alive()
+                a.active()
                     && self.access().contains(a.pos)
                     && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
                     && a.id != HERD_ID
@@ -1461,7 +1480,7 @@ impl Game {
             .animals
             .iter()
             .filter(|a| {
-                a.alive()
+                a.active()
                     && self.access().contains(a.pos)
                     && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
                     && a.id != HERD_ID
@@ -1725,9 +1744,19 @@ impl Game {
         let at_ravine =
             rescue_exit || (CUB_RESCUE_CHAPTER - 1..=CUB_RESCUE_CHAPTER).contains(&self.chapter);
         let left_ravine = at_ravine && player.dist(CUB) > CUB_CHASE_LIMIT;
+        let story_crossing = self.on_story_crossing();
         let encounter_site = self.wild.encounter.as_ref().map(|e| e.pos);
         let raid_defender = self.raid_defender();
         let mut pack_turn = [false; 3];
+        // 动物走出视野后离场，倒下的动物留到倒计时结束。
+        self.animals.retain(|a| {
+            (a.departure.is_none() || a.pos.dist(player) < 66.)
+                && (!(100..200).contains(&a.id)
+                    || a.alive()
+                    || a.corpse > 0.
+                    || a.id == AMBUSH_ID && self.chapter == 3
+                    || a.id == HERD_ID && self.chapter == 15)
+        });
         for a in &self.animals {
             // A packmate waits through the full pounce, including the landing,
             // so the player can finish an evasive jump before the next bite.
@@ -1755,17 +1784,18 @@ impl Game {
             if !access.contains(a.home) {
                 continue;
             }
-            if a.id == HERD_ID {
-                let delta = HERD_BEND - a.pos;
-                if delta.len() > 0.5 && herd_can_advance(&self.player, a.pos) {
+            if a.alive() && (a.id == HERD_ID || a.departure.is_some()) {
+                let destination = a.departure.unwrap_or(HERD_BEND);
+                let walking = a.departure.is_some() || herd_can_advance(&self.player, a.pos);
+                if a.pos.dist(destination) > 0.6 && walking && a.pos.dist(player) < 60. {
                     let before = a.pos;
                     (a.pos, a.yaw) = world.navigate(
                         access,
                         &mut a.navigation,
                         a.pos,
                         a.yaw,
-                        HERD_BEND,
-                        dt * 3.,
+                        destination,
+                        dt * if a.species == Species::Zebra { 3. } else { 5.4 },
                         a.species.body(),
                         dt,
                         |_| true,
@@ -1782,11 +1812,14 @@ impl Game {
                 a.corpse = (a.corpse - dt).max(0.);
                 a.respawn = (a.respawn - dt).max(0.);
                 if a.respawn == 0.
-                    && (a.id < 100 || a.id == AMBUSH_ID && self.chapter == 3)
+                    && a.corpse == 0.
+                    && (a.id < 100
+                        || a.id == AMBUSH_ID && self.chapter == 3
+                        || a.id == HERD_ID && self.chapter == 15)
                     && a.species != Species::Rival
                     && !a.species.large()
-                    && (a.id == AMBUSH_ID
-                        || a.pos.dist(player) > if a.id <= 2 { 12. } else { 25. }
+                    && (matches!(a.id, AMBUSH_ID | HERD_ID)
+                        || a.home.dist(player) > if a.id <= 2 { 12. } else { 25. }
                         || self.chapter <= 4 && a.id <= 2)
                 {
                     *a = Animal::new(a.id, a.species, a.home, a.phase);
@@ -1797,6 +1830,17 @@ impl Game {
                 continue;
             }
             let distance = a.pos.dist(player);
+            let roaming_hyena = a.species == Species::Hyena && (6..40).contains(&a.id);
+            let blocking_crossing = story_crossing
+                && (roaming_hyena
+                    || defender.is_none() && (300..310).contains(&a.id)
+                    || (220..230).contains(&a.id));
+            if blocking_crossing {
+                a.alert = 0.;
+                a.windup = 0.;
+                a.charge = 0.;
+                a.strike_path = None;
+            }
             if distance > 45. {
                 a.speed = 0.;
                 continue;
@@ -1837,8 +1881,7 @@ impl Game {
             let leaving_cub = rescue_exit && a.health == Species::Hyena.health() && distance > 3.4;
             let back_to_cub =
                 cub_guard && (left_ravine || leaving_cub || a.pos.dist(CUB) > CUB_CHASE_LIMIT);
-            let back_to_patrol = a.species == Species::Hyena
-                && (6..40).contains(&a.id)
+            let back_to_patrol = roaming_hyena
                 && (a.pos.dist(a.home) > HYENA_PATROL_RADIUS
                     || player.dist(a.home) > HYENA_PATROL_ESCAPE);
             let back_to_site = crate::wild::encounter_guard_returning(a, player, encounter_site);
@@ -1849,8 +1892,9 @@ impl Game {
             if back_to_cub || back_to_patrol || back_to_site || back_to_ridge || back_to_large {
                 a.alert = 0.;
             }
-            let returning = a.species == Species::Nomad
-                && (a.pos.dist(a.home) > 23. || player.dist(a.home) > 30.)
+            let returning = blocking_crossing
+                || a.species == Species::Nomad
+                    && (a.pos.dist(a.home) > 23. || player.dist(a.home) > 30.)
                 || back_to_cub
                 || back_to_patrol
                 || back_to_site
@@ -2040,7 +2084,8 @@ impl Game {
                     (self.time * 0.07 + a.id as f32).cos() * 6.,
                 );
                 direction = a.home
-                    + if back_to_patrol
+                    + if blocking_crossing
+                        || back_to_patrol
                         || back_to_site
                         || back_to_large
                         || a.species == Species::Rival
@@ -2124,20 +2169,22 @@ impl Game {
         let with_player = rendezvous
             || self.pride.health > 10.
                 && (first_hunt || !self.work_paused() && (duty == Duty::Hunt || escort));
-        let target = if duty == Duty::Guard {
-            self.raid_target(self.pride.pos)
-        } else if !with_player || escort || cover_cub {
+        let target = if escort || cover_cub {
             None
-        } else if first_hunt {
+        } else if first_hunt && with_player {
             ambush
                 .filter(|(_, a)| a.alert > 0. && a.pos.dist(self.player.pos) < 20.)
                 .map(|(i, _)| i)
+        } else if duty == Duty::Guard {
+            self.raid_target(self.pride.pos)
+        } else if !with_player {
+            None
         } else {
             self.animals
                 .iter()
                 .enumerate()
                 .filter(|(_, a)| {
-                    a.alive()
+                    a.active()
                         && a.alert > 0.
                         && access.contains(a.home)
                         && access.contains(a.pos)
@@ -2153,6 +2200,7 @@ impl Game {
                 .map(|(i, _)| i)
         };
         let follow = match target {
+            _ if rendezvous => STONES[2],
             Some(i) => self.animals[i].pos,
             None if ambush.is_some_and(|(_, a)| a.alert == 0.)
                 && self.pride.health > 10.
@@ -2269,7 +2317,7 @@ impl Game {
                             .iter()
                             .enumerate()
                             .filter(|(_, a)| {
-                                a.alive()
+                                a.active()
                                     && a.alert > 0.
                                     && access.contains(a.home)
                                     && access.contains(a.pos)
@@ -3557,6 +3605,11 @@ mod tests {
             g.update(0.05, Control::default(), &w);
         }
         check(&mut g, &w, 16);
+        let at_bend = g.animals.iter().find(|a| a.id == HERD_ID).unwrap().pos;
+        assert!(at_bend.dist(HERD_BEND) < 2.);
+        tick(&mut g, &w, 24, Control::default());
+        let leaving = g.animals.iter().find(|a| a.id == HERD_ID).unwrap();
+        assert!(leaving.alive() && leaving.pos.dist(at_bend) > 1.);
 
         for pact in [WaterPact::Shared, WaterPact::Separate] {
             let mut g = g.clone();
@@ -3771,6 +3824,48 @@ mod tests {
         assert!(g.territories[0]);
     }
     #[test]
+    fn claim_keeps_guard_remains_available_after_the_chapter_changes() {
+        let mut g = Game::default();
+        let world = World::with_solids(vec![]);
+        g.chapter = 5;
+        g.sync_story();
+        g.player.pos = STONES[0];
+        let index = g.animals.iter().position(|a| a.id == 105).unwrap();
+        let position = g.animals[index].pos;
+        g.hurt_animal(index, 500.);
+        g.roar();
+        g.advance_story();
+        assert_eq!(g.chapter, 6);
+        let remains = g.animals.iter().find(|a| a.id == 105).unwrap();
+        assert_eq!(remains.pos, position);
+        assert!(!remains.alive() && remains.corpse > 0.);
+        g.update_animals(0.05, &world);
+        assert!(g.animals.iter().any(|a| a.id == 105 && a.corpse > 0.));
+    }
+    #[test]
+    fn roaming_hyena_breaks_off_at_story_crossings() {
+        let mut g = Game::default();
+        let world = World::with_solids(vec![]);
+        for (chapter, player) in [(15, HERD_BEND + V2::new(0., 5.)), (18, HERD_TRACKS[0])] {
+            g.chapter = chapter;
+            g.player.pos = player;
+            let home = player + V2::new(-18., 6.);
+            let mut hyena = Animal::new(12, Species::Hyena, home, 0.);
+            hyena.pos = g.player.pos + V2::new(2.5, 0.);
+            hyena.alert = 6.;
+            hyena.windup = 0.02;
+            let start = hyena.pos;
+            g.animals = vec![hyena];
+            let health = g.player.health;
+            for _ in 0..30 {
+                g.update_animals(0.05, &world);
+            }
+            assert_eq!(g.player.health, health);
+            assert_eq!(g.animals[0].windup, 0.);
+            assert!(g.animals[0].pos.dist(home) < start.dist(home) - 2.);
+        }
+    }
+    #[test]
     fn ford_roar_scatters_near_wounded_guards_but_leaves_the_claim_contested() {
         let mut g = Game::default();
         g.chapter = 10;
@@ -3794,12 +3889,19 @@ mod tests {
         assert!(g.objective_hint().0.starts_with("Y"));
         g.roar();
         assert_eq!(g.player.stamina, 80.);
-        assert_eq!(
-            g.animals.iter().map(|a| a.id).collect::<Vec<_>>(),
-            [211, 212]
-        );
+        let retreating = &g.animals[0];
+        let from = retreating.pos;
+        assert!(retreating.alive() && retreating.departure.is_some());
+        assert!(g.animals[1..].iter().all(Animal::active));
         assert_eq!(g.progress(), (1, 4));
         assert!(!g.territories[1]);
+        let mut g: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+        let world = World::with_solids(vec![]);
+        for _ in 0..20 {
+            g.update_animals(0.05, &world);
+        }
+        assert!(g.animals[0].pos.dist(from) > 3.);
+        assert_eq!(g.progress(), (1, 4));
     }
     #[test]
     fn rescue_and_recruit_cannot_skip_their_requirements() {

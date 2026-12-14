@@ -507,15 +507,26 @@ impl Ui {
         }
         let objective = g.objective();
         let mission_bottom = self.mission(g, objective.map(|(_, hint)| hint));
-        if let Some((objective, _)) = objective {
+        let marker_x = |pos: V2| {
+            let delta = pos - p.pos;
+            let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
+                .rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI;
+            w / 2. - (bearing / 1.3).clamp(-1., 1.) * (w / 2. - 48.)
+        };
+        let target_marker = |objective: V2, marker_x: f32, label: Option<Text>| {
             let delta = objective - p.pos;
             let bearing = (delta.angle() - a.camera.yaw + std::f32::consts::PI)
                 .rem_euclid(std::f32::consts::TAU)
                 - std::f32::consts::PI;
-            let direction = (bearing / 1.3).clamp(-1., 1.);
-            let span = w / 2. - 48.;
-            let marker_x = w / 2. - direction * span;
-            self.quest_mark(marker_x, 35., 10.);
+            if let Some(label) = label {
+                let text = label.get(self.zh);
+                let width = self.width(text, 15.) + 15.;
+                panel(marker_x - width / 2., 26., width, 20.);
+                self.center(text, marker_x, 28., 15., GOLD);
+            } else {
+                self.quest_mark(marker_x, 35., 10.);
+            }
             let distance = if bearing.abs() > std::f32::consts::FRAC_PI_2 {
                 format!("{}  {:.0}m", Text("Turn", "回身").get(self.zh), delta.len())
             } else {
@@ -538,9 +549,31 @@ impl Ui {
                     && (screen.y < 328. || screen.x > 238.)
                     && (screen.y > mission_bottom + 12. || screen.x < w - 15. - MISSION_WIDTH - 12.)
                 {
-                    self.quest_mark(screen.x, screen.y, 12.);
+                    self.quest_mark(screen.x, screen.y, 11.);
+                    if let Some(label) = label {
+                        let text = label.get(self.zh);
+                        let width = self.width(text, 15.) + 14.;
+                        panel(screen.x - width / 2., screen.y + 13., width, 21.);
+                        self.center(text, screen.x, screen.y + 15., 15., GOLD);
+                    }
                 }
             }
+        };
+        if g.choosing_water() {
+            let [(spring, shared), (side, separate)] = WATER_CHOICES;
+            let x0 = marker_x(spring);
+            let x1 = marker_x(side);
+            if (x0 - x1).abs() < 100. {
+                let middle = ((x0 + x1) * 0.5).clamp(98., w - 98.);
+                let order = if x0 <= x1 { 1. } else { -1. };
+                target_marker(spring, middle - order * 50., Some(shared));
+                target_marker(side, middle + order * 50., Some(separate));
+            } else {
+                target_marker(spring, x0, Some(shared));
+                target_marker(side, x1, Some(separate));
+            }
+        } else if let Some((pos, _)) = objective {
+            target_marker(pos, marker_x(pos), None);
         }
         self.world_labels(g, &a.camera);
         self.radar(g, objective.map(|(pos, _)| pos));
@@ -851,7 +884,7 @@ impl Ui {
     }
     fn world_labels(&self, g: &Game, c: &Camera) {
         for a in &g.animals {
-            if !a.alive() || a.pos.dist(g.player.pos) > 15. {
+            if !a.alive() || a.departure.is_some() || a.pos.dist(g.player.pos) > 15. {
                 continue;
             }
             if !g.access().contains(a.pos)
@@ -1093,7 +1126,24 @@ impl Ui {
             segment(zebra, bend, GOLD);
             mark(bend, 3., GOLD, false);
         }
-        let main = objective.map(clamp_pin);
+        if g.choosing_water() {
+            for pair in EAST_WATER_TRAIL.windows(2) {
+                segment(pair[0], pair[1], GOLD);
+            }
+            for (index, (pos, _)) in WATER_CHOICES.into_iter().enumerate() {
+                let at = clamp_pin(pos);
+                let offset = if index == 0 { -12. } else { 12. };
+                line(at.x, at.z, at.x + offset, at.z, GOLD);
+                self.center(
+                    if index == 0 { "X" } else { "Y" },
+                    at.x + offset,
+                    at.z - 14.,
+                    15.,
+                    GOLD,
+                );
+            }
+        }
+        let main = objective.filter(|_| !g.choosing_water()).map(clamp_pin);
         if let Some(event) = &g.wild.encounter {
             let mut at = clamp_pin(event.pos);
             if let Some(main) = main.filter(|p| p.dist(at) < 21.) {
@@ -1384,19 +1434,18 @@ impl Ui {
             .map(|(pos, _)| pos);
         self.map_objectives(g, objective, V2::new(cx, cy), scale, 10.);
         if g.choosing_water() {
-            let sx = cx + SPRING.x * scale;
-            let tx = cx + SIDE_SPRING.x * scale;
-            let sy = cy + SPRING.z * scale;
-            self.quest_mark(sx, sy, 7.);
-            self.quest_mark(tx, sy, 7.);
-            self.right(
-                Text("X  Share", "X  共饮").get(self.zh),
-                sx - 6.,
-                sy + 10.,
-                14.,
-                GOLD,
-            );
-            self.text(Text("Y  Separate", "Y  分守"), tx + 6., sy + 10., 14., GOLD);
+            for pair in EAST_WATER_TRAIL.windows(2) {
+                self.map_segment(V2::new(cx, cy), scale, pair[0], pair[1], GOLD);
+            }
+            for (index, (pos, label)) in WATER_CHOICES.into_iter().enumerate() {
+                let at = V2::new(cx, cy) + pos * scale;
+                self.quest_mark(at.x, at.z, 7.);
+                if index == 0 {
+                    self.right(label.get(self.zh), at.x - 6., at.z + 10., 14., GOLD);
+                } else {
+                    self.text(label, at.x + 6., at.z + 10., 14., GOLD);
+                }
+            }
         }
         self.txt("N", cx, y + 8., 15., INK);
         let tx = w - 218.;

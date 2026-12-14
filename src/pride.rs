@@ -90,7 +90,7 @@ impl Game {
     pub fn hunter_on_mission(&self, i: usize) -> bool {
         match i {
             0 => matches!(self.chapter, 3 | 17),
-            1 => matches!(self.chapter, 9 | 11),
+            1 => matches!(self.chapter, 9..=11),
             _ => false,
         }
     }

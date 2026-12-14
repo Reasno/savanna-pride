@@ -4,7 +4,7 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    campaign::{Access, CUB_RESCUE_CHAPTER},
+    campaign::{Access, CUB_RESCUE_CHAPTER, EAST_WATER_TRAIL, HERD_ID, OPEN_SLOPE},
     content::*,
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
@@ -374,6 +374,8 @@ pub struct Scene {
     shader: r::Shader,
     dynamic: Geometry,
     dynamic_mesh: DynamicMesh,
+    fading_animals: Geometry,
+    fading_mesh: DynamicMesh,
     actor_stream: Option<crate::model_render::ActorStream>,
     shadows: Geometry,
     shadow_mesh: DynamicMesh,
@@ -382,6 +384,7 @@ pub struct Scene {
     grass_fade_loc: i32,
     terrain_loc: i32,
     water_loc: i32,
+    dither_loc: i32,
 }
 impl Scene {
     pub fn model_texture(&self) -> r::Texture2D {
@@ -574,6 +577,7 @@ impl Scene {
             uniform vec2 grassFade;
             uniform float terrainPass;
             uniform float waterPhase;
+            uniform float ditherPass;
             void main() {
                 float d = 1.0 / gl_FragCoord.w;
                 float fog = smoothstep(32.0, 100.0, d);
@@ -599,6 +603,13 @@ impl Scene {
                 vec4 c = texel * colDiffuse * fragColor;
                 if (grassFade.y > 0.0) {
                     c.a *= 1.0 - smoothstep(grassFade.x, grassFade.y, d);
+                }
+                if (ditherPass > 0.0) {
+                    vec2 pixel = mod(floor(gl_FragCoord.xy), 4.0);
+                    float pattern = mod(pixel.x * 8.0 + pixel.y * 12.0, 16.0)
+                        + mod(floor(pixel.x * 0.5) * 2.0 + floor(pixel.y * 0.5) * 3.0, 4.0);
+                    if (c.a * 16.0 < pattern + 0.5) discard;
+                    c.a = 1.0;
                 }
                 OUTPUT = vec4(mix(c.rgb * daylight, fogColor, fog), c.a);
             }
@@ -639,6 +650,7 @@ impl Scene {
             let grass_fade_loc = r::GetShaderLocation(shader, c"grassFade".as_ptr());
             let terrain_loc = r::GetShaderLocation(shader, c"terrainPass".as_ptr());
             let water_loc = r::GetShaderLocation(shader, c"waterPhase".as_ptr());
+            let dither_loc = r::GetShaderLocation(shader, c"ditherPass".as_ptr());
             let mut dynamic = if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
                 Geometry::indexed()
             } else {
@@ -660,6 +672,8 @@ impl Scene {
                 shader,
                 dynamic,
                 dynamic_mesh: DynamicMesh::default(),
+                fading_animals: Geometry::indexed(),
+                fading_mesh: DynamicMesh::default(),
                 actor_stream,
                 shadows: if std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v == "0") {
                     Geometry::indexed()
@@ -672,6 +686,7 @@ impl Scene {
                 grass_fade_loc,
                 terrain_loc,
                 water_loc,
+                dither_loc,
             }
         }
     }
@@ -784,6 +799,8 @@ impl Scene {
         }
         let g = &mut self.dynamic;
         g.clear();
+        let fading = &mut self.fading_animals;
+        fading.clear();
         let shadows = &mut self.shadows;
         shadows.clear();
         if !game.pride.cub
@@ -844,10 +861,18 @@ impl Scene {
         }
         for a in &game.animals {
             let d = a.pos.dist(camera.focus);
-            if !game.access().contains(a.pos)
-                || d > if quality == 0 { 36. } else { 55. }
-                || (!a.alive() && a.corpse == 0.)
-            {
+            let far = if quality == 0 && a.id != HERD_ID && a.departure.is_none() {
+                36.
+            } else {
+                55.
+            };
+            let opacity = ((far - d) / 8.).clamp(0., 1.)
+                * if a.alive() {
+                    1.
+                } else {
+                    (a.corpse / 1.5).clamp(0., 1.)
+                };
+            if !game.access().contains(a.pos) || opacity <= 0. {
                 continue;
             }
             if a.species == Species::Rival
@@ -895,7 +920,17 @@ impl Scene {
                 dead: !a.alive(),
                 detail,
             };
+            let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, d);
+            let g = if opacity < 1. {
+                for c in shadows.colors[shadow_start..].chunks_exact_mut(4) {
+                    c[3] = (c[3] as f32 * opacity) as u8;
+                }
+                &mut *fading
+            } else {
+                &mut *g
+            };
+            let start = g.colors.len();
             if a.picked_clean() {
                 animals::skeleton(g, &p, a.species);
             } else {
@@ -908,6 +943,11 @@ impl Scene {
             if !a.alive() && a.food > 0 {
                 let y = height(a.pos) + 1.3 + (clock * 3.).sin() * 0.12;
                 g.blob([a.pos.x, y, a.pos.z], [0.18, 0.3, 0.18], 0xf4d586);
+            }
+            if opacity < 1. {
+                for c in g.colors[start..].chunks_exact_mut(4) {
+                    c[3] = (c[3] as f32 * opacity) as u8;
+                }
             }
         }
         if let Some(e) = &game.wild.encounter {
@@ -1102,7 +1142,11 @@ impl Scene {
         }
         g.transform = Transform::default();
         if game.choosing_water() {
-            g.ground_ring(SIDE_SPRING, 2.0, 0.12, 0xe4bc70);
+            g.ground_ring(SIDE_SPRING, 2.4, 0.27, 0xf3d48c);
+            g.ground_ring(SPRING_BANK, 1.8, 0.21, 0x9dd7bf);
+        }
+        if game.chapter >= OPEN_SLOPE && SPRING_BANK.dist(camera.focus) < 38. {
+            water_side_trail(g);
         }
         if game.chapter == savanna_pride::campaign::OPEN_SLOPE
             && game.campaign.site > 0
@@ -1110,7 +1154,7 @@ impl Scene {
         {
             wet_rock_trail(g);
         }
-        if game.chapter == 13 || game.chapter == 16 {
+        if game.chapter >= 13 {
             let bank = SPRING + V2::new(-3., -3.);
             if bank.dist(camera.focus) < 27. {
                 for (i, scale) in [0.86, 0.36, 0.33].into_iter().enumerate() {
@@ -1181,6 +1225,22 @@ impl Scene {
         self.dynamic_mesh.draw(g, self.material);
         if let (Some(stream), Some(batch)) = (&mut self.actor_stream, &g.actors) {
             stream.draw(batch, self.material);
+        }
+        if !fading.vertices.is_empty() {
+            fading.pad_uv();
+            unsafe {
+                let set = |value: f32| {
+                    r::SetShaderValue(
+                        self.shader,
+                        self.dither_loc,
+                        (&value as *const f32).cast(),
+                        r::ShaderUniformDataType::SHADER_UNIFORM_FLOAT as i32,
+                    )
+                };
+                set(1.);
+                self.fading_mesh.draw(fading, self.material);
+                set(0.);
+            }
         }
         unsafe {
             // Depth test against rocks, actors and water, but neither overlay
@@ -1340,6 +1400,27 @@ fn herd_arrows(g: &mut Geometry, zebra: V2, bend: V2) {
             height_at(tail + side * 0.46),
             0xddb669,
         );
+    }
+}
+fn water_side_trail(g: &mut Geometry) {
+    for pair in EAST_WATER_TRAIL.windows(2) {
+        let delta = pair[1] - pair[0];
+        let side = V2::new(-delta.z, delta.x).unit();
+        let segments = (delta.len() / 0.55).ceil() as usize;
+        let edge = |i, sign: f32| {
+            let t = i as f32 / segments as f32;
+            let p = pair[0] + delta * t + side * (0.63 + 0.11 * (t * 16.).sin()) * sign;
+            [p.x, height(p) + 0.065, p.z]
+        };
+        for i in 0..segments {
+            g.quad(
+                edge(i, -1.),
+                edge(i, 1.),
+                edge(i + 1, 1.),
+                edge(i + 1, -1.),
+                0xa8825b,
+            );
+        }
     }
 }
 fn wet_rock_trail(g: &mut Geometry) {

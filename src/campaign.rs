@@ -3,6 +3,7 @@ use crate::{
     food::{FoodIn, FoodOut},
     game::*,
     math::V2,
+    wild::RIVAL_DENS,
     world::*,
 };
 use serde::{Deserialize, Serialize};
@@ -23,7 +24,9 @@ pub(crate) const AMBUSH_ZEBRA: V2 = V2::new(-32., 9.);
 pub(crate) const AMBUSH_APPROACH: V2 = V2::new(-30., -7.);
 pub(crate) const AMBUSH_SWEEP: V2 = V2::new(-38., 3.);
 pub(crate) const AMBUSH_FLANK: V2 = V2::new(-36., 15.);
+const SUNGRASS_GUARD: u32 = 105;
 pub const HERD_ID: u32 = 118;
+const SLOPE_GUARD: u32 = 120;
 pub const DAY_SECONDS: f32 = 720.;
 pub const CAMP_APPROACH: V2 = V2::new(0., 4.);
 pub const EAST_BANK_TRAIL: [V2; 3] = [
@@ -35,6 +38,8 @@ const EAST_BANK_APPROACH_RADIUS: f32 = 2.;
 pub const FORD_PATH: V2 = V2::new(18., 11.);
 pub const CUB_PATH: [V2; 3] = [V2::new(-19., -39.), LOOKOUT, CAMP_APPROACH];
 pub const HERD_START: V2 = V2::new(-1., -44.);
+pub const EAST_WATER_TRAIL: [V2; 3] = [SPRING_BANK, V2::new(-2., -39.), SIDE_SPRING];
+const HERD_EXIT: V2 = V2::new(15., -48.);
 const HERD_STANDOFF: f32 = 5.5;
 const HERD_WALK_MAX: f32 = 4.7;
 const HERD_STOP_DISTANCE: f32 = 1.3;
@@ -69,6 +74,10 @@ pub enum WaterPact {
     Shared,
     Separate,
 }
+pub const WATER_CHOICES: [(V2, Text); 2] = [
+    (SPRING, Text("X  Share", "X  共饮")),
+    (SIDE_SPRING, Text("Y  Separate", "Y  分守")),
+];
 impl WaterPact {
     pub fn opening_reserve(self) -> u32 {
         match self {
@@ -80,8 +89,8 @@ impl WaterPact {
         match self {
             Self::Shared => Text("Spring X · Ally, 14+ food", "泉边 X · 结盟，食物14份起"),
             Self::Separate => Text(
-                "Side trail Y · Guard fight, 18+ food",
-                "支道 Y · 战守卫，食物18份起",
+                "East trail Y · Guard fight, 18+ food",
+                "东侧支道 Y · 战守卫，食物18份起",
             ),
             Self::Undecided => Text("Choose a water agreement", "选择用水协议"),
         }
@@ -396,6 +405,16 @@ impl Game {
     pub fn access(&self) -> Access {
         Access::for_chapter(self.chapter)
     }
+    pub(crate) fn on_story_crossing(&self) -> bool {
+        let player = self.player.pos;
+        match self.chapter {
+            13..=16 => player.dist(SPRING) < 18. || player.dist(HERD_BEND) < 11.,
+            18..=20 => [STONES[2], HERD_TRACKS[0], HERD_TRACKS[1], RIDGE_RENDEZVOUS]
+                .windows(2)
+                .any(|pair| distance_to_segment(player, pair[0], pair[1]) < 9.),
+            _ => false,
+        }
+    }
     pub fn waters(&self) -> u32 {
         if self.chapter >= OPEN_NORTH {
             2
@@ -467,6 +486,10 @@ impl Game {
     }
     pub(crate) fn sync_story(&mut self) {
         if self.story.chapter == self.chapter {
+            if self.chapter == 15 && !self.animals.iter().any(|a| a.id == HERD_ID) {
+                self.animals
+                    .push(Animal::new(HERD_ID, Species::Zebra, HERD_START, 2.));
+            }
             return;
         }
         self.story = StoryState {
@@ -478,20 +501,27 @@ impl Game {
         self.campaign.site = 0;
         self.campaign.guide = match self.chapter {
             9 => NARA,
-            11 => NACRE_FORD,
+            10 | 11 => self.nara_at_ford(),
             23 => DISCOVERIES[5].0,
             _ => CAMP,
         };
-        self.animals.retain(|a| {
-            !(100..200).contains(&a.id) || a.id == AMBUSH_ID && !a.alive() && a.corpse > 0.
-        });
+        // 任务结束时让斑马沿河湾离开，倒下的动物留在原地。
+        if self.chapter == 16 {
+            if let Some(zebra) = self
+                .animals
+                .iter_mut()
+                .find(|a| a.id == HERD_ID && a.alive())
+            {
+                zebra.begin_departure(HERD_EXIT);
+            }
+        }
         match self.chapter {
             3 => {
                 self.animals
                     .push(Animal::new(AMBUSH_ID, Species::Zebra, AMBUSH_ZEBRA, 1.));
             }
             5 => self.animals.push(Animal::new(
-                105,
+                SUNGRASS_GUARD,
                 Species::Hyena,
                 STONES[0] + V2::new(5., -4.),
                 1.,
@@ -501,7 +531,8 @@ impl Game {
                 .push(Animal::new(HERD_ID, Species::Zebra, HERD_START, 2.)),
             17 if self.campaign.pact == WaterPact::Separate => {
                 let p = STONES[2] + V2::new(5., 3.);
-                self.animals.push(Animal::new(120, Species::Nomad, p, 2.));
+                self.animals
+                    .push(Animal::new(SLOPE_GUARD, Species::Nomad, p, 2.));
             }
             21 => {
                 if !self.boss_dead {
@@ -522,11 +553,10 @@ impl Game {
     }
     pub fn story_route(&self) -> &'static [V2] {
         const SPRING_ROUTE: [V2; 2] = [PAINTED_STONES, SPRING_BANK];
-        const SIDE_ROUTE: [V2; 2] = [V2::new(OVERLOOK.x + 5., OVERLOOK.z), SIDE_SPRING];
         match self.chapter {
             7 => std::slice::from_ref(&CUB_TRACK),
             12 => &SPRING_ROUTE,
-            14 => &SIDE_ROUTE,
+            14 => &EAST_WATER_TRAIL[1..],
             19 => &HERD_TRACKS,
             23 => &CUB_PATH,
             _ => &[],
@@ -588,8 +618,9 @@ impl Game {
         if !self.choosing_water() {
             return None;
         }
-        let shared = self.player.pos.dist(SPRING);
-        let separate = self.player.pos.dist(SIDE_SPRING);
+        let [(spring, _), (side, _)] = WATER_CHOICES;
+        let shared = self.player.pos.dist(spring);
+        let separate = self.player.pos.dist(side);
         if separate < 7. && (shared >= 8. || separate < shared) {
             Some(WaterPact::Separate)
         } else if shared < 8. {
@@ -600,6 +631,13 @@ impl Game {
     }
     pub fn choosing_water(&self) -> bool {
         self.chapter == 16 && self.campaign.pact == WaterPact::Undecided
+    }
+    fn nara_at_ford(&self) -> V2 {
+        if self.campaign.guide.dist(NACRE_FORD) < 6. {
+            self.campaign.guide
+        } else {
+            NACRE_FORD
+        }
     }
     pub(crate) fn story_interact(&mut self) -> bool {
         if !self.story_interaction_ready() {
@@ -634,6 +672,7 @@ impl Game {
     pub fn story_guide(&self) -> Option<(V2, V2)> {
         match self.chapter {
             9 => Some((self.campaign.guide, NACRE_FORD)),
+            10 => Some((self.nara_at_ford(), RIVAL_DENS[1].pos)),
             11 => Some((
                 self.campaign.guide,
                 if self.campaign.site == 0 {
@@ -654,7 +693,8 @@ impl Game {
     }
     pub fn guide_walking(&self) -> bool {
         self.story_guide().is_some_and(|(from, to)| {
-            (self.chapter != 9 || self.campaign.flagged)
+            self.chapter != 10
+                && (self.chapter != 9 || self.campaign.flagged)
                 && from.dist(to) > 2.
                 && from.dist(self.player.pos) < GUIDE_RANGE
         })
@@ -665,6 +705,9 @@ impl Game {
             && self.player.pos.dist(CUB) < CUB_CHASE_LIMIT + 2.
     }
     fn escort_objective(&self) -> Option<(V2, Text)> {
+        if self.chapter == 10 {
+            return None;
+        }
         let (from, to) = self.story_guide()?;
         if self.chapter == 9 && !self.campaign.flagged {
             return Some((from, Text("Meet Nara · X", "接应纳拉 · X")));
@@ -709,7 +752,11 @@ impl Game {
         if self.chapter != 15 {
             return None;
         }
-        let zebra = self.animals.iter().find(|a| a.id == HERD_ID)?.pos;
+        let zebra = self
+            .animals
+            .iter()
+            .find(|a| a.id == HERD_ID && a.alive())?
+            .pos;
         let behind = zebra - (HERD_BEND - zebra).unit() * HERD_STANDOFF;
         Some((behind, zebra, HERD_BEND))
     }
@@ -776,14 +823,13 @@ impl Game {
                 }
             }
         }
-        if self.chapter == 15 {
-            if let Some(a) = self.animals.iter_mut().find(|a| a.id == HERD_ID) {
-                if !a.alive() {
-                    *a = Animal::new(HERD_ID, Species::Zebra, HERD_START, 2.);
-                } else if a.pos.dist(HERD_BEND) < HERD_STOP_DISTANCE {
-                    self.campaign.flagged = true;
-                }
-            }
+        if self.chapter == 15
+            && self
+                .animals
+                .iter()
+                .any(|a| a.id == HERD_ID && a.alive() && a.pos.dist(HERD_BEND) < HERD_STOP_DISTANCE)
+        {
+            self.campaign.flagged = true;
         }
     }
     pub fn progress(&self) -> (u32, u32) {
@@ -841,7 +887,7 @@ impl Game {
                         .iter()
                         .filter(|a| {
                             self.access().contains(a.pos)
-                                && a.alive()
+                                && a.active()
                                 && !a.species.predator()
                                 && a.id != HERD_ID
                         })
@@ -900,7 +946,7 @@ impl Game {
                         AMBUSH_APPROACH,
                         Text("Move to the ambush point", "前往伏击点"),
                     ),
-                    Some(a) if a.corpse > 0. && a.food > 0 && p.dist(a.pos) < 7. => {
+                    Some(a) if a.corpse > 0. && a.food > 0 => {
                         at(a.pos, Text("Collect · X", "收集食物 · X"))
                     }
                     _ => at(
@@ -910,7 +956,10 @@ impl Game {
                 }
             }
             4 => at(CAMP, CHAPTERS[4].hint),
-            17 if self.territories[2] => at(STONES[2], Text("Wait for Sena", "等塞娜跟上")),
+            17 if self.territories[2] => at(
+                STONES[2],
+                Text("Meet Sena at the ridge stone", "到南坡领地石与塞娜会合"),
+            ),
             5 | 10 | 17 => {
                 let i = if self.chapter == 5 {
                     0
@@ -955,7 +1004,11 @@ impl Game {
             13 => at(OVERLOOK, Text("Observe · X", "观察泉口 · X")),
             15 => self
                 .herd_route()
-                .map(|(behind, zebra, _)| (behind, self.herd_hint(zebra))),
+                .map(|(behind, zebra, _)| (behind, self.herd_hint(zebra)))
+                .or(at(
+                    HERD_START,
+                    Text("Wait for a zebra to return", "等斑马回到草地"),
+                )),
             16 => at(
                 if p.dist(SIDE_SPRING) < p.dist(SPRING) {
                     SIDE_SPRING
@@ -997,13 +1050,13 @@ impl Game {
         self.objective().map_or(self.player.pos, |o| o.0)
     }
     pub(crate) fn blocks_claim(&self, a: &Animal, stone: usize) -> bool {
-        if !a.alive() {
+        if !a.active() {
             return false;
         }
         match stone {
-            0 => a.id == 105,
+            0 => a.id == SUNGRASS_GUARD,
             1 => (210..220).contains(&a.id),
-            2 => self.campaign.pact == WaterPact::Separate && a.id == 120,
+            2 => self.campaign.pact == WaterPact::Separate && a.id == SLOPE_GUARD,
             _ => false,
         }
     }
@@ -1011,8 +1064,8 @@ impl Game {
         if self.water_choice() == Some(WaterPact::Separate) {
             self.campaign.pact = WaterPact::Separate;
             self.notice(Text(
-                "A ford of our own. Meet them at the ridge.",
-                "我们走自己的水道，去南坡会合。",
+                "Separate water paths. Meet Sena at the ridge.",
+                "各守一条水道。去南坡与塞娜会合。",
             ));
             self.save_due = true;
         }

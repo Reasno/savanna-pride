@@ -113,20 +113,20 @@ pub const STORY_SCENES: [StoryScene; 8] = [
         title: Text("Room for one more", "多留一个位置"),
         lines: &[
             Text(
-                "At the den, the rescued cub flinches when you reach toward him. You stop. Sena settles nearby and leaves him room to come closer on his own.",
-                "回到巢里，你刚伸爪，幼狮就往后缩。你停住了。塞娜在旁边卧下，给他留出自己靠过来的空地。",
+                "Once you're clear of the ravine, the cub flinches when you reach toward him. You stop. Sena lies down nearby and gives him room to come closer.",
+                "离开沟谷后，你刚伸爪，幼狮就往后缩。你停住了。塞娜在旁边卧下，给他留出自己靠过来的空地。",
             ),
             Text(
                 "You: He's safe now. Why is he still afraid? Sena: He doesn't know us yet. Give him time. After a while, he falls asleep against her flank.",
                 "你：已经安全了，他怎么还怕？塞娜：他还不认识我们。等一等。过了好一会儿，幼狮才挨着她的肋侧睡着。",
             ),
             Text(
-                "You look at the stores. You can carry him out of danger once; tomorrow he will need food again. You: I don't know if I can feed three.",
-                "你看向存放食物的地方。把他带出险境只要一次，喂饱他却得一天又一天。你：我不知道自己能不能养活三个。",
+                "You think about the food back at the den. You could carry him out of danger today; tomorrow he will need food again. You: I don't know if I can feed three.",
+                "你想起营地的食物。把他带出险境只要一次，喂饱他却得一天又一天。你：我不知道自己能不能养活三个。",
             ),
             Text(
-                "Sena: Neither do I, alone. Nara hunts the east bank. Meet her and stay with her to the ford. We'll need a route she can bring food along.",
-                "塞娜：只靠我，我也不知道。纳拉熟悉东岸。去接她，到渡口时别把她落下。我们需要一条能把肉带回来的路。",
+                "Sena: Neither do I, alone. I'll take him home. Find Nara on the east bank and stay with her to the ford. We need a safe route to bring food home.",
+                "塞娜：只靠我，我也不知道。我带他回营，你去东岸接纳拉，到渡口时别把她落下。我们需要一条能把肉带回来的路。",
             ),
         ],
         next: Text(
@@ -430,8 +430,8 @@ pub const CHAPTERS: [Chapter; 24] = [
             "让两群分时共饮，或各守一条水道。",
         ),
         hint: Text(
-            "X at the spring: share · Y at the side trail: separate",
-            "泉边按 X 共饮 · 支路按 Y 分守",
+            "Spring X: share · East trail Y: separate",
+            "泉边按 X 共饮 · 东侧支道按 Y 分守",
         ),
         xp: 115,
     },

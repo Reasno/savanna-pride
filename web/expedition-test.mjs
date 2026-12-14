@@ -403,7 +403,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   await tap(3);
   const outward = await stayWithGuide(9);
   s = outward.end;
-  const reedGuard = state => state.game.animals.filter(a => a.id >= 210 && a.id < 220 && a.health > 0);
+  const reedGuard = state => state.game.animals.filter(a => a.id >= 210 && a.id < 220 && a.health > 0 && !a.departure);
   check("Nara leads to the ford and the three crossing guards are present",
     s.chapter === 10 && reedGuard(s).length === 3,
     { chapter: s.chapter, seconds: outward.seconds, largestGap: outward.largestGap,
@@ -492,6 +492,9 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   s = await inspect();
   check("claiming the ford opens the supply escort",
     s.chapter === 11 && s.game.territories[1], { chapter: s.chapter, context: s.interaction });
+  check("Nara stays at the crossing through the fight and handoff",
+    distance(s.game.campaign.guide, fightStart.game.campaign.guide) < 2,
+    { waiting: fightStart.game.campaign.guide, leaving: s.game.campaign.guide });
   const homeward = await stayWithGuide(11, "接应纳拉");
   s = homeward.end;
   const food = s.game.pride.stores;
@@ -566,4 +569,10 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   check("walking behind the zebra reaches the pact without a reload",
     s.chapter === 16 && s.game.campaign.pact === "Undecided" && !s.game.stats.defeats,
     { chapter:s.chapter, hp:s.game.player.health, food:s.game.pride.stores, objective:s.objective });
+  const atBend = s.game.animals.find(a => a.id === 118);
+  await frames(40);
+  const leaving = (await inspect()).game.animals.find(a => a.id === 118);
+  check("the same zebra walks away after the chapter turns over",
+    Boolean(atBend?.departure && leaving?.departure && distance(atBend.pos, leaving.pos) > 1),
+    { atBend: atBend?.pos, leaving: leaving?.pos });
 }

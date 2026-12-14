@@ -1,5 +1,5 @@
 use crate::{
-    campaign::{CAMP_APPROACH, CUB_PATH, EAST_BANK_TRAIL, FORD_PATH, HERD_START},
+    campaign::{CAMP_APPROACH, CUB_PATH, EAST_BANK_TRAIL, EAST_WATER_TRAIL, FORD_PATH, HERD_START},
     content::*,
     math::*,
 };
@@ -204,7 +204,7 @@ pub fn landscape(p: V2) -> Landscape {
     }
 }
 
-fn distance_to_segment(p: V2, a: V2, b: V2) -> f32 {
+pub(crate) fn distance_to_segment(p: V2, a: V2, b: V2) -> f32 {
     let delta = b - a;
     let t = ((p - a).dot(delta) / delta.dot(delta)).clamp(0., 1.);
     p.dist(a + delta * t)
@@ -614,6 +614,8 @@ impl World {
         let trails = [
             (V2::new(0., -8.), PAINTED_STONES),
             (PAINTED_STONES, SPRING_BANK),
+            (EAST_WATER_TRAIL[0], EAST_WATER_TRAIL[1]),
+            (EAST_WATER_TRAIL[1], EAST_WATER_TRAIL[2]),
             (NARA, NACRE_FORD),
             (NACRE_FORD, FORD_PATH),
             (FORD_PATH, CAMP_APPROACH),
@@ -630,6 +632,13 @@ impl World {
         ];
         props.retain(|p| {
             let gap = east_bank_trail_gap(p.pos);
+            if matches!(p.kind, PropKind::Grass | PropKind::Flower | PropKind::Bush)
+                && EAST_WATER_TRAIL
+                    .windows(2)
+                    .any(|pair| distance_to_segment(p.pos, pair[0], pair[1]) < 1.3)
+            {
+                return false;
+            }
             if p.kind == PropKind::Grass && gap < 1.55 && p.tint < 0.8 {
                 return false;
             }

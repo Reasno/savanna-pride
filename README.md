@@ -121,6 +121,10 @@ Press A to read on or B to skip; replay any
 unlocked scene in **Journal → Journey**.
 The Chinese story text is also available in [STORY.zh.md](STORY.zh.md).
 
+In chapter 17, the HUD and map show two marked water choices. Approach
+Splitrock Spring and press X to share it, or follow the east trail to its
+gold ring and press Y to keep a separate water path.
+
 If both shared food and fullness run out, the lion collapses from hunger.
 On defeat, a short retreat scene shows the cause and any loss of food
 before play resumes at the den. Story, territories and upgrades remain.
@@ -191,7 +195,7 @@ file allowlist, checksums, permissions, executable format, Runtime ABI,
 embedded Blender assets and host-path / credential patterns. To audit a package again:
 
 ```
-python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.1-aarch64-unknown-linux-gnu-lite.gzl
+python3 scripts/pack.py verify dist/com.reasno.savanna-pride-1.1.2-aarch64-unknown-linux-gnu-lite.gzl
 ```
 
 To build the handheld and browser packages together:

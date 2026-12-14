@@ -184,7 +184,7 @@ impl Game {
 
     pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
         (200..230).contains(&a.id)
-            && a.alive()
+            && a.active()
             && a.health <= GUARD_MORALE
             && a.pos.dist(player) < 16.
     }
@@ -198,9 +198,33 @@ impl Game {
     }
     pub(crate) fn scatter_wounded_guards(&mut self) {
         let p = self.player.pos;
-        let before = self.animals.len();
-        self.animals.retain(|a| !Self::outpost_guard_can_flee(a, p));
-        if self.animals.len() < before {
+        let access = self.access();
+        let mut retreated = false;
+        for a in self
+            .animals
+            .iter_mut()
+            .filter(|a| Self::outpost_guard_can_flee(a, p))
+        {
+            let away = (a.pos - p).unit();
+            let body = a.species.body();
+            // 给撤退者留一条离开战场的路线，边缘处也能沿岩脊跑开。
+            let to = [0., 0.85, -0.85, 1.57, -1.57]
+                .into_iter()
+                .map(|turn| {
+                    let yaw = away.angle() + turn;
+                    let target = crate::world::constrain_to_perimeter(
+                        a.pos + V2::from_angle(yaw) * 34.,
+                        yaw,
+                        body,
+                    );
+                    access.constrain_body(target, yaw, body)
+                })
+                .max_by(|a, b| a.dist(p).total_cmp(&b.dist(p)))
+                .unwrap();
+            a.begin_departure(to);
+            retreated = true;
+        }
+        if retreated {
             self.notice(Text("Wounded guards retreat.", "负伤的守卫撤离了。"));
             self.save_due = true;
         }
@@ -228,7 +252,7 @@ impl Game {
         let base = 200 + index as u32 * 10;
         self.animals
             .iter()
-            .filter(|a| (base..base + 10).contains(&a.id) && a.alive())
+            .filter(|a| (base..base + 10).contains(&a.id) && a.active())
             .count()
     }
     pub fn encounter_alive(&self) -> usize {
@@ -444,7 +468,14 @@ impl Game {
             if self.wild.safe_for[i] > 0. {
                 self.wild.safe_for[i] = (self.wild.safe_for[i] - dt).max(0.);
                 if self.wild.safe_for[i] == 0. {
-                    if self.player.pos.dist(den.pos) > 38. {
+                    let base = 200 + i as u32 * 10;
+                    if self.player.pos.dist(den.pos) > 38.
+                        && !self.animals.iter().any(|a| {
+                            (base..base + 10).contains(&a.id)
+                                && a.departure.is_some()
+                                && a.pos.dist(self.player.pos) < 66.
+                        })
+                    {
                         self.spawn_den(i, world);
                         self.save_due = true;
                     } else {

@@ -7,7 +7,7 @@ export async function testOutpost({ page, frame, output, schema, inspect, frames
   );
   const den = {x:-64,z:-8};
   const distance = (s, p) => Math.hypot(s.x - p.x, s.z - p.z);
-  const guards = s => s.game.animals.filter(a => a.id >= 200 && a.id < 210 && a.health > 0);
+  const guards = s => s.game.animals.filter(a => a.id >= 200 && a.id < 210 && a.health > 0 && !a.departure);
   const still = [0,0,0,0];
   function steer(s, p) {
     const {forward,right} = basis(s);

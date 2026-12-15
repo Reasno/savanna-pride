@@ -282,7 +282,7 @@ His urine covered older marks. Hoofprints scattered before it, and lioness pawpr
 Page 3:
 Nara crouched lower when she smelled the north. Sena stayed beside you as you growled toward the valley and heard a closer answer. This was no safe route to lead your companions to water.
 Page 4:
-The Ridge King would not retreat. You remembered his scent and withdrew with your companions to the ridge approach. With the shallows dry, the pride could not stay here spending its strength. Nara turned toward fresh hoofprints that avoided the male's marks. First find where the herds could still drink; then return to secure the northern route.
+The Ridge King held the northern route. You remembered his scent and withdrew. The shallows were dry. Nara turned toward fresh hoofprints around his marks. First find water for the pride; then return to secure the route.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds and missing companions
@@ -540,4 +540,4 @@ Nara led you back to camp. Sena approached first and brushed your mane, as when 
 Page 3:
 Splitrock still gathered fresh tracks. Sena's ambush flank and Nara's chosen trail stayed at your nose. Hunters waited in the bank's grass; patrols walked the camp's edge. You no longer had to chase alone into the midday sun.
 Page 4:
-You climbed the rock and stood in an evening wind carrying rain. Your companions rested below; the distant spring shone beside your hunting grounds. Your low roar crossed the dry river. Over the following nights, rain reached the valley and the shallows slowly filled. Together, Splitrock had carried you through the drought. Every familiar scent had a home to return to. The dry season and your wandering were both over.
+You climbed the rock's side slope. Rain scented the wind; your companions rested below. Over the following nights, rain filled the shallows. Splitrock had carried the pride through the drought. Every familiar scent now had a home. The dry season and your wandering were over.

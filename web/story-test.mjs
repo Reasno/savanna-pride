@@ -65,9 +65,9 @@ export async function testStories(browser, url, output) {
             "live story continues with the actual current action");
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.title), zh);
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.words), zh);
-          if (line === 0) {
+          if (line === 0 || line === 3) {
             await page.locator("canvas").screenshot({
-              path: resolve(output, `screenplay-${scene}-${zh ? "zh" : "en"}.png`),
+              path: resolve(output, `screenplay-${scene}-${zh ? "zh" : "en"}${line ? "-conclusion" : ""}.png`),
             });
           }
           await tap("Enter");

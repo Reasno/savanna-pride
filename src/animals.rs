@@ -158,6 +158,15 @@ pub fn lion(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
         true,
     );
 }
+pub fn resting_lion(g: &mut Geometry, p: &Pose, male: bool, coat: u32) {
+    let start = g.vertices.len();
+    let mut resting = Pose::still(p.pos, p.yaw, p.scale);
+    resting.dead = true;
+    resting.detail = p.detail;
+    setup(g, &resting);
+    crate::model_render::actor(g, &resting, if male { "lion" } else { "lioness" }, coat);
+    rest_on_side(&mut g.vertices[start..], &resting, 1.35);
+}
 pub fn collapse(g: &mut Geometry, p: &Pose, coat: u32, amount: f32) {
     let start = g.vertices.len();
     setup(g, p);

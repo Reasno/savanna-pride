@@ -74,8 +74,7 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{
-        campaign::Instinct, content::*, game::Control, math::V2, pride::Duty, save::SaveData,
-        world::World,
+        campaign::Instinct, content::*, game::Control, pride::Duty, save::SaveData, world::World,
     };
 
     #[test]
@@ -170,20 +169,11 @@ mod tests {
         g.pride.command = Duty::Forage;
         g.pride.home_duties = [Duty::Forage, Duty::Forage, Duty::Idle];
         g.chapter = 10;
-        assert_eq!(g.forecast(None).0, 8);
-        assert!(g.forage_route(0, None).unwrap().0.dist(MIGRATION_HUNT) < 8.);
+        assert_eq!(g.forecast(None).0, 0);
         g.chapter = 18;
-        for (dry, income) in [(false, 18), (true, 12)] {
+        for dry in [false, true] {
             g.campaign.dry_today = dry;
-            assert_eq!(g.forecast(None).0, income);
-            for i in 0..2 {
-                assert!(g.forage_route(i, None).unwrap().0.dist(SPRING) < 16.);
-            }
+            assert_eq!(g.forecast(None).0, 0);
         }
-        assert_ne!(
-            g.forage_route(0, None).unwrap().0,
-            g.forage_route(1, None).unwrap().0
-        );
-        assert!(g.forage_place(SPRING + V2::new(12., 4.)).1.contains("泉东"));
     }
 }

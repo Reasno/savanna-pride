@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { serve } from "./server.mjs";
+
+const output = resolve(process.env.SAVANNA_TEST_OUTPUT || "previews/worker-ai");
+await mkdir(output, { recursive: true });
+const server = await serve();
+const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] });
+const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
+const errors = [], checks = [];
+page.on("pageerror", e => errors.push(e.message));
+const url = `http://127.0.0.1:${server.address().port}`;
+const ready = () => page.waitForFunction(() => globalThis.savannaInspection && savannaState.frame > 12);
+const state = () => page.evaluate(() => ({ ...savannaState, ...savannaInspection }));
+const frames = async n => {
+  const start = await page.evaluate(() => savannaState.frame);
+  await page.waitForFunction(end => savannaState.frame >= end, start + n, { timeout: 90000 });
+};
+async function fixture(duty, food, player, lion, species, preyPos) {
+  await page.goto(`${url}/?scene=pride&playtest=1`);
+  await ready();
+  const { game } = await state();
+  const animal = structuredClone(game.animals.find(a => a.species === species));
+  Object.assign(game, { chapter: 24, territories: [true, true, true], boss_dead: true });
+  game.story.chapter = 24;
+  Object.assign(game.campaign, { scenes_seen: 65535, food_missions_done: 7, food_mission: null,
+    nara_joined: true, sisters_joined: true, mainline_hold: 0 });
+  Object.assign(game.wild, { next_event: 600, raid_checked: true, encounter: null });
+  Object.assign(game.player, { pos: player, health: 100, hunger: 100 });
+  Object.assign(game.pride, { recruited: true, stores: food, command: duty,
+    home_duties: ["Idle", "Idle", "Idle"], pos: lion, health: 120, cooldown: 0 });
+  Object.assign(animal, { id: 50, pos: preyPos, home: preyPos, health: 11, alert: 0,
+    departure: null, arrival: null, corpse: 0, food: 0, respawn: 0, stun: 0, cooldown: 0 });
+  game.animals = [animal];
+  game.solo_hunters = [{}, {}, {}, {}];
+  delete game.food_ledger;
+  await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
+    JSON.stringify({ schema: 2, game, settings: { zh: true } })), game);
+  await page.goto(`${url}/?playtest=1`);
+  await ready();
+  await page.evaluate(() => { document.documentElement.classList.add("hosted"); window.dispatchEvent(new Event("resize")); });
+  await page.waitForFunction(() => document.querySelector("canvas").width === 640);
+  await page.locator("canvas").click();
+}
+try {
+  await fixture("Guard", 8, { x: 0, z: -70 }, { x: 0, z: -2 }, "Hyena", { x: 0, z: -4 });
+  await frames(320);
+  let s = await state();
+  assert.equal(s.game.animals[0].health, 0);
+  assert.ok(Math.hypot(s.game.pride.pos.x, s.game.pride.pos.z - 8) < 24);
+  checks.push("Guard kills an ordinary invader while player is far away");
+  await fixture("Forage", 8, { x: 0, z: -75 }, { x: -30, z: -20 }, "Zebra", { x: -30, z: -23 });
+  await frames(360);
+  s = await state();
+  assert.equal(s.game.animals[0].health, 0);
+  assert.equal(s.game.animals[0].food, 0);
+  assert.equal(s.game.pride.stores, 10);
+  checks.push("Offscreen solo kill adds the actual two portions");
+  await fixture("Forage", 0, { x: 0, z: 8 }, { x: -3, z: 3 }, "Zebra", { x: -30, z: -23 });
+  await frames(300);
+  s = await state();
+  assert.equal(s.game.pride.command, "Forage");
+  assert.equal(s.game.pride.stores, 0);
+  assert.equal(s.game.pride.speed, 0);
+  assert.ok(Math.hypot(s.game.pride.pos.x, s.game.pride.pos.z - 8) < 12);
+  await page.locator("canvas").screenshot({ path: resolve(output, "paused-at-camp.png") });
+  checks.push("Empty-food solo worker returns and lies at camp");
+  await page.keyboard.press("Enter");
+  await frames(8);
+  await page.locator("canvas").screenshot({ path: resolve(output, "management.png") });
+  assert.deepEqual(errors, []);
+  await writeFile(resolve(output, "worker-ai-checks.json"), JSON.stringify({ checks, errors }, null, 2));
+  console.log(`${checks.length} worker AI browser checks passed`);
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

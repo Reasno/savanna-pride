@@ -292,8 +292,8 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         target: 10,
         title: Text("Food for three adults", "为三头成年狮准备食物"),
         context: Text(
-            "Three adult lions now share camp. Build a reserve of 10 portions before patrolling. Stored food and Nara's foraging count; nothing is spent.",
-            "营地有了三头成年狮。继续巡界之前，先备好十份食物。现有储备与纳拉驻猎所得都算，食物不会被收走。",
+            "Three adult lions now share camp. Build a reserve of 10 portions before patrolling. Stored food and hunting catches count; nothing is spent.",
+            "营地有了三头成年狮。继续巡界之前，先备好十份食物。现有储备与狩猎所得都算，食物不会被收走。",
         ),
     },
     FoodMission {
@@ -301,8 +301,8 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The spring hunting ground now supports five adults. Build a reserve of 20 portions with hunting and stationed hunters. Existing stores count; nothing is spent.",
-            "泉边猎场已经建立，五头成年狮有了共同的猎场。用合猎与驻猎所得备好 20 份食物。现有储备也算，食物不会被扣除。",
+            "The spring hunting ground now supports five adults. Build a reserve of 20 portions with shared and solo hunting. Existing stores count; nothing is spent.",
+            "泉边猎场已经建立，五头成年狮有了共同的猎场。用合猎与独猎所得备好 20 份食物。现有储备也算，食物不会被扣除。",
         ),
     },
 ];

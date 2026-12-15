@@ -43,6 +43,8 @@ impl Game {
         self.animals
             .retain(|a| !crate::campaign::REUNION_SISTERS.contains(&a.id));
         self.campaign.sisters_joined = true;
+        self.pride.home_duties[1] = crate::pride::Duty::Hunt;
+        self.pride.home_duties[2] = crate::pride::Duty::Hunt;
         self.campaign.mainline_hold = REUNION_HOLD;
         self.target = None;
         self.player.attack = 0.;
@@ -2123,7 +2125,7 @@ mod tests {
                     act(&mut g, &world, NARA_SHADE, true, false);
                     checkpoint(&mut g, 9);
                     assert_eq!(g.members(), 3);
-                    assert_eq!(g.duty(1), Duty::Forage);
+                    assert_eq!(g.duty(1), Duty::Hunt);
                     supply_pride(&mut g, &world);
                     act(&mut g, &world, WEST_BOUNDARY, false, true);
                     act(&mut g, &world, WEST_BOUNDARY, true, false);

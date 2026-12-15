@@ -559,8 +559,8 @@ impl Game {
                 }
                 18 => {
                     return Text(
-                        "Imani is assigned to stock the den. Food is empty: collect a catch to resume foraging.",
-                        "伊玛妮已安排为驻猎供食。食物储备为零：先狩猎收集；补回食物后，驻猎随即恢复。",
+                        "Imani follows you to hunt. Food is empty: hunt together and collect with X.",
+                        "伊玛妮已安排为打猎。食物储备为零：一起狩猎，按 X 收集食物。",
                     );
                 }
                 _ => {}

@@ -1178,7 +1178,11 @@ impl Scene {
             }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-            animals::lion(g, &p, false, 0);
+            if game.hunter_resting(0) {
+                animals::resting_lion(g, &p, false, 0);
+            } else {
+                animals::lion(g, &p, false, 0);
+            }
         }
         if game.campaign.instinct_performance > 0. && game.cub_killed() {
             let mut fallen = Pose::still(savanna_pride::content::CUB + V2::new(1.4, -1.), 0., 0.35);
@@ -1246,7 +1250,18 @@ impl Scene {
             if is_cub {
                 animals::cub(actor_geometry, &p);
             } else {
-                animals::lion(
+                let resting = match actor.role {
+                    FieldRole::Sena => game.hunter_resting(0),
+                    FieldRole::Nara => game.hunter_resting(1),
+                    FieldRole::Imani => game.hunter_resting(2),
+                    FieldRole::Kora => game.hunter_resting(3),
+                    _ => false,
+                };
+                (if resting {
+                    animals::resting_lion
+                } else {
+                    animals::lion
+                })(
                     actor_geometry,
                     &p,
                     false,
@@ -1308,7 +1323,11 @@ impl Scene {
                             1
                         };
                         animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-                        animals::lion(g, &p, false, 1);
+                        if game.hunter_resting(i) {
+                            animals::resting_lion(g, &p, i == 3, i as u32);
+                        } else {
+                            animals::lion(g, &p, i == 3, i as u32);
+                        }
                     }
                 }
             }

@@ -27,8 +27,8 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         target: 10,
         title: Text("Food for the family", "为母子准备食物"),
         context: Text(
-            "Nara and her cub have joined you. Build a reserve of 10 food portions before seeking more territory. Hunt and collect with X; Nara's foraging also counts. Existing food counts and is kept.",
-            "纳拉带着幼崽加入，狮群又多了需要照料的成员。先备好 10 份食物，再去扩张领地。狩猎后按 X 收集，纳拉驻猎所得也算；现有的也算在内，不会被收走。",
+            "Nara and her cub have joined you. Build a reserve of 10 food portions before seeking more territory. Hunt together and collect with X. Existing food counts and is kept.",
+            "纳拉带着幼崽加入，狮群又多了需要照料的成员。先备好 10 份食物，再去扩张领地。一起狩猎后按 X 收集；现有的也算在内，不会被收走。",
         ),
     },
     FoodMission {
@@ -36,8 +36,8 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The spring hunting ground is established. Build a reserve of 20 portions for the five adults and the cub with hunting and stationed hunters. Press X to collect a catch. Existing stores count, and the food is kept.",
-            "泉边猎场已经建立。用合猎与驻猎所得，为五头成年狮和幼崽备好 20 份食物。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
+            "The spring hunting ground is established. Build a reserve of 20 portions for the five adults and the cub with shared and solo hunting. Press X to collect a catch. Existing stores count, and the food is kept.",
+            "泉边猎场已经建立。用合猎与独猎所得，为五头成年狮和幼崽备好 20 份食物。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
         ),
     },
 ];
@@ -230,8 +230,7 @@ mod tests {
     #[test]
     fn a_foraging_delivery_completes_before_the_daily_meal_is_charged() {
         let mut g = setup(1, 9);
-        assert!(g.food_plan().0 > 0);
-        g.campaign.supply_income = 0.99999;
+        g.add_food(FoodIn::Forage, 1);
         g.campaign.supply_cost = 0.99999;
         g.update_supplies(0.05);
         assert_eq!(g.pride.stores, 9);

@@ -1646,10 +1646,15 @@ impl Ui {
             }
         }
         for hunter in 0..HUNTERS.len() {
-            if let Some((site, _)) = g.forage_route(hunter, None) {
+            if g.hunter_available(hunter) && g.duty(hunter) == Duty::Forage {
+                let site = if hunter == 0 {
+                    g.pride.pos
+                } else {
+                    g.pride.companions[hunter - 1].pos
+                };
                 self.map_dot(site, cx, cy, scale, GREEN, 4.);
                 self.txt(
-                    g.forage_place(site).get(self.zh),
+                    HUNTERS[hunter].get(self.zh),
                     cx + site.x * scale + 5.,
                     cy + site.z * scale + if hunter % 2 == 0 { -15. } else { 4. },
                     12.,
@@ -1956,11 +1961,9 @@ impl Ui {
         let w = self.width;
         let editing = a.duty_menu.and_then(|i| g.duty_choices(a.choice).nth(i));
         let proposed = editing.map(|d| (a.choice, d));
-        let (base_income, need) = g.food_plan();
+        let (_, need) = g.food_plan();
         let paused = g.work_paused() && (0..HUNTERS.len()).any(|i| g.hunter_available(i));
-        let (planned_income, _) = g.forecast(proposed);
-        let income = if paused { 0 } else { planned_income };
-        let balance = income as i32 - need as i32;
+        let caught = g.food_today().gathered;
         let x = 34.;
         let left = ((w - 82.) * 0.42).clamp(166., 286.);
         let right = x + left + 16.;
@@ -1971,7 +1974,7 @@ impl Ui {
             fill(x, 112., w - 2. * x, 44., 0x553327, 255);
             fill(x, 112., 4., 44., 0xffbc8c, 255);
             self.text(
-                Text("NO FOOD · DEN WORK PAUSED", "食物耗尽 · 驻猎守卫暂停"),
+                Text("NO FOOD · DEN WORK PAUSED", "食物耗尽 · 独猎守卫暂停"),
                 x + 12.,
                 114.,
                 25.,
@@ -1980,7 +1983,7 @@ impl Ui {
             self.text(
                 Text(
                     "Hunters still follow. Collect food to resume den work.",
-                    "打猎同伴继续随行，拾取食物后恢复驻猎守卫",
+                    "打猎同伴继续随行，拾取食物后恢复独猎守卫",
                 ),
                 x + 12.,
                 141.,
@@ -2030,23 +2033,15 @@ impl Ui {
                 format!("{} / {}", g.pride.stores, g.food_capacity()),
             ),
             (
-                Text("Est. daily catch", "预计日猎获"),
-                if paused {
-                    Text("Stopped", "已暂停").get(self.zh).to_owned()
-                } else if editing.is_some() && income != base_income {
-                    format!("{base_income} > {income}")
-                } else {
-                    format!("+{income}")
-                },
+                Text("Solo catch today", "今日独猎收获"),
+                format!("+{caught}"),
             ),
             (Text("Est. daily meals", "预计日耗"), format!("-{need}")),
             (
-                if editing.is_some() {
-                    Text("Est. after change", "改派后净增")
-                } else {
-                    Text("Est. daily net", "预计日净增")
-                },
-                format!("{balance:+}"),
+                Text("Next catch", "后续收获"),
+                Text("Depends on kills", "依实际击杀")
+                    .get(self.zh)
+                    .to_owned(),
             ),
         ]
         .into_iter()
@@ -2059,7 +2054,7 @@ impl Ui {
                 x + left - 11.,
                 y,
                 19.,
-                if paused && i <= 1 || i == 3 && balance < 0 {
+                if paused && i <= 1 {
                     0xf0ac85
                 } else if i == 3 {
                     GREEN
@@ -2274,7 +2269,7 @@ impl Ui {
         for (i, (label, count)) in [
             (opening, day.opening as i32),
             (Text("Your hunt", "野外收获"), day.hunted as i32),
-            (Text("Stationed hunters", "驻猎入库"), day.gathered as i32),
+            (Text("Solo hunting", "独猎收获"), day.gathered as i32),
             (Text("Gifts", "剧情赠食"), day.gifts as i32),
             (Text("Your meals", "主角进食"), -(day.player_meals as i32)),
             (Text("Pride rations", "狮群进食"), -(day.pride_meals as i32)),
@@ -2380,26 +2375,12 @@ impl Ui {
             }
         }
         if duty == Duty::Forage {
-            return g
-                .forage_route(hunter, Some((hunter, Duty::Forage)))
-                .map_or_else(
-                    || {
-                        (if g.territories[0] {
-                            Text("All routes staffed", "供食路线已满")
-                        } else {
-                            Text("Claim the grassland first", "取得草原领地后开始供食")
-                        })
-                        .get(self.zh)
-                        .to_owned()
-                    },
-                    |(site, meals)| {
-                        format!(
-                            "{} +{meals} {}",
-                            g.forage_place(site).get(self.zh),
-                            Text("meals / day", "份／生态日").get(self.zh)
-                        )
-                    },
-                );
+            return Text(
+                "Roams · kills become shared food",
+                "四处狩猎 · 击杀后存入食物",
+            )
+            .get(self.zh)
+            .to_owned();
         }
         match duty {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),

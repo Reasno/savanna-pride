@@ -205,9 +205,6 @@ impl Game {
         }
     }
     pub fn raid_defender(&self) -> Option<(usize, V2, f32)> {
-        if !self.wild.encounter.as_ref().is_some_and(|e| e.kind.raid()) {
-            return None;
-        }
         let member = self.duty_holder(Duty::Guard, None)?;
         if self.active_duty(member) != Duty::Guard || self.hunter_on_mission(member) {
             return None;
@@ -218,7 +215,7 @@ impl Game {
             let guard = &self.pride.companions[member - 1];
             (guard.health, guard.pos, guard.yaw)
         };
-        (health > 10.).then_some((member, pos, yaw))
+        (health > 10. && pos.dist(CAMP) < 24.).then_some((member, pos, yaw))
     }
 
     pub(crate) fn raid_target(&self, pos: V2) -> Option<usize> {
@@ -228,8 +225,9 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(_, a)| {
-                encounter_guard(a)
-                    && a.pos.dist(CAMP) < 38.
+                a.active()
+                    && a.species.predator()
+                    && a.pos.dist(CAMP) < 22.
                     && access.contains(a.pos)
                     && access.contains(a.home)
             })

@@ -1,5 +1,5 @@
 use crate::{
-    content::{CAMP, MIGRATION_HUNT, SPRING, STONES, Text, WATER},
+    content::{CAMP, Text},
     game::Game,
     math::V2,
 };
@@ -20,7 +20,7 @@ impl Duty {
     pub fn name(self) -> Text {
         match self {
             Self::Hunt => Text("Hunt together", "打猎"),
-            Self::Forage => Text("Stock the den", "驻猎供食"),
+            Self::Forage => Text("Solo hunting", "独自狩猎"),
             Self::Guard => Text("Den guard", "营地守卫"),
             Self::Idle => Text("Unassigned", "待命"),
         }
@@ -35,7 +35,7 @@ pub const HUNTERS: [Text; 4] = [
 ];
 
 pub(crate) const fn home_duties() -> [Duty; 3] {
-    [Duty::Forage, Duty::Forage, Duty::Idle]
+    [Duty::Hunt; 3]
 }
 
 impl Game {
@@ -45,8 +45,8 @@ impl Game {
         }
         let (hunter, duty) = match self.chapter {
             4 => (0, Duty::Hunt),
-            8 => (1, Duty::Forage),
-            18 => (2, Duty::Forage),
+            8 => (1, Duty::Hunt),
+            18 => (2, Duty::Hunt),
             _ => return,
         };
         if !self.hunter_available(hunter) {
@@ -57,7 +57,7 @@ impl Game {
         if self.work_paused() {
             self.notice(Text(
                 "No food: collect a catch. Stored assignments resume when food arrives.",
-                "食物储备为零：先去狩猎，按 X 收集食物；补回食物后，驻猎随即恢复。",
+                "食物储备为零：一起狩猎，按 X 收集食物；补回食物后，独猎与守卫恢复。",
             ));
         }
     }
@@ -100,7 +100,6 @@ impl Game {
             return None;
         }
         let (center, radius) = match self.active_duty(hunter) {
-            Duty::Forage => (self.forage_route(hunter, None)?.0, 3.),
             Duty::Guard => (CAMP + V2::new(0., -8.), 5.),
             _ => return None,
         };
@@ -179,57 +178,6 @@ impl Game {
             .find(|&i| self.hunter_available(i) && self.duty_with(i, proposed) == duty)
     }
 
-    pub fn forage_route(
-        &self,
-        hunter: usize,
-        proposed: Option<(usize, Duty)>,
-    ) -> Option<(V2, u32)> {
-        if !self.hunter_available(hunter) || self.duty_with(hunter, proposed) != Duty::Forage {
-            return None;
-        }
-        let rank = (0..hunter)
-            .filter(|&i| self.hunter_available(i) && self.duty_with(i, proposed) == Duty::Forage)
-            .count();
-        let grassland = (
-            STONES[0] + V2::new(6., -4.),
-            2 * u32::from(self.territories[0]),
-        );
-        let east = if self.eastern_pool_dry() {
-            MIGRATION_HUNT + V2::new(-4., 3.)
-        } else {
-            WATER + V2::new(-12., 0.)
-        };
-        match self.waters() {
-            0 => [grassland].get(rank).copied(),
-            1 => [(east, 6), grassland].get(rank).copied(),
-            _ => [
-                (SPRING + V2::new(12., 4.), 8),
-                (
-                    SPRING + V2::new(-10., 6.),
-                    if self.campaign.dry_today { 2 } else { 8 },
-                ),
-                grassland,
-            ]
-            .get(rank)
-            .copied(),
-        }
-        .filter(|(_, meals)| *meals > 0)
-    }
-    pub fn forage_place(&self, site: V2) -> Text {
-        if site.dist(SPRING) < 16. {
-            if site.x > SPRING.x {
-                Text("Spring east", "泉东猎场")
-            } else {
-                Text("Spring west", "泉西猎场")
-            }
-        } else if site.dist(MIGRATION_HUNT) < 8. {
-            Text("Herd trail", "迁徙兽道")
-        } else if site.dist(WATER) < 16. {
-            Text("East bank", "东岸猎场")
-        } else {
-            Text("Grassland", "草原猎场")
-        }
-    }
     pub fn cub_care(&self) -> u32 {
         u32::from(!self.work_paused() && self.duty_holder(Duty::Guard, None).is_some())
     }
@@ -240,9 +188,8 @@ impl Game {
         self.pride.cub_fed = (self.pride.cub_fed + meals * (1 + self.cub_care())).min(18);
     }
     pub fn forecast(&self, proposed: Option<(usize, Duty)>) -> (u32, u32) {
-        let income = (0..HUNTERS.len())
-            .filter_map(|i| self.forage_route(i, proposed).map(|(_, meals)| meals))
-            .sum();
+        let _ = proposed;
+        let income = 0;
         (
             income,
             3 + (self.members() - 1) * 2 + u32::from(self.pride.cub),
@@ -260,7 +207,7 @@ mod tests {
     #[test]
     fn story_assignments_complete_without_food_or_menu_and_resume_after_a_catch() {
         for (chapter, hunter, duty, name) in
-            [(4, 0, Duty::Hunt, "塞娜"), (18, 2, Duty::Forage, "伊玛妮")]
+            [(4, 0, Duty::Hunt, "塞娜"), (18, 2, Duty::Hunt, "伊玛妮")]
         {
             let mut g = recruited();
             g.chapter = chapter;
@@ -314,11 +261,8 @@ mod tests {
 
     #[test]
     fn unfinished_saved_assignments_are_arranged_once() {
-        for (chapter, hunter, duty) in [
-            (4, 0, Duty::Hunt),
-            (8, 1, Duty::Forage),
-            (18, 2, Duty::Forage),
-        ] {
+        for (chapter, hunter, duty) in [(4, 0, Duty::Hunt), (8, 1, Duty::Hunt), (18, 2, Duty::Hunt)]
+        {
             let mut g = recruited();
             g.chapter = chapter;
             g.pride.recruited = true;
@@ -412,13 +356,8 @@ mod tests {
             world.begin_navigation_frame();
             g.update_pride(0.05, &world);
         }
-        assert!(g.pride.pos.dist(g.forage_route(0, None).unwrap().0) < 8.);
-        assert!(
-            g.pride.companions[0]
-                .pos
-                .dist(g.forage_route(1, None).unwrap().0)
-                < 8.
-        );
+        assert!(g.pride.pos.dist(CAMP) < 12.);
+        assert!(g.pride.companions[0].pos.dist(CAMP) < 12.);
         let before = [
             g.pride.pos,
             g.pride.companions[0].pos,
@@ -434,9 +373,9 @@ mod tests {
             g.pride.companions[0].pos,
             g.pride.companions[1].pos,
         ];
-        for i in 0..3 {
-            assert!(before[i].dist(after[i]) > 1., "worker {i}: {:?}", after[i]);
-        }
+        assert_eq!(before[0], after[0]);
+        assert_eq!(before[1], after[1]);
+        assert!(before[2].dist(after[2]) > 1.);
         assert_eq!(g.pride.stores, 24);
         assert_eq!(g.forecast(None), income);
     }
@@ -449,11 +388,11 @@ mod tests {
         g.territories = [true; 3];
         g.pride.recruited = true;
         g.pride.cub = true;
-        assert_eq!(g.food_plan(), (16, 12));
-        assert_eq!(g.forecast(Some((1, Duty::Guard))), (8, 12));
-        assert_eq!(g.food_plan(), (16, 12));
+        assert_eq!(g.food_plan(), (0, 12));
+        assert_eq!(g.forecast(Some((1, Duty::Guard))), (0, 12));
+        assert_eq!(g.food_plan(), (0, 12));
         assert!(g.assign_duty(1, Duty::Hunt));
-        assert_eq!(g.food_plan(), (8, 12));
+        assert_eq!(g.food_plan(), (0, 12));
         assert!(g.assign_duty(3, Duty::Guard));
         assert!(g.assign_duty(1, Duty::Guard));
         assert_eq!(g.duty(3), Duty::Idle);
@@ -464,7 +403,7 @@ mod tests {
                 g.duty_holder(Duty::Guard, None),
                 g.active_duty(0)
             ),
-            ((8, 12), Some(1), Duty::Idle)
+            ((0, 12), Some(1), Duty::Idle)
         );
         assert_eq!(g.pride.stores, 0);
         let bytes = serde_json::to_vec(&SaveData {
@@ -477,10 +416,10 @@ mod tests {
         g.campaign.supply_income = 0.99999;
         g.campaign.cub_food_clock = 0.99999;
         g.update_supplies(0.05);
-        assert_eq!((g.pride.stores, g.pride.cub_fed), (1, 2));
+        assert_eq!((g.pride.stores, g.pride.cub_fed), (0, 2));
         assert_eq!(
             (g.duty(0), g.duty(1), g.duty(2)),
-            (Duty::Idle, Duty::Guard, Duty::Forage)
+            (Duty::Idle, Duty::Guard, Duty::Hunt)
         );
     }
     #[test]
@@ -548,9 +487,10 @@ mod tests {
         g.pride.recruited = true;
         g.pride.cub = true;
         g.player.hunger = 60.;
+        g.assign_duty(1, Duty::Forage);
         g.campaign.supply_income = 0.99999;
         g.update_supplies(0.05);
-        assert_eq!(g.campaign.supply_income, 0.99999);
+        assert_eq!(g.campaign.supply_income, 0.);
         assert_eq!(g.pride.stores, 0);
         assert_eq!(g.active_duty(1), Duty::Idle);
         assert_eq!(g.duty(1), Duty::Forage);
@@ -558,7 +498,7 @@ mod tests {
         assert_eq!(g.collect_food(1), 1);
         assert_eq!(g.active_duty(1), Duty::Forage);
         g.update_supplies(0.05);
-        assert_eq!(g.pride.stores, 2);
+        assert_eq!(g.pride.stores, 1);
         assert!(g.campaign.supply_income < 0.01);
     }
     #[test]
@@ -569,18 +509,17 @@ mod tests {
         g.territories = [true, true, false];
         g.pride.recruited = true;
         g.pride.cub = true;
-        assert_eq!(g.food_plan(), (6, 8));
+        assert_eq!(g.food_plan(), (0, 8));
         assert!(g.assign_duty(0, Duty::Forage));
-        assert_eq!(g.food_plan(), (8, 8));
+        assert_eq!(g.food_plan(), (0, 8));
         g.chapter = OPEN_NORTH;
         g.campaign.sisters_joined = true;
         g.territories[2] = true;
         assert!(g.assign_duty(3, Duty::Forage));
-        assert_eq!(g.food_plan(), (18, 12));
-        assert_eq!(g.forage_route(3, None), None);
+        assert_eq!(g.food_plan(), (0, 12));
         assert!(g.assign_duty(0, Duty::Hunt));
         assert!(g.assign_duty(3, Duty::Guard));
         g.campaign.dry_today = true;
-        assert_eq!(g.food_plan(), (10, 12));
+        assert_eq!(g.food_plan(), (0, 12));
     }
 }

@@ -9,7 +9,7 @@ Mainline food tasks follow chapters 5, 9 and 19. Prepare 5 portions for life
 with Sena, 10 for Nara and her cub, and 20 for the five adults and cub after
 the spring hunt establishes the hunting ground. The cub counts toward care and consumption only while alive.
 Each task uses current shared stores, including hunted and
-foraged food. Sufficient existing stores complete it immediately without
+solo hunting catches. Sufficient existing stores complete it immediately without
 spending any food. The next chapter waits until completion; the HUD shows
 the amount and gold exclamation marks guide hunting and collection.
 
@@ -400,10 +400,10 @@ You scented the wind and held your forepaws. Share the spring, or claim the hunt
 
 ### Chapter 19: The Springbank Ambush
 Goal: Hunt beside the spring
-Context: The border is settled and Imani will forage. Keep the bank clear, drive prey toward your companions and test this hunting ground.
+Context: The border is settled and Imani follows you to hunt. Keep the bank clear, drive prey toward your companions and test this hunting ground.
 Hint: L2 approach · Y drive prey · A pounce · X collect
 [Dialogue]
-Narrator: Imani is assigned to stock the den. You withdraw from the water, leaving the bank empty.
+Narrator: Imani is assigned to hunt. You withdraw from the water, leaving the bank empty.
 Narrator: Old scent fades on the wind.
 Sena: Wait a little longer.
 Nara: The hooves are closer.

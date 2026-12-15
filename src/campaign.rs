@@ -1,10 +1,4 @@
-use crate::{
-    content::*,
-    food::{FoodIn, FoodOut},
-    game::*,
-    math::V2,
-    world::*,
-};
+use crate::{content::*, food::FoodOut, game::*, math::V2, world::*};
 use serde::{Deserialize, Serialize};
 
 pub const EAST_GATE: f32 = 31.;
@@ -1174,16 +1168,17 @@ impl Game {
         match self.chapter {
             3 => {
                 self.pride.recruited = true;
-                self.pride.command = crate::pride::Duty::Idle;
+                self.pride.command = crate::pride::Duty::Hunt;
                 self.restore_mainline_catch();
             }
             8 => {
                 self.mark_mainline(8);
                 self.campaign.nara_joined = true;
+                self.pride.home_duties[0] = crate::pride::Duty::Hunt;
                 self.arrange_story_hunters();
                 self.notice(Text(
-                    "Nara joins the pride · Assigned to stock the den",
-                    "纳拉加入狮群 · 已安排驻猎供食",
+                    "Nara joins the pride · Follows you to hunt",
+                    "纳拉加入狮群 · 自动随行打猎",
                 ));
             }
             13 => self.notice(Text(
@@ -1483,23 +1478,16 @@ impl Game {
         }
     }
     pub(crate) fn update_supplies(&mut self, dt: f32) {
-        let (income, need) = self.food_plan();
+        let (_, need) = self.food_plan();
         if self.campaign.supply_clock == 0. {
             self.sync_food_log();
         }
         self.campaign.supply_clock += dt as f64;
-        if !self.work_paused() {
-            self.campaign.supply_income += dt as f64 * income as f64 / DAY_SECONDS as f64;
-        }
+        self.campaign.supply_income = 0.;
         let cub_ration = u32::from(self.pride.cub);
         self.campaign.supply_cost +=
             dt as f64 * (need - 3 - cub_ration) as f64 / DAY_SECONDS as f64;
         self.campaign.cub_food_clock += dt as f64 * cub_ration as f64 / DAY_SECONDS as f64;
-        if self.campaign.supply_income >= 1. && !self.work_paused() {
-            self.campaign.supply_income -= 1.;
-            self.add_food(FoodIn::Forage, 1);
-            self.save_due = true;
-        }
         if self.campaign.supply_cost >= 1. {
             self.campaign.supply_cost -= 1.;
             self.spend_food(FoodOut::Pride, 1);
@@ -1614,7 +1602,7 @@ mod tests {
             assert!(!g.hunter_available(1));
             assert!(g.story_interact());
             assert!(g.hunter_available(1));
-            assert_eq!(g.duty(1), crate::pride::Duty::Forage);
+            assert_eq!(g.duty(1), crate::pride::Duty::Hunt);
             assert_eq!(g.progress(), (1, 1));
             let mut g: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
             g.migrate_campaign();
@@ -1794,9 +1782,9 @@ mod tests {
         g.pride.cub = true;
         g.player.pos = HERD_TRACKS[0];
         g.player.hunger = 71.8;
-        g.pride.stores = 12;
+        g.pride.stores = 48;
         assert_eq!(g.members(), 5);
-        assert_eq!(g.food_plan(), (16, 12));
+        assert_eq!(g.food_plan(), (0, 12));
         let mut balances = Vec::new();
         for (index, dry) in [false, true, false].into_iter().enumerate() {
             g.campaign.dry_today = dry;
@@ -1816,7 +1804,7 @@ mod tests {
                 .expect("day closed when the supply clock rolled over");
             assert_eq!(settled.day, index as u32 + 1);
             assert_eq!(settled.opening, opening);
-            assert_eq!(settled.gathered, if dry { 10 } else { 16 });
+            assert_eq!(settled.gathered, 0);
             assert_eq!((settled.player_meals, settled.pride_meals), (3, 9));
             assert_eq!(settled.closing(), g.pride.stores);
             assert_eq!(g.food_today().opening, g.pride.stores);
@@ -1825,7 +1813,7 @@ mod tests {
             g = serde_json::from_slice(&data).unwrap();
             assert_eq!(g.food_yesterday(), Some(settled));
         }
-        assert_eq!(balances, [16, 14, 18]);
+        assert_eq!(balances, [36, 24, 12]);
     }
 
     #[test]

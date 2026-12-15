@@ -526,7 +526,7 @@ const LEDGE_GRAVITY: f32 = 17.;
 const LEDGE_LAUNCH_SPEED: f32 = DODGE_LAUNCH_SPEED * 0.5;
 const LEDGE_FLIGHT: f32 = 2. * LEDGE_LAUNCH_SPEED / LEDGE_GRAVITY;
 pub const JUMP_LAND_TIME: f32 = 0.18;
-const SENA_STRIKE_INTERVAL: f32 = 1.2;
+pub(crate) const SENA_STRIKE_INTERVAL: f32 = 1.2;
 const PACK_SETTLE_SECONDS: f32 = 0.93;
 const HYENA_PATROL_RADIUS: f32 = 17.;
 const HYENA_PATROL_ESCAPE: f32 = 24.;
@@ -934,6 +934,8 @@ pub struct Retreat {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Game {
+    #[serde(default)]
+    pub(crate) solo_hunters: [crate::solo_hunting::SoloHunter; 4],
     pub player: Player,
     pub pride: Pride,
     pub animals: Vec<Animal>,
@@ -1066,6 +1068,7 @@ impl Game {
                 ..Campaign::default()
             },
             food_ledger: FoodLedger::default(),
+            solo_hunters: Default::default(),
             chapter: 0,
             territories: [false; 3],
             discoveries: [false; 6],
@@ -1210,6 +1213,7 @@ impl Game {
             && self.day >= 1
             && self.animals.len() <= 60
             && self.wild.valid()
+            && self.solo_state_valid()
             && self.narrative.actors.len() <= 4
             && self.narrative.actors.iter().all(|a| a.pos.finite()
                 && a.pos.x.abs() < 150. && a.pos.z.abs() < 150.
@@ -1491,7 +1495,13 @@ impl Game {
         self.hurt_animal_from(index, damage, self.player.pos, false);
     }
 
-    fn hurt_animal_from(&mut self, index: usize, damage: f32, attacker: V2, hunter: bool) {
+    pub(crate) fn hurt_animal_from(
+        &mut self,
+        index: usize,
+        damage: f32,
+        attacker: V2,
+        hunter: bool,
+    ) {
         if !self.animals[index].active()
             || self.animals[index].species == Species::Rival && self.chapter < BOSS_CHAPTER
         {
@@ -2215,7 +2225,7 @@ impl Game {
         }
     }
 
-    fn update_animals(&mut self, dt: f32, world: &World) {
+    pub(crate) fn update_animals(&mut self, dt: f32, world: &World) {
         self.ensure_spring_herd();
         let water_levels = self.water_levels();
         let spring_open = self.chapter >= 18 && self.player.pos.dist(SPRING) > 12.;
@@ -2242,7 +2252,7 @@ impl Game {
                         .companions
                         .iter()
                         .enumerate()
-                        .filter(|(i, _)| self.chapter != 14 || self.hunter_available(i + 1))
+                        .filter(|(i, _)| self.hunter_available(i + 1))
                         .map(|(i, c)| (i + 1, c.pos, c.yaw, c.health)),
                 )
                 .filter(|(_, _, _, health)| *health > 10.)
@@ -2285,23 +2295,26 @@ impl Game {
         for a in &mut self.animals {
             a.roar_exposure = (a.roar_exposure - dt).max(0.);
             let human = player;
-            let ally_target =
-                (a.species.dangerous() && a.alert > 0. && !(300..310).contains(&a.id))
-                    .then(|| {
-                        allies
-                            .iter()
-                            .copied()
-                            .min_by(|x, y| x.1.dist(a.pos).total_cmp(&y.1.dist(a.pos)))
-                            .filter(|(_, pos, _, _)| {
-                                pos.dist(a.pos) < 16. && pos.dist(a.pos) + 1. < human.dist(a.pos)
-                            })
+            let ally_target = ((a.species.dangerous() && a.alert > 0.
+                || a.id < 100 && a.species.food() > 0)
+                && !(300..310).contains(&a.id))
+            .then(|| {
+                allies
+                    .iter()
+                    .copied()
+                    .min_by(|x, y| x.1.dist(a.pos).total_cmp(&y.1.dist(a.pos)))
+                    .filter(|(_, pos, _, _)| {
+                        pos.dist(a.pos) < 16. && pos.dist(a.pos) + 1. < human.dist(a.pos)
                     })
-                    .flatten();
+            })
+            .flatten();
             let defender = ally_target
                 .map(|(member, pos, yaw, _)| (member, pos, yaw))
-                .or_else(|| raid_defender.filter(|_| (300..310).contains(&a.id)));
+                .or_else(|| {
+                    raid_defender.filter(|_| a.species.predator() && a.pos.dist(CAMP) < 22.)
+                });
             let (player, target_yaw, protected) = defender
-                .map(|(_, pos, yaw)| (pos, yaw, ally_target.is_some() && protected))
+                .map(|(_, pos, yaw)| (pos, yaw, false))
                 .unwrap_or((player, self.player.yaw, protected));
             let target_player = defender.map(|_| Player {
                 pos: player,
@@ -2463,7 +2476,10 @@ impl Game {
                 a.charge = 0.;
                 a.strike_path = None;
             }
-            if distance > 45. && !ambush {
+            if distance > 45.
+                && !ambush
+                && !allies.iter().any(|(_, pos, _, _)| pos.dist(a.pos) < 45.)
+            {
                 a.speed = 0.;
                 continue;
             }
@@ -2846,6 +2862,9 @@ impl Game {
         }
         self.update_hunt_plan();
         self.update_companions(dt, world);
+        if self.update_worker(0, dt, world) {
+            return;
+        }
         if let Some(site) = self.water_actor_site(crate::narrative::FieldRole::Sena) {
             let before = self.pride.pos;
             (self.pride.pos, self.pride.yaw) = world.navigate(
@@ -3045,6 +3064,9 @@ impl Game {
     fn update_companions(&mut self, dt: f32, world: &World) {
         let access = self.access();
         for member in 1..4 {
+            if self.update_worker(member, dt, world) {
+                continue;
+            }
             if self.chapter == 14 && !self.hunter_available(member) {
                 continue;
             }

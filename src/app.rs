@@ -718,7 +718,7 @@ impl App {
     pub fn story_next(&self) -> Text {
         if self.story_return == Page::Play {
             if STORY_SCENES[self.story_scene].chapter == 19 {
-                return Text("Return to defend camp", "返回营地防守");
+                return Text("Return to camp", "返回营地");
             }
             if STORY_SCENES[self.story_scene].chapter == 18
                 && let Some(mission) = self.game.food_mission()

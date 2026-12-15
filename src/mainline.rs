@@ -2215,6 +2215,7 @@ mod tests {
                     defeat(&mut g, &[AMBUSH_ID]);
                     act(&mut g, &world, zebra, true, false);
                     checkpoint(&mut g, 19);
+                    supply_pride(&mut g, &world);
                     g.player.pos = SPRING_BANK;
                     for _ in 0..1000 {
                         g.update(0.05, Control::default(), &world);

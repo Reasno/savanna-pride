@@ -4447,6 +4447,7 @@ mod tests {
         let mut game = Game::new(1);
         game.chapter = BOSS_CHAPTER;
         game.pride.recruited = true;
+        game.campaign.nara_joined = true;
         game.player.pos = V2::new(30., -20.);
         let mut king = Animal::new(40, Species::Rival, V2::new(0., -20.), 0.);
         king.max_health = 400.;
@@ -4478,6 +4479,7 @@ mod tests {
             let mut game = Game::new(1);
             game.chapter = 10;
             game.pride.recruited = true;
+            game.campaign.nara_joined = true;
             game.player.pos = V2::new(20., -20.);
             let mut beast = Animal::new(220, species, V2::new(0., -20.), 0.);
             beast.alert = 6.;
@@ -4509,6 +4511,7 @@ mod tests {
         let mut game = Game::new(1);
         game.chapter = BOSS_CHAPTER;
         game.pride.recruited = true;
+        game.campaign.nara_joined = true;
         game.player.pos = V2::new(20., -40.);
         let mut king = Animal::new(40, Species::Rival, V2::new(0., -20.), 0.);
         king.max_health = 400.;

@@ -18,6 +18,12 @@ const frames = async n => {
   const start = await page.evaluate(() => savannaState.frame);
   await page.waitForFunction(end => savannaState.frame >= end, start + n, { timeout: 90000 });
 };
+const tap = async key => {
+  await page.keyboard.down(key);
+  await frames(5);
+  await page.keyboard.up(key);
+  await frames(5);
+};
 async function fixture(duty, food, player, lion, species, preyPos) {
   await page.goto(`${url}/?scene=pride&playtest=1`);
   await ready();
@@ -33,7 +39,10 @@ async function fixture(duty, food, player, lion, species, preyPos) {
     home_duties: ["Idle", "Idle", "Idle"], pos: lion, health: 120, cooldown: 0 });
   Object.assign(animal, { id: 50, pos: preyPos, home: preyPos, health: 11, alert: 0,
     departure: null, arrival: null, corpse: 0, food: 0, respawn: 0, stun: 0, cooldown: 0 });
-  game.animals = [animal];
+  game.animals = [animal, ...[96, 97].map(id => ({
+    ...structuredClone(animal), id, pos: { x: -55, z: -40 }, home: { x: -55, z: -40 },
+    health: 0, corpse: 0, food: 0, respawn: 600,
+  }))];
   game.solo_hunters = [{}, {}, {}, {}];
   delete game.food_ledger;
   await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
@@ -43,6 +52,8 @@ async function fixture(duty, food, player, lion, species, preyPos) {
   await page.evaluate(() => { document.documentElement.classList.add("hosted"); window.dispatchEvent(new Event("resize")); });
   await page.waitForFunction(() => document.querySelector("canvas").width === 640);
   await page.locator("canvas").click();
+  await tap("Enter");
+  assert.equal((await state()).page, 1);
 }
 try {
   await fixture("Guard", 8, { x: 0, z: -70 }, { x: 0, z: -2 }, "Hyena", { x: 0, z: -4 });
@@ -67,8 +78,10 @@ try {
   assert.ok(Math.hypot(s.game.pride.pos.x, s.game.pride.pos.z - 8) < 12);
   await page.locator("canvas").screenshot({ path: resolve(output, "paused-at-camp.png") });
   checks.push("Empty-food solo worker returns and lies at camp");
-  await page.keyboard.press("Enter");
-  await frames(8);
+  await tap("KeyO");
+  for (let i = 0; i < 3; i++) await tap("ArrowRight");
+  s = await state();
+  assert.equal(s.tab, 3);
   await page.locator("canvas").screenshot({ path: resolve(output, "management.png") });
   assert.deepEqual(errors, []);
   await writeFile(resolve(output, "worker-ai-checks.json"), JSON.stringify({ checks, errors }, null, 2));

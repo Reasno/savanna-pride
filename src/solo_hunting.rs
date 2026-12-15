@@ -53,7 +53,12 @@ impl Game {
             return false;
         }
         let access = self.access();
-        let home = CAMP + V2::new(-6. + member as f32 * 3., 2.);
+        let body = Body::LION.scaled(if member == 0 {
+            0.86
+        } else {
+            crate::game::Companion::scale(member)
+        });
+        let home = world.resolve_body(CAMP + V2::new(-8. + member as f32 * 5., -4.), yaw, body);
         let working = health > 10.;
         let solo = working && duty == Duty::Forage && self.pride.stores < self.food_capacity();
         let guard = working && duty == Duty::Guard;
@@ -120,12 +125,9 @@ impl Game {
         };
         let distance = pos.dist(destination);
         let step = (dt * if target.is_some() { 8.1 } else { 4.2 }).min((distance - 1.4).max(0.));
-        let body = Body::LION.scaled(if member == 0 {
-            0.86
-        } else {
-            crate::game::Companion::scale(member)
-        });
-        let (next, heading) = if member == 0 {
+        let (next, heading) = if step == 0. {
+            (pos, yaw)
+        } else if member == 0 {
             world.navigate(
                 access,
                 &mut self.pride.navigation,
@@ -298,6 +300,7 @@ mod tests {
     #[test]
     fn solo_pursuit_and_animal_ai_continue_offscreen_across_save() {
         let mut g = setup(Duty::Forage);
+        g.chapter = 10;
         g.pride.pos = V2::new(-30., -20.);
         g.animals.push(Animal::new(
             50,

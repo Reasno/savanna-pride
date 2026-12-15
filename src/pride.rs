@@ -34,6 +34,10 @@ pub const HUNTERS: [Text; 4] = [
     Text("Kora", "科拉"),
 ];
 
+pub(crate) fn hunter_home(member: usize) -> V2 {
+    CAMP + V2::new(-8. + member as f32 * 5., -4.)
+}
+
 pub(crate) const fn home_duties() -> [Duty; 3] {
     [Duty::Hunt; 3]
 }

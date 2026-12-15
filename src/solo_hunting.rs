@@ -58,7 +58,7 @@ impl Game {
         } else {
             crate::game::Companion::scale(member)
         });
-        let home = world.resolve_body(CAMP + V2::new(-8. + member as f32 * 5., -4.), yaw, body);
+        let home = world.resolve_body(crate::pride::hunter_home(member), yaw, body);
         let working = health > 10.;
         let solo = working && duty == Duty::Forage && self.pride.stores < self.food_capacity();
         let guard = working && duty == Duty::Guard;

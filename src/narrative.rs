@@ -76,7 +76,7 @@ mod tests {
         g.pride.recruited = true;
         g.pride.cub = true;
         g.campaign.nara_joined = true;
-        let camp_site = CAMP + V2::new(-6., -4.);
+        let camp_site = crate::pride::hunter_home(1) + V2::new(1.4, -1.);
         let targets = g.field_targets();
         let cub = targets
             .iter()
@@ -977,8 +977,7 @@ impl Game {
         }
         if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 8 | 15 | 23) {
             let site = if self.pride.cub {
-                // Nara's home is west of camp; Sena has a separate camp site.
-                CAMP + V2::new(-6., -4.)
+                crate::pride::hunter_home(1) + V2::new(1.4, -1.)
             } else {
                 CUB + V2::new(1.4, -1.)
             };

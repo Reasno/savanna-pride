@@ -75,6 +75,7 @@ export async function testMusic(browser, url) {
     seed.player.health = 100; seed.player.hunger = 100;
     seed.player.pos = {x:0,z:8}; seed.animals = [];
     seed.wild.encounter = null; seed.wild.raid_checked = true;
+    seed.wild.meal_cooldown = 600;
     seed.pride.cub = true; seed.pride.cub_fed = 18; seed.pride.stores = 10;
     seed.narrative = {learned:0,crisis_started:false,crisis_resolved:false};
     await load(seed);

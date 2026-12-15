@@ -90,7 +90,7 @@ export async function testFieldScenes(browser,url,output){
       await load(game,{yaw:Math.PI,pitch:0.52});await frames(240);
       const s=await inspect(),cub=s.field_actors.find(a=>a.role==="Cub");
       const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-      check("saved camp cub moves to Nara's resting site",distance(cub.pos,{x:-6,z:4})<0.2);
+      check("saved camp cub moves beside Nara's resting site",distance(cub.pos,{x:-1.6,z:3})<0.2);
       check("camp cub stays closer to Nara than Sena",
         distance(cub.pos,s.game.pride.companions[0].pos)<distance(cub.pos,s.game.pride.pos));
       await page.locator("canvas").screenshot({path:resolve(output,"naras-cub-camp.png")});

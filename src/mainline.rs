@@ -1970,6 +1970,13 @@ mod tests {
             g.chapter = 15;
             g.pride.recruited = true;
             g.pride.cub = cub;
+            g.pride.command = crate::pride::Duty::Idle;
+            g.pride.home_duties = [
+                crate::pride::Duty::Forage,
+                crate::pride::Duty::Guard,
+                crate::pride::Duty::Idle,
+            ];
+            g.pride.stores = 0;
             g.campaign.nara_joined = true;
             g.campaign.sisters_joined = true;
             g.campaign.instinct = Instinct::Restraint;

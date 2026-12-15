@@ -57,6 +57,8 @@ export async function testWaterRelationships(browser,url,output) {
       game.narrative.spoken_chapter=chapter;game.narrative.spoken=0;game.narrative.next_line=0;
       game.narrative.subtitle=null;game.wild.next_event=600;game.wild.raid_checked=true;
       if(chapter===15) {
+        game.pride.command="Idle";
+        game.pride.home_duties=["Forage","Guard","Idle"];
         game.campaign.instinct="Restraint";
         game.player.pos={x:-50.5,z:-34};
         game.pride.pos={x:-53.5,z:-24};

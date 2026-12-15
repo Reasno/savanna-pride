@@ -131,13 +131,16 @@ impl Game {
     }
     pub fn hunter_on_mission(&self, i: usize) -> bool {
         match i {
-            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 18 | 20..=23) || self.spring_escort(),
-            1 => {
-                self.story_guide().is_some()
-                    || matches!(self.chapter, 11 | 14 | 18 | 20..=23)
+            0 => {
+                matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 15 | 18 | 20..=23)
                     || self.spring_escort()
             }
-            2 | 3 => matches!(self.chapter, 14 | 18 | 20..=23) || self.spring_escort(),
+            1 => {
+                self.story_guide().is_some()
+                    || matches!(self.chapter, 11 | 14 | 15 | 18 | 20..=23)
+                    || self.spring_escort()
+            }
+            2 | 3 => matches!(self.chapter, 14 | 15 | 18 | 20..=23) || self.spring_escort(),
             _ => false,
         }
     }

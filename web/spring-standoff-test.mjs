@@ -38,6 +38,8 @@ async function tap(button) {
   await wait(n => savannaState.frame >= n, start + 8);
 }
 async function load(game, yaw) {
+  await page.goto(`${url}/?scene=pride&playtest=1`);
+  await ready();
   await page.evaluate(({ game, yaw }) => gizletInput.storage.setItem("savanna.journey",
     JSON.stringify({ schema: 2, game, settings: { zh: true }, view: { yaw, pitch: .39 } })), { game, yaw });
   await page.goto(`${url}/?playtest=1`);
@@ -126,6 +128,7 @@ try {
   s = await inspect();
   check("surviving cub monologue explains the return",
     s.story_text.words === "不是今天。天色已晚，营地的幼狮会有危险。", s.story_text);
+  await shot("spring-return-cub");
   await tap(1);
   await wait(() => savannaState.page === 1);
   s = await inspect();
@@ -137,6 +140,7 @@ try {
   const beforeCamp = await inspect();
   beforeCamp.game.player.pos = { x: 0, z: -20 };
   await load(beforeCamp.game, 0);
+  await writeFile(resolve(output, "near-camp-loaded.json"), JSON.stringify(await inspect(), null, 2));
   await wait(() => savannaInspection.game.campaign.raid_started);
   check("the raid is revealed only near camp",
     (await inspect()).chapter_context.includes("鬣狗"));
@@ -163,6 +167,9 @@ try {
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });
   await writeFile(resolve(output, "spring-standoff-checks.json"), JSON.stringify({ checks }, null, 2) + "\n");
   console.log(`${checks.length} checks passed`);
+} catch (error) {
+  await writeFile(resolve(output, "failure.json"), JSON.stringify({ error: String(error), state: await inspect(), checks }, null, 2));
+  throw error;
 } finally {
   await browser.close();
   server.close();

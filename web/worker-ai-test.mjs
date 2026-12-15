@@ -74,7 +74,10 @@ try {
   s = await state();
   assert.equal(s.game.pride.command, "Forage");
   assert.equal(s.game.pride.stores, 0);
-  assert.equal(s.game.pride.speed, 0);
+  const resting = s.game.pride.pos;
+  await frames(60);
+  s = await state();
+  assert.ok(Math.hypot(s.game.pride.pos.x - resting.x, s.game.pride.pos.z - resting.z) < 0.001);
   assert.ok(Math.hypot(s.game.pride.pos.x, s.game.pride.pos.z - 8) < 12);
   await page.locator("canvas").screenshot({ path: resolve(output, "paused-at-camp.png") });
   checks.push("Empty-food solo worker returns and lies at camp");

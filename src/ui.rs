@@ -2016,16 +2016,6 @@ impl Ui {
                 SOFT,
             );
         }
-        if g.campaign.dry_today && !paused {
-            self.right(
-                Text("Drought · Splitrock yields less", "旱期 · 裂石泉减产").get(self.zh),
-                w - x,
-                144.,
-                12.,
-                0xf0ac85,
-            );
-        }
-
         panel(x, 158., left, 109.);
         for (i, (label, number)) in [
             (

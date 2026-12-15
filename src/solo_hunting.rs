@@ -301,6 +301,7 @@ mod tests {
     fn solo_pursuit_and_animal_ai_continue_offscreen_across_save() {
         let mut g = setup(Duty::Forage);
         g.chapter = 10;
+        g.player.pos = V2::new(55., 30.);
         g.pride.pos = V2::new(-30., -20.);
         g.animals.push(Animal::new(
             50,

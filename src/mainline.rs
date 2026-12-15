@@ -19,13 +19,13 @@ impl Game {
     pub(crate) fn spring_return_words(&self) -> Text {
         if self.cub_killed() {
             Text(
-                "Not today. Night is falling. I must guard the camp first.",
-                "不是今天。天色已晚，先要守卫营地。",
+                "Not today. Hunting time is over. I must guard the camp first.",
+                "不是今天。狩猎时间已过，先要守卫营地。",
             )
         } else {
             Text(
-                "Not today. Night is falling. The cub at camp could be in danger.",
-                "不是今天。天色已晚，营地的幼狮会有危险。",
+                "Not today. Hunting time is over. The cub at camp could be in danger.",
+                "不是今天。狩猎时间已过，营地的幼狮会有危险。",
             )
         }
     }
@@ -2449,12 +2449,12 @@ mod tests {
         branch.campaign.instinct = Instinct::Restraint;
         assert_eq!(
             branch.instinct_story(19, 3).unwrap().1,
-            "不是今天。天色已晚，营地的幼狮会有危险。"
+            "不是今天。狩猎时间已过，营地的幼狮会有危险。"
         );
         branch.campaign.instinct = Instinct::Threat;
         assert_eq!(
             branch.instinct_story(19, 3).unwrap().1,
-            "不是今天。天色已晚，先要守卫营地。"
+            "不是今天。狩猎时间已过，先要守卫营地。"
         );
         let world = World::new();
         let mut g = Game::new(1);

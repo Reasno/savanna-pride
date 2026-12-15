@@ -124,10 +124,12 @@ try {
   await load(s.game, -2.81);
   s = await inspect();
   check("reload before reading returns to the illustration", s.page === 7 && s.story[0] === 16, s.story);
-  for (let i = 0; i < 3; i++) await tap(1);
+  for (let i = 0; i < 2; i++) await tap(1);
+  await shot("spring-return-motive");
+  await tap(1);
   s = await inspect();
   check("surviving cub monologue explains the return",
-    s.story_text.words === "不是今天。天色已晚，营地的幼狮会有危险。", s.story_text);
+    s.story_text.words === "不是今天。狩猎时间已过，营地的幼狮会有危险。", s.story_text);
   await shot("spring-return-cub");
   await tap(1);
   await wait(() => savannaState.page === 1);
@@ -161,7 +163,7 @@ try {
   for (let i = 0; i < 3; i++) await tap(1);
   s = await inspect();
   check("lost cub branch uses the camp guard monologue",
-    s.story_text.words === "不是今天。天色已晚，先要守卫营地。", s.story_text);
+    s.story_text.words === "不是今天。狩猎时间已过，先要守卫营地。", s.story_text);
   await shot("spring-return-no-cub");
   const gl = await page.locator("canvas").evaluate(c => (c.getContext("webgl2") ?? c.getContext("webgl")).getError());
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });

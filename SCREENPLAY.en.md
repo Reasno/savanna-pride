@@ -432,7 +432,7 @@ Narrator: The hunting ground has barely gone quiet when a growl rolls down the n
 Ridge King: Back away. This water carries my scent.
 Narrator: He stops on the far bank. You hold your claws in and meet his gaze across the shallows.
 Narrator: The water goes still. Neither of you takes another step.
-Narrator: Night is falling. You turn toward the path home.
+Narrator: Hunting time is over. You turn toward the path home.
 Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.
 Narrator: Wound it, then press Y nearby to drive it off.
 Narrator: When your belly is empty, stores keep you going.
@@ -444,9 +444,9 @@ The Ridge King plants his paws on the far bank. The water has barely settled whe
 Page 2:
 You lift your head and roar back. Sena stands behind you. Neither lion steps into the water.
 Page 3:
-The echo runs under the cliff and fades. The Ridge King holds the north bank, and you hold the path to the spring.
+The echo runs under the cliff and fades. The Ridge King holds the north bank, and you hold the path to the spring. You look toward the path home. Facing him in battle can wait; the camp must not be left unguarded.
 Page 4:
-Not today. Night is falling. The cub at camp could be in danger.
+Not today. Hunting time is over. The cub at camp could be in danger.
 
 ### Chapter 21: The Way into the Valley
 Goal: Face the Ridge King

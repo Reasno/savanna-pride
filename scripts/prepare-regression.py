@@ -4,15 +4,17 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-from urllib.request import urlopen
+import subprocess
 import zipfile
 
 from pack import SPEC, verify
 
 tag, package_dir, web_dir = sys.argv[1:]
 base = "https://gizlet.io/api/v1/gizlets/github.com/Reasno/savanna-pride"
-with urlopen(f"{base}/releases/{tag}", timeout=60) as response:
-    release = json.load(response)
+release = json.loads(subprocess.check_output(
+    ["curl", "--fail", "--silent", "--show-error", "--retry", "3",
+     "--max-time", "60", f"{base}/releases/{tag}"], text=True
+))
 if release["status"] != "ready":
     raise SystemExit(f"{tag} is not ready on the Store")
 published = {p["file"]: p["sha256"] for p in release["packages"]}

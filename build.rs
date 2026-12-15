@@ -281,7 +281,11 @@ fn screenplay() {
         chapter => chapter,
     });
     for (id, (chapter, title, english_title, lines, english_pages)) in scenes.iter().enumerate() {
-        let illustration = if *chapter == 11 {
+        let illustration = if *chapter == 9 {
+            19
+        } else if *chapter == 17 {
+            20
+        } else if *chapter == 11 {
             5
         } else {
             match id {

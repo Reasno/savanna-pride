@@ -2,7 +2,7 @@
   {
     "scene": 0,
     "chapter": 1,
-    "name": "\u72ec\u72ee\u6c42\u751f",
+    "name": "独狮求生",
     "source": "generated/00-dry-river.jpg",
     "runtime": "0.png",
     "method": "GenerateImage",
@@ -19,7 +19,7 @@
   {
     "scene": 1,
     "chapter": 3,
-    "name": "\u6c34\u8fb9\u521d\u9047\u585e\u5a1c",
+    "name": "水边初遇塞娜",
     "source": "generated/sena-water.jpg",
     "runtime": "1.png",
     "method": "GenerateImage",
@@ -36,7 +36,7 @@
   {
     "scene": 2,
     "chapter": 4,
-    "name": "\u66ae\u8272\u76f8\u9047",
+    "name": "暮色相遇",
     "source": "generated/02-sena-meeting.jpg",
     "runtime": "2.png",
     "method": "GenerateImage",
@@ -53,7 +53,7 @@
   {
     "scene": 3,
     "chapter": 7,
-    "name": "\u6c9f\u8c37\u6551\u63f4",
+    "name": "沟谷救援",
     "source": "generated/03-ravine-cub.jpg",
     "runtime": "3.png",
     "method": "GenerateImage",
@@ -70,7 +70,7 @@
   {
     "scene": 4,
     "chapter": 8,
-    "name": "\u5ca9\u58c1\u91cd\u9022",
+    "name": "岩壁重逢",
     "source": "generated/04-painted-rock.jpg",
     "runtime": "4.png",
     "method": "GenerateImage",
@@ -85,26 +85,9 @@
     "sha256": "eba98588dca32c6339cf33c87d3a7f947a4b59396fe7c19a9fe9a11271a725ba"
   },
   {
-    "scene": 5,
-    "chapter": 10,
-    "name": "\u5357\u5761\u4f11\u6574",
-    "source": "generated/05-south-boundary.jpg",
-    "runtime": "5.png",
-    "method": "GenerateImage",
-    "source_dimensions": [
-      2560,
-      1440
-    ],
-    "runtime_dimensions": [
-      1280,
-      720
-    ],
-    "sha256": "c97b86b12b0f3ec4e853692166d91c2da369d1c8526cf19d0a00cf708f59de8b"
-  },
-  {
     "scene": 6,
     "chapter": 13,
-    "name": "\u8d64\u5ca9\u9634\u5f71",
+    "name": "赤岩阴影",
     "source": "generated/06-ridge-shadow.jpg",
     "runtime": "6.png",
     "method": "GenerateImage",
@@ -121,7 +104,7 @@
   {
     "scene": 7,
     "chapter": 15,
-    "name": "\u5f69\u7ed8\u5ca9\u91cd\u9022",
+    "name": "彩绘岩重逢",
     "source": "generated/painted-stones-drought-reunion.jpg",
     "runtime": "7.png",
     "method": "GenerateImage",
@@ -138,7 +121,7 @@
   {
     "scene": 9,
     "chapter": 17,
-    "name": "\u67af\u7aed\u6cc9\u5cb8",
+    "name": "枯竭泉岸",
     "source": "generated/08-dry-spring.jpg",
     "runtime": "8.png",
     "method": "GenerateImage",
@@ -153,26 +136,9 @@
     "sha256": "e040f90d817ca3fb7e6100b162e3cf9056aacc29fcb91bbac7e60f15bef6f3f0"
   },
   {
-    "scene": 10,
-    "chapter": 18,
-    "name": "\u730e\u573a\u754c\u7ebf",
-    "source": "generated/09-water-choice.jpg",
-    "runtime": "9.png",
-    "method": "GenerateImage",
-    "source_dimensions": [
-      2560,
-      1440
-    ],
-    "runtime_dimensions": [
-      1280,
-      720
-    ],
-    "sha256": "b6cbb4a6507ace5311658b64de8939471f47d5aa2d1d39b4e8d73de1beb304b1"
-  },
-  {
     "scene": 11,
     "chapter": 19,
-    "name": "\u4e0b\u98ce\u53e3\u4f0f\u9635",
+    "name": "下风口伏阵",
     "source": "generated/10-ambush.jpg",
     "runtime": "10.png",
     "method": "GenerateImage",
@@ -189,7 +155,7 @@
   {
     "scene": 8,
     "chapter": 16,
-    "name": "\u5927\u65f1\u6765\u4e34 \u00b7 \u72ee\u7fa4\u96c6\u4f53\u996e\u6c34",
+    "name": "大旱来临 · 狮群集体饮水",
     "source": "generated/pride-drought-water-adults.jpg",
     "runtime": "11.png",
     "method": "GenerateImage",
@@ -206,7 +172,7 @@
   {
     "scene": 12,
     "chapter": 22,
-    "name": "\u8d64\u5ca9\u4e4b\u738b",
+    "name": "赤岩之王",
     "source": "generated/12-ridge-king.jpg",
     "runtime": "12.png",
     "method": "GenerateImage",
@@ -223,7 +189,7 @@
   {
     "scene": 13,
     "chapter": 23,
-    "name": "\u98ce\u4e2d\u6307\u5f15",
+    "name": "风中指引",
     "source": "generated/13-nara-guide.jpg",
     "runtime": "13.png",
     "method": "GenerateImage",
@@ -240,7 +206,7 @@
   {
     "scene": 14,
     "chapter": 24,
-    "name": "\u5f52\u5bb6",
+    "name": "归家",
     "source": "generated/14-home.jpg",
     "runtime": "14.png",
     "method": "GenerateImage",
@@ -261,8 +227,48 @@
     "source": "generated/splitrock-standoff.jpg",
     "runtime": "splitrock-standoff.png",
     "method": "GenerateImage",
-    "source_dimensions": [2560, 1440],
-    "runtime_dimensions": [1280, 720],
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
     "sha256": "bbcb4376e4cf08035c15d704b1d683a3f45daf17176b1cb2b6dfea6b2c5c65e7"
+  },
+  {
+    "scene": 5,
+    "chapter": 10,
+    "name": "西坡领地石",
+    "source": "generated/west-boundary.jpg",
+    "runtime": "west-boundary.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "9288c9e2265d93808dd2feb871bf15bfe29086d72689ffc7c0b9e54b0f35da2b"
+  },
+  {
+    "scene": 10,
+    "chapter": 18,
+    "name": "荆棘猎场界线",
+    "source": "generated/thorn-boundary_1.jpg",
+    "runtime": "thorn-boundary.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "0f6ff4cfc65810ded718b91d3a4a4e264ee62323dd15ad4c28e511d8992aa4f7"
   }
 ]

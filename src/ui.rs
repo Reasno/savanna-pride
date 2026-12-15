@@ -956,6 +956,8 @@ impl Ui {
             16 => include_bytes!("../assets/screenplay/own-way.png"),
             17 => include_bytes!("../assets/screenplay/bereaved-home.png"),
             18 => include_bytes!("../assets/screenplay/splitrock-standoff.png"),
+            19 => include_bytes!("../assets/screenplay/west-boundary.png"),
+            20 => include_bytes!("../assets/screenplay/thorn-boundary.png"),
             _ => include_bytes!("../assets/screenplay/14.png"),
         };
         if self.story.is_none_or(|c| c.0 != idx) {

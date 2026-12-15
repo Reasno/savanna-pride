@@ -26,3 +26,9 @@
 
 第二十章的 `splitrock-standoff.png` 呈现两头雄狮隔着裂石泉对吼。
 原图为 `generated/splitrock-standoff.jpg`，运行时采用 1280×720 PNG。
+
+第十章使用专用插画 `west-boundary.png`：西坡领地石旁的雄狮休整，
+塞娜与纳拉在迎风草坡守望。第十八章使用专用插画 `thorn-boundary.png`：
+雄狮站在泉岸南侧的领地石上，四头雌狮沿荆棘兽道守候。
+两幅由 `GenerateImage` 生成，运行时采用 1280×720 PNG；
+原图及校验和记录在 `generated/manifest.json`。

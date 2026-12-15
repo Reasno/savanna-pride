@@ -158,7 +158,7 @@ def verify(path):
                 raise ValueError(f"Executable does not embed the current Blender asset: {asset}")
         for asset in ("1.png", "11.png",
                       "bereaved-reunion.png", "own-way.png", "bereaved-home.png",
-                      "splitrock-standoff.png"):
+                      "splitrock-standoff.png", "west-boundary.png", "thorn-boundary.png"):
             if (ROOT / "assets/screenplay" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the branch illustration: {asset}")
         for scene in ("wild", "camp", "story", "battle"):

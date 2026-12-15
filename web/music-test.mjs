@@ -63,7 +63,11 @@ export async function testMusic(browser, url) {
       JSON.stringify({schema:2,game,settings:{music,sound:false}})), {game,music});
     await page.goto(`${url}/?playtest=1`);
     await ready(); await page.locator("canvas").click(); await tap("Enter");
-    check("saved scene enters play", (await inspect()).page === 1);
+    const restored = await inspect();
+    check("saved scene enters play", restored.page === 1);
+    check("saved music fixture is restored", restored.chapter === game.chapter
+      && restored.game.pride.stores === game.pride.stores
+      && Math.hypot(restored.x-game.player.pos.x, restored.z-game.player.pos.z) < 0.5);
   }
   try {
     await page.goto(`${url}/?scene=pride&playtest=1`);
@@ -75,8 +79,7 @@ export async function testMusic(browser, url) {
     seed.player.health = 100; seed.player.hunger = 100;
     seed.player.pos = {x:0,z:8}; seed.animals = [];
     seed.wild.encounter = null; seed.wild.raid_checked = true;
-    seed.wild.meal_cooldown = 600;
-    seed.pride.cub = true; seed.pride.cub_fed = 18; seed.pride.stores = 10;
+    seed.pride.cub = true; seed.pride.cub_fed = 18; seed.pride.stores = 0;
     seed.narrative = {learned:0,crisis_started:false,crisis_resolved:false};
     await load(seed);
     await settled("Camp");

@@ -134,13 +134,13 @@ export async function testCompanions(browser, url, output) {
       defense.pride.home_duties = ["Idle", "Idle", "Guard"];
       defense.pride.companions[2].pos = { x: 4, z: 0 };
       defense.pride.companions[2].health = 156;
-      defense.wild.encounter = { kind: "Raid", pos: { x: 0, z: -16 }, seconds: 180 };
+      defense.wild.encounter = { kind: "Raid", pos: { x: 0, z: -12 }, seconds: 180 };
       defense.wild.raid_checked = true;
       defense.wild.secured = [true, true, true];
       defense.wild.next_event = 600;
       const raider = structuredClone(prey);
-      Object.assign(raider, { id: 300, species: "Nomad", pos: { x: 0, z: -16 },
-        home: { x: 0, z: -16 }, health: 80, alert: 0, cooldown: 0, windup: 0,
+      Object.assign(raider, { id: 300, species: "Nomad", pos: { x: 0, z: -12 },
+        home: { x: 0, z: -12 }, health: 80, alert: 0, cooldown: 0, windup: 0,
         stun: 0, stagger_resist: 0, strike_path: null, charge: 0, corpse: 0 });
       defense.animals = [raider];
       await page.goto(`${url}/?playtest=1&scene=pride`);

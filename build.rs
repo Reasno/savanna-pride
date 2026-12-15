@@ -1,11 +1,53 @@
 fn main() {
     screenplay();
+    font_glyphs();
     println!("cargo:rerun-if-env-changed=GIZLET_RAYLIB_LIB");
     if std::env::var_os("CARGO_FEATURE_GIZLET_OS").is_some() {
         let path = std::env::var("GIZLET_RAYLIB_LIB")
             .expect("Set GIZLET_RAYLIB_LIB to the ARM64 Runtime 1 raylib directory");
         println!("cargo:rustc-link-search=native={path}");
     }
+}
+
+fn font_glyphs() {
+    use std::{collections::BTreeSet, fs, path::PathBuf};
+    fn collect(path: &std::path::Path, text: &mut String) {
+        println!("cargo:rerun-if-changed={}", path.display());
+        if path.is_dir() {
+            for entry in fs::read_dir(path).unwrap() {
+                collect(&entry.unwrap().path(), text);
+            }
+        } else if path.extension().is_some_and(|e| e == "rs") {
+            text.push_str(&fs::read_to_string(path).unwrap());
+        }
+    }
+    let mut text = String::new();
+    collect(std::path::Path::new("src"), &mut text);
+    for path in ["SCREENPLAY.zh.md", "SCREENPLAY.en.md", "build.rs"] {
+        println!("cargo:rerun-if-changed={path}");
+        text.push_str(&fs::read_to_string(path).unwrap());
+    }
+    let chars: BTreeSet<_> = (32..=126)
+        .chain([183, 215, 8212])
+        .chain(text.chars().filter(|&c| c >= '\u{2e80}').map(u32::from))
+        .collect();
+    println!("cargo:rerun-if-changed=assets/savanna-han.ttf");
+    let bytes = fs::read("assets/savanna-han.ttf").unwrap();
+    let font = ttf_parser::Face::parse(&bytes, 0).expect("Valid embedded UI font");
+    let missing: String = chars
+        .iter()
+        .filter_map(|&c| char::from_u32(c))
+        .filter(|&c| font.glyph_index(c).is_none())
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "Embedded UI font is missing: {missing}. Run scripts/fonts.py with the font source directory."
+    );
+    fs::write(
+        PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("font_glyphs.rs"),
+        format!("{:?}", chars.into_iter().collect::<Vec<_>>()),
+    )
+    .unwrap();
 }
 
 /// Compile the checked-in screenplay into the same tables used by the HUD,

@@ -2880,10 +2880,9 @@ impl Game {
         let with_player = self.chapter == 20
             || rendezvous
             || clearing_water
-            || self.pride.health > 10.
-                && (self.mission_hunt(0) || !self.work_paused() && (duty == Duty::Hunt || escort));
+            || self.pride.health > 10. && (self.mission_hunt(0) || duty == Duty::Hunt || escort);
         let coordinated = self.hunt_route(0, self.pride.pos);
-        let target = if self.chapter == 14
+        let target = if matches!(self.chapter, 14 | 22 | 23)
             || escort
             || cover_cub
             || clearing_water
@@ -2953,6 +2952,7 @@ impl Game {
             }
             None => self
                 .field_destination(crate::narrative::FieldRole::Sena)
+                .or_else(|| self.duty_destination(0))
                 .unwrap_or(match duty {
                     Duty::Guard => CAMP + V2::new(-3., -8.),
                     _ => CAMP + V2::new(-3., 2.),
@@ -3008,7 +3008,7 @@ impl Game {
         if self.pride.pos.dist(CAMP) < 8.
             || duty == Duty::Guard
                 && self.wild.encounter.is_none()
-                && self.pride.pos.dist(CAMP + V2::new(-3., -8.)) < 2.
+                && self.pride.pos.dist(CAMP + V2::new(0., -8.)) < 8.
         {
             self.pride.health =
                 (self.pride.health + dt * 8.).min(120. + self.player.skills[2] as f32 * 12.);
@@ -3087,7 +3087,7 @@ impl Game {
             let hunting =
                 (duty == Duty::Hunt || self.mission_hunt(member)) && companion.health > 10.;
             let coordinated = self.hunt_route(member, companion.pos);
-            let target = if self.chapter == 14 || self.spring_escort() {
+            let target = if matches!(self.chapter, 14 | 22 | 23) || self.spring_escort() {
                 None
             } else if duty == Duty::Guard && !self.mission_hunt(member) {
                 self.raid_target(companion.pos)
@@ -3130,8 +3130,8 @@ impl Game {
                 self.player.pos + V2::from_angle(self.player.yaw + 1.3 + member as f32) * 4.5
             } else if let Some(site) = staging {
                 site
-            } else if duty == Duty::Guard {
-                CAMP + V2::new(4., -8.)
+            } else if let Some(site) = self.duty_destination(member) {
+                site
             } else {
                 home
             };
@@ -3176,7 +3176,7 @@ impl Game {
                 || companion.pos.dist(CAMP) < 8.
                 || duty == Duty::Guard
                     && self.wild.encounter.is_none()
-                    && companion.pos.dist(CAMP + V2::new(4., -8.)) < 2.
+                    && companion.pos.dist(CAMP + V2::new(0., -8.)) < 8.
             {
                 companion.health =
                     (companion.health + dt * 8.).min(120. + self.player.skills[2] as f32 * 12.);
@@ -3213,7 +3213,7 @@ impl Game {
             self.hunter_available(i + 1)
                 && (!self.hunter_on_mission(i + 1) || self.mission_hunt(i + 1))
                 && (self.mission_hunt(i + 1)
-                    || matches!(self.duty(i + 1), Duty::Hunt | Duty::Guard))
+                    || matches!(self.duty(i + 1), Duty::Hunt | Duty::Guard | Duty::Forage))
         });
         let boss_active = self.chapter >= BOSS_CHAPTER && !self.boss_dead;
         let present = |a: &Animal| {
@@ -5921,7 +5921,7 @@ mod tests {
         g.animals = vec![Animal::new(0, Species::Gazelle, V2::new(0., -14.), 0.)];
         g.animals[0].alert = 3.;
         g.update_pride(1. / 60., &world);
-        assert!(!g.animals[0].sena_hit);
+        assert!(g.animals[0].sena_hit);
         assert!(g.work_paused());
         g.collect_food(1);
         g.update_pride(1. / 60., &world);

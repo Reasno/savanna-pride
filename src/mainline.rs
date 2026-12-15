@@ -1118,7 +1118,7 @@ impl Game {
         if self.finding_own_way() {
             return Some((
                 self.story_route()
-                    .get(self.campaign.site as usize)
+                    .get(self.forward_story_site())
                     .copied()
                     .unwrap_or(CAMP),
                 if self.chapter == 23 && self.campaign.site >= 3 {
@@ -1142,6 +1142,12 @@ impl Game {
             return None;
         }
         let gap = from.dist(self.player.pos);
+        if self.guide_catching_up() {
+            return Some((
+                self.player.pos,
+                Text("Wait for Nara to catch up", "稍候，让纳拉跟上"),
+            ));
+        }
         Some((
             if gap >= 18. {
                 from
@@ -1161,6 +1167,96 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{campaign::CUB_PURSUERS, game::Control, pride::Duty, save::SaveData, world::World};
+    #[test]
+    fn escort_routes_never_revisit_passed_markers_after_loading() {
+        let world = World::new();
+        for pact in [WaterPact::Shared, WaterPact::Separate] {
+            for chapter in [7, 13, 22, 23] {
+                let mut g = Game::new(1);
+                g.chapter = chapter;
+                g.campaign.pact = pact;
+                g.campaign.instinct = Instinct::Restraint;
+                g.campaign.nara_joined = chapter != 7;
+                g.sync_story();
+                g.campaign.flagged = true;
+                let route = g.story_route();
+                for i in 0..route.len() - 1 {
+                    g.campaign.site = 0;
+                    let pos = route[i] + (route[i + 1] - route[i]).unit() * 10.;
+                    g.player.pos = pos;
+                    g.pride.companions[0].pos = pos;
+                    g.campaign.guide = pos;
+                    let saved = SaveData {
+                        game: Some(g.clone()),
+                        ..Default::default()
+                    };
+                    let mut loaded = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                        .unwrap()
+                        .game
+                        .unwrap();
+                    assert_eq!(
+                        loaded.story_guide().unwrap().1,
+                        route[i + 1],
+                        "chapter {chapter}"
+                    );
+                    world.begin_navigation_frame();
+                    loaded.track_story(0.05, &world);
+                    assert!(loaded.campaign.site as usize > i);
+                    let progress = loaded.campaign.site;
+                    loaded.player.pos = route[0];
+                    loaded.track_story(0.05, &world);
+                    assert_eq!(loaded.campaign.site, progress);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn returning_guide_catches_up_without_sending_player_back_or_hunting() {
+        let world = World::new();
+        for chapter in [22, 23] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.campaign.pact = WaterPact::Shared;
+            g.campaign.instinct = Instinct::Restraint;
+            g.campaign.nara_joined = true;
+            g.campaign.sisters_joined = true;
+            g.pride.recruited = true;
+            g.pride.stores = 0;
+            g.sync_story();
+            let route = g.story_route();
+            let from = if chapter == 22 { BOSS } else { SPRING_BANK };
+            let start = world.resolve_body(from, 0., crate::world::Body::LION.scaled(0.8));
+            g.pride.companions[0].pos = start;
+            g.campaign.guide = start;
+            g.player.pos = start + (route[0] - start).unit() * 22.;
+            g.player.stalking = true;
+            g.animals = vec![crate::game::Animal::new(
+                0,
+                crate::game::Species::Gazelle,
+                g.player.pos + V2::new(2., 0.),
+                0.,
+            )];
+            assert!(g.guide_catching_up());
+            assert_eq!(g.mainline_escort().unwrap().0, g.player.pos);
+            assert!(!g.call_ambush());
+            let before = start.dist(g.player.pos);
+            for _ in 0..180 {
+                world.begin_navigation_frame();
+                g.track_story(0.05, &world);
+                g.update_pride(0.05, &world);
+            }
+            assert!(
+                g.campaign.guide.dist(g.player.pos) < before - 8.,
+                "{chapter}"
+            );
+            assert!(g.hunt_plan.is_none());
+            for hunter in 0..4 {
+                assert!(g.mission_hunt(hunter));
+            }
+        }
+    }
+
     #[test]
     fn final_reunion_requires_a_grounded_summit_and_survives_reload() {
         use crate::world::{CAMP_ASCENT_BASE, CAMP_ASCENT_CREST, CAMP_SUMMIT};

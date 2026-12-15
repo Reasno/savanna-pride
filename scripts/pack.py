@@ -150,6 +150,9 @@ def verify(path):
             if not (z.getinfo(entry).external_attr >> 16) & 0o111 or b"libraylib.so.600\0" not in elf:
                 raise ValueError("Invalid executable mode or runtime ABI")
         executable = wasm_memory(raw["savanna_pride.wasm"]) if web else raw[entry]
+        for asset in ("savanna-han.ttf", "barlow-condensed.ttf"):
+            if (ROOT / "assets" / asset).read_bytes() not in executable:
+                raise ValueError(f"Executable does not embed the current UI font: {asset}")
         for asset in ("savanna.spm", "materials.png"):
             if (ROOT / "assets/models" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current Blender asset: {asset}")

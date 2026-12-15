@@ -181,12 +181,12 @@ export async function testCompanions(browser, url, output) {
           window.dispatchEvent(new Event("resize"));
         });
         let returned = (await inspect()).game.pride.companions[2];
-        for (let i = 0; i < 60 && Math.hypot(returned.pos.x - 4, returned.pos.z) >= 2; i++) {
+        for (let i = 0; i < 60 && Math.hypot(returned.pos.x, returned.pos.z) >= 8; i++) {
           await frames(6);
           returned = (await inspect()).game.pride.companions[2];
         }
-        check("guard returns to its post after combat",
-          Math.hypot(returned.pos.x - 4, returned.pos.z) < 2, returned);
+        check("guard resumes the camp patrol after combat",
+          Math.hypot(returned.pos.x, returned.pos.z) < 8, returned);
         await page.locator("canvas").screenshot({ path: resolve(output, "camp-guard-return-640.png") });
       }
     }

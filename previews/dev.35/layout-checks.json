@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "scene": 6,
+      "zh": true,
+      "words": "赤岩之王没有退让。你记住这股气味，和同伴退回山脊前；浅滩没有水，眼下不能把全群留在这里消耗。纳拉转向避开雄狮尿迹的新鲜蹄印。先找出兽群还能饮水的地方，再回来守住北岭。"
+    },
+    {
+      "scene": 6,
+      "zh": false,
+      "words": "The Ridge King held the northern route. You remembered his scent and withdrew. The shallows were dry. Nara turned toward fresh hoofprints around his marks. First find water for the pride; then return to secure the route."
+    },
+    {
+      "scene": 14,
+      "zh": true,
+      "words": "你沿石块侧坡走上顶端，停在带着雨意的晚风里。脚下是同伴们安歇的营地，远处的泉水连着猎场。你抬起头，低沉的狮吼越过干河。此后的几夜，山外的雨终于落进河谷，浅滩渐渐积起水。你们靠裂石泉共同熬过了旱季；那些熟悉的气味，也都有了可以返回的地方。旱季和流浪，都结束了。"
+    },
+    {
+      "scene": 14,
+      "zh": false,
+      "words": "You climbed the rock's side slope. Rain scented the wind; your companions rested below. Over the following nights, rain filled the shallows. Splitrock had carried the pride through the drought. Every familiar scent now had a home. The dry season and your wandering were over."
+    }
+  ],
+  "errors": []
+}

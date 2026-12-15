@@ -222,7 +222,7 @@ impl Game {
         if !self.player.stalking
             || self.sneaking_to_cub()
             || self.water_scene_active()
-            || self.chapter == 17
+            || matches!(self.chapter, 14 | 17 | 22 | 23)
             || self.spring_escort()
             || self.retreat.is_some()
         {
@@ -299,7 +299,7 @@ impl Game {
     pub(crate) fn update_hunt_plan(&mut self) {
         if self.sneaking_to_cub()
             || self.water_scene_active()
-            || self.chapter == 17
+            || matches!(self.chapter, 14 | 17 | 22 | 23)
             || self.spring_escort()
             || self.retreat.is_some()
         {

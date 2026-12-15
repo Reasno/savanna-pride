@@ -218,33 +218,7 @@ pub struct Ui {
 }
 impl Ui {
     pub fn new() -> Self {
-        let text = concat!(
-            include_str!("ui.rs"),
-            include_str!("app.rs"),
-            include_str!("game.rs"),
-            include_str!("content.rs"),
-            include_str!("campaign.rs"),
-            include_str!("wild.rs"),
-            include_str!("pride.rs"),
-            include_str!("narrative.rs"),
-            include_str!("mainline.rs"),
-            include_str!("provisions.rs"),
-            include_str!("interaction.rs"),
-            include_str!("instinct.rs"),
-            include_str!("story_context.rs"),
-            include_str!("choices.rs"),
-            include_str!("../SCREENPLAY.zh.md"),
-            include_str!("../build.rs")
-        );
-        let mut chars: Vec<i32> = text
-            .chars()
-            .filter(|c| *c >= ' ' && (*c <= '\u{007e}' || *c >= '\u{2e80}'))
-            .map(|c| c as i32)
-            .chain(32..=126)
-            .chain([183, 215, 8212])
-            .collect();
-        chars.sort_unstable();
-        chars.dedup();
+        let mut chars: Vec<i32> = include!(concat!(env!("OUT_DIR"), "/font_glyphs.rs")).to_vec();
         let system = std::env::var_os("GIZLET_FONT_DIR")
             .map(PathBuf::from)
             .map(|p| p.join("GizletSans-Medium.ttf"))
@@ -1995,7 +1969,7 @@ impl Ui {
             fill(x, 112., w - 2. * x, 44., 0x553327, 255);
             fill(x, 112., 4., 44., 0xffbc8c, 255);
             self.text(
-                Text("NO FOOD · DUTIES PAUSED", "食物耗尽 · 排班已暂停"),
+                Text("NO FOOD · DEN WORK PAUSED", "食物耗尽 · 驻猎守卫暂停"),
                 x + 12.,
                 114.,
                 25.,
@@ -2003,8 +1977,8 @@ impl Ui {
             );
             self.text(
                 Text(
-                    "Hunt and collect food to resume your assignments.",
-                    "先在野外狩猎并拾取食物，原排班随即恢复",
+                    "Hunters still follow. Collect food to resume den work.",
+                    "打猎同伴继续随行，拾取食物后恢复驻猎守卫",
                 ),
                 x + 12.,
                 141.,
@@ -2195,7 +2169,7 @@ impl Ui {
             for (i, name) in HUNTERS.into_iter().enumerate() {
                 let role = g.duty(i);
                 let available = g.hunter_available(i);
-                let value = if paused && available && role != Duty::Idle {
+                let value = if paused && available && matches!(role, Duty::Forage | Duty::Guard) {
                     format!(
                         "{} · {}",
                         role.name().get(self.zh),

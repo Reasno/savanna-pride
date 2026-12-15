@@ -1205,7 +1205,7 @@ impl Game {
             7 | 13 | 22 | 23 => Some((
                 self.campaign.guide,
                 self.story_route()
-                    .get(self.campaign.site as usize)
+                    .get(self.forward_story_site())
                     .copied()
                     .unwrap_or_else(|| {
                         if self.chapter == 23 {
@@ -1226,12 +1226,47 @@ impl Game {
             _ => None,
         }
     }
+    /// Intermediate travel markers are passed once both travellers have
+    /// joined a later segment. The final gathering still requires arrival.
+    fn story_site_at(&self, pos: V2) -> usize {
+        let route = self.story_route();
+        let mut site = self.campaign.site as usize;
+        if self.chapter == 13 && !self.campaign.flagged {
+            return site;
+        }
+        for i in site..route.len().saturating_sub(1) {
+            let from = route[i];
+            let to = route[i + 1];
+            if (pos - from).dot((to - from).unit()) >= 0. && distance_to_segment(pos, from, to) < 8.
+            {
+                site = i + 1;
+            }
+        }
+        site
+    }
+    pub(crate) fn forward_story_site(&self) -> usize {
+        let player = self.story_site_at(self.player.pos);
+        if self.finding_own_way() {
+            player
+        } else {
+            player.min(self.story_site_at(self.pride.companions[0].pos))
+        }
+    }
+    pub(crate) fn guide_catching_up(&self) -> bool {
+        self.story_guide().is_some_and(|(from, to)| {
+            let player = self.player.pos;
+            from.dist(player) >= GUIDE_RANGE
+                && (self.story_site_at(player) > self.story_site_at(from)
+                    || (player - from).dot((to - from).unit()) > 0.
+                        && distance_to_segment(player, from, to) < 8.)
+        })
+    }
     pub fn guide_walking(&self) -> bool {
         self.story_guide().is_some_and(|(_, to)| {
             let from = self.pride.companions[0].pos;
             (self.chapter != 13 || self.campaign.flagged)
                 && from.dist(to) > 2.
-                && from.dist(self.player.pos) < GUIDE_RANGE
+                && (from.dist(self.player.pos) < GUIDE_RANGE || self.guide_catching_up())
         })
     }
     pub fn sneaking_to_cub(&self) -> bool {
@@ -1261,6 +1296,12 @@ impl Game {
             return;
         }
         self.track_mainline(dt);
+        let forward = self.forward_story_site() as u8;
+        if forward > self.campaign.site {
+            self.campaign.site = forward;
+            self.pride.companions[0].navigation = Navigation::default();
+            self.save_due = true;
+        }
         let p = self.player.pos;
         let destination = self.story_route().get(self.campaign.site as usize).copied();
         if let Some(point) = destination {
@@ -1276,6 +1317,7 @@ impl Game {
         if let Some((_, to)) = self.story_guide() {
             let body = Body::LION.scaled(0.8);
             let walking = self.guide_walking();
+            let speed = if self.guide_catching_up() { 7.5 } else { 4.2 };
             let access = self.access();
             let before = self.pride.companions[0].pos;
             let guide = &mut self.pride.companions[0];
@@ -1292,7 +1334,7 @@ impl Game {
                     guide.pos,
                     yaw,
                     to,
-                    (dt * 4.2).min(guide.pos.dist(to)),
+                    (dt * speed).min(guide.pos.dist(to)),
                     body,
                     dt,
                     |_| true,

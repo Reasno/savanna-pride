@@ -1,5 +1,5 @@
 use crate::{
-    content::{MIGRATION_HUNT, SPRING, STONES, Text, WATER},
+    content::{CAMP, MIGRATION_HUNT, SPRING, STONES, Text, WATER},
     game::Game,
     math::V2,
 };
@@ -83,11 +83,29 @@ impl Game {
         self.pride.stores == 0
     }
     pub fn active_duty(&self, i: usize) -> Duty {
-        if self.work_paused() || !self.hunter_available(i) {
+        if !self.hunter_available(i) || self.work_paused() && self.duty(i) != Duty::Hunt {
             Duty::Idle
         } else {
             self.duty(i)
         }
+    }
+    /// Walk the assigned hunting ground or the den perimeter between encounters.
+    pub(crate) fn duty_destination(&self, hunter: usize) -> Option<V2> {
+        let health = if hunter == 0 {
+            self.pride.health
+        } else {
+            self.pride.companions[hunter - 1].health
+        };
+        if health <= 10. {
+            return None;
+        }
+        let (center, radius) = match self.active_duty(hunter) {
+            Duty::Forage => (self.forage_route(hunter, None)?.0, 3.),
+            Duty::Guard => (CAMP + V2::new(0., -8.), 5.),
+            _ => return None,
+        };
+        let phase = self.time * 0.18 + hunter as f32 * 1.7;
+        Some(center + V2::from_angle(phase) * radius)
     }
     fn replace_duty(&mut self, i: usize, duty: Duty) {
         if i == 0 {
@@ -110,19 +128,19 @@ impl Game {
     }
     pub fn hunter_on_mission(&self, i: usize) -> bool {
         match i {
-            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 18 | 20 | 21) || self.spring_escort(),
+            0 => matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 18 | 20..=23) || self.spring_escort(),
             1 => {
                 self.story_guide().is_some()
-                    || matches!(self.chapter, 11 | 14 | 18 | 20 | 21)
+                    || matches!(self.chapter, 11 | 14 | 18 | 20..=23)
                     || self.spring_escort()
             }
-            2 | 3 => matches!(self.chapter, 14 | 18 | 20 | 21) || self.spring_escort(),
+            2 | 3 => matches!(self.chapter, 14 | 18 | 20..=23) || self.spring_escort(),
             _ => false,
         }
     }
     pub fn mission_hunt(&self, i: usize) -> bool {
         self.hunter_available(i)
-            && (matches!(self.chapter, 11 | 18 | 20 | 21) || self.spring_escort())
+            && (matches!(self.chapter, 11 | 18 | 20..=23) || self.spring_escort())
             || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
@@ -277,7 +295,10 @@ mod tests {
             .unwrap();
             let mut g = SaveData::decode(&bytes).unwrap().game.unwrap();
             assert_eq!(g.duty(hunter), duty);
-            assert_eq!(g.active_duty(hunter), Duty::Idle);
+            assert_eq!(
+                g.active_duty(hunter),
+                if duty == Duty::Hunt { duty } else { Duty::Idle }
+            );
             assert_eq!(g.collect_food(1), 1);
             assert_eq!(g.active_duty(hunter), duty);
             assert!(!g.dialogue_words(chapter, 0).1.contains("食物储备为零"));
@@ -334,6 +355,90 @@ mod tests {
         g.campaign.nara_joined = true;
         g.campaign.sisters_joined = true;
         g
+    }
+
+    #[test]
+    fn empty_stores_do_not_stop_healthy_hunters_following() {
+        let mut g = recruited();
+        g.chapter = 24;
+        g.pride.recruited = true;
+        g.pride.stores = 0;
+        g.pride.command = Duty::Hunt;
+        g.pride.home_duties = [Duty::Hunt; 3];
+        g.animals.clear();
+        g.player.pos = V2::new(0., -25.);
+        let before = [
+            g.pride.pos,
+            g.pride.companions[0].pos,
+            g.pride.companions[1].pos,
+            g.pride.companions[2].pos,
+        ];
+        let world = crate::world::World::new();
+        for _ in 0..400 {
+            world.begin_navigation_frame();
+            g.update_pride(0.05, &world);
+        }
+        let after = [
+            g.pride.pos,
+            g.pride.companions[0].pos,
+            g.pride.companions[1].pos,
+            g.pride.companions[2].pos,
+        ];
+        for i in 0..4 {
+            assert_eq!(g.active_duty(i), Duty::Hunt);
+            assert!(
+                after[i].dist(g.player.pos) < 7.,
+                "hunter {i}: {:?}",
+                after[i]
+            );
+            assert!(after[i].dist(before[i]) > 10.);
+        }
+        assert_eq!(g.pride.stores, 0);
+    }
+
+    #[test]
+    fn den_workers_walk_their_assigned_sites_without_creating_food() {
+        let mut g = recruited();
+        g.chapter = 24;
+        g.pride.recruited = true;
+        g.pride.stores = 24;
+        g.pride.command = Duty::Forage;
+        g.pride.home_duties = [Duty::Forage, Duty::Guard, Duty::Idle];
+        g.animals.clear();
+        let world = crate::world::World::new();
+        let income = g.forecast(None);
+        for _ in 0..1200 {
+            g.time += 0.05;
+            world.begin_navigation_frame();
+            g.update_pride(0.05, &world);
+        }
+        assert!(g.pride.pos.dist(g.forage_route(0, None).unwrap().0) < 8.);
+        assert!(
+            g.pride.companions[0]
+                .pos
+                .dist(g.forage_route(1, None).unwrap().0)
+                < 8.
+        );
+        let before = [
+            g.pride.pos,
+            g.pride.companions[0].pos,
+            g.pride.companions[1].pos,
+        ];
+        for _ in 0..160 {
+            g.time += 0.05;
+            world.begin_navigation_frame();
+            g.update_pride(0.05, &world);
+        }
+        let after = [
+            g.pride.pos,
+            g.pride.companions[0].pos,
+            g.pride.companions[1].pos,
+        ];
+        for i in 0..3 {
+            assert!(before[i].dist(after[i]) > 1., "worker {i}: {:?}", after[i]);
+        }
+        assert_eq!(g.pride.stores, 24);
+        assert_eq!(g.forecast(None), income);
     }
 
     #[test]

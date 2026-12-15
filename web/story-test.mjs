@@ -61,7 +61,7 @@ export async function testStories(browser, url, output) {
           assert.deepEqual(current.game, initial.game);
           assert.ok(current.story_text.title.length > 0 && current.story_text.words.length > 0);
           assert.equal(current.story_text.next,
-            chapter === 19 ? (zh ? "返回营地防守" : "Return to defend camp") : current.objective_hint,
+            chapter === 19 ? (zh ? "返回营地" : "Return to camp") : current.objective_hint,
             "live story continues with the actual current action");
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.title), zh);
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.words), zh);

@@ -133,6 +133,8 @@ jobs:
       - run: ./scripts/dev.sh test
       - run: ./scripts/dev.sh test-model
       - run: cargo run --no-default-features --locked --example rare_wildlife
+      - run: node web/boundary-art-test.mjs
+      - run: node web/spring-standoff-test.mjs
       - run: ./scripts/dev.sh test-web
       - run: node web/rare-wildlife-test.mjs
       - run: node web/geography-test.mjs

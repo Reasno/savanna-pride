@@ -739,8 +739,8 @@ impl Game {
             (17, 9 | 16) => steps & 4 != 0,
             (17, _) => true,
             (18, 7..) => steps & 4 != 0,
-            (19, 1..=4) => false, // The standoff and warning are part of the illustrated scene.
-            (19, 5..) => steps & 1 != 0,
+            (19, 1..=4) => false, // The standoff and decision are part of the illustrated scene.
+            (19, 5..) => steps & 1 != 0 && self.campaign.raid_started,
             (15, 4..=5) => steps & 2 != 0 && self.mainline_enemies_clear(&[140, 141]),
             (15, 6..) => steps & 4 != 0,
             (20, 1..) => steps & 1 != 0,

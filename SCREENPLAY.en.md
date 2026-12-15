@@ -424,7 +424,7 @@ Page 4:
 Splitrock was more than a pool now. It brought prey close and gave four lionesses places to wait. You could eat there, then return to shade and save strength for the next pounce.
 
 ### Chapter 20: An Overstretched Border
-Goal: Hold the bank, then defend camp
+Goal: Hold the bank, then return to camp
 Context: The spring hunt has just ended when a growl comes from the northern trail. The Ridge King is walking down toward Splitrock. Wait on the near bank with your companions and answer his roar across the water.
 Hint: Answer his roar · Y at the spring bank
 [Dialogue]
@@ -432,8 +432,8 @@ Narrator: The hunting ground has barely gone quiet when a growl rolls down the n
 Ridge King: Back away. This water carries my scent.
 Narrator: He stops on the far bank. You hold your claws in and meet his gaze across the shallows.
 Narrator: The water goes still. Neither of you takes another step.
-Narrator: Hyenas call from the dry river camp. Head back and guard the food.
-Narrator: Hyenas are closing in along the edge of camp. Drive them off.
+Narrator: Night is falling. You turn toward the path home.
+Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.
 Narrator: Wound it, then press Y nearby to drive it off.
 Narrator: When your belly is empty, stores keep you going.
 Narrator: The meat is safe. Eat and rest, then gather on the ridge trail.
@@ -446,7 +446,7 @@ You lift your head and roar back. Sena stands behind you. Neither lion steps int
 Page 3:
 The echo runs under the cliff and fades. The Ridge King holds the north bank, and you hold the path to the spring.
 Page 4:
-Hyenas call from the dry river camp. Sena turns first. You follow her gaze back along the path: the pride's food comes first.
+Not today. Night is falling. The cub at camp could be in danger.
 
 ### Chapter 21: The Way into the Valley
 Goal: Face the Ridge King

@@ -16,6 +16,19 @@ const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
 
 impl Game {
+    pub(crate) fn spring_return_words(&self) -> Text {
+        if self.cub_killed() {
+            Text(
+                "Not today. Night is falling. I must guard the camp first.",
+                "不是今天。天色已晚，先要守卫营地。",
+            )
+        } else {
+            Text(
+                "Not today. Night is falling. The cub at camp could be in danger.",
+                "不是今天。天色已晚，营地的幼狮会有危险。",
+            )
+        }
+    }
     pub(crate) fn finish_reunion(&mut self, sister: u32) {
         self.campaign.reunion_retreat = u8::from(sister == crate::campaign::REUNION_SISTERS[1]);
         for a in self
@@ -363,12 +376,16 @@ impl Game {
                     "你选择独占猎场。跟纳拉向北走到灰烬猎场，击退灰烬狮群守卫，再宣示猎场。",
                 ),
             ),
-            19 if steps & 1 != 0 && !self.campaign.raid_done => (
-                Text("Return to protect the food", "回营守住食物"),
+            19 if steps & 1 != 0 && !self.campaign.raid_done && self.campaign.raid_started => (
+                Text("Drive the hyenas from camp", "击退袭击营地的鬣狗"),
                 Text(
-                    "Hyenas are closing in on the camp's food. Break off the standoff and return with your pride.",
-                    "鬣狗正逼近营地的食物。结束对峙，和同伴一起撤回营地。",
+                    "Near camp, hyena calls break the quiet. Drive them away and protect the pride's food.",
+                    "快到营地时，鬣狗的叫声打破了寂静。赶走袭击者，守住大家的食物。",
                 ),
+            ),
+            19 if steps & 1 != 0 && !self.campaign.raid_done => (
+                Text("Return to camp", "返回营地"),
+                self.spring_return_words(),
             ),
             19 if self.campaign.raid_done => (
                 Text("Eat and recover", "进食恢复体力"),
@@ -467,8 +484,7 @@ impl Game {
             self.mark_mainline(1);
             self.narrative.subtitle = None;
             self.narrative.next_line = self.narrative.next_line.max(5);
-            self.emit(crate::game::Event::Threat, CAMP);
-            self.notice(Text("Hyenas at camp · Head back", "鬣狗袭营 · 一起回营"));
+            self.notice(Text("Return to camp", "返回营地"));
             self.track_mainline(0.);
         }
     }
@@ -696,7 +712,7 @@ impl Game {
             }
         }
         if matches!(self.chapter, 5 | 19) && (self.chapter == 5 || self.campaign.steps & 1 != 0) {
-            if !self.campaign.raid_started && (self.chapter == 19 || p.dist(CAMP) < 30.) {
+            if !self.campaign.raid_started && p.dist(CAMP) < 30. {
                 self.campaign.raid_started = true;
                 // The chapter's raid is the day's single camp check.
                 if self.chapter == 5 && self.wild.raid_checked && self.narrative.crisis_resolved {
@@ -705,6 +721,13 @@ impl Game {
                     self.wild.raid_checked = true;
                     self.campaign.raid_time = 180.;
                     self.mobilise_raid();
+                    if self.chapter == 19 {
+                        self.emit(crate::game::Event::Threat, CAMP);
+                        self.notice(Text(
+                            "Hyenas are attacking camp · Drive them off",
+                            "鬣狗正在袭击营地 · 把它们赶走",
+                        ));
+                    }
                 }
                 self.save_due = true;
             }
@@ -1056,7 +1079,7 @@ impl Game {
             19 if !self.campaign.raid_done
                 && (!self.campaign.raid_started || p.dist(CAMP) >= 30.) =>
             {
-                at(CAMP, Text("Return to defend camp", "返回营地防守"))
+                at(CAMP, Text("Return to camp", "返回营地"))
             }
             19 if !self.campaign.raid_done => fight(&[150, 151], CAMP),
             19 if self.pride.stores == 0 => hunt(None),
@@ -2422,6 +2445,17 @@ mod tests {
     }
     #[test]
     fn spring_standoff_and_camp_raid_walk_in_without_relocating_on_reload() {
+        let mut branch = Game::new(1);
+        branch.campaign.instinct = Instinct::Restraint;
+        assert_eq!(
+            branch.instinct_story(19, 3).unwrap().1,
+            "不是今天。天色已晚，营地的幼狮会有危险。"
+        );
+        branch.campaign.instinct = Instinct::Threat;
+        assert_eq!(
+            branch.instinct_story(19, 3).unwrap().1,
+            "不是今天。天色已晚，先要守卫营地。"
+        );
         let world = World::new();
         let mut g = Game::new(1);
         g.chapter = 18;
@@ -2474,20 +2508,24 @@ mod tests {
         g.track_mainline(SPRING_ROAR_BEAT);
         assert!(g.story_due(scene) && !g.campaign.raid_started);
         g.finish_story_scene(scene);
-        assert!(g.campaign.raid_started);
+        assert!(!g.campaign.raid_started);
         checkpoint(&mut g, 19);
         assert!(!g.story_due(scene));
         assert_ne!(g.campaign.scenes_seen & scene.bit(), 0);
         assert_eq!(g.mainline_objective().unwrap().0, CAMP);
-        for id in [150, 151] {
-            let hyena = g.animals.iter().find(|a| a.id == id).unwrap();
-            assert!(hyena.pos.dist(g.player.pos) > crate::continuity::VISIBLE_WILDLIFE_RADIUS);
-        }
+        assert!(!g.animals.iter().any(|a| matches!(a.id, 150 | 151)));
+        assert_eq!(g.objective_hint().1, "返回营地");
+        assert!(!g.chapter_brief().1.1.contains("鬣狗"));
+        assert_eq!(g.next_dialogue_line(19, 5), None);
         let before = king(&g).pos;
         g.update(0.05, Control::default(), &world);
         assert!(king(&g).pos.dist(before) <= 0.18);
         assert_eq!(king(&g).home, BOSS);
         g.player.pos = CAMP + V2::new(0., -20.);
+        g.track_mainline(0.);
+        assert!(g.campaign.raid_started);
+        assert_eq!(g.campaign.raid_time, 180.);
+        assert_eq!(g.next_dialogue_line(19, 5), Some(5));
         for _ in 0..1000 {
             let before: Vec<_> = g
                 .animals

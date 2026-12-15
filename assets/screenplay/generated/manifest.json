@@ -20,7 +20,7 @@
     "scene": 1,
     "chapter": 3,
     "name": "水边初遇塞娜",
-    "source": "generated/sena-water.jpg",
+    "source": "generated/sena-drinking.jpg",
     "runtime": "1.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -31,7 +31,7 @@
       1280,
       720
     ],
-    "sha256": "dc64ceeb660ae845aaa31a5e5c19fcdc4187f2e1e2a5cf6c66f4e38321d66e51"
+    "sha256": "36cc3a09681cadc5eeebd4fcc95e987368bc7e98369918d49fab797cb2d8475c"
   },
   {
     "scene": 2,
@@ -139,7 +139,7 @@
     "scene": 11,
     "chapter": 19,
     "name": "下风口伏阵",
-    "source": "generated/10-ambush.jpg",
+    "source": "generated/spring-lioness-ambush_1.jpg",
     "runtime": "10.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -150,7 +150,7 @@
       1280,
       720
     ],
-    "sha256": "3c2c499d257e9197ee2481ccdbac66c094bef9e5c3732408cececaa89ea85027"
+    "sha256": "746819d63bfa6bf56abc906e086f63afaf0ee5041934355588c460e0f32c23b8"
   },
   {
     "scene": 8,
@@ -207,7 +207,7 @@
     "scene": 14,
     "chapter": 24,
     "name": "归家",
-    "source": "generated/14-home.jpg",
+    "source": "generated/camp-summit-ending.jpg",
     "runtime": "14.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -218,7 +218,7 @@
       1280,
       720
     ],
-    "sha256": "3da7b1121a360f71d837bf0a3877be9342cd206939d69404b169104648fc5895"
+    "sha256": "f4e56efc3e8f06643a5f676ead76b43a259402e376c1d1054c02d50ff6097a71"
   },
   {
     "scene": 16,

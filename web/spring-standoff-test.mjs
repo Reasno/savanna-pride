@@ -67,7 +67,8 @@ try {
     food_missions_done: 7, food_mission: null, pact: "Shared", nara_joined: true,
     sisters_joined: true, raid_started: false });
   Object.assign(game.player, { pos: bank, health: 100, hunger: 100 });
-  Object.assign(game.pride, { recruited: true, stores: 10, pos: { x: -53, z: -32 } });
+  Object.assign(game.pride, { recruited: true, cub: true, stores: 10, pos: { x: -53, z: -32 } });
+  game.campaign.instinct = "Restraint";
   game.pride.companions.forEach((c, i) => c.pos = { x: -49 + i * 2, z: -32 });
   Object.assign(game.wild, { next_event: 600, raid_checked: true, encounter: null });
   await load(game, -2.81);
@@ -116,26 +117,48 @@ try {
   s = await inspect();
   check("Y answers the king and opens the four-page illustration before the raid",
     s.story[0] === 16 && s.story[1] === 0 && !s.game.campaign.raid_started &&
-    s.story_text.next === "返回营地防守", s.story);
+    s.story_text.next === "返回营地", s.story);
   await shot("spring-standoff-illustration");
   await load(s.game, -2.81);
   s = await inspect();
   check("reload before reading returns to the illustration", s.page === 7 && s.story[0] === 16, s.story);
-  for (let i = 0; i < 4; i++) await tap(1);
-  await wait(() => savannaInspection.game.campaign.raid_started);
+  for (let i = 0; i < 3; i++) await tap(1);
   s = await inspect();
-  check("the camp warning moves the objective to camp",
-    s.objective.x === 0 && s.objective.z === 8 && s.game.campaign.raid_time === 180, s.objective);
-  check("hyenas start out of sight and approach",
-    [150, 151].every(id => actor(s, id)?.arrival && gap(actor(s, id).pos, bank) > 61));
+  check("surviving cub monologue explains the return",
+    s.story_text.words === "不是今天。天色已晚，营地的幼狮会有危险。", s.story_text);
+  await tap(1);
+  await wait(() => savannaState.page === 1);
+  s = await inspect();
+  check("the decision moves the objective to camp without revealing a raid",
+    s.objective.x === 0 && s.objective.z === 8 && s.objective.label === "返回营地" &&
+    !s.game.campaign.raid_started && !s.chapter_context.includes("鬣狗"), s.objective);
+  check("hyenas do not spawn while still at the spring",
+    [150, 151].every(id => !actor(s, id)));
   const beforeCamp = await inspect();
-  beforeCamp.game.player.pos = { x: 0, z: -23 };
+  beforeCamp.game.player.pos = { x: 0, z: -20 };
   await load(beforeCamp.game, 0);
+  await wait(() => savannaInspection.game.campaign.raid_started);
+  check("the raid is revealed only near camp",
+    (await inspect()).chapter_context.includes("鬣狗"));
   await wait(() => savannaInspection.game.animals.filter(a => a.id === 150 || a.id === 151)
     .every(a => !a.arrival));
   s = await inspect();
   check("the raid remains in progress at camp after reload",
     s.game.campaign.raid_started && !s.game.campaign.raid_done && [150, 151].every(id => actor(s, id)?.health > 0));
+  const lostCub = structuredClone(beforeCamp.game);
+  lostCub.player.pos = bank;
+  lostCub.campaign.instinct = "Threat";
+  lostCub.pride.cub = false;
+  lostCub.campaign.steps = 32;
+  lostCub.campaign.scenes_seen &= ~(1 << 16);
+  lostCub.campaign.spring_standoff_clock = 1.2;
+  await load(lostCub, -2.81);
+  await wait(() => savannaState.page === 7);
+  for (let i = 0; i < 3; i++) await tap(1);
+  s = await inspect();
+  check("lost cub branch uses the camp guard monologue",
+    s.story_text.words === "不是今天。天色已晚，先要守卫营地。", s.story_text);
+  await shot("spring-return-no-cub");
   const gl = await page.locator("canvas").evaluate(c => (c.getContext("webgl2") ?? c.getContext("webgl")).getError());
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });
   await writeFile(resolve(output, "spring-standoff-checks.json"), JSON.stringify({ checks }, null, 2) + "\n");

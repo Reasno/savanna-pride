@@ -139,6 +139,9 @@ impl Game {
     }
 
     pub fn instinct_story(&self, chapter: usize, page: usize) -> Option<Text> {
+        if (chapter, page) == (19, 3) {
+            return Some(self.spring_return_words());
+        }
         if !self.cub_killed() {
             return None;
         }

@@ -112,8 +112,6 @@ jobs:
       RELEASE_TAG: ${{ needs.release.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SAVANNA_WEB_ROOT: ${{ runner.temp }}/published-web
-      SAVANNA_TEST_OUTPUT: ${{ runner.temp }}/regression
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -122,7 +120,9 @@ jobs:
       - name: Download and audit the published packages
         run: |
           gh release download "$RELEASE_TAG" --pattern '*.gzl' --dir "$RUNNER_TEMP/published-packages"
-          python3 scripts/prepare-regression.py "$RELEASE_TAG" "$RUNNER_TEMP/published-packages" "$SAVANNA_WEB_ROOT"
+          python3 scripts/prepare-regression.py "$RELEASE_TAG" "$RUNNER_TEMP/published-packages" "$RUNNER_TEMP/published-web"
+          echo "SAVANNA_WEB_ROOT=$RUNNER_TEMP/published-web" >> "$GITHUB_ENV"
+          echo "SAVANNA_TEST_OUTPUT=$RUNNER_TEMP/regression" >> "$GITHUB_ENV"
       - name: Install regression prerequisites
         run: |
           sudo apt-get update -q

@@ -82,6 +82,31 @@ try {
   const migrated = await load(old);
   check("old shallow discovery becomes Pearl, not Ash", migrated.game.discoveries[1] && !migrated.game.discoveries[2]);
   check("old independent-route save points north", migrated.objective.z < -65, migrated.objective);
+  for (const zh of [true, false]) {
+    const known = stage(13);
+    known.discoveries[4] = true;
+    known.player.pos = {x: -24, z: -62};
+    known.campaign.instinct = "Restraint";
+    const s = await load(known, zh);
+    check(`known spring context survives reload (${zh})`,
+      s.chapter_context.includes(zh ? "位置已经知道" : "Splitrock is known"), s.chapter_context);
+    await page.locator("canvas").screenshot({path:resolve(output, `known-spring-${zh ? "zh" : "en"}.png`)});
+  }
+  const reserve = stage(16);
+  reserve.campaign.food_mission = 2;
+  reserve.campaign.food_missions_done = 3;
+  reserve.pride.stores = 3;
+  reserve.player.pos = {x:-37,z:-19};
+  const resumed = await load(reserve);
+  check("old pending reserve resumes spring survey with food intact",
+    resumed.game.campaign.food_mission === null && resumed.game.pride.stores === 3
+      && resumed.chapter === 16, resumed.chapter_context);
+  await page.locator("canvas").screenshot({path:resolve(output, "spring-survey.png")});
+  const home = stage(23);
+  home.campaign.instinct = "Restraint";
+  home.player.pos = {x:0,z:-26};
+  await load(home);
+  await page.locator("canvas").screenshot({path:resolve(output, "rain-clouds.png")});
   check("browser has no uncaught errors", errors.length === 0, errors);
   await writeFile(resolve(output, "geography-checks.json"), JSON.stringify({checks,errors}, null, 2));
   console.log(JSON.stringify({status:"passed",checks:checks.length,output}));

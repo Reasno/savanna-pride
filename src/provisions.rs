@@ -32,12 +32,12 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         ),
     },
     FoodMission {
-        chapter: 16,
+        chapter: 19,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The pride has drunk at Splitrock. Build a reserve of 20 portions for the five adults and the cub before scouting the bank for a hunting ground. Press X to collect a catch. Existing stores and foraging count, and the food is kept.",
-            "狮群已经在裂石泉喝过水。为五头成年狮和幼崽备好 20 份食物，再勘察泉岸、寻找猎场。狩猎后按 X 收集，现有储备和驻猎所得都算，食物不会被扣除。",
+            "The spring hunting ground is established. Build a reserve of 20 portions for the five adults and the cub with hunting and stationed hunters. Press X to collect a catch. Existing stores count, and the food is kept.",
+            "泉边猎场已经建立。用合猎与驻猎所得，为五头成年狮和幼崽备好 20 份食物。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
         ),
     },
 ];

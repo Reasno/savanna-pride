@@ -125,6 +125,9 @@ impl SaveData {
         }
         if let Some(game) = &mut value.game {
             game.migrate_drought();
+            if game.campaign.food_mission == Some(2) && game.chapter == 16 {
+                game.campaign.food_mission = None;
+            }
             if !game.validate() {
                 return Err("Invalid game state".into());
             }

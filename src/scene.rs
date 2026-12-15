@@ -810,6 +810,13 @@ impl Scene {
         let dusk = ((game.time / 720. * TAU - 1.3).sin() + 1.) * 0.5;
         let fog = blend(0xc8d6bb, 0xcbb48e, dusk * 0.75);
         let sky = blend(0x77abaf, 0x8e9a9c, dusk * 0.8);
+        let storm = if matches!(game.chapter, 22 | 23) {
+            0.65
+        } else {
+            0.
+        };
+        let sky = blend(sky, 0x687882, storm);
+        let fog = blend(fog, 0x9faeac, storm * 0.6);
         let cam = camera.raylib();
         let view = View::new(camera, cam, width as f32 / height_px.max(1) as f32);
         unsafe {
@@ -938,6 +945,18 @@ impl Scene {
         }
         if matches!(game.chapter, 12 | 13 | 19 | 20) && camera.focus.dist(HERD_TRACKS[0]) < 37. {
             ridge_hoofprints(g);
+            if game.chapter == 20 {
+                // Fresh scrapes cross the established route to the spring.
+                g.transform = Transform::default();
+                let ground = |p: V2| [p.x, height(p) + 0.035, p.z];
+                for i in 0..3 {
+                    let p = HERD_TRACKS[0] + V2::new(i as f32 * 0.35 - 0.35, -0.6);
+                    let q = p + V2::new(0.35, 1.6);
+                    let side = V2::new(0.10, 0.);
+                    g.tri(ground(p), ground(q), ground(q + side), 0x684831);
+                    g.tri(ground(p), ground(q + side), ground(p + side), 0x684831);
+                }
+            }
         }
         if matches!(game.chapter, 13 | 14) {
             trail_hoofprints(g, [[HERD_TRACKS[1], PAINTED_STONES]], Some(camera.focus));

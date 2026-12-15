@@ -1345,7 +1345,7 @@ impl Game {
         self.player.hunger = (self.player.hunger + 36.).min(100.);
         self.player.health = (self.player.health + 12.).min(self.player.max_health());
         self.campaign.meals = self.campaign.meals.saturating_add(1);
-        if self.chapter == 19 {
+        if self.chapter == 19 && self.food_mission().is_none() {
             self.mark_mainline(2);
         }
         self.emit(Event::Feed, self.player.pos);
@@ -1501,25 +1501,7 @@ impl Game {
             && crate::campaign::REUNION_SISTERS.contains(&self.animals[index].id)
             && self.animals[index].health - damage <= crate::campaign::REUNION_RETREAT_HEALTH
         {
-            self.campaign.reunion_retreat =
-                u8::from(self.animals[index].id == crate::campaign::REUNION_SISTERS[1]);
-            for a in self
-                .animals
-                .iter()
-                .filter(|a| crate::campaign::REUNION_SISTERS.contains(&a.id))
-            {
-                let member = usize::from(a.id == crate::campaign::REUNION_SISTERS[1]) + 1;
-                self.pride.companions[member].pos = a.pos;
-                self.pride.companions[member].yaw = a.yaw;
-            }
-            self.animals
-                .retain(|a| !crate::campaign::REUNION_SISTERS.contains(&a.id));
-            self.campaign.sisters_joined = true;
-            self.campaign.mainline_hold = crate::mainline::REUNION_HOLD;
-            self.target = None;
-            self.player.attack = 0.;
-            self.player.bite_origin = None;
-            self.save_due = true;
+            self.finish_reunion(self.animals[index].id);
             return;
         }
         let a = &mut self.animals[index];
@@ -2033,6 +2015,23 @@ impl Game {
         if self.campaign.mainline_hold > 0. {
             return;
         }
+        if self.chapter == 14 && !self.campaign.sisters_joined {
+            if let Some(sister) = self.animals.iter().find(|a| {
+                crate::campaign::REUNION_SISTERS.contains(&a.id) && a.pos.dist(self.player.pos) < 9.
+            }) {
+                let sister = sister.id;
+                if input.roar || self.player.dodge_direction.is_some() {
+                    self.mark_mainline(1);
+                }
+                if self.campaign.steps & 1 != 0
+                    && self.player.jump == 0.
+                    && self.player.jump_v == 0.
+                {
+                    self.finish_reunion(sister);
+                    return;
+                }
+            }
+        }
         if input.roar && !self.handle_spring_roar() {
             self.roar();
         }
@@ -2217,7 +2216,9 @@ impl Game {
     }
 
     fn update_animals(&mut self, dt: f32, world: &World) {
+        self.ensure_spring_herd();
         let water_levels = self.water_levels();
+        let spring_open = self.chapter >= 18 && self.player.pos.dist(SPRING) > 12.;
         world.begin_navigation_frame();
         self.sync_elephant_exodus(world);
         self.settle_wet_season(world);
@@ -2551,6 +2552,7 @@ impl Game {
                 && !a.story_fleeing
                 && !a.story_returning;
             if ordinary_drinker && a.alert == 0. && !returning {
+                a.respect_spring_bank(spring_open);
                 if a.update_drinking(dt, world, access, water_levels) {
                     continue;
                 }
@@ -2881,7 +2883,12 @@ impl Game {
             || self.pride.health > 10.
                 && (self.mission_hunt(0) || !self.work_paused() && (duty == Duty::Hunt || escort));
         let coordinated = self.hunt_route(0, self.pride.pos);
-        let target = if escort || cover_cub || clearing_water || self.spring_escort() {
+        let target = if self.chapter == 14
+            || escort
+            || cover_cub
+            || clearing_water
+            || self.spring_escort()
+        {
             None
         } else if let Some((i, _, strike)) = coordinated {
             strike.then_some(i)
@@ -3080,7 +3087,7 @@ impl Game {
             let hunting =
                 (duty == Duty::Hunt || self.mission_hunt(member)) && companion.health > 10.;
             let coordinated = self.hunt_route(member, companion.pos);
-            let target = if self.spring_escort() {
+            let target = if self.chapter == 14 || self.spring_escort() {
                 None
             } else if duty == Duty::Guard && !self.mission_hunt(member) {
                 self.raid_target(companion.pos)
@@ -3375,7 +3382,9 @@ impl Game {
             self.stage_reunion(dt, world);
         }
         self.player.speed = 0.;
-        self.pride.speed = 0.;
+        if self.chapter != 14 {
+            self.pride.speed = 0.;
+        }
         self.pride.cooldown = 0.;
         for c in &mut self.pride.companions {
             c.cooldown = 0.;

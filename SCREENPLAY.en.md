@@ -5,9 +5,9 @@ English text for the 24 chapters. Dialogue lines follow the Chinese screenplay's
 Sena has no cubs. The pride's single cub belongs to Nara. You first meet Sena alone at the water in chapter three and become companions in chapter four.
 Sena is Nara's former pride mate and helps protect her family.
 
-Mainline food tasks follow chapters 5, 9 and 15. Prepare 5 portions for life
+Mainline food tasks follow chapters 5, 9 and 19. Prepare 5 portions for life
 with Sena, 10 for Nara and her cub, and 20 for the five adults and cub after
-the sisters join. The cub counts toward care and consumption only while alive.
+the spring hunt establishes the hunting ground. The cub counts toward care and consumption only while alive.
 Each task uses current shared stores, including hunted and
 foraged food. Sufficient existing stores complete it immediately without
 spending any food. The next chapter waits until completion; the HUD shows
@@ -227,7 +227,7 @@ You withdrew from the stone and crouched in shade. Sena stayed beside the path w
 
 ### Chapter 11: Battle for the Shallows
 Goal: Reach the shallows for water
-Context: The west slope bears your scent, but the dry river cannot feed the pride. Pearl Shallows is a natural river crossing worn by passing herds. Drive off its three guards and check for water.
+Context: The west slope bears your scent, but the dry river cannot feed the pride. Pearl Shallows is the familiar crossing within easy reach of camp. Drive off its three guards and check whether this usual water stop still holds water.
 Hint: Defeat three guards · Y claim the shallows · X inspect the dry bed
 [Dialogue]
 Narrator: Unfamiliar pawprints cross your boundary.
@@ -299,11 +299,11 @@ Narrator: The hoofprints pass the painted stones. Follow them down and you may c
 ### Chapter 15: Reunion at the Painted Stones
 Goal: Bring the sisters home
 Context: The hoofprints lead past the painted stones. Two lionesses resting there spot an unfamiliar male before they recognize Sena and Nara on his flanks, and rush to defend themselves.
-Hint: Reach the painted stones · B dodge · A counter beside Sena and Nara
+Hint: Reach the painted stones · B dodge or Y call · Let your companions intervene
 [Dialogue]
 Narrator: Two lionesses lift their heads and fix their eyes on your mane.
 Narrator: Imani lunges from the front. Kora closes from the side.
-Narrator: Sena and Nara meet them. Dodge to the side and counter after the pounce.
+Narrator: Press B to dodge or Y to call. Sena and Nara separate you.
 Narrator: One sister backs away. The other steps in front of her.
 Sena: Imani. It's us.
 Kora: Sena? We followed those hoofprints too.
@@ -311,7 +311,7 @@ Narrator: You step back half a pace. Sena stays beside you.
 Narrator: The sisters follow Nara. The whole pride leaves the painted stones along the tracks to Splitrock.
 [Pages]
 Page 1:
-Driven from the ridge, Imani and Kora followed the hoofprints toward water and paused beneath the painted stones. The moment you came into view they lunged. After a brief clash one drew back and the other stepped in to protect her. You held your claws as Sena walked between you.
+Driven from the ridge, Imani and Kora followed the hoofprints toward water and paused beneath the painted stones. The moment you came into view they lunged. You held your claws and stopped pressing forward. Sena called and stepped between you; Nara emerged at her side. One sister drew back while the other shielded her.
 Page 2:
 Sena crouched and approached Imani first. Nara stopped at Kora's muzzle and gently brushed her cheek. The four lionesses came from the same maternal pride. Once the sisters recognized their old companions, their tense shoulders slowly relaxed.
 Page 3:
@@ -450,15 +450,15 @@ Hyenas call from the dry river camp. Sena turns first. You follow her gaze back 
 
 ### Chapter 21: The Way into the Valley
 Goal: Face the Ridge King
-Context: Camp and the bank are quiet for now, but the northern male's scent still presses against the border. Endless patrols wear you down. Gather with your companions on the ridge trail to face the Ridge King.
+Context: Camp is safe, but the Ridge King's fresh marks cover the trail to the spring. The next water visit and every hunting trip need this route. Gather with your companions to protect it.
 Hint: Follow the trail north · Y leave your scent · Reach the valley
 [Dialogue]
-Narrator: Leaving the quiet camp, you lay one last deep mark on the trail.
+Narrator: The Ridge King's fresh scent covers the old pawprints toward the spring. You leave an answering mark.
 Narrator: Four lionesses follow closely.
 Sena: We are on your flanks.
 Nara: The valley wind still carries his scent.
-Imani: Stay together.
-Kora: His growl is ahead.
+Imani: I will check the grass on our flank.
+Kora: I will watch behind. Stay together.
 Narrator: Five adults enter the northern ridge along the trail.
 
 ### Chapter 22: The Ridge King
@@ -494,7 +494,7 @@ Context: The Ridge King has fallen. Exhausted by the fight, trust Nara's knowled
 Hint: Follow Nara along the trail · Return to her if you fall behind
 [Dialogue]
 Narrator: After the fight, you can barely lift your forelegs.
-Narrator: Dusk settles. Dust fills the wind.
+Narrator: Rain clouds gather beyond the ridge. The turning wind clears some dust.
 Narrator: Nara leads along the shared spring bank.
 Narrator: The Ash scent does not press toward the trail.
 Narrator: Nara leads along the eastern trail.
@@ -506,7 +506,7 @@ Narrator: Sena stays beside you, slowing her steps too.
 Narrator: For the first time, you trust her nose with the way home.
 [Pages]
 Page 1:
-Leaving the valley, your forelegs felt as heavy as if the charge still pressed on them. Stone and grass blurred in the dusk. You stopped, smelling only your own blood and dust.
+Leaving the valley, your forelegs felt as heavy as if the charge still pressed on them. Dark clouds gathered beyond the ridge and the turning wind carried a cool dampness. Stone and grass blurred in the dusk. You stopped, still smelling your own blood and dust.
 Page 2:
 Nara raised her head first and scented the wind over the ridge. It carried a route she had recognized before. She moved from your flank to the front, growled softly, then stopped to wait.
 Page 3:
@@ -540,4 +540,4 @@ Nara led you back to camp. Sena approached first and brushed your mane, as when 
 Page 3:
 Splitrock still gathered fresh tracks. Sena's ambush flank and Nara's chosen trail stayed at your nose. Hunters waited in the bank's grass; patrols walked the camp's edge. You no longer had to chase alone into the midday sun.
 Page 4:
-You walked up the rock's side slope and stood in the evening wind. Below lay the camp where your companions rested; distant water shone beside your hunting grounds. When you first arrived, you only wanted another meal. Now every familiar scent had a place to return to. You lifted your head, and a low roar crossed the dry river toward the wild. The dry season and your wandering were both over.
+You climbed the rock and stood in an evening wind carrying rain. Your companions rested below; the distant spring shone beside your hunting grounds. Your low roar crossed the dry river. Over the following nights, rain reached the valley and the shallows slowly filled. Together, Splitrock had carried you through the drought. Every familiar scent had a home to return to. The dry season and your wandering were both over.

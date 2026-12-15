@@ -546,6 +546,9 @@ impl Game {
         if let Some(words) = self.instinct_dialogue(id, line) {
             return words;
         }
+        if let Some(words) = self.exploration_dialogue(id, line) {
+            return words;
+        }
         if line == 0 && id == self.chapter && self.pride.stores == 0 {
             match id {
                 4 => {

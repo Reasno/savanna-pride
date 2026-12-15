@@ -622,7 +622,7 @@ impl Game {
     pub fn wet_season(&self) -> bool {
         self.chapter >= CHAPTERS.len()
     }
-    fn eastern_pool_dry(&self) -> bool {
+    pub(crate) fn eastern_pool_dry(&self) -> bool {
         self.chapter >= 10 && !self.wet_season()
     }
     /// The eastern pool dries as the pride reaches Pearl Shallows.

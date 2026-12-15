@@ -96,6 +96,27 @@ impl Game {
                     "纳拉已经留下。西坡守着营地西面的边界，陌生雄狮气味会沿这片坡顶的上风口压下来。到领地石留下气味、查看边界，先把这片侧翼封住。",
                 ),
             ),
+            13 if self.campaign.flagged => (
+                Text("Trace the sisters' trail", "辨认姊妹的去向"),
+                Text(
+                    "Nara tells Sena that Imani and Kora followed the same herd. Keep your distance and follow her to the lookout above the painted stones, toward Splitrock.",
+                    "纳拉告诉塞娜，伊玛妮与科拉跟着同一群兽走过这里。留出距离，跟她到观察处，辨认经过彩绘岩、通向裂石泉的蹄印。",
+                ),
+            ),
+            13 => (
+                Text("Follow the sisters' tracks", "循迹寻找姊妹"),
+                Text(
+                    "The northern route is blocked and the shallows are dry. Nara answers Sena and follows the trail toward the spring for her sisters. Keep your distance and check the route with them.",
+                    "北路被堵住，浅滩已经干涸。纳拉回应塞娜，为失散姊妹辨认通往泉水的路。她没有靠近你。留出距离，跟她们查看兽道。",
+                ),
+            ),
+            17 => (
+                Text("Secure water for the sisters", "为姊妹守住水源"),
+                Text(
+                    "Nara leads for her sisters' survival and stays beside Sena. Confirm the shared border, or defeat the Ash guard and mark the hunting ground, according to your choice.",
+                    "纳拉为姊妹的生存辨路，仍留在塞娜身旁。按已选路线确认共饮边界，或击退灰烬守卫后宣示猎场。",
+                ),
+            ),
             22 => (
                 Text(
                     "Read the trail and leave the battlefield",
@@ -141,6 +162,10 @@ impl Game {
             (14, 2) => Text(
                 "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
                 "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
+            ),
+            (17, 1) => Text(
+                "Nara stood beside her sisters and answered Sena's low call. You held back. Protecting this water could keep them alive together; it did not bring her closer to you.",
+                "纳拉站在姊妹身旁，回应塞娜的低吼。你留在后面。守住这处水能让她们共同活下去，却没有让她走近你。",
             ),
             (22, 1) => Text(
                 "Nara raised her head and scented the ridge wind. She knew this way. You growled, waiting for her to lead as she had when seeking water. She glanced at you, then turned to stand beside Kora.",
@@ -198,6 +223,14 @@ impl Game {
             (8, 7) => Text(
                 "Next, secure the west slope for the pride.",
                 "下一步，要替狮群守住西坡的边界。",
+            ),
+            (13, 3) => Text(
+                "Imani and Kora. Sena, their scent is fresh.",
+                "伊玛妮和科拉。塞娜，她们刚走过。",
+            ),
+            (17, 0) => Text(
+                "Nara waits beside Sena, showing her sisters the boundary.",
+                "纳拉在塞娜身旁等候，把边界指给姊妹。",
             ),
             (22, 1) => Text(
                 "Nara scents the wind. She knows the way, but turns her head away.",
@@ -261,12 +294,12 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         ),
     },
     FoodMission {
-        chapter: 16,
+        chapter: 19,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The five adults have drunk at Splitrock. Build a reserve of 20 portions before scouting the bank for a hunting ground. Stored food and foraging count; nothing is spent.",
-            "五头成年狮已经在裂石泉喝过水。备好 20 份食物，再勘察泉岸、寻找猎场。现有储备和驻猎所得都算，食物不会被扣除。",
+            "The spring hunting ground now supports five adults. Build a reserve of 20 portions with hunting and stationed hunters. Existing stores count; nothing is spent.",
+            "泉边猎场已经建立，五头成年狮有了共同的猎场。用合猎与驻猎所得备好 20 份食物。现有储备也算，食物不会被扣除。",
         ),
     },
 ];

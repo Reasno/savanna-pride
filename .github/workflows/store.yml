@@ -35,7 +35,9 @@ jobs:
           version: 0.15.2
           use-cache: false
       - run: ./scripts/dev.sh test
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - run: cargo run --no-default-features --locked --example rare_wildlife
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - run: ./scripts/dev.sh package
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -48,8 +50,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    env:
-      SKIP_BROWSER_REGRESSION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Fix wildlife smoke fixture for the 1.1.4 dev release' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -61,12 +61,12 @@ jobs:
       - run: rustup target add wasm32-unknown-emscripten
       - run: cargo fetch --locked
       - run: npm ci --prefix web && web/node_modules/.bin/playwright install --with-deps chromium
-        if: env.SKIP_BROWSER_REGRESSION != 'true'
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - run: ./scripts/dev.sh package wasm32-unknown-emscripten
       - run: ./scripts/dev.sh test-web
-        if: env.SKIP_BROWSER_REGRESSION != 'true'
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - run: node web/rare-wildlife-test.mjs
-        if: env.SKIP_BROWSER_REGRESSION != 'true'
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gizlet-packages-web
@@ -99,3 +99,47 @@ jobs:
       contents: write
       id-token: write
     uses: gizlet/.github/.github/workflows/store-channels.yml@latest
+
+  regression:
+    name: Regress published development release
+    needs: release
+    if: needs.release.outputs.channel == 'dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SAVANNA_WEB_ROOT: ${{ runner.temp }}/published-web
+      SAVANNA_TEST_OUTPUT: ${{ runner.temp }}/regression
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download and audit the published packages
+        run: |
+          gh release download "$RELEASE_TAG" --pattern '*.gzl' --dir "$RUNNER_TEMP/published-packages"
+          python3 scripts/prepare-regression.py "$RELEASE_TAG" "$RUNNER_TEMP/published-packages" "$SAVANNA_WEB_ROOT"
+      - name: Install regression prerequisites
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends cmake libclang-dev libglfw3-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libasound2-dev
+          cargo fetch --locked
+          npm ci --prefix web
+          web/node_modules/.bin/playwright install --with-deps chromium
+      - run: ./scripts/dev.sh test
+      - run: ./scripts/dev.sh test-model
+      - run: cargo run --no-default-features --locked --example rare_wildlife
+      - run: ./scripts/dev.sh test-web
+      - run: node web/rare-wildlife-test.mjs
+      - run: node web/geography-test.mjs
+      - run: node web/ridge-story-test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: regression-${{ needs.release.outputs.tag }}
+          path: ${{ runner.temp }}/regression
+          if-no-files-found: warn

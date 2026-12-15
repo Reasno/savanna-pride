@@ -720,7 +720,7 @@ impl App {
             if STORY_SCENES[self.story_scene].chapter == 19 {
                 return Text("Return to defend camp", "返回营地防守");
             }
-            if STORY_SCENES[self.story_scene].chapter == 15
+            if STORY_SCENES[self.story_scene].chapter == 18
                 && let Some(mission) = self.game.food_mission()
             {
                 return mission.title;
@@ -756,6 +756,10 @@ impl App {
     pub fn story_words(&self) -> Text {
         self.game
             .instinct_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            .or_else(|| {
+                self.game
+                    .exploration_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            })
             .unwrap_or(STORY_SCENES[self.story_scene].lines[self.story_line])
     }
     fn start_retreat(&mut self) {

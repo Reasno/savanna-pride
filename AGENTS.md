@@ -26,3 +26,7 @@ Read README.md for the game, controls and build commands.
 - Do not claim handheld performance without measurements on a real device.
 - Do not commit, push, create a remote or publish without user authorization.
 - Do not compile C++ or run C++ tests on the local Mac.
+- Publish development releases after build and package audits, then run logic,
+  browser and gameplay regression against that exact published version.
+  Do not gate development publication on regression. Stable publication needs
+  passing regression and user authorization.

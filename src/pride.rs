@@ -1,5 +1,5 @@
 use crate::{
-    content::{SPRING, STONES, Text, WATER},
+    content::{MIGRATION_HUNT, SPRING, STONES, Text, WATER},
     game::Game,
     math::V2,
 };
@@ -123,10 +123,6 @@ impl Game {
     pub fn mission_hunt(&self, i: usize) -> bool {
         self.hunter_available(i)
             && (matches!(self.chapter, 11 | 18 | 20 | 21) || self.spring_escort())
-            || i < 2
-                && self.hunter_available(i)
-                && self.chapter == 14
-                && !self.campaign.sisters_joined
             || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
@@ -180,20 +176,41 @@ impl Game {
             STONES[0] + V2::new(6., -4.),
             2 * u32::from(self.territories[0]),
         );
-        let east = WATER + V2::new(-12., 0.);
-        let ridge = SPRING + V2::new(0., 5.);
+        let east = if self.eastern_pool_dry() {
+            MIGRATION_HUNT + V2::new(-4., 3.)
+        } else {
+            WATER + V2::new(-12., 0.)
+        };
         match self.waters() {
             0 => [grassland].get(rank).copied(),
             1 => [(east, 6), grassland].get(rank).copied(),
             _ => [
-                (east, 8),
-                (ridge, if self.campaign.dry_today { 2 } else { 8 }),
+                (SPRING + V2::new(12., 4.), 8),
+                (
+                    SPRING + V2::new(-10., 6.),
+                    if self.campaign.dry_today { 2 } else { 8 },
+                ),
                 grassland,
             ]
             .get(rank)
             .copied(),
         }
         .filter(|(_, meals)| *meals > 0)
+    }
+    pub fn forage_place(&self, site: V2) -> Text {
+        if site.dist(SPRING) < 16. {
+            if site.x > SPRING.x {
+                Text("Spring east", "泉东猎场")
+            } else {
+                Text("Spring west", "泉西猎场")
+            }
+        } else if site.dist(MIGRATION_HUNT) < 8. {
+            Text("Herd trail", "迁徙兽道")
+        } else if site.dist(WATER) < 16. {
+            Text("East bank", "东岸猎场")
+        } else {
+            Text("Grassland", "草原猎场")
+        }
     }
     pub fn cub_care(&self) -> u32 {
         u32::from(!self.work_paused() && self.duty_holder(Duty::Guard, None).is_some())

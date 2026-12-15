@@ -16,6 +16,26 @@ const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
 
 impl Game {
+    pub(crate) fn finish_reunion(&mut self, sister: u32) {
+        self.campaign.reunion_retreat = u8::from(sister == crate::campaign::REUNION_SISTERS[1]);
+        for a in self
+            .animals
+            .iter()
+            .filter(|a| crate::campaign::REUNION_SISTERS.contains(&a.id))
+        {
+            let member = usize::from(a.id == crate::campaign::REUNION_SISTERS[1]) + 1;
+            self.pride.companions[member].pos = a.pos;
+            self.pride.companions[member].yaw = a.yaw;
+        }
+        self.animals
+            .retain(|a| !crate::campaign::REUNION_SISTERS.contains(&a.id));
+        self.campaign.sisters_joined = true;
+        self.campaign.mainline_hold = REUNION_HOLD;
+        self.target = None;
+        self.player.attack = 0.;
+        self.player.bite_origin = None;
+        self.save_due = true;
+    }
     pub fn mainline_scene_caption(&self) -> Option<(Option<Text>, Text)> {
         match self.chapter {
             14 if self.campaign.mainline_hold > 1.65 => Some((
@@ -92,8 +112,11 @@ impl Game {
             } else {
                 crate::game::Companion::scale(member)
             });
-            let site =
-                world.resolve_body(RIDGE_RENDEZVOUS + side * offset - toward * 3., *yaw, body);
+            let site = world.resolve_body(
+                RIDGE_RENDEZVOUS + side * offset - toward * if member == 3 { 5. } else { 3. },
+                *yaw,
+                body,
+            );
             let before = *pos;
             (*pos, *yaw) = world.navigate(
                 access,
@@ -150,7 +173,52 @@ impl Game {
         let shield = 3 - retreat;
         let away = (self.pride.companions[retreat].pos - p).unit();
         let backing = self.campaign.mainline_hold > 1.65;
-        self.pride.companions[0].speed = 0.;
+        let middle = (p + self.pride.companions[retreat].pos) * 0.5;
+        let sena = &mut self.pride;
+        let before = sena.pos;
+        (sena.pos, sena.yaw) = world.navigate(
+            access,
+            &mut sena.navigation,
+            before,
+            sena.yaw,
+            middle,
+            (dt * 4.).min(before.dist(middle)),
+            Body::LION.scaled(0.86),
+            dt,
+            |_| true,
+        );
+        sena.speed = sena.pos.dist(before) / dt;
+        crate::gait::advance(
+            &mut sena.stride_phase,
+            "lioness",
+            sena.speed,
+            dt,
+            0.86,
+            false,
+        );
+        let nara = &mut self.pride.companions[0];
+        let before = nara.pos;
+        let site = middle + V2::new(-away.z, away.x) * 2.;
+        (nara.pos, nara.yaw) = world.navigate(
+            access,
+            &mut nara.navigation,
+            before,
+            nara.yaw,
+            site,
+            (dt * 4.).min(before.dist(site)),
+            Body::LION.scaled(crate::game::Companion::scale(1)),
+            dt,
+            |_| true,
+        );
+        nara.speed = nara.pos.dist(before) / dt;
+        crate::gait::advance(
+            &mut nara.stride_phase,
+            "lioness",
+            nara.speed,
+            dt,
+            crate::game::Companion::scale(1),
+            false,
+        );
         for (i, delta) in [
             (retreat, away * (dt * 1.65)),
             (
@@ -214,6 +282,9 @@ impl Game {
         }
         if let Some(brief) = self.instinct_brief() {
             return brief;
+        }
+        if let Some(words) = self.known_spring_brief() {
+            return (CHAPTERS[self.chapter].goal, words);
         }
         let steps = self.campaign.steps;
         match self.chapter {
@@ -681,7 +752,7 @@ impl Game {
         })
     }
     fn spring_standoff_active(&self) -> bool {
-        self.chapter == 19 && self.campaign.steps & 1 == 0
+        self.chapter == 19 && self.food_mission().is_none() && self.campaign.steps & 1 == 0
     }
     pub fn spring_king_roaring(&self) -> bool {
         self.spring_standoff_active()
@@ -931,7 +1002,10 @@ impl Game {
             ),
             14 => at(
                 PAINTED_STONES,
-                Text("Fight beside Sena and Nara", "与塞娜、纳拉并肩迎战"),
+                Text(
+                    "B dodge or Y call · Let them recognize you",
+                    "B 闪开或 Y 低吼 · 等同伴相认",
+                ),
             ),
             16 => at(
                 if steps & 2 != 0 {
@@ -1637,12 +1711,12 @@ mod tests {
             }
         }
         g.update_pride(0.01, &world);
-        assert!(g.pride.cooldown > 0.);
-        assert!(g.pride.companions[0].cooldown > 0.);
+        assert_eq!(g.pride.cooldown, 0.);
+        assert_eq!(g.pride.companions[0].cooldown, 0.);
         assert_eq!(g.members(), 3);
         for id in REUNION_SISTERS {
             let a = g.animals.iter().find(|a| a.id == id).unwrap();
-            assert!(a.health < a.max_health && a.active());
+            assert!(a.health == a.max_health && a.active());
         }
         let hunts = g.stats.hunts;
         let sister = g

@@ -231,6 +231,7 @@ impl Ui {
             include_str!("provisions.rs"),
             include_str!("interaction.rs"),
             include_str!("instinct.rs"),
+            include_str!("story_context.rs"),
             include_str!("choices.rs"),
             include_str!("../SCREENPLAY.zh.md"),
             include_str!("../build.rs")
@@ -1668,6 +1669,18 @@ impl Ui {
                 dot(cx + p.x * scale, cy + p.z * scale, 2., GREEN);
             }
         }
+        for hunter in 0..HUNTERS.len() {
+            if let Some((site, _)) = g.forage_route(hunter, None) {
+                self.map_dot(site, cx, cy, scale, GREEN, 4.);
+                self.txt(
+                    g.forage_place(site).get(self.zh),
+                    cx + site.x * scale + 5.,
+                    cy + site.z * scale + if hunter % 2 == 0 { -15. } else { 4. },
+                    12.,
+                    INK,
+                );
+            }
+        }
         let p = g.player.pos;
         dot(cx + p.x * scale, cy + p.z * scale, 6., 0x193933);
         self.map_dot(p, cx, cy, scale, INK, 5.);
@@ -2403,9 +2416,10 @@ impl Ui {
                         .get(self.zh)
                         .to_owned()
                     },
-                    |(_, meals)| {
+                    |(site, meals)| {
                         format!(
-                            "+{meals} {}",
+                            "{} +{meals} {}",
+                            g.forage_place(site).get(self.zh),
                             Text("meals / day", "份／生态日").get(self.zh)
                         )
                     },

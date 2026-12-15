@@ -10,6 +10,56 @@ use serde::{Deserialize, Serialize};
 
 const DRINK_SECONDS: f32 = 8.;
 
+impl crate::game::Game {
+    pub(crate) fn ensure_spring_herd(&mut self) {
+        if self.chapter < 16 {
+            return;
+        }
+        for (id, offset) in [(96, V2::new(17., 12.)), (97, V2::new(20., 8.))] {
+            if self.animals.iter().any(|a| a.id == id) || self.animals.len() >= 60 {
+                continue;
+            }
+            let mut a = Animal::new(id, Species::Gazelle, SPRING + offset, 0.);
+            a.drinking.cooldown = 1. + (id - 96) as f32 * 3.;
+            self.animals.push(a);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spring_herd_turns_back_then_drinks_after_the_bank_is_open() {
+        let world = World::new();
+        let mut g = crate::game::Game::new(1);
+        g.chapter = 16;
+        g.ensure_spring_herd();
+        let levels = g.water_levels();
+        for id in [96, 97] {
+            let a = g.animals.iter_mut().find(|a| a.id == id).unwrap();
+            let mut turned = false;
+            for _ in 0..2400 {
+                world.begin_navigation_frame();
+                a.respect_spring_bank(false);
+                turned |= a.drinking.phase == DrinkPhase::Returning;
+                a.update_drinking(0.05, &world, Access::FULL, levels);
+                assert_ne!(a.drinking.phase, DrinkPhase::Drinking);
+            }
+            assert!(turned, "spring animal {id} must visibly turn back");
+            let mut drank = false;
+            for _ in 0..4800 {
+                world.begin_navigation_frame();
+                a.respect_spring_bank(true);
+                a.update_drinking(0.05, &world, Access::FULL, levels);
+                drank |= a.drinking.phase == DrinkPhase::Drinking;
+            }
+            assert!(drank, "spring animal {id} must reach real water");
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DrinkPhase {
     #[default]
@@ -58,6 +108,19 @@ impl Drinking {
 }
 
 impl Animal {
+    /// Prey approach the occupied spring, then turn back at the scent line.
+    pub(crate) fn respect_spring_bank(&mut self, open: bool) {
+        if !open
+            && self.drinking.bank.dist(SPRING) < 11.
+            && (self.drinking.phase == DrinkPhase::Drinking
+                || self.drinking.phase == DrinkPhase::Going
+                    && self.pos.dist(self.drinking.bank) < 3.)
+        {
+            self.drinking.phase = DrinkPhase::Returning;
+            self.drinking.elapsed = 0.;
+            self.navigation = Navigation::default();
+        }
+    }
     pub(crate) fn stop_drinking(&mut self) {
         if self.drinking.phase != DrinkPhase::Grazing {
             self.drinking.phase = DrinkPhase::Grazing;

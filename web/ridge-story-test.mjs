@@ -113,7 +113,7 @@ try {
       check(`${label}: interaction alone does not recruit the sisters`, s.chapter === 14 && !s.game.campaign.sisters_joined);
       await shot(`ridge-painted-stones-fight-${label}`);
       const hunts = s.game.stats.hunts;
-      await page.evaluate(() => testPad = [1]);
+      await page.evaluate(() => testPad = [2]);
       await page.waitForFunction(() => savannaInspection.game.campaign.mainline_hold > 0, null, { timeout: 15000 });
       await page.evaluate(() => testPad = []);
       s = await inspect();

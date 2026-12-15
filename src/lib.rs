@@ -18,5 +18,6 @@ pub mod narrative;
 pub mod pride;
 pub mod provisions;
 pub mod save;
+mod story_context;
 pub mod wild;
 pub mod world;

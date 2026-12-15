@@ -1237,7 +1237,9 @@ impl Game {
         for i in site..route.len().saturating_sub(1) {
             let from = route[i];
             let to = route[i + 1];
-            if (pos - from).dot((to - from).unit()) >= 0. && distance_to_segment(pos, from, to) < 8.
+            if pos.dist(from) < 2.5
+                || (pos - from).dot((to - from).unit()) >= 0.
+                    && distance_to_segment(pos, from, to) < 8.
             {
                 site = i + 1;
             }

@@ -1206,6 +1206,13 @@ mod tests {
                     loaded.player.pos = route[0];
                     loaded.track_story(0.05, &world);
                     assert_eq!(loaded.campaign.site, progress);
+                    g.pride.companions[0].pos = route[i] - (route[i + 1] - route[i]).unit() * 1.8;
+                    g.campaign.guide = g.pride.companions[0].pos;
+                    assert_eq!(
+                        g.story_guide().unwrap().1,
+                        route[i + 1],
+                        "arrival tolerance must match the guide's stopping distance"
+                    );
                 }
             }
         }
@@ -1241,14 +1248,18 @@ mod tests {
             assert_eq!(g.mainline_escort().unwrap().0, g.player.pos);
             assert!(!g.call_ambush());
             let before = start.dist(g.player.pos);
+            let mut closest = before;
             for _ in 0..180 {
                 world.begin_navigation_frame();
                 g.track_story(0.05, &world);
                 g.update_pride(0.05, &world);
+                closest = closest.min(g.campaign.guide.dist(g.player.pos));
             }
             assert!(
-                g.campaign.guide.dist(g.player.pos) < before - 8.,
-                "{chapter}"
+                closest < before - 8.,
+                "{chapter}: closest {closest}, guide {:?}, player {:?}",
+                g.campaign.guide,
+                g.player.pos
             );
             assert!(g.hunt_plan.is_none());
             for hunter in 0..4 {

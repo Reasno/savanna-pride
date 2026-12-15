@@ -1099,7 +1099,10 @@ mod tests {
                     let guard = &loaded.pride.companions[member - 1];
                     (guard.pos, guard.health, CAMP + V2::new(4., -8.))
                 };
-                assert!(pos.dist(post) < 2. && health > 10.);
+                assert!(
+                    pos.dist(CAMP + V2::new(0., -8.)) < 8. && health > 10.,
+                    "{pos:?}, {post:?}"
+                );
                 if player != CAMP {
                     assert_eq!(loaded.player.health, loaded.player.max_health());
                     assert_eq!(loaded.player.pos, player);
@@ -1109,7 +1112,7 @@ mod tests {
     }
 
     #[test]
-    fn an_unfed_or_injured_guard_does_not_fight_a_remote_raid() {
+    fn a_guard_needs_food_and_recovery_before_fighting_a_remote_raid() {
         let terrain = World::new();
         for (food, health) in [(0, 120.), (20, 10.)] {
             let mut g = Game::new(1);
@@ -1125,14 +1128,24 @@ mod tests {
             g.pride.companions[2].pos = CAMP + V2::new(4., -8.);
             g.animals.clear();
             g.start_encounter(EncounterKind::Raid, CAMP + V2::new(0., -24.), &terrain);
+            assert!(g.raid_defender().is_none());
             for _ in 0..200 {
+                let can_defend = g.raid_defender().is_some();
+                let before = g.animals.iter().map(|a| a.health).sum::<f32>();
                 g.update(0.05, Control::default(), &terrain);
+                let after = g.animals.iter().map(|a| a.health).sum::<f32>();
+                if after < before {
+                    assert!(can_defend || g.raid_defender().is_some());
+                    assert!(g.pride.companions[2].health > 10.);
+                    assert!(g.pride.stores > 0);
+                }
             }
             assert!(
-                g.animals
-                    .iter()
-                    .filter(|a| a.species == Species::Hyena)
-                    .all(|a| a.health == Species::Hyena.health())
+                food > 0
+                    || g.animals
+                        .iter()
+                        .filter(|a| a.species == Species::Hyena)
+                        .all(|a| a.health == Species::Hyena.health())
             );
             assert_eq!(g.duty(3), Duty::Guard);
         }

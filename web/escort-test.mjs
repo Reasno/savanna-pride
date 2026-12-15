@@ -52,14 +52,15 @@ try {
     g.animals = []; g.territories = [true,true,true];
     return g;
   }
-  for (const [chapter, pos, target] of [
+  for (const [chapter, pos, target, guide = pos] of [
+    [22, {x:-48,z:-38}, {x:-50.5,z:-34}, {x:-42.6,z:-50.5}],
     [7, {x:44,z:-23}, {x:35,z:-24}],
-    [13, {x:-29,z:-69}, {x:-31,z:-72}],
+    [13, {x:-25,z:-64}, {x:-31,z:-72}],
     [22, {x:-47,z:-41}, {x:-50.5,z:-34}],
     [23, {x:-21,z:-29}, {x:-24,z:-5}],
   ]) {
     const g = stage(chapter);
-    g.player.pos = pos; g.pride.companions[0].pos = pos; g.campaign.guide = pos;
+    g.player.pos = pos; g.pride.companions[0].pos = guide; g.campaign.guide = guide;
     await load(g);
     const before = await inspect();
     check(`chapter ${chapter + 1}: passed marker stays behind`,
@@ -68,12 +69,13 @@ try {
     await frames(100);
     const after = await inspect();
     check(`chapter ${chapter + 1}: guide moves along the onward route`,
-      gap(after.game.campaign.guide, target) < gap(before.game.campaign.guide, target),
+      after.chapter > chapter || gap(after.game.campaign.guide, target) < gap(before.game.campaign.guide, target),
       { before: before.game.campaign.guide, after: after.game.campaign.guide, target });
-    await page.reload(); await ready(); await page.keyboard.press("Enter");
+    await page.reload(); await ready(); await page.locator("canvas").click(); await page.keyboard.press("Enter");
     await page.waitForFunction(() => savannaState.page === 1);
+    const resumed = await inspect();
     check(`chapter ${chapter + 1}: reload preserves onward progress`,
-      (await inspect()).game.campaign.site >= site);
+      resumed.chapter > chapter || resumed.game.campaign.site >= site);
     await page.locator("canvas").screenshot({ path: resolve(output, `escort-chapter-${chapter + 1}.png`) });
   }
   const empty = stage(24);

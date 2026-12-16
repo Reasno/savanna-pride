@@ -122,7 +122,7 @@ try {
     }
     await tap(page, frame, "Enter");
     assert.equal((await state(frame)).page, 1, "new game starts");
-    await frame.waitForFunction(() => savannaInspection.opening_elapsed === null);
+    await frame.waitForFunction(() => savannaState.time > 0);
     const initial = await state(frame);
     await page.keyboard.down("ArrowUp");
     await frame.waitForFunction(p => Math.hypot(savannaState.x-p.x, savannaState.z-p.z)>4, initial);

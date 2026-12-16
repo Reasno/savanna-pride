@@ -19,6 +19,26 @@ await page.addInitScript(() => {
       pressed: testPad.includes(i), touched: false, value: +testPad.includes(i),
     })),
   }] });
+  window.standoffTrace = { approach: false, beforeRoar: null, afterRoar: null };
+  const sample = () => {
+    const game = globalThis.savannaInspection?.game;
+    if (game?.chapter === 19) {
+      const king = game.animals.find(a => a.id === 40);
+      const deer = [96, 97].map(id => game.animals.find(a => a.id === id));
+      const clock = game.campaign.spring_standoff_clock;
+      if (king?.arrival && Math.hypot(king.pos.x + 50.5, king.pos.z + 34) < 24)
+        standoffTrace.approach = true;
+      const snapshot = () => structuredClone({ ...savannaState, ...savannaInspection });
+      if (clock === 0 && deer.every(Boolean))
+        standoffTrace.beforeRoar = snapshot();
+      if (!standoffTrace.afterRoar && clock > .25 && !king?.arrival &&
+          deer.every(a => a?.alert > 0 && a.arrival && a.speed > 3 &&
+            a.drinking.phase !== "Drinking"))
+        standoffTrace.afterRoar = snapshot();
+    }
+    requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
 });
 const checks = [], errors = [];
 page.on("pageerror", e => errors.push(e.message));
@@ -121,20 +141,12 @@ try {
   check("reload resumes the king's approach", actor(s, 40).arrival &&
     gap(actor(s, 40).pos, savedPosition) < 2, actor(s, 40));
   await walkTo(watch, 1.5);
-  await wait(() => {
-    const king = savannaInspection.game.animals.find(a => a.id === 40);
-    return king?.arrival && Math.hypot(king.pos.x + 50.5, king.pos.z + 34) < 24;
-  });
-  await shot("spring-approach");
-  await wait(() => [96, 97].every(id => savannaInspection.game.animals.some(a =>
-    a.id === id && a.drinking.phase === "Drinking")));
-  const beforeRoar = await inspect();
-  await shot("spring-gazelles-before-roar");
-  await wait(() => {
-    const king = savannaInspection.game.animals.find(a => a.id === 40);
-    return king && !king.arrival && savannaInspection.game.campaign.spring_standoff_clock > .25;
-  });
-  s = await inspect();
+  await page.waitForFunction(() =>
+    standoffTrace.approach && standoffTrace.beforeRoar && standoffTrace.afterRoar,
+    null, { timeout: 120000 });
+  const trace = await page.evaluate(() => standoffTrace);
+  const beforeRoar = trace.beforeRoar;
+  s = trace.afterRoar;
   check("the king roars while the player is still outside reply range",
     gap(s.game.player.pos, bank) >= 6 && s.objective.label === "在远处观察泉边",
     { player: s.game.player.pos, objective: s.objective });
@@ -211,6 +223,12 @@ try {
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });
   await writeFile(resolve(output, "spring-standoff-checks.json"), JSON.stringify({ checks }, null, 2) + "\n");
   console.log(`${checks.length} checks passed`);
+} catch (error) {
+  await writeFile(resolve(output, "spring-standoff-failure.json"),
+    JSON.stringify({ checks, errors, trace: await page.evaluate(() => standoffTrace),
+      state: await inspect() }, null, 2));
+  await shot("spring-standoff-failure");
+  throw error;
 } finally {
   await browser.close();
   server.close();

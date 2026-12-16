@@ -354,7 +354,20 @@ impl Ui {
         let w = self.width;
         match app.page {
             Page::Play => {
-                if !app.photo {
+                if let Some(elapsed) = app.opening_elapsed {
+                    let remaining = crate::scene::Camera::OPENING_DURATION - elapsed;
+                    let bars = 32. * (remaining / 0.65).clamp(0., 1.);
+                    fill(0., 0., w, bars, 0x000000, 255);
+                    fill(0., 480. - bars, w, bars, 0x000000, 255);
+                    fill(
+                        0.,
+                        0.,
+                        w,
+                        480.,
+                        0x000000,
+                        ((1. - elapsed / 0.65).clamp(0., 1.) * 255.) as u8,
+                    );
+                } else if !app.photo {
                     self.hud(app);
                 }
             }
@@ -440,15 +453,15 @@ impl Ui {
             DefeatCause::Hunger => (
                 Text("Hunger took you down", "饥饿倒下"),
                 Text(
-                    "Out of food and strength, you retreat to the den.",
-                    "食物耗尽，你拖着疲惫的身子退回营地。",
+                    "With no food or fullness left, you collapse and wake at camp.",
+                    "食物和饱腹都已耗尽。你倒下，醒来时已回到营地。",
                 ),
             ),
             DefeatCause::Combat => (
                 Text("Forced to retreat", "负伤撤退"),
                 Text(
-                    "You pull away from the fight and make for the den.",
-                    "你负伤退出战斗，沿来路退回营地。",
+                    "You collapse in battle and wake at camp.",
+                    "你在战斗中倒下，醒来时已回到营地。",
                 ),
             ),
         };
@@ -587,7 +600,7 @@ impl Ui {
             },
         );
         let hunger_x = 96f32.max(stock_x + self.width(&stock, 18.) + 10.);
-        let hunger_label = Text("Hunger", "饱食").get(self.zh);
+        let hunger_label = Text("Fullness", "饱腹").get(self.zh);
         self.txt(hunger_label, hunger_x, 391., 14., SOFT);
         let hunger_bar_x = hunger_x + self.width(hunger_label, 14.) + 6.;
         let hunger_width = (221. - hunger_bar_x).max(10.);
@@ -1146,7 +1159,7 @@ impl Ui {
                 || a.species.large()
             {
                 let label = match (sister, a.species) {
-                    _ if a.id == 120 => Text("Ash pride guard", "灰烬狮群守卫"),
+                    _ if a.id == 120 => Text("Thorn pride guard", "荆棘狮群守卫"),
                     (Some(0), _) => Text("Imani", "伊玛妮"),
                     (Some(1), _) => Text("Kora", "科拉"),
                     (_, Species::Giraffe) => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
@@ -1560,7 +1573,7 @@ impl Ui {
                 DenState::Guarded(_) => (d.name, 0xed9175),
                 DenState::Clear => (Text("Y · Secure outpost", "Y · 宣示据点"), EVENT_LILAC),
                 DenState::Secured => (Text("Trail secured", "通道已守住"), GREEN),
-                DenState::Ally => (Text("Ash allies", "灰烬盟友"), GREEN),
+                DenState::Ally => (Text("Thorn allies", "荆棘盟友"), GREEN),
             };
             if state == DenState::Clear {
                 self.exclamation(dx, dy, if full { 7. } else { 5. }, color);
@@ -1601,7 +1614,7 @@ impl Ui {
             (BOSS, Text("RIDGE", "赤岩")),
             (CUB, Text("RAVINE", "沟谷")),
             (WEST_BOUNDARY, Text("WEST BORDER", "西坡")),
-            (ASH_HUNT_GROUND, Text("ASH HUNT", "灰烬猎场")),
+            (THORN_HUNT_GROUND, Text("THORN HUNT", "荆棘猎场")),
         ] {
             if !g.access().contains(p) {
                 continue;
@@ -2167,9 +2180,12 @@ impl Ui {
                     format!("{} · {effect}", role.name().get(self.zh))
                 } else {
                     match i {
-                        0 => Text("Meet at the acacia", "在古树旁结识"),
-                        1 => Text("Escort home from the shallows", "护送纳拉归猎后加入"),
-                        _ => Text("Connect both springs", "连通双泉后加入"),
+                        0 => Text("Befriend Sena at the old acacia", "在古金合欢树下结伴"),
+                        1 => Text(
+                            "Help Nara feel safe by the painted stones",
+                            "在彩绘岩旁安抚后加入",
+                        ),
+                        _ => Text("Reunite at the painted stones", "在彩绘岩相认后加入"),
                     }
                     .get(self.zh)
                     .to_owned()
@@ -2375,10 +2391,10 @@ impl Ui {
         match duty {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),
             Duty::Guard if g.pride.cub && g.pride.cub_fed < 18 => Text(
-                "Defends raids · risk / 3 · 2 growth",
-                "自主迎战 · 突袭率1/3 · 每次喂食成长2点",
+                "Defends · lowers raid risk · auto meals: 2 growth",
+                "迎战降遇袭 · 自动用餐成长2点",
             ),
-            Duty::Guard => Text("Defends raids · risk / 3", "自主迎战 · 突袭率1/3"),
+            Duty::Guard => Text("Defends raids · lowers risk", "自主迎战 · 降低遇袭概率"),
             Duty::Idle => Text("Available for assignment", "可随时改派"),
             Duty::Forage => unreachable!(),
         }
@@ -2518,8 +2534,8 @@ impl Ui {
             (
                 Text("03  Bring it home", "03  带回家园"),
                 Text(
-                    "X collects food, drinks water and feeds your pride. Set hunters' duties from the Pride journal.",
-                    "X 收集食物、饮水和喂养狮群。在日志的狮群页给猎手排班。",
+                    "X collects, drinks or eats as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
+                    "X 收集、饮水或进食，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
                 ),
             ),
             (

@@ -39,8 +39,8 @@ With warmth in your belly, you left a faint scent at the camp's edge. It was har
 
 ### Chapter 2: Scattered Hooves
 Goal: Keep a way out
-Context: Your next meal lies near the water, but a hyena blocks the way. Practise one dodge with B, then strike back and leave its hunting range.
-Hint: Approach the water · Side stick + B to practise a dodge · A counter · Leave the hunting range
+Context: Your next meal lies near the water, but a hyena blocks the way. Practise one dodge with B, then strike back to clear the path to the bank.
+Hint: Approach the water · Side stick + B to practise a dodge · A counter
 [Dialogue]
 Narrator: You rush toward the water. Hooves thunder.
 Narrator: Your scent arrived first.
@@ -48,17 +48,17 @@ Narrator: The herd scatters. The shore is empty.
 Narrator: A hyena guards the meat, but it has not charged yet.
 Narrator: Do not bite yet. Push the stick sideways and press B to practise a dodge.
 Narrator: It missed. Now press A to counter.
-Narrator: Move farther away. It will turn back.
+Narrator: The way is clear. Go to the bank and leave your scent.
 
 ### Chapter 3: Ripples in Still Water
 Goal: Give Sena room to drink
-Context: The hyena has retreated. Sena drinks alone by the water. Leave your scent, then step back to show you will not take the bank from her.
-Hint: Y leave your scent · Step back and let Sena drink
+Context: The hyena has retreated. Sena drinks alone by the water. Leave your scent on your side of the bank, giving her room to drink.
+Hint: Y leave your scent at the bank
 [Dialogue]
 Narrator: Press Y to leave your scent here.
 Narrator: Do not walk straight at Sena.
 Sena: Stay on that side.
-Narrator: You step back. She lowers her head to drink.
+Narrator: You stay on your side. She lowers her head to drink.
 Narrator: The water remains. The prey has not returned.
 [Pages]
 Page 1:
@@ -66,9 +66,9 @@ The water remained, but hoofprints stopped far from it. The herd remembered your
 Page 2:
 You caught a lioness's scent. Sena drank alone at Pearl Shallows, where water gathered north of the herd's crossing. She lifted her head at your footsteps but did not approach; she only turned her body toward you.
 Page 3:
-You did not approach her directly. After leaving your scent, you withdrew to the edge. A waterhole gathers grazers; fill it only with fear, and it becomes still water without prey.
+You did not approach her directly. You left your scent on your side, leaving the other bank open to her. A waterhole gathers grazers; fill it only with fear, and it becomes still water without prey.
 Page 4:
-When you withdrew, Sena lowered her head at last. Wind carried her scent toward the old acacia. You remembered that scent, and the bank you had left clear.
+While you stayed on your side, Sena lowered her head at last. Wind carried her scent toward the old acacia. You remembered that scent, and the distance across the water.
 
 ### Chapter 4: Cheek to Cheek at Dusk
 Goal: Befriend Sena
@@ -137,7 +137,7 @@ Narrator: Follow the pawprints. Hold L2.
 Narrator: Get out of the hyenas' sight first.
 Narrator: Safe now. Press X to approach.
 Nara: Stay away from my cub.
-Narrator: You hold your claws and lower your nose.
+Narrator: You retract your claws and lower your nose.
 Narrator: Nara still shields the cub.
 Sena: Keep that distance.
 Narrator: You step back without striking.
@@ -159,7 +159,7 @@ A northern male's scent covered the old boundary. Mothers without shelter had ta
 Page 3:
 When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your claws and the low sound in your throat tightened before your feet moved.
 Page 4:
-Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly. You could hold your claws and withdraw, or pounce toward that unfamiliar scent and kill it.
+Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly. You could retract your claws and withdraw, or pounce toward that unfamiliar scent and kill it.
 
 ### Chapter 8: Reunion beneath the Rocks
 Goal: Escort the family
@@ -239,7 +239,7 @@ Sena: No dampness in the riverbed.
 Narrator: The shallows are dry. The herd did not stay.
 
 ### Chapter 12: Hunt on the Plains
-Goal: Choose an elephant or giraffe for a group hunt
+Goal: Hunt an elephant or giraffe
 Context: The shallows are dry and herds leave along old trails. An elephant remains on the plains, a giraffe by the trees. Choose one with Sena and Nara to feed the search for water.
 Hint: Choose prey in the illustration · B evade · A flank · X collect
 [Dialogue]
@@ -348,8 +348,8 @@ Context: Five adults need a steady hunting ground. Splitrock still has water, ye
 Hint: X inspect the shallows · Avoid guards · Withdraw from the bank
 [Dialogue]
 Narrator: Only a shallow pool remains in the rocks.
-Narrator: Fresh Ash pride scent lies on one side.
-Narrator: The Ash pride guard's scent follows the tracks on the other side.
+Narrator: Fresh Thorn pride scent lies on one side.
+Narrator: The Thorn pride guard's scent follows the tracks on the other side.
 Nara: Tracks reach here, then turn back.
 Narrator: Lion scent is too strong at the water.
 Narrator: Sena crouches by the grass and goes no closer.
@@ -360,41 +360,43 @@ Narrator: Guarding water can leave a hunting ground empty.
 Page 1:
 Only a small patch of dampness remained at Splitrock spring. At the bank, lion scent reached you first. Fresh urine covered old marks; no quiet gap remained beside the stones.
 Page 2:
-The Ash pride had marked the bank and the tracks leading north. Its guard held the Ash hunting ground farther upstream, but its scent reached the spring. Hoofprints turned back before the bank. No grazing herd bent over the reflection.
+The Thorn pride had marked the bank and the tracks leading south. Its guard held the Thorn hunting ground south of the spring, and its scent reached the water. Hoofprints turned back before the bank. No grazing herd bent over the reflection.
 Page 3:
 Nara sniffed the returning tracks. Sena crouched along the grass instead of pressing toward the spring. You stopped too. Prey was nearby; repeated lion marks and growls on the bank kept it away.
 Page 4:
 Four lionesses waited behind you. They needed grass to crouch in and prey willing to approach. The spring had shrunk to a pool, but the strong scents had emptied the hunting ground first.
 
+As the player gives the bank room, two gazelles approach from the west and north to drink. They can be targeted, hunted or startled; the retreat objective depends only on leaving the bank.
+
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
-Context: Ash pride scent keeps the herd from the bank. Share water with them, or follow the tracks north and defeat their guard to claim the Ash hunting ground.
+Context: Thorn pride scent keeps the herd from the bank. Share water with them, or follow the bank south and defeat their guard to claim the Thorn hunting ground.
 Hint: Choose sharing or separate borders · Follow Nara · Y confirm
 [Dialogue]
-Narrator: Ash pride scent fills the spring bank.
+Narrator: Thorn pride scent fills the spring bank.
 Narrator: You stop and hold your forepaws.
 Narrator: Sena crouches beside you. Nara scents the trail.
 Narrator: You lower your body and leave part of the bank open.
 Narrator: The lionesses' maternal scent stays at the spring.
-Narrator: The Ash pride does not close in.
+Narrator: The Thorn pride does not close in.
 Narrator: Neither pride presses closer.
 Narrator: Both sides have places to ambush beside the spring.
 Narrator: Nara scents the bank and walks ahead.
 Narrator: Each pride holds its hunting ground, leaving the bank open for the herd.
-Narrator: You follow Nara north along the herd trail.
+Narrator: You follow Nara south along the herd trail.
 Nara: The guard is beside the boundary stone.
 Narrator: Drive off the guard before leaving claw marks.
 Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
 Narrator: Nara waits ahead on the trail.
-Narrator: The guard retreats. Your pride collects eight portions from its hunting ground.
+Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 [Pages]
 Page 1:
-You stopped before the Ash pride's scent marks. The lionesses behind you did not rush the bank. Water was scarce, but hoofprints were plentiful nearby. The herd still sought somewhere to lower its head.
+You stopped before the Thorn pride's scent marks. The lionesses behind you did not rush the bank. Water was scarce, but hoofprints were plentiful nearby. The herd still sought somewhere to lower its head.
 Page 2:
-Sena and Nara left their scents at the spring. Sena crouched and kept room for either side to withdraw. The Ash pride carried a familiar maternal scent too. The pauses between distant growls grew longer.
+Sena and Nara left their scents at the spring. Sena crouched and kept room for either side to withdraw. The Thorn pride carried a familiar maternal scent too. The pauses between distant growls grew longer.
 Page 3:
-The herd trail led north to the Ash hunting ground's boundary stone. An Ash pride guard held the herd's route to water. Claim the ground, and you would have to fight there. Lower your posture, and both prides could share the spring.
+The herd trail led south along the bank to the Thorn hunting ground's boundary stone. A Thorn pride guard held the herd's route north to water. Claim the ground, and you would have to fight there. Lower your posture, and both prides could share the spring.
 Page 4:
 You scented the wind and held your forepaws. Share the spring, or claim the hunting ground. Both paths lay beneath you. Neither required scattering the herd again.
 
@@ -424,13 +426,15 @@ Page 4:
 Splitrock was more than a pool now. It brought prey close and gave four lionesses places to wait. You could eat there, then return to shade and save strength for the next pounce.
 
 ### Chapter 20: An Overstretched Border
+
+The two gazelles can return to drink as the Ridge King approaches. His first roar drives off any still at the spring.
 Goal: Hold the bank, then return to camp
-Context: The spring hunt has just ended when a growl comes from the northern trail. The Ridge King is walking down toward Splitrock. Wait on the near bank with your companions and answer his roar across the water.
-Hint: Answer his roar · Y at the spring bank
+Context: The spring hunt has just ended when a growl comes from the northern trail. Watch Splitrock from a distance with your companions. After the Ridge King roars, go to the near bank and answer him across the water.
+Hint: Watch from a distance · Y to answer from the near bank
 [Dialogue]
 Narrator: The hunting ground has barely gone quiet when a growl rolls down the northern trail.
 Ridge King: Back away. This water carries my scent.
-Narrator: He stops on the far bank. You hold your claws in and meet his gaze across the shallows.
+Narrator: He stops on the far bank. You retract your claws and meet his gaze across the shallows.
 Narrator: The water goes still. Neither of you takes another step.
 Narrator: Hunting time is over. You turn toward the path home.
 Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.
@@ -496,9 +500,9 @@ Hint: Follow Nara along the trail · Return to her if you fall behind
 Narrator: After the fight, you can barely lift your forelegs.
 Narrator: Rain clouds gather beyond the ridge. The turning wind clears some dust.
 Narrator: Nara leads along the shared spring bank.
-Narrator: The Ash scent does not press toward the trail.
+Narrator: The Thorn scent does not press toward the trail.
 Narrator: Nara leads along the eastern trail.
-Narrator: The Ash scent stays on the other side.
+Narrator: The Thorn scent stays on the other side.
 Narrator: Nara scents the grass toward the dry river first.
 Nara: This way. Follow my scent.
 Narrator: She walks ahead, then stops to wait.
@@ -527,9 +531,9 @@ Kora: Our scent is on the outside.
 Narrator: Sena lies in familiar shade.
 Narrator: Nara stays beside you.
 Narrator: Both prides keep their distance at the spring.
-Narrator: The Ash scent has not crossed your resting ground.
+Narrator: The Thorn scent has not crossed your resting ground.
 Narrator: Your claw marks remain on the eastern side.
-Narrator: The Ash scent stays beyond them.
+Narrator: The Thorn scent stays beyond them.
 Narrator: You held your claws and trusted their flanks.
 Narrator: Now camp carries the scents of five adults.
 [Pages]

@@ -15,8 +15,9 @@ Shallows and earns a first territory.
 off, walk the wall road with the mother, scout the west slope and the shallows, and
 finally choose an elephant or giraffe hunt on open grass.
 
-**Act III · Schism and union**: Ember Ridge casts its shadow, and the sisters
-split at a drying seam in the rock. Sharing the spring or claiming the Ash hunting ground,
+**Act III · Schism and union**: the ridge king blocks the northern road. Follow
+animal tracks to reunite the lost sisters at the painted stones, then settle
+the spring hunting grounds with the Thorn pride. Sharing or claiming them,
 each choice has its price.
 
 **Act IV · Heart of the wild**: patience at the bank, the road into the narrow
@@ -30,8 +31,8 @@ claiming the hunting ground, changes what is said and how it closes.
 
 ## Survival and hunting
 
-Stalk close, then pounce. Every prey animal has its own speed, stamina and
-counter: a gazelle feeds one portion, zebra and warthog two, buffalo four, a
+Stalk close, then pounce. Prey differs in speed and risk; warthogs, buffalo and
+large prey fight back. A gazelle yields one portion, zebra and warthog two, buffalo four, a
 giraffe six and elephant eight. Hunger and stamina pull against each other: when fullness runs
 out a stored meal is eaten automatically, and only empty stores with empty
 fullness kill. Defeat and starvation both recover at camp with progress kept.
@@ -60,7 +61,7 @@ sideways to slip them and answer during the recovery.
   does not grow.
 - The cub rescue can be retried: fall back to the water when spotted, wait for
   the hyenas to return to the ravine, then stalk again.
-- A guide waits when you fall behind; the gold marker points back at her.
+- A guide waits when you fall behind; when you are too far apart, the gold marker points back at her.
 - The ravine choice changes Nara's response and whether she leads the return.
 - After the ending, greener plains, higher water and a few more prey mark the end of the dry season.
 - Saves are automatic with a backup copy; difficulty, camera sensitivity, music

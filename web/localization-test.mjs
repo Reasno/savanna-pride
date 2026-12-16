@@ -99,7 +99,7 @@ try {
       assert.equal(chinese(state.story_text.words), zh);
       assert.ok(state.story_text.words.length > (zh ? 30 : 90));
       assert.ok(state.story_text.words.includes(
-        zh ? (line === 0 ? "腹下空着" : "塞娜") : (line === 0 ? "belly was empty" : "Sena")));
+        zh ? (line === 0 ? "腹下空着" : "塞娜") : (line === 0 ? "no cub beneath her" : "Sena")));
       await page.locator("canvas").screenshot({
         path: resolve(output, `reunion-threat-${line}-${zh ? "zh" : "en"}.png`),
       });

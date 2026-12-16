@@ -113,8 +113,8 @@ impl Game {
             17 => (
                 Text("Secure water for the sisters", "为姊妹守住水源"),
                 Text(
-                    "Nara leads for her sisters' survival and stays beside Sena. Confirm the shared border, or defeat the Ash guard and mark the hunting ground, according to your choice.",
-                    "纳拉为姊妹的生存辨路，仍留在塞娜身旁。按已选路线确认共饮边界，或击退灰烬守卫后宣示猎场。",
+                    "Nara leads for her sisters' survival and stays beside Sena. Confirm the shared border, or defeat the Thorn guard and mark the hunting ground, according to your choice.",
+                    "纳拉为姊妹的生存辨路，仍留在塞娜身旁。按已选路线确认共饮边界，或击退荆棘守卫后宣示猎场。",
                 ),
             ),
             22 => (
@@ -147,7 +147,7 @@ impl Game {
         }
         Some(match (chapter, page) {
             (7, 0) => Text(
-                "Beneath the painted stones, Nara stopped close to Sena. Her belly was empty, yet she still looked back in the grass. When you approached, she turned and pressed her forepaws into the earth.",
+                "Beneath the painted stones, Nara stopped close to Sena. There was no cub beneath her now, yet she still looked back as she crossed the grass. When you approached, she turned and pressed her forepaws into the earth.",
                 "彩绘岩下，纳拉贴着塞娜停住。她腹下空着，走过草丛时却仍会回头。你靠近一步，她便转过身，把前爪压进土里。",
             ),
             (7, 1) => Text(

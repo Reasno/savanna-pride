@@ -218,14 +218,18 @@ mod tests {
     }
 
     #[test]
-    fn saved_ash_guard_moves_north_without_healing_or_repaying_food() {
+    fn saved_pride_guard_moves_to_thorn_ground_without_healing_or_repaying_food() {
         use crate::{
             campaign::WaterPact,
             content::*,
             game::{Animal, Species},
             math::V2,
         };
-        for old in [V2::new(-21., -45.), WEST_BOUNDARY + V2::new(5., 3.)] {
+        for old in [
+            V2::new(-21., -45.),
+            WEST_BOUNDARY + V2::new(5., 3.),
+            V2::new(-13., -78.),
+        ] {
             let mut game = Game::new(1);
             game.chapter = 17;
             game.sync_story();
@@ -242,8 +246,8 @@ mod tests {
             let loaded = SaveData::decode(&serde_json::to_vec(&save).unwrap()).unwrap();
             let game = loaded.game.as_ref().unwrap();
             let guard = game.animals.iter().find(|a| a.id == 120).unwrap();
-            assert!(guard.pos.dist(ASH_HUNT_GROUND) < 8.);
-            assert!(guard.pos.z < SPRING.z - 25.);
+            assert!(guard.pos.dist(THORN_HUNT_GROUND) < 8.);
+            assert!(guard.pos.z > SPRING.z + 25.);
             assert_eq!(guard.health, 61.);
             assert_eq!(game.pride.stores, stock);
             let again = SaveData::decode(&serde_json::to_vec(&loaded).unwrap()).unwrap();
@@ -253,6 +257,29 @@ mod tests {
                 guard.pos
             );
         }
+    }
+    #[test]
+    fn settled_separate_border_keeps_the_thorn_route_secured_on_reload() {
+        let mut game = Game::new(1);
+        game.chapter = 20;
+        game.campaign.geography = 1;
+        game.campaign.pact = crate::campaign::WaterPact::Separate;
+        game.territories[2] = true;
+        game.pride.stores = 12;
+        let loaded = SaveData::decode(
+            &serde_json::to_vec(&SaveData {
+                game: Some(game),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        assert!(loaded.wild.secured[0]);
+        assert!(!loaded.wild.secured[2]);
+        assert_eq!(loaded.pride.stores, 12);
+        assert_eq!(loaded.chapter, 20);
     }
 
     #[test]
@@ -269,6 +296,82 @@ mod tests {
         assert!(g.pride.cub);
         assert_eq!(g.pride.cub_fed, 8);
         assert!(decoded.settings.zh);
+    }
+    #[test]
+    fn southern_den_save_migration_keeps_damage_rewards_and_ford_progress() {
+        use crate::{
+            campaign::FORD_GUARDS,
+            content::*,
+            game::{Animal, Species},
+            math::V2,
+        };
+        for chapter in [10, 24] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.story.chapter = chapter;
+            g.campaign.geography = 2;
+            g.wild.dens_seen = [true; 3];
+            g.wild.secured[2] = true;
+            g.pride.stores = 12;
+            g.animals.clear();
+            for (id, home, hp) in [
+                (210, V2::new(56., 5.), 42.),
+                (211, V2::new(59., 0.), 0.),
+                (220, V2::new(14., -53.), 71.),
+            ] {
+                let mut a = Animal::new(id, Species::Nomad, home, 0.);
+                a.health = hp;
+                g.animals.push(a);
+            }
+            let decode = |g| {
+                SaveData::decode(
+                    &serde_json::to_vec(&SaveData {
+                        game: Some(g),
+                        ..Default::default()
+                    })
+                    .unwrap(),
+                )
+                .unwrap()
+                .game
+                .unwrap()
+            };
+            let loaded = decode(g);
+            assert_eq!(loaded.campaign.geography, 3);
+            assert_eq!(loaded.pride.stores, 12);
+            assert!(loaded.wild.secured[2]);
+            let reed = loaded
+                .animals
+                .iter()
+                .find(|a| a.id == if chapter == 10 { FORD_GUARDS[0] } else { 210 })
+                .unwrap();
+            assert_eq!(reed.health, 42.);
+            assert!(
+                reed.home
+                    .dist(if chapter == 10 { STONES[1] } else { REED_DEN })
+                    < 8.
+            );
+            let down = loaded
+                .animals
+                .iter()
+                .find(|a| a.id == if chapter == 10 { FORD_GUARDS[1] } else { 211 })
+                .unwrap();
+            assert!(!down.alive());
+            assert!(
+                loaded
+                    .animals
+                    .iter()
+                    .any(|a| a.id == 220 && a.health == 71. && a.home.dist(ASH_DEN) < 8.)
+            );
+            let homes: Vec<_> = loaded.animals.iter().map(|a| (a.id, a.home)).collect();
+            let again = decode(loaded);
+            assert!(homes.iter().all(|(id, home)| {
+                again
+                    .animals
+                    .iter()
+                    .any(|a| a.id == *id && a.home.dist(*home) < 0.001)
+            }));
+            assert_eq!(again.pride.stores, 12);
+        }
     }
     #[test]
     fn restoring_keeps_the_ravine_guards_and_moves_the_roaming_patrol_once() {

@@ -1,0 +1,133 @@
+{
+  "checks": [
+    "Gazelle: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+    "Zebra: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+    "Warthog: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+    "Buffalo: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+    "Giraffe: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+    "Elephant: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside"
+  ],
+  "traces": [
+    {
+      "species": "Gazelle",
+      "frames": 148,
+      "violations": [],
+      "maximumStep": 0.15000141434931893,
+      "before": {
+        "x": -17.0922794342041,
+        "z": -2.4236719608306885
+      },
+      "floor": 19.52,
+      "radius": 19.52,
+      "pos": {
+        "x": -17.108064651489258,
+        "z": -2.3977560997009277
+      },
+      "home": {
+        "x": -16.65764808654785,
+        "z": -3.105097770690918
+      }
+    },
+    {
+      "species": "Zebra",
+      "frames": 149,
+      "violations": [],
+      "maximumStep": 0.15000141434931893,
+      "before": {
+        "x": -17.09596824645996,
+        "z": -2.4176254272460938
+      },
+      "floor": 19.52,
+      "radius": 19.52,
+      "pos": {
+        "x": -17.111787796020508,
+        "z": -2.3916304111480713
+      },
+      "home": {
+        "x": -16.65764808654785,
+        "z": -3.105097770690918
+      }
+    },
+    {
+      "species": "Warthog",
+      "frames": 147,
+      "violations": [],
+      "maximumStep": 0.1500014319137126,
+      "before": {
+        "x": -17.106868743896484,
+        "z": -2.3997066020965576
+      },
+      "floor": 19.52,
+      "radius": 19.52,
+      "pos": {
+        "x": -17.106868743896484,
+        "z": -2.3997066020965576
+      },
+      "home": {
+        "x": -16.65764808654785,
+        "z": -3.105097770690918
+      }
+    },
+    {
+      "species": "Buffalo",
+      "frames": 148,
+      "violations": [],
+      "maximumStep": 0.15000141434931893,
+      "before": {
+        "x": -17.319164276123047,
+        "z": -2.589400291442871
+      },
+      "floor": 19.8,
+      "radius": 19.8,
+      "pos": {
+        "x": -17.319164276123047,
+        "z": -2.589400291442871
+      },
+      "home": {
+        "x": -16.890621185302734,
+        "z": -3.26041316986084
+      }
+    },
+    {
+      "species": "Giraffe",
+      "frames": 158,
+      "violations": [],
+      "maximumStep": 0.15000141434931893,
+      "before": {
+        "x": -17.914918899536133,
+        "z": -3.185197114944458
+      },
+      "floor": 20.62,
+      "radius": 20.62,
+      "pos": {
+        "x": -17.931154251098633,
+        "z": -3.159158945083618
+      },
+      "home": {
+        "x": -17.57290267944336,
+        "z": -3.7152671813964844
+      }
+    },
+    {
+      "species": "Elephant",
+      "frames": 161,
+      "violations": [],
+      "maximumStep": 0.1500014133161194,
+      "before": {
+        "x": -18.15361785888672,
+        "z": -3.4257354736328125
+      },
+      "floor": 20.95,
+      "radius": 20.95,
+      "pos": {
+        "x": -18.15361785888672,
+        "z": -3.4257354736328125
+      },
+      "home": {
+        "x": -17.84747886657715,
+        "z": -3.898318290710449
+      }
+    }
+  ],
+  "errors": []
+}

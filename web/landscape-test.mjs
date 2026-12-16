@@ -78,6 +78,33 @@ export async function testLandscape(browser, url, output) {
         await canvas.screenshot({path:resolve(output,`landscape-${name}-${stage}.png`)});
       }
     }
+    const retreat = structuredClone(seed);
+    retreat.chapter = retreat.story.chapter = 16;
+    retreat.player.pos = {x:-42,z:-12};
+    Object.assign(retreat.campaign, {steps:3, food_missions_done:7, scenes_seen:131071});
+    await load(retreat, {yaw:Math.PI,pitch:0.5});
+    await page.waitForFunction(() => savannaState.chapter === 17);
+    const advanced = await inspect();
+    check("spring retreat advances before the gazelles reach the water",
+      advanced.game.narrative.spring_herd_released &&
+      !advanced.game.animals.some(a => [96,97].includes(a.id) && a.drinking.phase === "Drinking") &&
+      advanced.game.campaign.pact === "Undecided");
+    check("both spring visitors are ordinary gazelles approaching water",
+      [96,97].every(id => advanced.game.animals.some(a => a.id === id &&
+        a.species === "Gazelle" && a.health > 0 && a.drinking.phase === "Going")));
+    const drinking = structuredClone(advanced.game);
+    drinking.player.pos = {x:-52,z:-28.5};
+    drinking.campaign.pact = "Shared";
+    drinking.campaign.scenes_seen = 131071;
+    await load(drinking, {yaw:Math.PI,pitch:0.53});
+    if ((await inspect()).page === 7) await tap("KeyJ");
+    await page.waitForFunction(() => savannaState.page === 1 && [96,97].every(id =>
+      savannaInspection.game.animals.some(a => a.id === id &&
+        a.drinking.phase === "Drinking" && a.drinking.elapsed > 1)));
+    const resumed = await inspect();
+    check("both gazelles reach the bank after reloading without changing the chapter",
+      resumed.chapter === 17 && resumed.game.narrative.spring_herd_released);
+    await page.locator("canvas").screenshot({path:resolve(output,"splitrock-gazelles.png")});
     for (const [site,position,chapter] of [
       ["spring",{x:-52,z:-35},6], ["jade",{x:37,z:-12},6],
     ]) {

@@ -11,9 +11,10 @@ const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-
 const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
 await page.addInitScript(() => {
   window.testPad = [];
+  window.testAxes = [0, 0, 0, 0];
   Object.defineProperty(navigator, "getGamepads", { value: () => [{
     id: "Spring standoff controller", index: 0, mapping: "standard", connected: true,
-    timestamp: performance.now(), axes: [0, 0, 0, 0],
+    timestamp: performance.now(), axes: testAxes,
     buttons: Array.from({ length: 17 }, (_, i) => ({
       pressed: testPad.includes(i), touched: false, value: +testPad.includes(i),
     })),
@@ -37,9 +38,28 @@ async function tap(button) {
   await page.evaluate(() => testPad = []);
   await wait(n => savannaState.frame >= n, start + 8);
 }
+async function walkTo(destination, radius) {
+  for (let step = 0; step < 45; step++) {
+    const s = await inspect();
+    const {pos} = s.game.player;
+    const distance = gap(pos, destination);
+    if (distance < radius) {
+      await page.evaluate(() => testAxes = [0, 0, 0, 0]);
+      return;
+    }
+    const dx = (destination.x - pos.x) / distance;
+    const dz = (destination.z - pos.z) / distance;
+    const sin = Math.sin(s.camera.yaw), cos = Math.cos(s.camera.yaw);
+    await page.evaluate(stick => testAxes = stick,
+      [-dx * cos + dz * sin, -dx * sin - dz * cos, 0, 0]);
+    await wait(frame => savannaState.frame >= frame, s.frame + 6);
+  }
+  const s = await inspect();
+  throw new Error(`Could not walk to ${JSON.stringify(destination)} from ${JSON.stringify(s.game.player.pos)} at yaw ${s.camera.yaw}`);
+}
 async function load(game, yaw) {
-  await page.goto(`${url}/?scene=pride&playtest=1`);
-  await ready();
+  // Freeze autosave before replacing the scenario's stored checkpoint.
+  if ((await inspect()).page === 1) await tap(9);
   await page.evaluate(({ game, yaw }) => gizletInput.storage.setItem("savanna.journey",
     JSON.stringify({ schema: 2, game, settings: { zh: true }, view: { yaw, pitch: .39 } })), { game, yaw });
   await page.goto(`${url}/?playtest=1`);
@@ -93,24 +113,45 @@ try {
   }, actor(start, 40).pos);
   s = await inspect();
   const savedPosition = actor(s, 40).pos;
-  await load(s.game, -2.81);
+  const watch = { x: bank.x, z: bank.z + 9 };
+  check("the observation objective is away from the shore",
+    s.objective.label === "在远处观察泉边" && gap(s.objective, watch) < .1, s.objective);
+  await load(s.game, Math.PI);
   s = await inspect();
   check("reload resumes the king's approach", actor(s, 40).arrival &&
     gap(actor(s, 40).pos, savedPosition) < 2, actor(s, 40));
+  await walkTo(watch, 1.5);
   await wait(() => {
     const king = savannaInspection.game.animals.find(a => a.id === 40);
     return king?.arrival && Math.hypot(king.pos.x + 50.5, king.pos.z + 34) < 24;
   });
   await shot("spring-approach");
+  await wait(() => [96, 97].every(id => savannaInspection.game.animals.some(a =>
+    a.id === id && a.drinking.phase === "Drinking")));
+  const beforeRoar = await inspect();
+  await shot("spring-gazelles-before-roar");
   await wait(() => {
     const king = savannaInspection.game.animals.find(a => a.id === 40);
     return king && !king.arrival && savannaInspection.game.campaign.spring_standoff_clock > .25;
   });
   s = await inspect();
+  check("the king roars while the player is still outside reply range",
+    gap(s.game.player.pos, bank) >= 6 && s.objective.label === "在远处观察泉边",
+    { player: s.game.player.pos, objective: s.objective });
   check("king holds the opposite bank with no combat cue",
     !s.combat_prompt && !actor(s, 40).windup && s.game.player.health === 100, s.combat_prompt);
+  check("the king's first roar sends the same two gazelles running",
+    [96, 97].every(id => {
+      const deer = actor(s, id);
+      return deer.health === actor(beforeRoar, id).health && deer.alert > 0 &&
+        deer.departure == null && deer.arrival && deer.speed > 3 &&
+        deer.drinking.phase !== "Drinking" && gap(deer.pos, actor(beforeRoar, id).pos) > .2;
+    }));
+  await shot("spring-gazelles-after-roar");
   await shot("spring-standoff");
   await wait(() => savannaInspection.objective.label.includes("Y"));
+  check("after the roar, the marker moves to the bank", gap((await inspect()).objective, bank) < .1);
+  await walkTo(bank, 4.5);
   for (let i = 0; i < 2; i++) await tap(1);
   s = await inspect();
   check("waiting and attacking do not start the raid", s.page === 1 && !s.game.campaign.raid_started);
@@ -142,7 +183,8 @@ try {
   const beforeCamp = await inspect();
   beforeCamp.game.player.pos = { x: 0, z: -20 };
   await load(beforeCamp.game, 0);
-  await writeFile(resolve(output, "near-camp-loaded.json"), JSON.stringify(await inspect(), null, 2));
+  check("the camp checkpoint loads at its requested position",
+    gap((await inspect()).game.player.pos, beforeCamp.game.player.pos) < 1);
   await wait(() => savannaInspection.game.campaign.raid_started);
   check("the raid is revealed only near camp",
     (await inspect()).chapter_context.includes("鬣狗"));
@@ -169,9 +211,6 @@ try {
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });
   await writeFile(resolve(output, "spring-standoff-checks.json"), JSON.stringify({ checks }, null, 2) + "\n");
   console.log(`${checks.length} checks passed`);
-} catch (error) {
-  await writeFile(resolve(output, "failure.json"), JSON.stringify({ error: String(error), state: await inspect(), checks }, null, 2));
-  throw error;
 } finally {
   await browser.close();
   server.close();

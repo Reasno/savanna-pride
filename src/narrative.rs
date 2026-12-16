@@ -18,6 +18,21 @@ pub struct Line {
 mod tests {
     use super::*;
     #[test]
+    fn ford_victory_dialogue_does_not_wait_for_southern_reed_guards() {
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        g.sync_story();
+        g.update_wild(0.05, &World::new());
+        assert!(!g.dialogue_action_ready(10, 4));
+        for a in &mut g.animals {
+            if crate::campaign::FORD_GUARDS.contains(&a.id) {
+                a.health = 0.;
+            }
+        }
+        assert_eq!(g.rival_alive(1), 3);
+        assert!(g.dialogue_action_ready(10, 4));
+    }
+    #[test]
     fn field_animals_appear_in_their_chapters_and_keep_saved_positions() {
         for chapter in 0..=24 {
             let mut g = Game::new(1);
@@ -216,9 +231,9 @@ mod tests {
         g.chapter = 2;
         let arrival = g.chapter_brief();
         g.campaign.steps = 1;
-        let retreat = g.chapter_brief();
-        assert_ne!(arrival.1, retreat.1);
-        assert!(retreat.1.0.contains("Step back"));
+        let marked = g.chapter_brief();
+        assert_ne!(arrival.1, marked.1);
+        assert!(marked.1.0.contains("Stay on your side"));
         g.chapter = 17;
         g.campaign.steps = 0;
         g.campaign.pact = WaterPact::Undecided;
@@ -418,8 +433,8 @@ pub const LANDMARK_LORE: [Text; 6] = [
         "同一段河湾，北侧积水，南侧是兽群过河的浅滩。旱季水退，河床露出。",
     ),
     Text(
-        "The Ash pride marks the herd's route toward the spring.",
-        "灰烬猎场扼住兽群南下饮水的通路。灰烬狮群的气味，沿蹄印一直伸向裂石泉。",
+        "The Thorn pride marks the herd's route north toward the spring.",
+        "荆棘猎场扼住兽群北上饮水的通路。荆棘狮群的气味，沿蹄印一直伸向裂石泉。",
     ),
     Text(
         "Rest beside the painted stones.",
@@ -446,6 +461,8 @@ pub struct Narrative {
     pub spoken_chapter: usize,
     pub next_line: usize,
     pub water_scene: Option<f32>,
+    pub spring_herd_released: bool,
+    pub spring_standoff_herd_staged: bool,
     pub scout: Option<FieldScout>,
     pub subtitle: Option<Subtitle>,
     #[serde(skip)]
@@ -674,10 +691,9 @@ impl Game {
             "科拉" => FieldRole::Kora,
             "赤岩之王" if self.chapter == 12 => return true,
             "赤岩之王" => {
-                return self
-                    .animals
-                    .iter()
-                    .any(|a| a.id == 40 && a.pos.dist(self.player.pos) <= 18.);
+                return self.animals.iter().any(|a| {
+                    a.id == 40 && self.ridge_king_visible() && a.pos.dist(self.player.pos) <= 18.
+                });
             }
             _ => return true,
         };
@@ -728,7 +744,7 @@ impl Game {
             (8, 4..) => steps & 6 == 6,
             (9, 1..=3) => steps & 1 != 0,
             (9, 4..) => steps & 2 != 0,
-            (10, 4) => self.mainline_enemies_clear(&[210, 211, 212]),
+            (10, 4) => self.mainline_enemies_clear(&crate::campaign::FORD_GUARDS),
             (10, 5..) => self.territories[1],
             (11, 7..) => steps & 1 != 0,
             (12, 1..=2) => steps & 2 != 0,

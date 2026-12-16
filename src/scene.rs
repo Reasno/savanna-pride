@@ -29,6 +29,25 @@ pub struct Camera {
     recenter: Option<f32>,
 }
 impl Camera {
+    pub const OPENING_DURATION: f32 = 4.5;
+    pub const OPENING_DISTANCE: f32 = 13.5;
+    pub const OPENING_PITCH: f32 = 0.30;
+
+    pub fn opening(&mut self, lion: V2, heading: f32, elapsed: f32) {
+        let t = (elapsed / Self::OPENING_DURATION).clamp(0., 1.);
+        let eased = t * t * t * (t * (t * 6. - 15.) + 10.);
+        self.yaw = heading - 0.55 * (1. - eased);
+        self.pitch = Self::OPENING_PITCH + 0.18 * (1. - eased);
+        self.distance = Self::OPENING_DISTANCE + 11.5 * (1. - eased);
+        self.focus = lion + V2::from_angle(heading) * (10. * (1. - eased));
+        self.y = height(self.focus) + 1.1;
+        self.recenter = None;
+        if elapsed == 0. {
+            self.clearance = self.distance;
+            self.lift = 0.;
+        }
+    }
+
     pub fn new(p: V2) -> Self {
         Self {
             yaw: 0.,
@@ -1033,7 +1052,9 @@ impl Scene {
             if !game.access().contains(a.pos) || opacity <= 0. {
                 continue;
             }
-            if a.species == Species::Rival && (a.alive() && game.boss_dead || game.chapter < 18) {
+            if a.species == Species::Rival
+                && (a.alive() && game.boss_dead || !game.ridge_king_visible())
+            {
                 continue;
             }
             if let Some(strike) = a.melee_telegraph(world, game.access()) {

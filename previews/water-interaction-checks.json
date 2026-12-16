@@ -1,123 +1,93 @@
 {
-  "status": "passed",
   "checks": [
-    "jade west: shore prompt and controller X restore stamina without consuming food",
-    "jade west: full stamina switches X to exactly one meal",
-    "jade west: drink count survives saved journey reload",
-    "jade east: shore prompt and controller X restore stamina without consuming food",
-    "jade east: full stamina switches X to exactly one meal",
-    "jade east: drink count survives saved journey reload",
-    "jade south: shore prompt and controller X restore stamina without consuming food",
-    "jade south: full stamina switches X to exactly one meal",
-    "jade south: drink count survives saved journey reload",
-    "jade north: shore prompt and controller X restore stamina without consuming food",
-    "jade north: full stamina switches X to exactly one meal",
-    "jade north: drink count survives saved journey reload",
-    "jade: inland X does not drink",
-    "jade: nearby catch takes priority and drinking returns after pickup",
-    "spring west: shore prompt and controller X restore stamina without consuming food",
-    "spring west: full stamina switches X to exactly one meal",
-    "spring west: drink count survives saved journey reload",
-    "spring east: shore prompt and controller X restore stamina without consuming food",
-    "spring east: full stamina switches X to exactly one meal",
-    "spring east: drink count survives saved journey reload",
-    "spring south: shore prompt and controller X restore stamina without consuming food",
-    "spring south: full stamina switches X to exactly one meal",
-    "spring south: drink count survives saved journey reload",
-    "spring north: shore prompt and controller X restore stamina without consuming food",
-    "spring north: full stamina switches X to exactly one meal",
-    "spring north: drink count survives saved journey reload",
-    "spring: inland X does not drink",
-    "spring: nearby catch takes priority and drinking returns after pickup"
-  ],
-  "samples": [
     {
-      "name": "jade",
-      "side": "west",
-      "pos": {
-        "x": 31,
-        "z": -12
-      },
-      "before": 29.436800003051758,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/50: loaded shore offers drinking",
+      "pass": true
     },
     {
-      "name": "jade",
-      "side": "east",
-      "pos": {
-        "x": 65,
-        "z": -12
-      },
-      "before": 28.25760269165039,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/50: X press 1 drinks without eating",
+      "pass": true
     },
     {
-      "name": "jade",
-      "side": "south",
-      "pos": {
-        "x": 48,
-        "z": 5
-      },
-      "before": 28.510398864746094,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/50: X press 2 drinks without eating",
+      "pass": true
     },
     {
-      "name": "jade",
-      "side": "north",
-      "pos": {
-        "x": 48,
-        "z": -29
-      },
-      "before": 28.739198684692383,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/50: X press 3 drinks without eating",
+      "pass": true
     },
     {
-      "name": "spring",
-      "side": "west",
-      "pos": {
-        "x": -20,
-        "z": -46
-      },
-      "before": 29.104001998901367,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/100: loaded shore offers drinking",
+      "pass": true
     },
     {
-      "name": "spring",
-      "side": "east",
-      "pos": {
-        "x": 0,
-        "z": -46
-      },
-      "before": 33.13759231567383,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/100: X press 1 drinks without eating",
+      "pass": true
     },
     {
-      "name": "spring",
-      "side": "south",
-      "pos": {
-        "x": -10,
-        "z": -36
-      },
-      "before": 28.900798797607422,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/100: X press 2 drinks without eating",
+      "pass": true
     },
     {
-      "name": "spring",
-      "side": "north",
-      "pos": {
-        "x": -10,
-        "z": -56
-      },
-      "before": 29.064001083374023,
-      "after": 100,
-      "prompt": "X  饮水"
+      "name": "east/100: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "away from shore X offers eating",
+      "pass": true
+    },
+    {
+      "name": "away from shore X consumes one meal",
+      "pass": true
+    },
+    {
+      "name": "nearby catch can still be collected at the shore",
+      "pass": true
+    },
+    {
+      "name": "after collection X returns to drinking",
+      "pass": true
+    },
+    {
+      "name": "dry eastern riverbed offers no drinking",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true
     }
-  ]
+  ],
+  "errors": []
 }

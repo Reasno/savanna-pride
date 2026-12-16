@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "name": "both ends discover the same Pearl Shallows landmark",
+      "pass": true
+    },
+    {
+      "name": "both ends discover the same Pearl Shallows landmark",
+      "pass": true
+    },
+    {
+      "name": "Shared/true: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "shared border remains at Splitrock",
+      "pass": true
+    },
+    {
+      "name": "Shared/false: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "shared border remains at Splitrock",
+      "pass": true
+    },
+    {
+      "name": "Separate/true: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "Ash guard is north of Splitrock and away from camp",
+      "pass": true
+    },
+    {
+      "name": "objective follows the Ash guard",
+      "pass": true
+    },
+    {
+      "name": "localized brief names the Ash hunting ground",
+      "pass": true
+    },
+    {
+      "name": "Ash hunting ground is a distinct discovery",
+      "pass": true
+    },
+    {
+      "name": "Separate/false: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "Ash guard is north of Splitrock and away from camp",
+      "pass": true
+    },
+    {
+      "name": "objective follows the Ash guard",
+      "pass": true
+    },
+    {
+      "name": "localized brief names the Ash hunting ground",
+      "pass": true
+    },
+    {
+      "name": "Ash hunting ground is a distinct discovery",
+      "pass": true
+    },
+    {
+      "name": "old shallow discovery becomes Pearl, not Ash",
+      "pass": true
+    },
+    {
+      "name": "old independent-route save points north",
+      "pass": true
+    },
+    {
+      "name": "known spring context survives reload (true)",
+      "pass": true
+    },
+    {
+      "name": "known spring context survives reload (false)",
+      "pass": true
+    },
+    {
+      "name": "old pending reserve resumes spring survey with food intact",
+      "pass": true
+    },
+    {
+      "name": "browser has no uncaught errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -241,7 +241,7 @@
     "scene": 5,
     "chapter": 10,
     "name": "西坡领地石",
-    "source": "generated/west-boundary.jpg",
+    "source": "generated/west-boundary-ground.jpg",
     "runtime": "west-boundary.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -252,13 +252,14 @@
       1280,
       720
     ],
-    "sha256": "9288c9e2265d93808dd2feb871bf15bfe29086d72689ffc7c0b9e54b0f35da2b"
+    "sha256": "a0769cc38688bdb3bb21d00a61e10ffbd4e81f134d21edfd2b39982d9170672d",
+    "source_sha256": "e3b12a81ab595e14f6770acf0c11dc9b9d43f4b87779ba6d7823b606ab8ba79e"
   },
   {
     "scene": 10,
     "chapter": 18,
-    "name": "荆棘猎场界线",
-    "source": "generated/thorn-boundary_1.jpg",
+    "name": "猎场的界线",
+    "source": "generated/thorn-spring-bank.jpg",
     "runtime": "thorn-boundary.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -269,6 +270,7 @@
       1280,
       720
     ],
-    "sha256": "0f6ff4cfc65810ded718b91d3a4a4e264ee62323dd15ad4c28e511d8992aa4f7"
+    "sha256": "caf80b8994ada2fd2eeedc1751ffa1e32963c8ee042f64ed644bad3e4144cab7",
+    "source_sha256": "49f4e1286c61d6faf95b19262055447056114868e249f7be36da6532d89c6d75"
   }
 ]

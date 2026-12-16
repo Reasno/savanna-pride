@@ -86,6 +86,7 @@ pub const PAINTED_STONES: V2 = V2::new(-34., -43.);
 pub const NARA_SHADE: V2 = V2::new(-34., -36.);
 pub const MIGRATION_HUNT: V2 = V2::new(22., -18.);
 pub const SPRING_BANK: V2 = V2::new(SPRING.x + 1.5, SPRING.z + 6.);
+pub const SPRING_WATCH: V2 = V2::new(SPRING_BANK.x, SPRING_BANK.z + 9.);
 pub const SPRING_SIGN: V2 = V2::new(SPRING.x + 12., SPRING.z + 18.);
 pub const SPRING_STANDOFF: V2 = V2::new(SPRING.x - 3., SPRING.z - 7.);
 pub const NACRE_FORD: V2 = V2::new(42., 20.);
@@ -100,12 +101,14 @@ pub const RIDGE_RENDEZVOUS: V2 = V2::new(-45., -83.);
 pub const CUB: V2 = V2::new(65., -30.);
 pub const BOSS: V2 = V2::new(-62., -91.);
 pub const WEST_BOUNDARY: V2 = V2::new(-28., 6.);
-pub const ASH_HUNT_GROUND: V2 = V2::new(-18., -81.);
-pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), ASH_HUNT_GROUND];
+pub const THORN_HUNT_GROUND: V2 = V2::new(-64., -8.);
+pub const REED_DEN: V2 = V2::new(60., 70.);
+pub const ASH_DEN: V2 = V2::new(-36., 68.);
+pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), THORN_HUNT_GROUND];
 pub const DISCOVERIES: [(V2, Text); 6] = [
     (LOOKOUT, Text("Old acacia", "古金合欢树")),
     (WATER, Text("Pearl Shallows", "珍珠浅滩")),
-    (ASH_HUNT_GROUND, Text("Ash hunting ground", "灰烬猎场")),
+    (THORN_HUNT_GROUND, Text("Thorn hunting ground", "荆棘猎场")),
     (PAINTED_STONES, Text("Painted stones", "彩绘岩")),
     (SPRING, Text("Splitrock spring", "裂石泉")),
     (HERD_TRACKS[0], Text("Northern ridge", "北岭山脊")),

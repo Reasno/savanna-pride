@@ -10,18 +10,94 @@ use serde::{Deserialize, Serialize};
 
 const DRINK_SECONDS: f32 = 8.;
 
+pub(crate) const SPRING_GAZELLES: [u32; 2] = [96, 97];
+
 impl crate::game::Game {
     pub(crate) fn ensure_spring_herd(&mut self) {
         if self.chapter < 16 {
             return;
         }
-        for (id, offset) in [(96, V2::new(17., 12.)), (97, V2::new(20., 8.))] {
+        for (id, offset) in SPRING_GAZELLES
+            .into_iter()
+            .zip([V2::new(-12., 0.), V2::new(0., -13.)])
+        {
             if self.animals.iter().any(|a| a.id == id) || self.animals.len() >= 60 {
                 continue;
             }
             let mut a = Animal::new(id, Species::Gazelle, SPRING + offset, 0.);
             a.drinking.cooldown = 1. + (id - 96) as f32 * 3.;
             self.animals.push(a);
+        }
+    }
+
+    pub(crate) fn release_spring_herd(&mut self, world: &World) {
+        if self.narrative.spring_herd_released
+            || !(self.chapter > 16
+                || self.chapter == 16
+                    && self.campaign.steps & 2 != 0
+                    && self.player.pos.dist(crate::content::SPRING_SIGN) > 3.5
+                    && self.player.pos.dist(SPRING) > 10.)
+        {
+            return;
+        }
+        self.send_spring_herd_to_water(world);
+        self.narrative.spring_herd_released = true;
+        self.save_due = true;
+    }
+
+    pub(crate) fn stage_standoff_herd(&mut self, world: &World) {
+        if self.chapter == 19
+            && self.campaign.steps & 1 == 0
+            && self.campaign.spring_standoff_clock == 0.
+            && !self.narrative.spring_standoff_herd_staged
+            && self
+                .animals
+                .iter()
+                .any(|a| a.id == 40 && a.active() && a.pos.dist(SPRING) < 30.)
+        {
+            self.send_spring_herd_to_water(world);
+            self.narrative.spring_standoff_herd_staged = true;
+            self.save_due = true;
+        }
+    }
+
+    fn send_spring_herd_to_water(&mut self, world: &World) {
+        let access = self.access();
+        let water = [None, self.water_levels()[1]];
+        for a in &mut self.animals {
+            if !SPRING_GAZELLES.contains(&a.id)
+                || !a.active()
+                || a.arrival.is_some()
+                || a.alert > 0.
+                || a.drinking.phase == DrinkPhase::Drinking
+            {
+                continue;
+            }
+            if let Some((bank, facing)) = a.drinking_bank(world, access, water) {
+                a.drinking = Drinking {
+                    bank,
+                    facing,
+                    phase: DrinkPhase::Going,
+                    ..Drinking::default()
+                };
+                a.navigation = Navigation::default();
+            }
+        }
+    }
+
+    pub(crate) fn scatter_spring_herd(&mut self) {
+        for (id, offset) in SPRING_GAZELLES
+            .into_iter()
+            .zip([V2::new(-17., -1.), V2::new(13., -12.)])
+        {
+            if let Some(a) = self.animals.iter_mut().find(|a| {
+                a.id == id && a.active() && a.pos.dist(SPRING) < 14. && a.arrival.is_none()
+            }) {
+                a.stop_drinking();
+                a.alert = 5.;
+                a.arrival = Some(SPRING + offset);
+                a.navigation = Navigation::default();
+            }
         }
     }
 }

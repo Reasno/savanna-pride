@@ -1,0 +1,117 @@
+{
+  "checks": [
+    {
+      "name": "both ends discover the same Pearl Shallows landmark",
+      "pass": true
+    },
+    {
+      "name": "both ends discover the same Pearl Shallows landmark",
+      "pass": true
+    },
+    {
+      "name": "Shared/true: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "shared border remains at Splitrock",
+      "pass": true
+    },
+    {
+      "name": "Shared/false: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "shared border remains at Splitrock",
+      "pass": true
+    },
+    {
+      "name": "Separate/true: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "Thorn guard is south of Splitrock at the Thorn den",
+      "pass": true
+    },
+    {
+      "name": "objective follows the Thorn guard",
+      "pass": true
+    },
+    {
+      "name": "localized brief names the Thorn hunting ground",
+      "pass": true
+    },
+    {
+      "name": "Thorn hunting ground is a distinct discovery",
+      "pass": true
+    },
+    {
+      "name": "Separate/false: guard presence follows choice",
+      "pass": true
+    },
+    {
+      "name": "Thorn guard is south of Splitrock at the Thorn den",
+      "pass": true
+    },
+    {
+      "name": "objective follows the Thorn guard",
+      "pass": true
+    },
+    {
+      "name": "localized brief names the Thorn hunting ground",
+      "pass": true
+    },
+    {
+      "name": "Thorn hunting ground is a distinct discovery",
+      "pass": true
+    },
+    {
+      "name": "Shared: controller confirms its own border",
+      "pass": true
+    },
+    {
+      "name": "Shared: Thorn outpost status follows the choice",
+      "pass": true
+    },
+    {
+      "name": "Shared: border survives reload",
+      "pass": true
+    },
+    {
+      "name": "Separate: controller confirms its own border",
+      "pass": true
+    },
+    {
+      "name": "Separate: Thorn outpost status follows the choice",
+      "pass": true
+    },
+    {
+      "name": "Separate: border survives reload",
+      "pass": true
+    },
+    {
+      "name": "old shallow discovery becomes Pearl, not Thorn",
+      "pass": true
+    },
+    {
+      "name": "old independent-route guard belongs to Thorn",
+      "pass": true
+    },
+    {
+      "name": "known spring context survives reload (true)",
+      "pass": true
+    },
+    {
+      "name": "known spring context survives reload (false)",
+      "pass": true
+    },
+    {
+      "name": "old pending reserve resumes spring survey with food intact",
+      "pass": true
+    },
+    {
+      "name": "browser has no uncaught errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -381,7 +381,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   await tap(3);
   const outward = await stayWithGuide(9);
   s = outward.end;
-  const reedGuard = state => state.game.animals.filter(a => a.id >= 210 && a.id < 220 && a.health > 0 && !a.departure);
+  const reedGuard = state => state.game.animals.filter(a => a.id >= 160 && a.id <= 162 && a.health > 0 && !a.departure);
   check("Nara leads to the ford and the three crossing guards are present",
     s.chapter === 10 && reedGuard(s).length === 3,
     { chapter: s.chapter, seconds: outward.seconds, largestGap: outward.largestGap,

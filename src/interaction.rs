@@ -61,7 +61,7 @@ impl Game {
                     if self.campaign.pact == WaterPact::Separate
                         && !self.mainline_enemies_clear(&[120])
                     {
-                        Text("Drive off the Ash pride guard", "先击退灰烬狮群守卫")
+                        Text("Drive off the Thorn pride guard", "先击退荆棘狮群守卫")
                     } else {
                         Text("Y Confirm border", "Y 确认边界")
                     },
@@ -126,7 +126,7 @@ impl Game {
         let levels = self.water_levels();
         let near_water = levels[0].is_some() && p.dist(WATER) < 18.
             || levels[1].is_some() && p.dist(SPRING) < 11.;
-        if near_water && self.player.stamina < self.player.max_stamina() - 1. {
+        if near_water {
             return FieldAction::Drink;
         }
         for (i, point) in STONES.iter().enumerate() {
@@ -277,29 +277,26 @@ mod tests {
     }
 
     #[test]
-    fn water_only_claims_x_when_it_restores_stamina() {
+    fn water_keeps_x_for_drinking_at_every_stamina_level() {
         let mut g = Game::new(1);
         g.chapter = 7;
         g.player.pos = WATER + V2::new(-11., 0.);
         g.pride.stores = 2;
-        g.player.stamina = 80.;
-        assert!(matches!(g.field_action(), FieldAction::Drink));
-        g.interact();
-        assert_eq!(
-            (g.stats.drinks, g.pride.stores, g.player.stamina),
-            (1, 2, 100.)
-        );
-        assert!(matches!(g.field_action(), FieldAction::Eat));
-        g.interact();
-        assert_eq!(
-            (g.stats.drinks, g.pride.stores, g.player.hunger),
-            (1, 1, 72.)
-        );
-        assert!(matches!(g.field_action(), FieldAction::Hint(_)));
-        g.chapter = 6;
-        assert!(matches!(g.field_action(), FieldAction::Hint(_)));
-        g.interact();
-        assert_eq!((g.stats.drinks, g.pride.stores), (1, 1));
+        let hunger = g.player.hunger;
+        for (i, stamina) in [0., 80., 98.9, 99., 99.5, 100., 100.]
+            .into_iter()
+            .enumerate()
+        {
+            g.player.stamina = stamina;
+            assert_eq!(g.context().1, "X  饮水");
+            g.interact();
+            assert_eq!(g.stats.drinks, i as u32 + 1);
+            assert_eq!((g.pride.stores, g.player.hunger), (2, hunger));
+            assert_eq!(g.player.stamina, g.player.max_stamina());
+            assert_eq!(g.context().1, "X  饮水");
+        }
+        g.pride.stores = 0;
+        assert_eq!(g.context().1, "X  饮水");
     }
 
     #[test]
@@ -357,9 +354,10 @@ mod tests {
                 ),
                 (1, restored.player.max_stamina(), 2)
             );
-            assert_eq!(restored.context().1, "X  进食");
+            assert_eq!(restored.context().1, "X  饮水");
             restored.interact();
-            assert_eq!((restored.stats.drinks, restored.pride.stores), (1, 1));
+            assert_eq!((restored.stats.drinks, restored.pride.stores), (2, 2));
+            assert_eq!(restored.player.hunger, 40.);
 
             let mut prey = Animal::new(50, Species::Gazelle, g.player.pos + V2::new(1., 0.), 0.);
             prey.health = 0.;
@@ -371,9 +369,9 @@ mod tests {
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 3));
             assert_eq!(g.context().1, "X  饮水");
             g.player.pos = center + inland;
-            assert!(!matches!(g.field_action(), FieldAction::Drink));
+            assert_eq!(g.context().1, "X  进食");
             g.interact();
-            assert_eq!(g.stats.drinks, 0);
+            assert_eq!((g.stats.drinks, g.pride.stores), (0, 2));
         }
     }
 

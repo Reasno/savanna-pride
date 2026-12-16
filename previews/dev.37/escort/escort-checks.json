@@ -1,0 +1,201 @@
+{
+  "checks": [
+    {
+      "name": "chapter 23: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 23: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -42.769039154052734,
+          "z": -50.146942138671875
+        },
+        "after": {
+          "x": -46.96438980102539,
+          "z": -41.38450241088867
+        },
+        "target": {
+          "x": -50.5,
+          "z": -34
+        }
+      }
+    },
+    {
+      "name": "chapter 23: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 8: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 8: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 43.60343933105469,
+          "z": -23.044055938720703
+        },
+        "after": {
+          "x": 36.89867401123047,
+          "z": -23.78903579711914
+        },
+        "target": {
+          "x": 35,
+          "z": -24
+        }
+      }
+    },
+    {
+      "name": "chapter 8: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 14: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 14: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -25.216720581054688,
+          "z": -64.28899383544922
+        },
+        "after": {
+          "x": -29.74716567993164,
+          "z": -70.32954406738281
+        },
+        "target": {
+          "x": -31,
+          "z": -72
+        }
+      }
+    },
+    {
+      "name": "chapter 14: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 23: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 23: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -47.02518844604492,
+          "z": -40.49754333496094
+        },
+        "after": {
+          "x": -49.56340408325195,
+          "z": -35.39894485473633
+        },
+        "target": {
+          "x": -50.5,
+          "z": -34
+        }
+      }
+    },
+    {
+      "name": "chapter 23: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 24: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 24: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -20.861940383911133,
+          "z": -28.470766067504883
+        },
+        "after": {
+          "x": -21.826025009155273,
+          "z": -17.33029556274414
+        },
+        "target": {
+          "x": -24,
+          "z": -5
+        }
+      }
+    },
+    {
+      "name": "chapter 24: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "empty stores: hunter 0 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": -2.0335497856140137,
+          "z": -8.684677124023438
+        },
+        "b": {
+          "x": -2.708925724029541,
+          "z": -22.467742919921875
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 1 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 1.6709614992141724,
+          "z": -8.798789978027344
+        },
+        "b": {
+          "x": -3.999929904937744,
+          "z": -21.909006118774414
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 2 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 3.683115243911743,
+          "z": -8.803601264953613
+        },
+        "b": {
+          "x": -0.3361230790615082,
+          "z": -19.261472702026367
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 3 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 5.868553161621094,
+          "z": -8.672779083251953
+        },
+        "b": {
+          "x": 3.5488202571868896,
+          "z": -20.545520782470703
+        }
+      }
+    },
+    {
+      "name": "browser has no uncaught errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

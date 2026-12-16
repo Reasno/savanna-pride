@@ -1,0 +1,21 @@
+{
+  "version": "1.1.4-dev.47",
+  "source_commit": "ffa741b82ba3c97a53a5f8b361014695f905fb38",
+  "store_status": "ready",
+  "store_visibility": "listed",
+  "passed_checks": {
+    "logic": 243,
+    "native": 23,
+    "worker_ai": 3,
+    "companions": 17,
+    "controllers": 50,
+    "story_handoff": 16,
+    "bilingual_copy": 4
+  },
+  "complete_browser_regression": {
+    "status": "failed",
+    "module": "music",
+    "check": "camp conversation opens"
+  },
+  "r36s": "not_verified"
+}

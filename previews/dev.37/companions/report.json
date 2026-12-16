@@ -1,0 +1,235 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "companion hunting",
+      "checks": [
+        {
+          "name": "roster opens",
+          "pass": true,
+          "detail": {
+            "page": 3
+          }
+        },
+        {
+          "name": "member 1 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 1 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 2 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 2 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 3 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 3 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "all three additional companions attack in gameplay",
+          "pass": true,
+          "detail": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "group hunting deals real damage",
+          "pass": true,
+          "detail": {
+            "initialHealth": 180,
+            "currentHealth": 136
+          }
+        },
+        {
+          "name": "empty food roster remains available in Chinese",
+          "pass": true
+        },
+        {
+          "name": "empty food roster remains available in English",
+          "pass": true
+        },
+        {
+          "name": "camp guard attacks without movement at player 0",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              0,
+              2
+            ],
+            "raider": {
+              "alert": 6,
+              "ambush_returning": false,
+              "charge": 0,
+              "charge_hit": false,
+              "combo": 0,
+              "cooldown": 0,
+              "corpse": 0,
+              "drinking": {
+                "bank": {
+                  "x": 0,
+                  "z": 0
+                },
+                "cooldown": 45,
+                "elapsed": 0,
+                "facing": 0,
+                "phase": "Grazing"
+              },
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "max_health": 0,
+              "phase": 0.002892017364501953,
+              "pos": {
+                "x": 1.3207619190216064,
+                "z": -10.716980934143066
+              },
+              "rage": 0,
+              "respawn": 0,
+              "roar_exposure": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "story_fleeing": false,
+              "story_returning": false,
+              "stun": 0,
+              "windup": 0.33560001850128174,
+              "yaw": 0.24497854709625244
+            },
+            "guard": {
+              "cooldown": 1.11080002784729,
+              "health": 156,
+              "pos": {
+                "x": 2.245034694671631,
+                "z": -7.019863605499268
+              },
+              "yaw": -2.8960812091827393
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 0",
+          "pass": true
+        },
+        {
+          "name": "guard resumes the camp patrol after combat",
+          "pass": true,
+          "detail": {
+            "cooldown": 0.7560001015663147,
+            "health": 84.9552001953125,
+            "pos": {
+              "x": 2.1852927207946777,
+              "z": -6.935201644897461
+            },
+            "yaw": -6.289076805114746
+          }
+        },
+        {
+          "name": "camp guard attacks without movement at player 48",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              48,
+              40
+            ],
+            "raider": {
+              "alert": 6,
+              "ambush_returning": false,
+              "charge": 0,
+              "charge_hit": false,
+              "combo": 0,
+              "cooldown": 0,
+              "corpse": 0,
+              "drinking": {
+                "bank": {
+                  "x": 0,
+                  "z": 0
+                },
+                "cooldown": 45,
+                "elapsed": 0,
+                "facing": 0,
+                "phase": "Grazing"
+              },
+              "food": 0,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -16
+              },
+              "id": 300,
+              "knock": {
+                "x": 0,
+                "z": 0
+              },
+              "max_health": 0,
+              "phase": 0.24375534057617188,
+              "pos": {
+                "x": 1.3275222778320312,
+                "z": -10.69018840789795
+              },
+              "rage": 0,
+              "respawn": 0,
+              "roar_exposure": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 0,
+              "story_fleeing": false,
+              "story_returning": false,
+              "stun": 0,
+              "windup": 0.3458999991416931,
+              "yaw": 0.24497878551483154
+            },
+            "guard": {
+              "cooldown": 1.0946999788284302,
+              "health": 156,
+              "pos": {
+                "x": 2.246060848236084,
+                "z": -7.015758991241455
+              },
+              "yaw": -2.8960423469543457
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 48",
+          "pass": true
+        },
+        {
+          "name": "browser stays error free",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    }
+  ]
+}

@@ -1063,7 +1063,7 @@ impl Game {
             campaign: Campaign {
                 active: true,
                 screenplay: 2,
-                geography: 1,
+                geography: 3,
                 hunt_target: HuntTarget::Undecided,
                 ..Campaign::default()
             },
@@ -1211,7 +1211,7 @@ impl Game {
             && self.time >= 0.
             && self.time < 720.
             && self.day >= 1
-            && self.animals.len() <= 60
+            && self.animals.len() <= 64
             && self.wild.valid()
             && self.solo_state_valid()
             && self.narrative.actors.len() <= 4
@@ -1466,8 +1466,8 @@ impl Game {
             ));
         } else if self.animals.iter().any(|a| a.roar_exposure == 6.) {
             self.notice(Text(
-                "Prey exposed: damage ×2 for 6 seconds.",
-                "猎物破绽：受伤害×2，持续6秒。",
+                "Animals startled: damage ×2 for 6 seconds.",
+                "动物受惊：受伤害×2，持续6秒。",
             ));
         }
         for (i, pos) in STONES.iter().enumerate() {
@@ -2227,6 +2227,10 @@ impl Game {
 
     pub(crate) fn update_animals(&mut self, dt: f32, world: &World) {
         self.ensure_spring_herd();
+        self.release_spring_herd(world);
+        self.stage_standoff_herd(world);
+        let spring_herd_released = self.narrative.spring_herd_released;
+        let king_facing_pride = self.chapter == 19 && self.campaign.steps & 1 == 0;
         let water_levels = self.water_levels();
         let spring_open = self.chapter >= 18 && self.player.pos.dist(SPRING) > 12.;
         world.begin_navigation_frame();
@@ -2261,7 +2265,7 @@ impl Game {
             Vec::new()
         };
         let difficulty = self.difficulty;
-        let mut pack_turn = [false; 5];
+        let mut pack_turn = [false; 6];
         // 动物走到远处后离场，倒下的动物留到倒计时结束。
         self.animals.retain(|a| {
             (a.story_fleeing
@@ -2272,6 +2276,7 @@ impl Game {
                     || a.alive()
                     || a.corpse > 0.
                     || a.id == AMBUSH_ID && matches!(self.chapter, 4 | 18)
+                    || crate::campaign::FORD_GUARDS.contains(&a.id) && self.chapter == 10
                     || a.id == HERD_ID && self.chapter == 11)
         });
         for a in &self.animals {
@@ -2281,6 +2286,7 @@ impl Game {
                 200..=229 => Some(((a.id - 200) / 10) as usize),
                 150 | 151 | 154 | 155 => Some(3),
                 300..=309 => Some(4),
+                160..=162 => Some(5),
                 _ => None,
             };
             if pack.is_some()
@@ -2294,6 +2300,14 @@ impl Game {
         let mut warning = false;
         for a in &mut self.animals {
             a.roar_exposure = (a.roar_exposure - dt).max(0.);
+            if (200..210).contains(&a.id) && self.campaign.pact == WaterPact::Shared {
+                a.alert = 0.;
+                a.windup = 0.;
+                a.charge = 0.;
+                a.strike_path = None;
+                a.speed = 0.;
+                continue;
+            }
             let human = player;
             let ally_target = ((a.species.dangerous() && a.alert > 0.
                 || a.id < 100 && a.species.food() > 0)
@@ -2332,8 +2346,13 @@ impl Game {
             if a.alive() && (a.departure.is_some() || a.arrival.is_some()) {
                 a.stop_drinking();
                 let destination = a.arrival.or(a.departure).unwrap_or(HERD_BEND);
+                let spring_flight = self.chapter == 19
+                    && self.campaign.spring_standoff_clock > 0.
+                    && crate::drinking::SPRING_GAZELLES.contains(&a.id)
+                    && a.alert > 0.;
                 let staged_walk = a.id == 40 && (18..=BOSS_CHAPTER).contains(&self.chapter)
-                    || self.chapter == 19 && matches!(a.id, 150 | 151);
+                    || self.chapter == 19 && matches!(a.id, 150 | 151)
+                    || spring_flight;
                 if !staged_walk
                     && let Some(pos) = crate::continuity::unseen_relocation(
                         world,
@@ -2364,7 +2383,7 @@ impl Game {
                     let travel = dt
                         * if a.id == 40 && staged_walk && self.chapter < BOSS_CHAPTER {
                             3.2
-                        } else if a.story_fleeing || a.story_returning {
+                        } else if a.story_fleeing || a.story_returning || spring_flight {
                             a.species.speed()
                         } else if a.species == Species::Zebra {
                             3.
@@ -2398,6 +2417,9 @@ impl Game {
                 }
                 if a.arrival.is_some_and(|to| a.pos.dist(to) < 0.6) {
                     a.arrival = None;
+                    if spring_flight {
+                        a.alert = 0.;
+                    }
                     a.navigation = Navigation::default();
                 }
                 continue;
@@ -2469,7 +2491,7 @@ impl Game {
             let blocking_crossing = story_crossing
                 && (roaming_hyena
                     || defender.is_none() && (300..310).contains(&a.id)
-                    || (220..230).contains(&a.id));
+                    || (200..210).contains(&a.id));
             if blocking_crossing {
                 a.alert = 0.;
                 a.windup = 0.;
@@ -2513,6 +2535,12 @@ impl Game {
                 3.1 - self.player.skills[1] as f32 * 0.25
             } else if self.player.speed > 6. {
                 18.
+            } else if king_facing_pride
+                && crate::drinking::SPRING_GAZELLES.contains(&a.id)
+                && self.player.speed < 0.3
+                && self.player.pos.dist(SPRING_BANK) < 6.
+            {
+                6.
             } else {
                 11.
             };
@@ -2568,7 +2596,10 @@ impl Game {
                 && !a.story_fleeing
                 && !a.story_returning;
             if ordinary_drinker && a.alert == 0. && !returning {
-                a.respect_spring_bank(spring_open);
+                a.respect_spring_bank(
+                    spring_open
+                        || spring_herd_released && crate::drinking::SPRING_GAZELLES.contains(&a.id),
+                );
                 if a.update_drinking(dt, world, access, water_levels) {
                     continue;
                 }
@@ -2680,11 +2711,12 @@ impl Game {
                     .0;
                 a.pos = a.species.camp_position(a.pos, next);
                 a.speed = 0.;
-                let settled = if (200..230).contains(&a.id) {
-                    PACK_SETTLE_SECONDS
-                } else {
-                    BITE_LANDED - BITE_CONTACT
-                };
+                let settled =
+                    if (200..230).contains(&a.id) || crate::campaign::FORD_GUARDS.contains(&a.id) {
+                        PACK_SETTLE_SECONDS
+                    } else {
+                        BITE_LANDED - BITE_CONTACT
+                    };
                 if elapsed >= settled {
                     a.strike_path = None;
                 }
@@ -2709,6 +2741,7 @@ impl Game {
                         200..=229 => Some(((a.id - 200) / 10) as usize),
                         150 | 151 | 154 | 155 => Some(3),
                         300..=309 => Some(4),
+                        160..=162 => Some(5),
                         _ => None,
                     };
                     if distance < attack_range
@@ -5159,7 +5192,12 @@ mod tests {
             .into_iter()
             .enumerate()
             .map(|(i, offset)| {
-                Animal::new(210 + i as u32, Species::Nomad, g.player.pos + offset, 0.)
+                Animal::new(
+                    crate::campaign::FORD_GUARDS[i],
+                    Species::Nomad,
+                    g.player.pos + offset,
+                    0.,
+                )
             })
             .collect();
         let mut contacts = Vec::new();
@@ -5421,7 +5459,7 @@ mod tests {
             .enumerate()
             .map(|(i, (distance, hp))| {
                 let mut a = Animal::new(
-                    210 + i as u32,
+                    crate::campaign::FORD_GUARDS[i],
                     Species::Nomad,
                     g.player.pos + V2::new(0., distance),
                     0.,
@@ -5661,6 +5699,45 @@ mod tests {
         g.sync_story();
         assert_eq!(g.animals[0].health, 34.);
     }
+    #[test]
+    fn spring_gazelle_can_be_targeted_and_hunted_without_gating_the_retreat() {
+        let world = World::with_solids(vec![]);
+        let mut g = Game::new(1);
+        g.chapter = 16;
+        g.campaign.food_missions_done = 7;
+        g.sync_story();
+        g.campaign.steps = 3;
+        g.animals.clear();
+        g.ensure_spring_herd();
+        let target = g.animals[0].pos;
+        g.animals[0].health = 1.;
+        g.player.pos = target + V2::new(0., -2.5);
+        g.player.yaw = 0.;
+        g.update(
+            0.04,
+            Control {
+                attack: true,
+                stalk: true,
+                ..Default::default()
+            },
+            &world,
+        );
+        assert_eq!(g.target, Some(96));
+        for _ in 0..10 {
+            g.update(
+                0.04,
+                Control {
+                    stalk: true,
+                    ..Default::default()
+                },
+                &world,
+            );
+        }
+        let gazelle = g.animals.iter().find(|a| a.id == 96).unwrap();
+        assert!(!gazelle.alive() && gazelle.food == 1);
+        assert!(g.chapter >= 17);
+    }
+
     #[test]
     fn bite_only_lands_on_closure_and_checks_current_reach() {
         let world = World::new();

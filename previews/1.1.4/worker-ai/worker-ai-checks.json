@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Guard kills an ordinary invader while player is far away",
+    "Offscreen solo kill adds the actual two portions",
+    "Empty-food solo worker returns and lies at camp"
+  ],
+  "errors": []
+}

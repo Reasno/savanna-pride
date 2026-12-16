@@ -25,7 +25,8 @@ const SUNGRASS_GUARD: u32 = 105;
 pub const HERD_ID: u32 = 118;
 pub const REUNION_SISTERS: [u32; 2] = [154, 155];
 pub(crate) const REUNION_RETREAT_HEALTH: f32 = 32.;
-const ASH_GUARD: u32 = 120;
+const THORN_GUARD: u32 = 120;
+pub(crate) const FORD_GUARDS: [u32; 3] = [160, 161, 162];
 pub(crate) const SPRING_ZEBRA: V2 = V2::new(SPRING.x + 8., SPRING.z + 13.);
 const SPRING_GUARDS: [(u32, V2); 2] = [
     (140, V2::new(SPRING_BANK.x, SPRING_BANK.z - 4.)),
@@ -441,9 +442,10 @@ impl Game {
         // with their current landmarks.
         for animal in self.animals.iter_mut().filter(|a| a.alive()) {
             let home = match (self.chapter, animal.id) {
-                (17, ASH_GUARD)
+                (17, THORN_GUARD)
                     if animal.home.dist(V2::new(-21., -45.)) < 6.
-                        || animal.home.dist(WEST_BOUNDARY + V2::new(5., 3.)) < 6. =>
+                        || animal.home.dist(WEST_BOUNDARY + V2::new(5., 3.)) < 6.
+                        || animal.home.dist(V2::new(-13., -78.)) < 9. =>
                 {
                     STONES[2] + V2::new(5., 3.)
                 }
@@ -467,7 +469,7 @@ impl Game {
             };
             let home = World::new().resolve_body(home, animal.yaw, animal.species.body());
             animal.home = home;
-            if animal.id == ASH_GUARD {
+            if animal.id == THORN_GUARD {
                 animal.pos = home;
                 animal.arrival = None;
                 animal.alert = 0.;
@@ -730,6 +732,66 @@ impl Game {
             self.campaign.geography = 1;
             self.save_due = true;
         }
+        if self.campaign.geography < 2 {
+            self.discoveries[2] = false;
+            if self.territories[2] && self.campaign.pact == WaterPact::Separate {
+                self.wild.secured[0] = true;
+            }
+            if self.chapter == 17 {
+                self.campaign.guide = self.pride.companions[0].pos;
+            }
+            self.campaign.geography = 2;
+            self.save_due = true;
+        }
+        if self.campaign.geography < 3 {
+            let world = World::new();
+            for animal in &mut self.animals {
+                let (old, mut new) = match animal.id {
+                    210..=219 => (V2::new(56., 0.), REED_DEN),
+                    220..=229 => (V2::new(14., -58.), ASH_DEN),
+                    _ => continue,
+                };
+                if self.chapter == 10 && (210..=212).contains(&animal.id) {
+                    animal.id = FORD_GUARDS[(animal.id - 210) as usize];
+                    new = STONES[1];
+                    let offset = V2::from_angle((animal.id - 160) as f32 * 2.4) * 5.;
+                    animal.home =
+                        world.resolve_body(STONES[1] + offset, animal.yaw, animal.species.body());
+                    animal.pos = animal.home;
+                } else {
+                    animal.home = world.resolve_body(
+                        new + (animal.home - old),
+                        animal.yaw,
+                        animal.species.body(),
+                    );
+                    animal.pos = world.resolve_body(
+                        new + (animal.pos - old),
+                        animal.yaw,
+                        animal.species.body(),
+                    );
+                }
+                if let Some(target) = &mut animal.departure {
+                    *target = world.resolve_body(
+                        new + (*target - old),
+                        animal.yaw,
+                        animal.species.body(),
+                    );
+                }
+                animal.arrival = None;
+                animal.alert = 0.;
+                animal.windup = 0.;
+                animal.charge = 0.;
+                animal.strike_path = None;
+                animal.speed = 0.;
+                animal.navigation = Navigation::default();
+            }
+            if self.chapter == 10 {
+                self.wild.dens_seen[1] = false;
+                self.wild.safe_for[1] = 0.;
+            }
+            self.campaign.geography = 3;
+            self.save_due = true;
+        }
         self.migrate_drought();
         if self.chapter < 11 {
             self.campaign.hunt_target = HuntTarget::Undecided;
@@ -854,7 +916,8 @@ impl Game {
                 AMBUSH_ID => matches!(self.chapter, 4 | 18),
                 SUNGRASS_GUARD => self.chapter == 1,
                 HERD_ID => self.chapter == 11,
-                ASH_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
+                THORN_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
+                160..=162 => self.chapter == 10,
                 130 => false,
                 140 | 141 => self.chapter == 15,
                 150 | 151 => matches!(self.chapter, 5 | 19),
@@ -864,6 +927,28 @@ impl Game {
             .collect();
         for id in leaving {
             self.dismiss_animal(id);
+        }
+        if self.chapter == 10 && !self.territories[1] {
+            for (i, id) in FORD_GUARDS.into_iter().enumerate() {
+                let defeated_bit = 16 << i;
+                if self.animals.iter().any(|a| a.id == id && !a.active()) {
+                    self.campaign.steps |= defeated_bit;
+                }
+                if self.campaign.steps & defeated_bit == 0
+                    && !self.animals.iter().any(|a| a.id == id)
+                {
+                    self.summon_animal(
+                        id,
+                        Species::Nomad,
+                        STONES[1] + V2::from_angle(i as f32 * 2.4) * 5.,
+                        i as f32 * 2.4,
+                    );
+                    if let Some(a) = self.animals.iter_mut().find(|a| a.id == id) {
+                        a.cooldown = i as f32 * 0.65;
+                    }
+                    self.save_due = true;
+                }
+            }
         }
         if self.chapter < BOSS_CHAPTER {
             self.boss_dead = false;
@@ -950,11 +1035,21 @@ impl Game {
                     || self
                         .animals
                         .iter()
-                        .any(|a| a.id == ASH_GUARD && !a.active()))
+                        .any(|a| a.id == THORN_GUARD && !a.active()))
             {
                 self.mainline_guard_victory();
             }
             if self.chapter == 1 {
+                if self.campaign.steps & 4 != 0
+                    && self
+                        .animals
+                        .iter()
+                        .find(|a| a.id == SUNGRASS_GUARD)
+                        .is_none_or(|a| !a.active())
+                {
+                    self.mark_mainline(1);
+                    self.mark_mainline(2);
+                }
                 if self
                     .animals
                     .iter()
@@ -977,9 +1072,9 @@ impl Game {
             if self.chapter == 17
                 && self.campaign.pact == WaterPact::Separate
                 && self.campaign.steps & 256 == 0
-                && !self.animals.iter().any(|a| a.id == ASH_GUARD)
+                && !self.animals.iter().any(|a| a.id == THORN_GUARD)
             {
-                self.summon_animal(ASH_GUARD, Species::Nomad, STONES[2] + V2::new(5., 3.), 2.);
+                self.summon_animal(THORN_GUARD, Species::Nomad, STONES[2] + V2::new(5., 3.), 2.);
             }
             return;
         }
@@ -1378,7 +1473,7 @@ impl Game {
         let steps = self.campaign.steps;
         match self.chapter {
             0 => flag(steps & 7 == 7 && self.at_den()),
-            1 => ((steps & 15).count_ones(), 4),
+            1 => ((steps & 7).count_ones(), 3),
             2 => flag(steps & 3 == 3),
             3 => flag(self.pride.recruited && steps & 4 != 0 && self.at_den()),
             4 | 18 => ((steps & 15).count_ones(), 4),
@@ -1388,11 +1483,18 @@ impl Game {
             8 => flag(steps & 15 == 15),
             9 => flag(steps & 3 == 3),
             10 => {
-                let guards = crate::wild::RIVAL_DENS[1].members;
-                let defeated = if self.wild.dens_seen[1] {
-                    guards.saturating_sub(self.rival_alive(1) as u32)
+                let guards = FORD_GUARDS.len() as u32;
+                let defeated = if self.territories[1] {
+                    guards
                 } else {
-                    0
+                    FORD_GUARDS
+                        .iter()
+                        .enumerate()
+                        .filter(|&(i, &id)| {
+                            self.campaign.steps & (16 << i) != 0
+                                || self.animals.iter().any(|a| a.id == id && !a.active())
+                        })
+                        .count() as u32
                 };
                 (
                     defeated + u32::from(self.territories[1]) + u32::from(steps & 2 != 0),
@@ -1458,8 +1560,8 @@ impl Game {
         }
         match stone {
             0 => a.id == SUNGRASS_GUARD,
-            1 => (210..220).contains(&a.id),
-            2 => self.campaign.pact == WaterPact::Separate && a.id == ASH_GUARD,
+            1 => FORD_GUARDS.contains(&a.id),
+            2 => self.campaign.pact == WaterPact::Separate && a.id == THORN_GUARD,
             _ => false,
         }
     }

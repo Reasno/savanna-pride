@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 export async function testFieldActions({ page, frame, output, schema, inspect, frames, input, tap, basis, check }) {
   const origin = new URL(page.url()).origin;
-  const stone = { x:-18, z:-81 };
+  const stone = { x:-64, z:-8 };
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const guard = s => s.game.animals.find(a => a.id === 120 && a.health > 0);
   function steer(s, target) {
@@ -92,14 +92,14 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
   check("missing stamina offers drink before food", s.interaction === "X  饮水", s.interaction);
   await tap(3);
   s = await inspect();
-  check("drinking at the shore fills stamina and changes X to eating",
+  check("drinking at the shore fills stamina and keeps X for drinking",
     s.game.stats.drinks === 1 && s.game.player.stamina === 100
-    && s.interaction === "X  进食" && s.game.pride.stores === 2);
+    && s.interaction === "X  饮水" && s.game.pride.stores === 2);
   await tap(3);
   s = await inspect();
-  check("at full stamina X consumes exactly one meal without leaving the shore",
-    s.game.stats.drinks === 1 && s.game.campaign.meals === 1 && s.game.pride.stores === 1
-    && s.interaction === "刚吃过，稍等再进食。");
+  check("at full stamina X still drinks without consuming food",
+    s.game.stats.drinks === 2 && s.game.campaign.meals === 0 && s.game.pride.stores === 2
+    && s.interaction === "X  饮水");
 
   s = await load("pact", () => {});
   check("the overlap nearest the side trail offers Y only", s.interaction === "Y  标记独占水道");
@@ -109,7 +109,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
     s.chapter === 16 && s.game.campaign.pact === "Undecided" && s.game.pride.stores === 2);
   await tap(2);
   s = await inspect();
-  check("Y confirms separate water and brings a guard to the Ash hunting ground",
+  check("Y confirms separate water and brings a guard to the Thorn hunting ground",
     s.chapter === 17 && s.game.campaign.pact === "Separate" && Boolean(guard(s)));
   await claim(s, "Separate", 18);
 
@@ -121,7 +121,7 @@ export async function testFieldActions({ page, frame, output, schema, inspect, f
     s.chapter === 16 && s.game.campaign.pact === "Undecided");
   await tap(3);
   s = await inspect();
-  check("X confirms shared water and the Ash hunting ground has no guard",
+  check("X confirms shared water and the Thorn hunting ground has no guard",
     s.chapter === 17 && s.game.campaign.pact === "Shared" && !guard(s));
   await claim(s, "Shared", 14);
 }

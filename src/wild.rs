@@ -17,7 +17,7 @@ pub struct RivalDen {
 }
 pub const RIVAL_DENS: [RivalDen; 3] = [
     RivalDen {
-        pos: V2::new(-64., -8.),
+        pos: THORN_HUNT_GROUND,
         name: Text("Thorn pride", "荆棘狮群"),
         members: 2,
         driven_out_notice: Text(
@@ -26,10 +26,7 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
         ),
     },
     RivalDen {
-        // Reeds on the east bank. The ford's claim stone stands 16 m from
-        // the crossing, so the pride keeps its den down the bank instead of
-        // sharing the ford marker.
-        pos: V2::new(56., 0.),
+        pos: REED_DEN,
         name: Text("Reed pride", "芦苇狮群"),
         members: 3,
         driven_out_notice: Text(
@@ -38,7 +35,7 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
         ),
     },
     RivalDen {
-        pos: V2::new(14., -58.),
+        pos: ASH_DEN,
         name: Text("Ash pride", "灰烬狮群"),
         members: 3,
         driven_out_notice: Text(
@@ -49,7 +46,7 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
 ];
 const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
 pub const RAID_CHECK_AT: f64 = DAY_SECONDS as f64 / 2.;
-const RAID_REACH: f32 = 75.;
+const RAID_REACH: f32 = 90.;
 pub const CACHE_MEALS: u32 = 3;
 pub const CACHE_REMAINS_ID: u32 = 320;
 const CAMP_MARK_RADIUS: f32 = 6.;
@@ -236,7 +233,7 @@ impl Game {
     }
 
     pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
-        (200..230).contains(&a.id)
+        ((200..230).contains(&a.id) || crate::campaign::FORD_GUARDS.contains(&a.id))
             && a.active()
             && a.health <= GUARD_MORALE
             && a.pos.dist(player) < 16.
@@ -327,8 +324,15 @@ impl Game {
         if self.chapter < DEN_CHAPTERS[index] || !self.access().contains(RIVAL_DENS[index].pos) {
             return None;
         }
-        if index == 2 && self.campaign.pact == WaterPact::Shared {
+        if index == 0 && self.campaign.pact == WaterPact::Shared {
             return Some(DenState::Ally);
+        }
+        if index == 0 && self.chapter == 17 && self.campaign.pact == WaterPact::Separate {
+            return Some(if self.mainline_enemies_clear(&[120]) {
+                DenState::Clear
+            } else {
+                DenState::Guarded(1)
+            });
         }
         if !self.wild.dens_seen[index] {
             return None;
@@ -351,6 +355,9 @@ impl Game {
         })
     }
     pub(crate) fn secure_local_den(&mut self) -> bool {
+        if self.chapter == 17 && self.player.pos.dist(THORN_HUNT_GROUND) < CAMP_MARK_RADIUS {
+            return false;
+        }
         let Some((index, DenState::Clear)) = self.local_den() else {
             return false;
         };
@@ -572,6 +579,18 @@ impl Game {
         }
         self.wild.meal_cooldown = (self.wild.meal_cooldown - dt).max(0.);
         for (i, den) in RIVAL_DENS.iter().enumerate() {
+            if i == 0 && self.chapter == 17 && self.campaign.pact == WaterPact::Separate {
+                let leaving: Vec<_> = self
+                    .animals
+                    .iter()
+                    .filter(|a| (200..210).contains(&a.id) && a.departure.is_none())
+                    .map(|a| a.id)
+                    .collect();
+                for id in leaving {
+                    self.dismiss_animal(id);
+                }
+                continue;
+            }
             if self.chapter < DEN_CHAPTERS[i] {
                 let base = 200 + i as u32 * 10;
                 let leaving: Vec<_> = self
@@ -587,7 +606,7 @@ impl Game {
                 self.wild.secured[i] = false;
                 continue;
             }
-            if self.wild.secured[i] || i == 2 && self.campaign.pact == WaterPact::Shared {
+            if self.wild.secured[i] || i == 0 && self.campaign.pact == WaterPact::Shared {
                 continue;
             }
             if !self.wild.dens_seen[i] {
@@ -752,6 +771,93 @@ mod tests {
         World::with_solids(vec![])
     }
     #[test]
+    fn southern_dens_leave_mainline_routes_outside_guard_pursuit() {
+        let w = World::new();
+        let routes = [
+            (CAMP, STONES[0]),
+            (CAMP, crate::campaign::FORD_PATH),
+            (crate::campaign::FORD_PATH, NACRE_FORD),
+            (NACRE_FORD, STONES[1]),
+            (STONES[1], MIGRATION_HUNT),
+            (MIGRATION_HUNT, HERD_TRACKS[0]),
+            (PAINTED_STONES, SPRING_BANK),
+            (SPRING_BANK, THORN_HUNT_GROUND),
+            (SPRING_BANK, RIDGE_RENDEZVOUS),
+        ];
+        let mut g = Game::new(1);
+        g.chapter = 24;
+        g.animals.clear();
+        g.update_wild(0.05, &w);
+        for den in &RIVAL_DENS[1..] {
+            assert!(den.pos.z > 60.);
+            for yaw in [0., 1.57, 3.14, 4.71] {
+                assert!(w.body_clear(den.pos, yaw, Body::LION), "{:?}", den.pos);
+            }
+        }
+        for guard in g.animals.iter().filter(|a| (210..230).contains(&a.id)) {
+            assert!(w.body_clear(guard.home, guard.yaw, guard.species.body()));
+            for (a, b) in routes {
+                let steps = ((b - a).len() * 4.).ceil() as usize;
+                for step in 0..=steps {
+                    let p = a + (b - a) * (step as f32 / steps as f32);
+                    assert!(
+                        p.dist(guard.home) > 30.,
+                        "route {a:?} → {b:?}: {:?}",
+                        guard.home
+                    );
+                }
+            }
+        }
+        assert_eq!(RIVAL_DENS[0].pos, THORN_HUNT_GROUND);
+    }
+    #[test]
+    fn ford_claim_and_southern_reed_claim_are_independent() {
+        let w = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        g.sync_story();
+        g.update_wild(0.05, &w);
+        assert_eq!(g.rival_alive(1), 3);
+        assert!(crate::campaign::FORD_GUARDS.iter().all(|id| {
+            g.animals
+                .iter()
+                .any(|a| a.id == *id && a.home.dist(STONES[1]) < 8.)
+        }));
+        for a in &mut g.animals {
+            if crate::campaign::FORD_GUARDS.contains(&a.id) {
+                a.health = 0.;
+                a.corpse = 0.;
+            }
+        }
+        g.sync_story();
+        assert_eq!(g.progress(), (3, 5));
+        g.animals
+            .retain(|a| !crate::campaign::FORD_GUARDS.contains(&a.id));
+        g.sync_story();
+        assert!(
+            !g.animals
+                .iter()
+                .any(|a| crate::campaign::FORD_GUARDS.contains(&a.id))
+        );
+        g.player.pos = STONES[1];
+        g.update(
+            0.05,
+            Control {
+                roar: true,
+                ..Control::default()
+            },
+            &w,
+        );
+        assert!(g.territories[1]);
+        assert!(!g.wild.secured[1]);
+        assert_eq!(g.rival_alive(1), 3);
+        g.animals.retain(|a| !(210..220).contains(&a.id));
+        g.player.pos = REED_DEN;
+        assert!(g.secure_local_den());
+        assert!(g.wild.secured[1]);
+        assert!(g.territories[1]);
+    }
+    #[test]
     fn unmarked_outposts_repopulate_but_claimed_trails_stay_safe_after_reload() {
         let w = world();
         let mut g = Game::new(1);
@@ -849,18 +955,50 @@ mod tests {
         g.campaign.pact = WaterPact::Shared;
         g.pride.stores = 12;
         g.update_wild(0.05, &w);
-        assert_eq!(g.den_state(2), Some(DenState::Ally));
+        assert_eq!(g.den_state(0), Some(DenState::Ally));
         assert_eq!(g.raid_chance(None), 30);
         assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 10);
-        g.player.pos = RIVAL_DENS[2].pos;
+        g.player.pos = RIVAL_DENS[0].pos;
         assert!(!g.secure_local_den());
-        g.animals.retain(|a| !(200..210).contains(&a.id));
+        g.animals.retain(|a| !(220..230).contains(&a.id));
         g.update_wild(0.05, &w);
         assert_eq!(g.raid_chance(None), 20);
         assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 7);
         g.animals.retain(|a| !(210..220).contains(&a.id));
         assert_eq!(g.raid_chance(None), 10);
         assert_eq!(g.raid_chance(Some((3, Duty::Guard))), 4);
+    }
+    #[test]
+    fn thorn_alliance_stops_existing_guards_and_leaves_ash_hostile_after_reload() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 24;
+        g.campaign.pact = WaterPact::Shared;
+        g.player.pos = THORN_HUNT_GROUND;
+        g.animals.clear();
+        let mut guard = Animal::new(200, Species::Nomad, g.player.pos + V2::new(2., 0.), 0.);
+        guard.alert = 1.;
+        guard.windup = 0.1;
+        g.animals.push(guard);
+        let mut g = crate::save::SaveData::decode(
+            &serde_json::to_vec(&crate::save::SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        let health = g.player.health;
+        for _ in 0..90 {
+            g.update(1. / 30., Control::default(), &w);
+        }
+        assert_eq!(g.player.health, health);
+        assert_eq!(g.den_state(0), Some(DenState::Ally));
+        assert!(matches!(g.den_state(2), Some(DenState::Guarded(_))));
+        let guard = g.animals.iter().find(|a| a.id == 200).unwrap();
+        assert_eq!((guard.alert, guard.windup, guard.charge), (0., 0., 0.));
     }
     #[test]
     fn clearing_an_encounter_pays_once() {

@@ -133,6 +133,10 @@ jobs:
       - run: ./scripts/dev.sh test
       - run: ./scripts/dev.sh test-model
       - run: cargo run --no-default-features --locked --example rare_wildlife
+      - run: node web/opening-test.mjs
+        env:
+          SAVANNA_OPENING_OUTPUT: ${{ runner.temp }}/regression/opening
+      - run: node web/river-mark-test.mjs
       - run: node web/boundary-art-test.mjs
       - run: node web/spring-standoff-test.mjs
       - run: ./scripts/dev.sh test-web

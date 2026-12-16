@@ -76,6 +76,11 @@ try {
     const resumed = await inspect();
     check(`chapter ${chapter + 1}: reload preserves onward progress`,
       resumed.chapter > chapter || resumed.game.campaign.site >= site);
+    await page.evaluate(() => {
+      document.documentElement.classList.add("hosted");
+      window.dispatchEvent(new Event("resize"));
+    });
+    await page.waitForFunction(() => document.querySelector("canvas").width === 640);
     await page.locator("canvas").screenshot({ path: resolve(output, `escort-chapter-${chapter + 1}.png`) });
   }
   const empty = stage(24);

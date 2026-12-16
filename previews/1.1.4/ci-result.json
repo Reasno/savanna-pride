@@ -1,0 +1,606 @@
+{
+  "conclusion": "success",
+  "jobs": [
+    {
+      "completedAt": "2026-12-15T05:25:36Z",
+      "conclusion": "success",
+      "databaseId": 152289845055,
+      "name": "package-web",
+      "startedAt": "2026-12-15T05:23:53Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:23:55Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:23:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:00Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 2,
+          "startedAt": "2026-12-15T05:23:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:00Z",
+          "conclusion": "success",
+          "name": "Run gizlet/.github/.github/actions/version@latest",
+          "number": 3,
+          "startedAt": "2026-12-15T05:24:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:32Z",
+          "conclusion": "success",
+          "name": "Run mymindstorm/setup-emsdk@6ab9eb1bda2574c4ddb79809fc9247783eaf9021",
+          "number": 4,
+          "startedAt": "2026-12-15T05:24:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:35Z",
+          "conclusion": "success",
+          "name": "Run rustup target add wasm32-unknown-emscripten",
+          "number": 5,
+          "startedAt": "2026-12-15T05:24:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:38Z",
+          "conclusion": "success",
+          "name": "Run cargo fetch --locked",
+          "number": 6,
+          "startedAt": "2026-12-15T05:24:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:38Z",
+          "conclusion": "skipped",
+          "name": "Run npm ci --prefix web && web/node_modules/.bin/playwright install --with-deps chromium",
+          "number": 7,
+          "startedAt": "2026-12-15T05:24:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:32Z",
+          "conclusion": "success",
+          "name": "Run ./scripts/dev.sh package wasm32-unknown-emscripten",
+          "number": 8,
+          "startedAt": "2026-12-15T05:24:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:32Z",
+          "conclusion": "skipped",
+          "name": "Run ./scripts/dev.sh test-web",
+          "number": 9,
+          "startedAt": "2026-12-15T05:25:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:32Z",
+          "conclusion": "skipped",
+          "name": "Run node web/rare-wildlife-test.mjs",
+          "number": 10,
+          "startedAt": "2026-12-15T05:25:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:34Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "number": 11,
+          "startedAt": "2026-12-15T05:25:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:34Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 22,
+          "startedAt": "2026-12-15T05:25:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:34Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "startedAt": "2026-12-15T05:25:34Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152289845055"
+    },
+    {
+      "completedAt": "2026-12-15T05:25:45Z",
+      "conclusion": "success",
+      "databaseId": 152289845415,
+      "name": "package",
+      "startedAt": "2026-12-15T05:23:54Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:23:58Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:23:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:06Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 2,
+          "startedAt": "2026-12-15T05:23:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:07Z",
+          "conclusion": "success",
+          "name": "Run gizlet/.github/.github/actions/version@latest",
+          "number": 3,
+          "startedAt": "2026-12-15T05:24:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:38Z",
+          "conclusion": "success",
+          "name": "Install build prerequisites",
+          "number": 4,
+          "startedAt": "2026-12-15T05:24:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:44Z",
+          "conclusion": "success",
+          "name": "Run mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29",
+          "number": 5,
+          "startedAt": "2026-12-15T05:24:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:44Z",
+          "conclusion": "skipped",
+          "name": "Run ./scripts/dev.sh test",
+          "number": 6,
+          "startedAt": "2026-12-15T05:24:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:24:44Z",
+          "conclusion": "skipped",
+          "name": "Run cargo run --no-default-features --locked --example rare_wildlife",
+          "number": 7,
+          "startedAt": "2026-12-15T05:24:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:39Z",
+          "conclusion": "success",
+          "name": "Run ./scripts/dev.sh package",
+          "number": 8,
+          "startedAt": "2026-12-15T05:24:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:42Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "number": 9,
+          "startedAt": "2026-12-15T05:25:39Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:42Z",
+          "conclusion": "success",
+          "name": "Post Run mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29",
+          "number": 17,
+          "startedAt": "2026-12-15T05:25:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:43Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 18,
+          "startedAt": "2026-12-15T05:25:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:43Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "startedAt": "2026-12-15T05:25:43Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152289845415"
+    },
+    {
+      "completedAt": "2026-12-15T05:25:57Z",
+      "conclusion": "success",
+      "databaseId": 152290729716,
+      "name": "packages",
+      "startedAt": "2026-12-15T05:25:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:25:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:25:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:52Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "number": 2,
+          "startedAt": "2026-12-15T05:25:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:55Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "number": 3,
+          "startedAt": "2026-12-15T05:25:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:25:55Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 4,
+          "startedAt": "2026-12-15T05:25:55Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152290729716"
+    },
+    {
+      "completedAt": "2026-12-15T05:26:17Z",
+      "conclusion": "success",
+      "databaseId": 152290816541,
+      "name": "release / Resolve release version",
+      "startedAt": "2026-12-15T05:26:00Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:26:03Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:26:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:10Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 2,
+          "startedAt": "2026-12-15T05:26:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:11Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 3,
+          "startedAt": "2026-12-15T05:26:10Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:12Z",
+          "conclusion": "success",
+          "name": "Run ./.store-channels-source/.github/actions/version",
+          "number": 4,
+          "startedAt": "2026-12-15T05:26:11Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:14Z",
+          "conclusion": "success",
+          "name": "Check the release ref",
+          "number": 5,
+          "startedAt": "2026-12-15T05:26:12Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:14Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 9,
+          "startedAt": "2026-12-15T05:26:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:15Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 10,
+          "startedAt": "2026-12-15T05:26:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:15Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-12-15T05:26:15Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152290816541"
+    },
+    {
+      "completedAt": "2026-12-15T05:26:39Z",
+      "conclusion": "success",
+      "databaseId": 152290975051,
+      "name": "release / Publish GitHub Release",
+      "startedAt": "2026-12-15T05:26:21Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:26:23Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:26:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:29Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+          "number": 2,
+          "startedAt": "2026-12-15T05:26:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:38Z",
+          "conclusion": "success",
+          "name": "Publish packages",
+          "number": 3,
+          "startedAt": "2026-12-15T05:26:29Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:26:38Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 4,
+          "startedAt": "2026-12-15T05:26:38Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152290975051"
+    },
+    {
+      "completedAt": "2026-12-15T05:27:24Z",
+      "conclusion": "success",
+      "databaseId": 152291137482,
+      "name": "release / Index and verify on Gizlet Store",
+      "startedAt": "2026-12-15T05:26:43Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:26:43Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:26:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:22Z",
+          "conclusion": "success",
+          "name": "Index the release and wait for checks",
+          "number": 2,
+          "startedAt": "2026-12-15T05:26:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:22Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 3,
+          "startedAt": "2026-12-15T05:27:22Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152291137482"
+    },
+    {
+      "completedAt": "2026-12-15T05:27:33Z",
+      "conclusion": "success",
+      "databaseId": 152291474544,
+      "name": "release / Remove older development releases",
+      "startedAt": "2026-12-15T05:27:27Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:27:28Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:27:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:31Z",
+          "conclusion": "success",
+          "name": "Delete other development releases and their tags",
+          "number": 2,
+          "startedAt": "2026-12-15T05:27:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:31Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 3,
+          "startedAt": "2026-12-15T05:27:31Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152291474544"
+    },
+    {
+      "completedAt": "2026-12-15T05:55:35Z",
+      "conclusion": "success",
+      "databaseId": 152291543513,
+      "name": "Regress published development release",
+      "startedAt": "2026-12-15T05:27:35Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-15T05:27:37Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-15T05:27:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:43Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 2,
+          "startedAt": "2026-12-15T05:27:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:27:47Z",
+          "conclusion": "success",
+          "name": "Download and audit the published packages",
+          "number": 3,
+          "startedAt": "2026-12-15T05:27:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:28:22Z",
+          "conclusion": "success",
+          "name": "Install regression prerequisites",
+          "number": 4,
+          "startedAt": "2026-12-15T05:27:47Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:28:51Z",
+          "conclusion": "success",
+          "name": "Run ./scripts/dev.sh test",
+          "number": 5,
+          "startedAt": "2026-12-15T05:28:22Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:29:16Z",
+          "conclusion": "success",
+          "name": "Run ./scripts/dev.sh test-model",
+          "number": 6,
+          "startedAt": "2026-12-15T05:28:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:29:24Z",
+          "conclusion": "success",
+          "name": "Run cargo run --no-default-features --locked --example rare_wildlife",
+          "number": 7,
+          "startedAt": "2026-12-15T05:29:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:29:38Z",
+          "conclusion": "success",
+          "name": "Run node web/boundary-art-test.mjs",
+          "number": 8,
+          "startedAt": "2026-12-15T05:29:24Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:31:14Z",
+          "conclusion": "success",
+          "name": "Run node web/spring-standoff-test.mjs",
+          "number": 9,
+          "startedAt": "2026-12-15T05:29:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:50:55Z",
+          "conclusion": "success",
+          "name": "Run ./scripts/dev.sh test-web",
+          "number": 10,
+          "startedAt": "2026-12-15T05:31:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:52:06Z",
+          "conclusion": "success",
+          "name": "Run node web/rare-wildlife-test.mjs",
+          "number": 11,
+          "startedAt": "2026-12-15T05:50:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:52:45Z",
+          "conclusion": "success",
+          "name": "Run node web/geography-test.mjs",
+          "number": 12,
+          "startedAt": "2026-12-15T05:52:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:54:17Z",
+          "conclusion": "success",
+          "name": "Run node web/ridge-story-test.mjs",
+          "number": 13,
+          "startedAt": "2026-12-15T05:52:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:55:32Z",
+          "conclusion": "success",
+          "name": "Run node web/escort-test.mjs",
+          "number": 14,
+          "startedAt": "2026-12-15T05:54:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:55:34Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "number": 15,
+          "startedAt": "2026-12-15T05:55:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:55:34Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "number": 30,
+          "startedAt": "2026-12-15T05:55:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-15T05:55:34Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 31,
+          "startedAt": "2026-12-15T05:55:34Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Reasno/savanna-pride/actions/runs/49470614506/job/152291543513"
+    }
+  ],
+  "status": "completed"
+}

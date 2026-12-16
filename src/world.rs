@@ -789,7 +789,9 @@ impl World {
             };
             if !near_camp_rock(pos)
                 && pos.dist(WEST_BOUNDARY) >= 5.
-                && pos.dist(ASH_HUNT_GROUND) >= 10.
+                && pos.dist(THORN_HUNT_GROUND) >= 10.
+                && pos.dist(REED_DEN) >= 10.
+                && pos.dist(ASH_DEN) >= 10.
             {
                 props.push(prop);
             }
@@ -802,7 +804,7 @@ impl World {
             (PAINTED_STONES, NARA_SHADE),
             (NARA_SHADE, WEST_BOUNDARY),
             (SPRING_BANK, SPRING_NORTH_APPROACH),
-            (SPRING_NORTH_APPROACH, ASH_HUNT_GROUND),
+            (SPRING_BANK, THORN_HUNT_GROUND),
             (STONES[1] + V2::new(-4., -4.), MIGRATION_HUNT),
             (MIGRATION_HUNT, HERD_TRACKS[0]),
             (HERD_TRACKS[1], PAINTED_STONES),
@@ -1481,7 +1483,7 @@ mod tests {
             (PAINTED_STONES, SPRING_BANK),
             (SPRING_BANK, SPRING_SIGN),
             (PAINTED_STONES, NARA_SHADE),
-            (SPRING_NORTH_APPROACH, ASH_HUNT_GROUND + V2::new(0., 5.)),
+            (SPRING_BANK, THORN_HUNT_GROUND + V2::new(0., -5.)),
         ] {
             let delta = b - a;
             let steps = (delta.len() * 4.).ceil() as usize;

@@ -55,15 +55,15 @@ impl Game {
                 (
                     Text("Share the spring", "泉边共饮"),
                     Text(
-                        "Ally with the Ash pride, then mark the shared border.",
-                        "与灰烬狮群结盟，再确认共饮边界。",
+                        "Ally with the Thorn pride, then mark the shared border.",
+                        "与荆棘狮群结盟，再确认共饮边界。",
                     ),
                 ),
                 (
                     Text("Claim the hunting ground", "独占猎场"),
                     Text(
-                        "Fight the Ash pride guard; victory brings eight portions.",
-                        "击退灰烬狮群守卫；胜利获得八份食物。",
+                        "Defeat the Thorn guard; collect up to eight portions as space allows.",
+                        "击退荆棘狮群守卫；可获得最多八份食物，按库存空位收取。",
                     ),
                 ),
             ],

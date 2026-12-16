@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "zh": true,
+      "noExtraDodge": true,
+      "marked": true,
+      "noRetreat": true,
+      "storyShown": true
+    },
+    {
+      "zh": false,
+      "noExtraDodge": true,
+      "marked": true,
+      "noRetreat": true,
+      "storyShown": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "zh": true,
+      "page": 3,
+      "words": "回声沿岩壁掠过，渐渐远了。赤岩之王仍守着北岸；你也没有让开泉边的路。你望向回营的路。与他分出胜负可以等，营地却不能无人守卫。"
+    },
+    {
+      "zh": true,
+      "page": 4,
+      "words": "不是今天。狩猎时间已过，营地的幼狮会有危险。"
+    },
+    {
+      "zh": false,
+      "page": 3,
+      "words": "The echo runs under the cliff and fades. The Ridge King holds the north bank, and you hold the path to the spring. You look toward the path home. Facing him in battle can wait; the camp must not be left unguarded."
+    },
+    {
+      "zh": false,
+      "page": 4,
+      "words": "Not today. Hunting time is over. The cub at camp could be in danger."
+    }
+  ],
+  "errors": []
+}

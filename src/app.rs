@@ -108,6 +108,7 @@ pub struct App {
     pub settings: Settings,
     pub world: World,
     pub camera: Camera,
+    pub opening_elapsed: Option<f32>,
     pub clock: f32,
     pub quit: bool,
     pub has_save: bool,
@@ -172,6 +173,7 @@ impl App {
             settings: data.settings,
             world: World::new(),
             camera,
+            opening_elapsed: None,
             clock: 0.,
             quit: false,
             has_save,
@@ -206,8 +208,16 @@ impl App {
             settings: self.settings.clone(),
             game: self.has_save.then(|| self.game.clone()),
             view: self.has_save.then_some(SavedView {
-                yaw: self.camera.yaw,
-                pitch: self.camera.pitch,
+                yaw: if self.opening_elapsed.is_some() {
+                    self.game.player.yaw
+                } else {
+                    self.camera.yaw
+                },
+                pitch: if self.opening_elapsed.is_some() {
+                    Camera::OPENING_PITCH
+                } else {
+                    self.camera.pitch
+                },
             }),
         };
         #[cfg(not(target_os = "emscripten"))]
@@ -292,6 +302,18 @@ impl App {
                 self.duty_menu = None;
                 self.food_book_open = false;
                 self.save();
+                return;
+            }
+            if let Some(elapsed) = &mut self.opening_elapsed {
+                *elapsed = (*elapsed + dt).min(Camera::OPENING_DURATION);
+                self.camera
+                    .opening(self.game.player.pos, self.game.player.yaw, *elapsed);
+                self.menu_held_attack = attack_down;
+                if *elapsed >= Camera::OPENING_DURATION {
+                    self.opening_elapsed = None;
+                    self.refresh_briefing();
+                    self.save();
+                }
                 return;
             }
             if c.hit(B::R3) {
@@ -470,8 +492,8 @@ impl App {
                         2 => {
                             if self.game.eat() {
                                 self.toast(Text(
-                                    "A meal restores hunger and health",
-                                    "已进食，恢复饱食和生命",
+                                    "A meal restores fullness and health",
+                                    "已进食，恢复饱腹和生命",
                                 ));
                                 self.save();
                             } else if let Some(notice) = self.game.notices.last() {
@@ -691,6 +713,9 @@ impl App {
             return;
         }
         self.page = Page::Play;
+        if self.opening_elapsed.is_some() {
+            return;
+        }
         self.refresh_briefing();
         self.maybe_story();
     }
@@ -808,10 +833,21 @@ impl App {
         self.game = Game::new(self.settings.difficulty);
         self.briefing = None;
         self.camera = Camera::new(self.game.player.pos);
-        self.camera.yaw = self.game.player.yaw;
+        let direction = self.game.objective_pos() - self.game.player.pos;
+        if direction.len() > 0.001 {
+            self.game.player.yaw = direction.angle();
+        }
+        self.camera.opening(
+            self.game.player.pos,
+            self.game.player.yaw,
+            Camera::OPENING_DURATION,
+        );
+        self.opening_elapsed = Some(0.);
         self.has_save = true;
         self.resume();
         self.save();
+        self.camera
+            .opening(self.game.player.pos, self.game.player.yaw, 0.);
     }
 }
 
@@ -819,6 +855,65 @@ impl App {
 mod tests {
     use super::*;
     use std::fs;
+    #[test]
+    fn opening_freezes_action_and_faces_the_first_objective_at_handoff() {
+        let mut app = App::load();
+        app.path = std::env::temp_dir().join(format!(
+            "savanna-opening-{}-journey.json",
+            std::process::id()
+        ));
+        app.new_game();
+        let direction = (app.game.objective_pos() - app.game.player.pos).unit();
+        assert!(V2::from_angle(app.game.player.yaw).dot(direction) > 0.9999);
+        let initial = serde_json::to_value(&app.game).unwrap();
+        let mut controls = Controls::default();
+        controls.movement = V2::new(1., -1.);
+        controls.camera = V2::new(1., 1.);
+        controls.held = B::A.bit();
+        for _ in 0..44 {
+            app.update(0.1, &mut controls);
+            assert_eq!(serde_json::to_value(&app.game).unwrap(), initial);
+            assert!(app.opening_elapsed.is_some());
+        }
+        app.update(0.11, &mut controls);
+        assert!(app.opening_elapsed.is_none());
+        assert_eq!(app.camera.yaw, app.game.player.yaw);
+        assert!(V2::from_angle(app.camera.yaw).dot(direction) > 0.9999);
+        assert_eq!(app.camera.pitch, Camera::OPENING_PITCH);
+        assert_eq!(app.camera.distance, Camera::OPENING_DISTANCE);
+        assert_eq!(app.camera.focus, app.game.player.pos);
+        assert_eq!(serde_json::to_value(&app.game).unwrap(), initial);
+        controls.camera = V2::default();
+        let position = app.game.player.pos;
+        app.update(0.1, &mut controls);
+        assert!(app.game.player.pos.dist(position) > 0.);
+        assert_eq!(app.game.player.attack, 0.);
+        let _ = fs::remove_file(&app.path);
+        let _ = fs::remove_file(app.path.with_extension("backup.json"));
+    }
+
+    #[test]
+    fn opening_pauses_and_saves_the_handoff_view() {
+        let mut app = App::load();
+        app.path = std::env::temp_dir().join(format!(
+            "savanna-opening-pause-{}-journey.json",
+            std::process::id()
+        ));
+        app.new_game();
+        app.update(1., &mut Controls::default());
+        app.focus_lost();
+        let elapsed = app.opening_elapsed;
+        app.update(2., &mut Controls::default());
+        assert_eq!(app.opening_elapsed, elapsed);
+        let saved = SaveData::load_checkpoint(&app.path).unwrap();
+        assert_eq!(saved.view.unwrap().yaw, app.game.player.yaw);
+        app.resume();
+        assert_eq!(app.page, Page::Play);
+        assert_eq!(app.opening_elapsed, elapsed);
+        let _ = fs::remove_file(&app.path);
+        let _ = fs::remove_file(app.path.with_extension("backup.json"));
+    }
+
     #[test]
     fn difficulty_menu_updates_a_wounded_rival_before_resuming() {
         let mut app = App::load();

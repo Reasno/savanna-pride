@@ -114,6 +114,8 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "invert_y": app.settings.invert_y,
                 "photo": app.photo,
             });
+            data["opening_elapsed"] = serde_json::json!(app.opening_elapsed);
+            data["camera"]["distance"] = serde_json::json!(app.camera.distance);
             data["field_prompt"] = app.game.context().get(app.settings.zh).into();
             data["notices"] = serde_json::json!(
                 app.game

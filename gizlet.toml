@@ -40,8 +40,8 @@ actions = { zh-CN = "闪避 / 返回" }
 
 [[controls]]
 button = "x"
-action = "Collect, drink, feed or speak"
-actions = { zh-CN = "收集、饮水、喂养或交谈" }
+action = "Collect, drink, eat or interact as prompted"
+actions = { zh-CN = "按现场提示收集、饮水、进食或交互" }
 
 [[controls]]
 button = "y"

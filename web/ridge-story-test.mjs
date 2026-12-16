@@ -73,25 +73,28 @@ try {
       await shot(`ridge-withdrawal-${label}`);
       await tap(1);
       s = await inspect();
-      check(`${label}: tracks brief links blocked route and water`,
-        s.page === 1 && (zh ? s.chapter_context.includes("北路") && s.chapter_context.includes("干涸")
-          : s.chapter_context.includes("northern route") && s.chapter_context.includes("dry")), s.chapter_context);
+      check(`${label}: tracks brief describes the scent and alternate hoofprints`,
+        s.page === 1 && (zh ? s.chapter_context.includes("北路") && s.chapter_context.includes("蹄印")
+          : instinct === "Threat"
+            ? s.chapter_context.includes("northern route") && s.chapter_context.includes("herd's trail")
+            : s.chapter_context.includes("northern trail") && s.chapter_context.includes("hoofprints")), s.chapter_context);
       await tap(3); s = await inspect();
-      check(`${label}: clue identifies the water route and keeps joined sisters`,
+      check(`${label}: clue records Nara's inspection and keeps joined sisters`,
         s.game.campaign.flagged && s.game.campaign.sisters_joined
-          && (zh ? s.chapter_context.includes("裂石泉") && s.chapter_context.includes("观察处")
-            : s.chapter_context.includes("Splitrock") && s.chapter_context.includes("lookout")), s.chapter_context);
-      check(`${label}: clue follows the herd past the painted stones`,
-        zh ? s.chapter_context.includes("兽群") && s.chapter_context.includes("彩绘岩")
-          : s.chapter_context.includes("herd") && s.chapter_context.includes("painted stones"),
+          && (zh ? s.chapter_context.includes("纳拉") && s.chapter_context.includes("蹄印")
+            : s.chapter_context.includes("Nara") && s.chapter_context.includes("hoofprints")), s.chapter_context);
+      check(`${label}: clue places the guide above the painted stones`,
+        zh ? s.chapter_context.includes("彩绘岩") && s.chapter_context.includes("上方")
+          : s.chapter_context.includes("painted stones") && /above/i.test(s.chapter_context),
         s.chapter_context);
       check(`${label}: track prompt clears for following Nara`,
         !s.field_prompt.startsWith("X"), s.field_prompt);
       await shot(`ridge-sisters-clue-${label}`);
+      const clueBrief = s.chapter_context;
       await load(s.game, zh); s = await inspect();
-      check(`${label}: reload retains clue and new briefing`, s.chapter === 13 && s.game.campaign.flagged
+      check(`${label}: reload retains clue and briefing`, s.chapter === 13 && s.game.campaign.flagged
         && s.game.campaign.sisters_joined
-        && (zh ? s.chapter_context.includes("裂石泉") : s.chapter_context.includes("Splitrock")));
+        && s.chapter_context === clueBrief);
       game = structuredClone(s.game);
       game.campaign.site = 1; game.campaign.guide = { x: -31, z: -72 };
       game.pride.companions[0].pos = { x: -31, z: -72 };

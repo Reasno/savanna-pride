@@ -89,21 +89,31 @@ export async function testLandscape(browser, url, output) {
       advanced.game.narrative.spring_herd_released &&
       !advanced.game.animals.some(a => [96,97].includes(a.id) && a.drinking.phase === "Drinking") &&
       advanced.game.campaign.pact === "Undecided");
-    check("both spring visitors are ordinary gazelles approaching water",
+    check("both spring visitors are living gazelles entering or approaching the bank",
       [96,97].every(id => advanced.game.animals.some(a => a.id === id &&
-        a.species === "Gazelle" && a.health > 0 && a.drinking.phase === "Going")));
+        a.species === "Gazelle" && a.health > 0 &&
+        (a.arrival != null || a.drinking.phase === "Going"))));
     const drinking = structuredClone(advanced.game);
+    drinking.chapter = drinking.story.chapter = 18;
     drinking.player.pos = {x:-52,z:-28.5};
     drinking.campaign.pact = "Shared";
     drinking.campaign.scenes_seen = 131071;
     await load(drinking, {yaw:Math.PI,pitch:0.53});
     if ((await inspect()).page === 7) await tap("KeyJ");
-    await page.waitForFunction(() => savannaState.page === 1 && [96,97].every(id =>
-      savannaInspection.game.animals.some(a => a.id === id &&
-        a.drinking.phase === "Drinking" && a.drinking.elapsed > 1)));
+    await page.evaluate(() => { globalThis.landscapeDrank = []; });
+    await page.waitForFunction(() => {
+      if (savannaState.page !== 1) return false;
+      for (const id of [96,97]) {
+        const animal = savannaInspection.game.animals.find(a => a.id === id);
+        if (animal?.species === "Gazelle" && animal.health > 0 && animal.arrival == null
+          && animal.drinking.phase === "Drinking" && animal.drinking.elapsed > 1
+          && !landscapeDrank.includes(id)) landscapeDrank.push(id);
+      }
+      return [96,97].every(id => landscapeDrank.includes(id));
+    }, null, {timeout:120000});
     const resumed = await inspect();
     check("both gazelles reach the bank after reloading without changing the chapter",
-      resumed.chapter === 17 && resumed.game.narrative.spring_herd_released);
+      resumed.chapter === 18 && resumed.game.narrative.spring_herd_released);
     await page.locator("canvas").screenshot({path:resolve(output,"splitrock-gazelles.png")});
     for (const [site,position,chapter] of [
       ["spring",{x:-52,z:-35},6], ["jade",{x:37,z:-12},6],

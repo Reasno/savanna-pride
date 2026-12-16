@@ -97,12 +97,15 @@ export async function testWaterRelationships(browser,url,output) {
       check(`chapter three: Sena alone (${zh})`,s.field_actors.some(a=>a.role==="Sena")
         && !s.field_actors.some(a=>a.role==="Cub" || a.role==="Keeper"));
       check(`chapter three: not recruited (${zh})`,!s.game.pride.recruited);
-      check(`chapter three: current goal names Sena (${zh})`,s.chapter_context.includes(zh?"塞娜":"Sena"));
+      check(`chapter three: context describes the unfamiliar lioness (${zh})`,
+        s.chapter_context.includes(zh?"雌狮":"lioness") && !/塞娜|Sena/.test(s.chapter_context));
       await tap(2);
       await page.waitForFunction(()=>savannaInspection.game.campaign.sena_drink_clock>0.25);
       s=await inspect();
       check(`chapter three: scent precedes the drinking performance (${zh})`,
         s.game.territories[0] && s.game.chapter===2 && s.mainline_scene_caption!==null);
+      check(`chapter three: marked bank explains Sena's drinking (${zh})`,
+        s.chapter_context.includes(zh?"塞娜":"Sena"));
       await page.waitForFunction(()=>savannaState.chapter===3);
       s=await inspect();
       check(`chapter three: Y leaves scent and opens the meeting (${zh})`,
@@ -129,8 +132,9 @@ export async function testWaterRelationships(browser,url,output) {
           s.field_actors.filter(a=>a.role==="Cub").length===Number(alive));
         check(`drought: X is collective drinking (${alive},${zh})`,
           s.interaction.includes(zh?"一起饮水":"Drink together"));
-        check(`drought: goal concerns the pride (${alive},${zh})`,
-          s.chapter_context.includes(zh?"全群":"everyone") && !/纳拉|Nara/i.test(s.chapter_context));
+        check(`drought: discovered spring context guides the whole pride (${alive},${zh})`,
+          s.game.discoveries[4] && s.chapter_context.includes(zh?"裂石泉":"spring you found") &&
+          s.chapter_context.includes(zh?"全群":"Everyone") && !/纳拉|Nara/i.test(s.chapter_context));
         const start=s.game.pride.companions.map(c=>c.pos);
         const startTime=s.time;
         await frames(20);s=await inspect();
@@ -139,6 +143,8 @@ export async function testWaterRelationships(browser,url,output) {
             <=4.3*(s.time-startTime)+0.05));
         await tap(3);s=await inspect();
         check(`drought: X starts drinking (${alive},${zh})`,!!(s.game.campaign.steps&2));
+        check(`drought: drinking context describes approaching companions (${alive},${zh})`,
+          s.chapter_context.includes(zh?"同伴":"companions"));
         await page.waitForFunction(()=>savannaInspection.game.campaign.group_drink_clock>0.5);
         if(zh) await page.locator("canvas").screenshot({path:resolve(output,
           alive?"drought-pride-cub.png":"drought-pride-adults.png")});

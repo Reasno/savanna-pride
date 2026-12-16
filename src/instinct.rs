@@ -97,17 +97,17 @@ impl Game {
                 ),
             ),
             13 if self.campaign.flagged => (
-                Text("Trace the sisters' trail", "辨认姊妹的去向"),
+                Text("Trace the water trail", "辨认通往水源的兽迹"),
                 Text(
-                    "Nara tells Sena that Imani and Kora followed the same herd. Keep your distance and follow her to the lookout above the painted stones, toward Splitrock.",
-                    "纳拉告诉塞娜，伊玛妮与科拉跟着同一群兽走过这里。留出距离，跟她到观察处，辨认经过彩绘岩、通向裂石泉的蹄印。",
+                    "Nara reads the herd's trail. Follow her to the lookout above the painted stones, toward Splitrock.",
+                    "纳拉辨认兽群的路线。跟她到观察处，确认经过彩绘岩、通向裂石泉的蹄印。",
                 ),
             ),
             13 => (
-                Text("Follow the sisters' tracks", "循迹寻找姊妹"),
+                Text("Follow the water trail", "循迹寻找水源"),
                 Text(
-                    "The northern route is blocked and the shallows are dry. Nara answers Sena and follows the trail toward the spring for her sisters. Keep your distance and check the route with them.",
-                    "北路被堵住，浅滩已经干涸。纳拉回应塞娜，为失散姊妹辨认通往泉水的路。她没有靠近你。留出距离，跟她们查看兽道。",
+                    "The northern route is blocked and the shallows are dry. Follow Nara and the herd's trail toward water.",
+                    "北路被堵住，浅滩已经干涸。跟纳拉沿兽群的蹄印查看通往水源的路。",
                 ),
             ),
             17 => (
@@ -117,21 +117,35 @@ impl Game {
                     "纳拉为姊妹的生存辨路，仍留在塞娜身旁。按已选路线确认共饮边界，或击退荆棘守卫后宣示猎场。",
                 ),
             ),
+            20 => (
+                Text("Face the Ridge King alone", "独自迎战赤岩之王"),
+                Text(
+                    "The cub is dead. Four lionesses guard camp. Search Sungrass, the east and the spring hunting ground, then seek food at Ember Ridge alone.",
+                    "幼狮已经死亡。四头雌狮留守营地；分别搜寻日辉草原、东岸和泉边猎场，三处都无猎物再到赤岩。",
+                ),
+            ),
+            21 => (
+                Text("Defeat the Ridge King alone", "独自战胜赤岩之王"),
+                Text(
+                    "You face the Ridge King alone. Evade his charge, then counter while he recovers.",
+                    "你独自面对赤岩之王。侧闪冲锋，趁他收招时反击。",
+                ),
+            ),
             22 => (
                 Text(
                     "Read the trail and leave the battlefield",
                     "辨认来路，离开战场",
                 ),
                 Text(
-                    "The Ridge King has fallen. Nara will not lead you. Read the familiar junctions and return toward Splitrock.",
-                    "赤岩之王已经倒下。你精疲力竭，纳拉却没有走到前方。沿来时的通路辨认路口，返回裂石泉方向。",
+                    "The Ridge King has fallen. Greet Kora, Imani, Nara, then Sena at their fixed waiting points. After Sena's response at camp, climb the great rock.",
+                    "赤岩之王已经倒下。科拉、伊玛妮、纳拉、塞娜沿归途依次等候。按此顺序蹭颊，最后与塞娜蹭颊后登上巨岩。",
                 ),
             ),
             23 => (
-                Text("Reunite and climb the camp rock", "回营相聚，登上营地石顶"),
+                Text("Climb the great rock and roar", "登上巨岩，按 Y 狮吼"),
                 Text(
-                    "The ridge is behind you. Follow the dry river trail yourself, reunite at camp, then climb the rock's side slope to look over your shared home.",
-                    "你们已走出北岭，水源和猎场都留住了。沿干河通路回营相聚，再沿石块侧坡登顶，望向共同守住的家。",
+                    "The last greeting with Sena is complete. Climb the camp rock, stand on the summit and press Y to roar.",
+                    "与塞娜的最后一次蹭颊已经结束。登上巨岩，站稳后按 Y 狮吼。",
                 ),
             ),
             _ => return None,
@@ -139,6 +153,13 @@ impl Game {
     }
 
     pub fn instinct_story(&self, chapter: usize, page: usize) -> Option<Text> {
+        if (chapter, page) == (21, 0) && self.campaign.pact == crate::campaign::WaterPact::Separate
+        {
+            return Some(Text(
+                "The Ridge King blocks the valley. Beside him, three lean lionesses lift their heads. You recognize the Thorn pride by their old wounds and scent. You denied them the spring; now they defend his hunting ground. They advance together.",
+                "赤岩之王堵在谷口。三头瘦削的雌狮在他身侧抬起头，肩上的旧伤与气味让你认出了荆棘狮群。你曾拒绝它们共饮，如今它们投靠了他，替他守住猎场。它们和他一起逼近。",
+            ));
+        }
         if (chapter, page) == (19, 3) {
             return Some(self.spring_return_words());
         }
@@ -162,7 +183,7 @@ impl Game {
                 "Night fell; hyenas still called in the distance. Nara lay beside Sena, keeping space from you. The rocks sheltered a third adult lion. Whenever you moved, she raised her head.",
                 "天暗了，鬣狗的叫声还在远处。纳拉在塞娜身旁卧下，留住一段与你的距离。岩壁前容下了第三头成年狮。你一动，她便抬头。",
             ),
-            (14, 2) => Text(
+            (10, 2) => Text(
                 "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
                 "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
             ),
@@ -170,25 +191,21 @@ impl Game {
                 "Nara stood beside her sisters and answered Sena's low call. You held back. Protecting this water could keep them alive together; it did not bring her closer to you.",
                 "纳拉站在姊妹身旁，回应塞娜的低吼。你留在后面。守住这处水能让她们共同活下去，却没有让她走近你。",
             ),
-            (22, 1) => Text(
-                "Nara raised her head and scented the ridge wind. She knew this way. You growled, waiting for her to lead as she had when seeking water. She glanced at you, then turned to stand beside Kora.",
-                "纳拉抬起头，闻着掠过山脊的风。她认得这条来路。你朝她低吼，等她像寻找水源时那样走到前方。她看了你一眼，转身停在科拉身旁。",
+            (21, 0) => Text(
+                "The four lionesses remained at camp. You entered the valley alone. The Ridge King's scent filled the space between the walls.",
+                "四头雌狮留在营地。你独自进入窄谷，赤岩之王的气味充满两侧岩壁之间的空地。",
             ),
-            (22, 2) => Text(
-                "You waited a little longer. Nara did not move. In the ravine she had waited a long time beside a small, motionless body. Now she stood a few paces away and did not answer your growl.",
-                "你又等了一会儿。纳拉没有动。沟谷里，她也曾守着一具不再动弹的小小身体，等了很久。此刻她站在几步之外，没有回应你的低吼。",
+            (21, 1) => Text(
+                "No familiar shape covered your flank. You kept an open strip of ground at your side and watched his shoulders tighten.",
+                "侧面没有熟悉的身影替你牵制。你留出身旁的空地，盯着他逐渐绷紧的肩背。",
             ),
-            (22, 3) => Text(
-                "Sena remained beside you. You lowered your muzzle to find your old scent between the stones and tried a step. No figure waited ahead. You had to find this part of the way yourself.",
-                "塞娜仍留在你身侧。你低下头，从石缝里辨认来时留下的气味，试着迈出一步。前方没有等候你的身影。这一段路，你得自己找。",
+            (21, 2) => Text(
+                "You did not meet the charge head-on. Let his weight pass, then strike before his forepaws settle.",
+                "你不正面迎上冲锋。让开扑来的重量，在他的前爪收稳之前反击。",
             ),
-            (23, 0) => Text(
-                "The evening wind crossed the dry river, carrying the scent of camp. You walked slowly along the familiar bank. The distant resting ground was still blurred, but you finally knew the path beneath your feet.",
-                "晚风穿过干河，把营地草木的气味送来。你沿着熟悉的河岸慢慢走。远处的卧地仍看不清，脚下的路却终于认得了。",
-            ),
-            (23, 1) => Text(
-                "You returned to camp. Sena approached first and brushed your mane as when you first shared meat. Imani and Kora stopped in the shade. Nara circled to her sisters, leaving space between you.",
-                "你走回营地。塞娜先靠近，脸颊擦过你的鬃毛，像第一次共享残肉时那样。伊玛妮与科拉在阴影里停下。纳拉绕到她们身旁，留下了一段距离。",
+            (21, 3) => Text(
+                "You lowered your shoulders. The spring trail lay behind him. This fight was yours alone.",
+                "你压低肩背。通往泉岸的兽道就在他身后。这一战，只能由你自己完成。",
             ),
             _ => return None,
         })
@@ -228,57 +245,53 @@ impl Game {
                 "下一步，要替狮群守住西坡的边界。",
             ),
             (13, 3) => Text(
-                "Imani and Kora. Sena, their scent is fresh.",
-                "伊玛妮和科拉。塞娜，她们刚走过。",
+                "The herd still uses this trail. Sena, follow the hoofprints.",
+                "兽群还在走这条路。塞娜，跟着蹄印。",
             ),
             (17, 0) => Text(
                 "Nara waits beside Sena, showing her sisters the boundary.",
                 "纳拉在塞娜身旁等候，把边界指给姊妹。",
             ),
-            (22, 1) => Text(
-                "Nara scents the wind. She knows the way, but turns her head away.",
-                "纳拉抬头闻风。她认得来路，却转开了头。",
+            (20, 1) => Text(
+                "The eastern hunting ground is empty too. Search the spring ground while the four lionesses guard camp.",
+                "东岸猎场也空了。再去泉边猎场，四头雌狮留守营地。",
             ),
-            (22, 2) => Text(
-                "The spring bank is ahead. Follow the trail you opened.",
-                "泉岸就在前方。沿来时留出的通路走。",
+            (20, 2) => Text(
+                "The spring ground is empty too. With all three territories searched, you seek food at Ember Ridge alone.",
+                "泉边猎场也没有猎物。三处都找过了，你独自去赤岩寻找食物。",
             ),
-            (22, 4) => Text(
-                "Your old pawprints still mark the eastern trail.",
-                "东侧支道上，还留着你们来时的爪印。",
+            (20, 3) => Text(
+                "The valley wind carries his scent.",
+                "窄谷的风带来他的气味。",
             ),
-            (22, 6) => Text(
-                "At last the wind carries dry river grass.",
-                "风里终于有了干河的草味。",
+            (20, 4) => Text("Keep the open ground at your flank.", "给侧面留出空地。"),
+            (20, 5) => Text("There is no one at your back.", "身后没有同伴替你掩护。"),
+            (20, 6) => Text("You enter the northern ridge alone.", "你独自进入北岭。"),
+            (21, 1) => Text("Only your growl answers his.", "只有你的低吼回应着他。"),
+            (21, 2) => Text("The charge comes straight at you.", "冲锋正面袭来。"),
+            (21, 9) => Text(
+                "You stand alone beside the fallen king.",
+                "你独自站在倒下的赤岩之王身旁。",
             ),
-            (22, 7) => Text(
-                "You growl toward Nara. No answer.",
-                "你向纳拉低吼。没有回应。",
-            ),
-            (22, 8) => Text(
-                "Nara stays beside Kora, away from the front.",
-                "纳拉留在科拉旁边，没有走到你前面。",
-            ),
-            (22, 9) => Text("Sena remains at your side.", "塞娜停在你身侧。"),
-            (22, 10) => Text(
-                "You lower your muzzle to find your old scent.",
-                "你低下鼻端，寻找来时的气味。",
-            ),
+            (21, 10) => Text("The valley is yours to leave.", "窄谷的出口已经畅通。"),
+            (22, 7..=10) => self.return_talk_words(line - 7),
             (23, 0) => Text(
                 "Dry river grass is in the wind. Camp is ahead.",
                 "干河的草味到了。营地就在前面。",
             ),
             (23, 6) => Text("Nara lies beside her sisters.", "纳拉卧在姊妹身旁。"),
             (23, 11) => Text(
-                "You relied on their flanks and found the way home yourself.",
-                "你借过她们的侧翼，也独自辨认过归途。",
+                "You won alone, then brought the pride home.",
+                "你独自赢下决战，又带狮群回到了家。",
             ),
             _ => return None,
         })
     }
 
     pub fn dialogue_speaker(&self, chapter: usize, line: usize) -> Text {
-        if self.cub_killed() && matches!((chapter, line), (22, 7) | (23, 0)) {
+        if chapter == 22 && (7..=10).contains(&line) {
+            crate::pride::HUNTERS[line - 7]
+        } else if self.cub_killed() && matches!(chapter, 20 | 21) && line != 0 {
             Text("Narrator", "旁白")
         } else {
             crate::narrative::DIALOGUES[chapter].lines[line].speaker
@@ -297,12 +310,12 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         ),
     },
     FoodMission {
-        chapter: 19,
+        chapter: 10,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The spring hunting ground now supports five adults. Build a reserve of 20 portions with shared and solo hunting. Existing stores count; nothing is spent.",
-            "泉边猎场已经建立，五头成年狮有了共同的猎场。用合猎与独猎所得备好 20 份食物。现有储备也算，食物不会被扣除。",
+            "The sisters have joined. Build a reserve of 20 portions before inspecting the dry shallows. Existing stores count and are kept.",
+            "两姐妹已经入群。先备好20份食物，再查看干涸浅滩。现有储备也算，食物不会被扣除。",
         ),
     },
 ];
@@ -330,6 +343,17 @@ mod tests {
         .unwrap()
     }
 
+    #[test]
+    fn bereaved_search_dialogue_checks_the_spring_before_ember_ridge() {
+        let mut g = Game::new(1);
+        g.campaign.instinct = Instinct::Threat;
+        let eastern = g.instinct_dialogue(20, 1).unwrap();
+        let spring = g.instinct_dialogue(20, 2).unwrap();
+        assert!(eastern.1.contains("再去泉边猎场"));
+        assert!(!eastern.1.contains("赤岩"));
+        assert!(spring.1.contains("三处都找过"));
+        assert!(spring.0.contains("all three territories"));
+    }
     #[test]
     fn killing_cub_persists_and_removes_only_naras_cub() {
         let world = World::new();
@@ -383,7 +407,7 @@ mod tests {
             let nara = g
                 .field_destination(crate::narrative::FieldRole::Nara)
                 .unwrap();
-            assert!((nara - g.player.pos).dot(crate::math::V2::from_angle(g.player.yaw)) < 0.);
+            assert_eq!(nara, g.return_hunter_site(1));
             for chapter in [22, 23] {
                 g.chapter = chapter;
                 g.sync_story();
@@ -396,14 +420,27 @@ mod tests {
                     assert!(g.story_guide().is_none());
                 }
                 if chapter == 22 {
-                    assert_eq!(g.progress(), (1, 1));
+                    assert_eq!(g.progress(), (0, 4));
+                    for member in crate::final_return::RETURN_ORDER {
+                        let site = g.return_hunter_site(member);
+                        g.player.pos = site;
+                        if member == 0 {
+                            g.pride.pos = site;
+                        } else {
+                            g.pride.companions[member - 1].pos = site;
+                        }
+                        g.start_return_talk(member);
+                        g.tick_return_talk(5.);
+                    }
+                    assert_eq!(g.progress(), (4, 4));
                 } else {
                     g.player.pos = CAMP;
-                    assert!(g.story_interact());
+                    assert!(!g.story_interact());
                     assert_eq!(g.progress(), (1, 2));
                     g = reload(g);
                     assert_eq!(g.progress(), (1, 2));
                     g.player.pos = crate::world::CAMP_SUMMIT;
+                    g.mainline_roar();
                     assert_eq!(g.progress(), (2, 2));
                 }
             }
@@ -418,8 +455,11 @@ mod tests {
             g.campaign.food_mission = Some(id);
             assert!(!g.food_mission().unwrap().context.1.contains("幼崽"));
         }
-        assert_eq!(g.dialogue_speaker(22, 7).1, "旁白");
-        for (chapter, pages) in [(7, 0..4), (22, 1..4), (23, 0..2)] {
+        assert_eq!(g.dialogue_speaker(22, 7).1, "塞娜");
+        for page in 0..4 {
+            assert!(g.instinct_story(22, page).is_none());
+        }
+        for (chapter, pages) in [(7, 0..4), (21, 0..4)] {
             for page in pages {
                 let text = g.instinct_story(chapter, page).unwrap();
                 assert!(

@@ -125,7 +125,7 @@ impl SaveData {
         }
         if let Some(game) = &mut value.game {
             game.migrate_drought();
-            if game.campaign.food_mission == Some(2) && game.chapter == 16 {
+            if game.campaign.food_mission == Some(2) && game.chapter != 10 {
                 game.campaign.food_mission = None;
             }
             if !game.validate() {
@@ -134,6 +134,7 @@ impl SaveData {
             game.migrate_campaign();
             game.relocate_saved_landmark_animals();
             game.sync_story();
+            game.normalize_final_hunt();
             game.place_patrols();
             game.fit_boundaries();
             game.normalize_duties();
@@ -190,6 +191,37 @@ impl SaveData {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn illustrated_save_bits_keep_the_ending_and_choices_after_the_return_scene_is_removed() {
+        use crate::content::STORY_SCENES;
+        let mut game = Game::new(1);
+        game.chapter = 24;
+        game.boss_dead = true;
+        game.territories = [true; 3];
+        game.campaign.scenes_seen = (1 << 9) | (1 << 13) | (1 << 14) | (1 << 15) | (1 << 16);
+        assert!(game.campaign.valid());
+        let save = SaveData {
+            game: Some(game),
+            ..Default::default()
+        };
+        let game = SaveData::decode(&serde_json::to_vec(&save).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(game.campaign.scenes_seen, (1 << 14) | (1 << 15) | (1 << 16));
+        for (chapter, id) in [(23, 14), (11, 15), (19, 16)] {
+            assert_eq!(
+                STORY_SCENES
+                    .iter()
+                    .find(|s| s.chapter == chapter)
+                    .unwrap()
+                    .id,
+                id
+            );
+        }
+        assert!(!STORY_SCENES.iter().any(|s| s.chapter == 22));
+        assert!(!STORY_SCENES.iter().any(|s| s.chapter == 16));
+    }
     #[test]
     fn geography_migration_merges_water_discoveries_once_and_preserves_rewards() {
         for known in [[true, false], [false, true], [true, true]] {
@@ -278,7 +310,8 @@ mod tests {
         .unwrap();
         assert!(loaded.wild.secured[0]);
         assert!(!loaded.wild.secured[2]);
-        assert_eq!(loaded.pride.stores, 12);
+        assert_eq!(loaded.pride.stores, 0);
+        assert_eq!(loaded.campaign.stolen_food, 12);
         assert_eq!(loaded.chapter, 20);
     }
 

@@ -16,8 +16,7 @@ fn shore_crossing(world: &World, start_time: f32, route: &str, waypoints: &[V2])
     game.pride.pos = game.player.pos + V2::new(-2., -2.);
     game.player.health = 66.;
     game.player.hunger = 60.;
-    game.time = start_time;
-    game.campaign.supply_clock = f64::from(start_time);
+    let mut seconds = 0.;
     let mut hits = Vec::new();
     let mut furthest: f32 = 0.;
     for &waypoint in waypoints {
@@ -27,6 +26,7 @@ fn shore_crossing(world: &World, start_time: f32, route: &str, waypoints: &[V2])
                 break;
             }
             let hp = game.player.health;
+            seconds += 1. / 60.;
             game.update(
                 1. / 60.,
                 Control {
@@ -62,7 +62,7 @@ fn shore_crossing(world: &World, start_time: f32, route: &str, waypoints: &[V2])
     }
     println!(
         "shore {route} at={start_time:3.0} seconds={:.2} health={:.0} stamina={:.0} defeats={} arrived={} furthest_pursuit={furthest:.1} hits={hits:?}",
-        game.time - start_time,
+        seconds,
         game.player.health,
         game.player.stamina,
         game.stats.defeats,
@@ -74,7 +74,7 @@ fn cub_rescue(world: &World, start_time: f64) {
     let mut game = Game::default();
     game.chapter = 7;
     game.territories[0] = true;
-    game.campaign.supply_clock = start_time;
+    let mut seconds = 0.;
     game.pride.recruited = true;
     game.pride.stores = 2;
     game.player.pos = EAST_BANK_TRAIL[2];
@@ -90,6 +90,7 @@ fn cub_rescue(world: &World, start_time: f64) {
         };
         let ready = game.context().0 == "X  Rescue the cub";
         let delta = target - game.player.pos;
+        seconds += 1. / 60.;
         game.update(
             1. / 60.,
             Control {
@@ -110,7 +111,7 @@ fn cub_rescue(world: &World, start_time: f64) {
     }
     println!(
         "cub at={start_time:3.0} seconds={:.2} hp={:.0} rescued={} alerted={alerted} food={} distance={:.1} prompt={}",
-        f64::from(game.time) - start_time,
+        seconds,
         game.player.health,
         game.pride.cub,
         game.pride.stores,
@@ -130,7 +131,6 @@ fn reed_crossing(world: &World, tactical: bool) {
     game.pride.pos = NACRE_FORD;
     game.player.health = 66.;
     game.player.hunger = 60.;
-    game.campaign.supply_clock = 90.;
     let mut swings = 0;
     let mut evades = 0;
     let mut scares = 0;
@@ -227,7 +227,6 @@ fn nara_approach(world: &World, start_time: f64) {
     game.pride.pos = game.player.pos + V2::new(-2., 1.);
     game.player.health = 66.;
     game.player.hunger = 58.;
-    game.campaign.supply_clock = start_time;
     for _ in 0..60 {
         game.update(1. / 60., Control::default(), world);
     }
@@ -286,7 +285,7 @@ fn scout_splitrock(world: &World, start_time: f64) {
     game.pride.pos = V2::new(3.1, 4.2);
     game.player.health = 42.;
     game.player.hunger = 52.;
-    game.campaign.supply_clock = start_time;
+    let mut seconds = 0.;
     game.wild.dens_seen[1] = true;
     game.wild.safe_for[1] = 540.;
     let mut visits = Vec::new();
@@ -301,6 +300,7 @@ fn scout_splitrock(world: &World, start_time: f64) {
             visits.push(objective);
         }
         let hp = game.player.health;
+        seconds += 1. / 60.;
         game.update(
             1. / 60.,
             Control {
@@ -328,11 +328,7 @@ fn scout_splitrock(world: &World, start_time: f64) {
     }
     println!(
         "spring at={start_time} seconds={:.1} chapter={} hp={:.0} food={} position={:?} visits={visits:?} hits={hits:?}",
-        f64::from(game.time) - start_time,
-        game.chapter,
-        game.player.health,
-        game.pride.stores,
-        game.player.pos,
+        seconds, game.chapter, game.player.health, game.pride.stores, game.player.pos,
     );
 }
 
@@ -372,7 +368,6 @@ fn northern_journey(world: &World, pact: WaterPact, start_time: f64, stalk: bool
     game.chapter = OPEN_NORTH;
     game.territories = [true; 3];
     game.campaign.pact = pact;
-    game.campaign.supply_clock = start_time;
     game.pride.recruited = true;
     game.pride.cub = true;
     game.pride.cub_fed = 6;
@@ -489,7 +484,7 @@ fn northern_journey(world: &World, pact: WaterPact, start_time: f64, stalk: bool
 fn opening_ambush(world: &World, start_time: f64) {
     let mut game = Game::default();
     game.chapter = 3;
-    game.campaign.supply_clock = start_time;
+    let mut seconds = 0.;
     game.pride.recruited = true;
     game.player.pos = V2::new(-28.3, -5.2);
     game.player.hunger = 65.;
@@ -526,6 +521,7 @@ fn opening_ambush(world: &World, start_time: f64) {
             }
         };
         let before = game.player.health;
+        seconds += 1. / 60.;
         game.update(1. / 60., c, world);
         if game.player.health < before - 1. {
             attackers.extend(
@@ -545,7 +541,7 @@ fn opening_ambush(world: &World, start_time: f64) {
         "ambush at={start_time:.0} chapter={} hp={:.0} time={:.2} player={:?} zebra={:?} attackers={attackers:?}",
         game.chapter,
         game.player.health,
-        game.time - start_time as f32,
+        seconds,
         game.player.pos,
         game.animals
             .iter()

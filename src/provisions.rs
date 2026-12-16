@@ -32,12 +32,12 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         ),
     },
     FoodMission {
-        chapter: 19,
+        chapter: 10,
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The spring hunting ground is established. Build a reserve of 20 portions for the five adults and the cub with shared and solo hunting. Press X to collect a catch. Existing stores count, and the food is kept.",
-            "泉边猎场已经建立。用合猎与独猎所得，为五头成年狮和幼崽备好 20 份食物。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
+            "Imani and Kora have joined. Build a reserve of 20 portions before inspecting the dry shallows. Hunt and press X to collect. Existing stores count and are kept.",
+            "伊玛妮与科拉已经入群。先为全群备好20份食物，再查看干涸浅滩。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
         ),
     },
 ];
@@ -58,6 +58,9 @@ impl Game {
             return;
         };
         if self.campaign.food_missions_done & (1 << id) != 0 {
+            return;
+        }
+        if id == 2 && !self.campaign.sisters_joined {
             return;
         }
         self.campaign.food_mission = Some(id as u8);
@@ -322,7 +325,7 @@ mod tests {
                 .unwrap()
                 .game
                 .unwrap();
-            assert!(g.food_mission().is_none());
+            assert_eq!(g.food_mission().is_some(), id == 2);
             assert_eq!(g.chapter, mission.chapter);
         }
     }

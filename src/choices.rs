@@ -193,6 +193,18 @@ mod tests {
             let stores = g.pride.stores;
             g.interact();
             g.update(0.01, Control::default(), &world);
+            assert_eq!(g.chapter, 11);
+            assert!(!g.territories[1]);
+            g.player.pos = STONES[1];
+            g.player.roar = 0.;
+            g.update(
+                0.01,
+                Control {
+                    roar: true,
+                    ..Control::default()
+                },
+                &world,
+            );
             assert_eq!(g.chapter, 12);
             assert_eq!(g.pride.stores, stores);
         }

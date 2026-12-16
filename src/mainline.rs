@@ -52,15 +52,34 @@ impl Game {
         self.save_due = true;
     }
     pub fn mainline_scene_caption(&self) -> Option<(Option<Text>, Text)> {
+        if self.final_kill_scene() {
+            return Some((
+                None,
+                if self.campaign.final_kill_clock < 0.35 {
+                    Text(
+                        "The Ridge King springs toward the last gazelle.",
+                        "赤岩之王扑向最后一只瞪羚。",
+                    )
+                } else {
+                    Text(
+                        "The gazelle falls beneath his claws. Defeat the Ridge King.",
+                        "瞪羚倒在他的利爪下。战胜赤岩之王。",
+                    )
+                },
+            ));
+        }
+        if let Some(caption) = self.return_caption() {
+            return Some(caption);
+        }
         match self.chapter {
-            14 if self.campaign.mainline_hold > 1.65 => Some((
+            10 if self.campaign.mainline_hold > 1.65 => Some((
                 None,
                 Text(
                     "One sister backs away. The other shields her.",
                     "一头雌狮后退，另一头护在她身前。",
                 ),
             )),
-            14 if self.campaign.mainline_hold > 0. => Some((
+            10 if self.campaign.mainline_hold > 0. => Some((
                 Some(Text("Sena", "塞娜")),
                 Text("Imani, Kora. It's us.", "伊玛妮，科拉。是我们。"),
             )),
@@ -89,6 +108,9 @@ impl Game {
     }
 
     pub(crate) fn ridge_party_waiting(&self) -> Option<V2> {
+        if self.solo_final_battle() {
+            return None;
+        }
         [
             self.pride.pos,
             self.pride.companions[0].pos,
@@ -106,7 +128,9 @@ impl Game {
     }
 
     pub(crate) fn gathering_at_ridge(&self) -> bool {
-        self.chapter == 20
+        !self.final_hunt_active()
+            && !self.solo_final_battle()
+            && self.chapter == 20
             && self.campaign.steps & 1 != 0
             && self.player.pos.dist(RIDGE_RENDEZVOUS) < 12.
     }
@@ -286,12 +310,36 @@ impl Game {
         if let Some(mission) = self.food_mission() {
             return (mission.title, mission.context);
         }
-        if self.chapter == 23 && self.campaign.flagged {
+        if self.chapter == 23 {
             return (
-                Text("Stand on the camp rock summit", "登上营地石块顶端"),
+                if self.at_camp_summit() {
+                    Text("Roar from the summit", "在岩顶按 Y 狮吼")
+                } else {
+                    Text("Stand on the camp rock summit", "登上营地石块顶端")
+                },
                 Text(
-                    "Your companions are home. Walk up the rock's side slope and stand on its summit. Look over the camp, water and hunting grounds you now protect together.",
-                    "同伴们已经归家。沿营地石块侧面的缓坡走上顶端，站稳脚步，俯瞰你们共同守住的营地、水源与猎场。",
+                    "Your companions are home. Walk up the great rock's side slope, stand on its summit and press Y to roar over your shared home.",
+                    "同伴们已经归家。沿巨岩侧坡登顶，站稳后按 Y 狮吼，让吼声越过共同守住的家。",
+                ),
+            );
+        }
+        if self.chapter == 20 {
+            return (
+                match self.campaign.searches {
+                    0 => Text("Search Sungrass for prey", "在日辉草原寻找猎物"),
+                    1 => Text(
+                        "Search the eastern territory for prey",
+                        "在东岸领地寻找猎物",
+                    ),
+                    2 => Text("Search the spring hunting ground", "在泉边猎场寻找猎物"),
+                    _ => Text(
+                        "Follow the last gazelle to Ember Ridge",
+                        "追随最后一只瞪羚前往赤岩",
+                    ),
+                },
+                Text(
+                    "The first two hunting grounds are empty. Find the last gazelle by the spring and follow it toward Ember Ridge. If the cub lives, all four lionesses follow; otherwise they guard camp.",
+                    "前两处猎场已空。到泉边寻找最后一只瞪羚，跟着它前往赤岩。幼狮存活时四头雌狮随行，否则留守营地。",
                 ),
             );
         }
@@ -304,11 +352,15 @@ impl Game {
         let steps = self.campaign.steps;
         match self.chapter {
             13 if self.campaign.flagged => (
-                Text("Trace the sisters' trail", "辨认姊妹的去向"),
+                Text("Trace the water trail", "辨认通往水源的兽迹"),
                 Text(
-                    "Nara recognizes Imani and Kora's scent along the hoofprints. They followed the same herd. From the lookout, trace the hoofprints past the painted stones toward Splitrock.",
-                    "纳拉在蹄印旁认出伊玛妮和科拉的气味。她们也在跟着同一群兽。跟纳拉到观察处，辨认这串经过彩绘岩、通向裂石泉的蹄印。",
+                    "Nara reads the herd's route toward water. Follow her to the lookout and trace the hoofprints past the painted stones toward Splitrock.",
+                    "纳拉辨认兽群通往水源的路线。跟她到观察处，沿蹄印确认经过彩绘岩、通向裂石泉的兽道。",
                 ),
+            ),
+            11 if steps & 1 != 0 && !self.territories[1] => (
+                Text("Claim the second territory", "宣示第二块领地"),
+                Text("The hunt is complete. Go to the territory stone and press Y, then continue toward water.", "合猎已经完成。前往领地石按 Y 宣示，再继续寻找水源。"),
             ),
             11 if self.campaign.hunt_target != crate::campaign::HuntTarget::Undecided => (
                 if self.hunt_species() == Species::Giraffe {
@@ -343,25 +395,25 @@ impl Game {
                     "母子已脱离鬣狗，却仍怕你伤害幼崽。选择如何回应纳拉的戒备，塞娜会留在你们之间。",
                 ),
             ),
-            10 if self.mainline_enemies_clear(&FORD_GUARDS) => (
+            10 if self.campaign.sisters_joined => (
                 Text("Check the shallows for water", "查看浅滩是否有水"),
                 Text(
-                    "The guards are gone. Mark the shallows, then inspect the dry riverbed: a cleared path alone cannot feed the pride.",
-                    "三只守卫已经退走。宣示浅滩后查看干河床；通路打通了，还要确认这里能否供水。",
+                    "The sisters have joined. Build a reserve of 20 food portions, then inspect the dry shallows.",
+                    "两姐妹已经入群。先备好20份食物，再查看干涸浅滩。",
                 ),
             ),
-            14 if self.campaign.sisters_joined => (
-                Text("Continue to Splitrock", "沿兽迹前往裂石泉"),
+            14 => (
+                Text("Drive off the Thorn pride", "击退荆棘三狮"),
                 Text(
-                    "Imani and Kora recognize their old companions. Follow the hoofprints to water together.",
-                    "伊玛妮和科拉认出了旧同伴。沿蹄印一起去找水。",
+                    "Three Thorn lionesses block the painted stones. Evade and counter their attacks, then continue to Splitrock.",
+                    "荆棘狮群的三头雌狮挡住彩绘岩。闪避后反击，击退她们再沿兽迹前往裂石泉。",
                 ),
             ),
             16 if steps & 2 != 0 => (
                 Text("Leave the bank clear", "给猎物留出泉岸"),
                 Text(
-                    "The spring has water, but rival scents keep prey away. Withdraw from the bank before deciding how to share the ground.",
-                    "浅洼还有水，猎物却被岸边的狮味吓退。先退离近岸，再决定怎样划分猎场，让兽群敢来饮水。",
+                    "The starving Thorn pride followed the trail here too. Both prides' scents keep prey away. Leave the bank clear before choosing who can stay.",
+                    "荆棘狮群也循迹来到这里，已经饥饿瘦弱。两群的狮味让猎物折返。先退离近岸，再决定给旧对手留出位置，还是独占猎场。",
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Shared => (
@@ -390,10 +442,10 @@ impl Game {
                 self.spring_return_words(),
             ),
             19 if self.campaign.raid_done => (
-                Text("Eat and recover", "进食恢复体力"),
+                Text("The food is gone", "食物被偷空了"),
                 Text(
-                    "The camp raid is over. Eat from the shared stores; if they are empty, collect a catch before moving on.",
-                    "营地防卫已经结束。吃一份共享食物恢复饱腹；食物储备空了就先补猎，休整后再出发。",
+                    "The hyenas stole all the food while you were away. Search Sungrass, then the eastern territory.",
+                    "你离开时，鬣狗偷走了全部食物。先到日辉草原，再去东岸领地寻找猎物。",
                 ),
             ),
             15 if steps & 2 != 0 && steps & 4 == 0 => (
@@ -449,6 +501,12 @@ impl Game {
             .any(|a| ids.contains(&a.id) && a.active())
     }
     pub fn story_unlocked(&self, scene: &StoryScene) -> bool {
+        if scene.chapter == 10 {
+            return self.chapter > 10
+                || self.chapter == 10
+                    && self.campaign.sisters_joined
+                    && self.campaign.mainline_hold == 0.;
+        }
         if self.food_mission().is_some() && scene.chapter >= self.chapter {
             return false;
         }
@@ -462,6 +520,11 @@ impl Game {
         }
     }
     pub fn story_due(&self, scene: &StoryScene) -> bool {
+        if scene.chapter == 10 {
+            return self.chapter == 10
+                && self.story_unlocked(scene)
+                && self.campaign.scenes_seen & scene.bit() == 0;
+        }
         if scene.chapter == 19 {
             return self.spring_standoff_active()
                 && self.campaign.steps & SPRING_ROAR_REPLY != 0
@@ -562,7 +625,14 @@ impl Game {
             return;
         }
         let p = self.player.pos;
+        if self.chapter == 10 && self.campaign.sisters_joined && self.campaign.mainline_hold == 0. {
+            self.begin_food_mission();
+            if self.food_mission().is_some() {
+                return;
+            }
+        }
         match self.chapter {
+            23 if self.at_camp_summit() => self.mark_mainline(1),
             2 if p.dist(WATER) < 12. => {
                 self.territories[0] = true;
                 self.mark_mainline(1);
@@ -599,7 +669,7 @@ impl Game {
                     self.mark_mainline(4);
                 }
             }
-            20 if p.dist(HERD_TRACKS[0]) < 8. => self.mark_mainline(1),
+            20 => {}
             5 | 19
                 if self.campaign.raid_started
                     && !self.campaign.raid_done
@@ -791,7 +861,9 @@ impl Game {
                         self.campaign.raid_time = (self.campaign.raid_time - dt).max(0.);
                     }
                     if self.mainline_enemies_clear(&[150, 151]) || self.campaign.raid_time == 0. {
-                        if !self.mainline_enemies_clear(&[150, 151]) {
+                        if self.chapter == 19 {
+                            self.steal_final_food();
+                        } else if !self.mainline_enemies_clear(&[150, 151]) {
                             self.campaign.raid_loss = self.spend_food(FoodOut::Loss, 2);
                         }
                         for a in &mut self.animals {
@@ -801,14 +873,16 @@ impl Game {
                         }
                         self.campaign.raid_done = true;
                         self.narrative.crisis_resolved = true;
-                        self.notice(if self.campaign.raid_loss == 0 {
-                            Text("Stores safe.", "鬣狗退了，储备没有丢失。")
-                        } else {
-                            Text(
-                                "Raid loss: at most two portions.",
-                                "它们叼走残肉，本次损失至多两份。",
-                            )
-                        });
+                        if self.chapter != 19 {
+                            self.notice(if self.campaign.raid_loss == 0 {
+                                Text("Stores safe.", "鬣狗退了，储备没有丢失。")
+                            } else {
+                                Text(
+                                    "Raid loss: at most two portions.",
+                                    "它们叼走残肉，本次损失至多两份。",
+                                )
+                            });
+                        }
                         self.save_due = true;
                     }
                 }
@@ -827,7 +901,9 @@ impl Game {
         self.player.pos.dist(SPRING_WATCH) < 5. || self.player.pos.dist(SPRING_BANK) < 6.
     }
     pub fn ridge_king_visible(&self) -> bool {
-        self.spring_standoff_active() || self.chapter >= crate::campaign::BOSS_CHAPTER
+        self.spring_standoff_active()
+            || self.chapter == 20 && self.campaign.searches == 3
+            || self.chapter >= crate::campaign::BOSS_CHAPTER
     }
     pub fn spring_king_roaring(&self) -> bool {
         self.spring_standoff_active()
@@ -1006,23 +1082,21 @@ impl Game {
                     Text("X · Inspect the stone", "X 查看领地石")
                 },
             ),
-            10 => fight(&FORD_GUARDS, STONES[1]).map(|(pos, _)| {
-                (
-                    pos,
-                    if self.mainline_enemies_clear(&FORD_GUARDS) {
-                        if self.territories[1] {
-                            Text("Inspect bed · X", "X 查看干河床")
-                        } else {
-                            Text("Mark · Y", "Y 宣示浅滩")
-                        }
-                    } else {
-                        Text(
-                            "Three guards · B / A / Y",
-                            "三只守卫 · B 闪避 / A 反击 / Y 吼退",
-                        )
-                    },
-                )
-            }),
+            10 => at(
+                NACRE_FORD,
+                if !self.campaign.sisters_joined {
+                    Text(
+                        "B dodge or Y call · Recognize the sisters",
+                        "B 闪开或 Y 低吼 · 与两姐妹相认",
+                    )
+                } else {
+                    Text("X · Inspect the dry shallows", "X 查看干涸浅滩")
+                },
+            ),
+            11 if steps & 1 != 0 && !self.territories[1] => at(
+                STONES[1],
+                Text("Y · Claim the second territory", "Y 宣示第二块领地"),
+            ),
             11 => hunt(Some(crate::campaign::HERD_ID)).map(|(pos, prompt)| {
                 (
                     pos,
@@ -1063,24 +1137,30 @@ impl Game {
                 };
                 at(
                     target,
-                    Text(
-                        "Walk up the side slope · Reach the summit",
-                        "沿侧坡走上石顶",
-                    ),
+                    if self.at_camp_summit() {
+                        if self.campaign.steps & 1 != 0 {
+                            Text("Your roar carries over home", "狮吼响彻家园")
+                        } else {
+                            Text("Y · Roar from the summit", "Y 在岩顶狮吼")
+                        }
+                    } else {
+                        Text(
+                            "Walk up the side slope · Reach the summit",
+                            "沿侧坡走上石顶",
+                        )
+                    },
                 )
             }
             13 | 22 | 23 => self.mainline_escort(),
-            14 if self.campaign.sisters_joined => at(
-                PAINTED_STONES,
-                Text("Continue to Splitrock", "沿兽迹前往裂石泉"),
-            ),
-            14 => at(
-                PAINTED_STONES,
-                Text(
-                    "B dodge or Y call · Let them recognize you",
-                    "B 闪开或 Y 低吼 · 等同伴相认",
-                ),
-            ),
+            14 => fight(&FORD_GUARDS, PAINTED_STONES).map(|(pos, _)| {
+                (
+                    pos,
+                    Text(
+                        "B / A / Y · Drive off the Thorn pride",
+                        "B 闪避 / A 反击 / Y 吼退荆棘三狮",
+                    ),
+                )
+            }),
             16 => at(
                 if steps & 2 != 0 {
                     SIDE_SPRING
@@ -1145,8 +1225,10 @@ impl Game {
                 at(CAMP, Text("Return to camp", "返回营地"))
             }
             19 if !self.campaign.raid_done => fight(&[150, 151], CAMP),
-            19 if self.pride.stores == 0 => hunt(None),
-            19 => at(p, Text("Eat · X", "X 进食，恢复饱腹")),
+            19 => at(
+                CAMP,
+                Text("The hyenas stole all the food", "鬣狗偷走了全部食物"),
+            ),
             15 if self
                 .animals
                 .iter()
@@ -1185,22 +1267,45 @@ impl Game {
             }
             21 if self.boss_dead => at(p, Text("The valley is quiet", "窄谷安静下来")),
             20 => at(
-                if steps & 1 == 0 {
-                    HERD_TRACKS[0]
+                if self.campaign.searches >= 2 {
+                    self.final_chase_target()
                 } else {
-                    RIDGE_RENDEZVOUS
+                    crate::final_hunt::EMPTY_HUNT_SITES
+                        .get(self.campaign.searches as usize)
+                        .copied()
+                        .unwrap_or(self.boss_clue())
                 },
-                if steps & 1 == 0 {
-                    Text("Y · Mark the tracks", "Y 在蹄印旁留下气味")
-                } else {
-                    Text("Reach the ridge rendezvous", "前往山脊会合处")
+                match self.campaign.searches {
+                    0 => Text("Search Sungrass for prey", "在日辉草原寻找猎物"),
+                    1 => Text(
+                        "Search the eastern territory for prey",
+                        "在东岸领地寻找猎物",
+                    ),
+                    2 => Text("Search the spring hunting ground", "在泉边猎场寻找猎物"),
+                    _ => Text(
+                        "Follow the last gazelle to Ember Ridge",
+                        "追随最后一只瞪羚前往赤岩",
+                    ),
                 },
             ),
-            21 => fight(&[40], self.boss_clue()),
+            21 => fight(&[40], self.boss_clue())
+                .map(|(pos, _)| (pos, Text("Defeat the Ridge King", "战胜赤岩之王"))),
             _ => None,
         }
     }
     fn mainline_escort(&self) -> Option<(V2, Text)> {
+        if let Some(member) = self.pending_return_hunter() {
+            return Some((
+                self.return_hunter_site(member),
+                self.return_talk_prompt(member),
+            ));
+        }
+        if self.chapter == 22 && self.campaign.return_speaker.is_some() {
+            return Some((
+                self.player.pos,
+                Text("Wait for the head rub", "等待蹭颊回应"),
+            ));
+        }
         if self.finding_own_way() {
             return Some((
                 self.story_route()
@@ -1257,7 +1362,7 @@ mod tests {
     fn escort_routes_never_revisit_passed_markers_after_loading() {
         let world = World::new();
         for pact in [WaterPact::Shared, WaterPact::Separate] {
-            for chapter in [7, 13, 22, 23] {
+            for chapter in [7, 13] {
                 let mut g = Game::new(1);
                 g.chapter = chapter;
                 g.campaign.pact = pact;
@@ -1305,9 +1410,9 @@ mod tests {
     }
 
     #[test]
-    fn returning_guide_catches_up_without_sending_player_back_or_hunting() {
+    fn returning_companions_follow_without_a_guide_or_hunting() {
         let world = World::new();
-        for chapter in [22, 23] {
+        for chapter in [22] {
             let mut g = Game::new(1);
             g.chapter = chapter;
             g.campaign.pact = WaterPact::Shared;
@@ -1330,16 +1435,16 @@ mod tests {
                 g.player.pos + V2::new(2., 0.),
                 0.,
             )];
-            assert!(g.guide_catching_up());
-            assert_eq!(g.mainline_escort().unwrap().0, g.player.pos);
+            assert!(g.story_guide().is_none());
+            assert!(g.finding_own_way());
             assert!(!g.call_ambush());
-            let before = start.dist(g.player.pos);
+            let before = start.dist(g.return_hunter_site(1));
             let mut closest = before;
             for _ in 0..180 {
                 world.begin_navigation_frame();
                 g.track_story(0.05, &world);
                 g.update_pride(0.05, &world);
-                closest = closest.min(g.campaign.guide.dist(g.player.pos));
+                closest = closest.min(g.pride.companions[0].pos.dist(g.return_hunter_site(1)));
             }
             assert!(
                 closest < before - 8.,
@@ -1363,9 +1468,9 @@ mod tests {
         g.campaign.site = 3;
         g.campaign.guide = CAMP;
         g.player.pos = CAMP_SUMMIT;
-        assert_eq!(g.progress(), (0, 2), "climbing first cannot finish");
+        assert_eq!(g.progress(), (1, 2), "the summit still requires a roar");
         g.player.pos = CAMP;
-        assert!(g.story_interact());
+        assert!(!g.story_interact());
         assert_eq!(g.progress(), (1, 2));
         assert!(!g.story_interaction_ready());
         assert_eq!(g.objective().unwrap().0, CAMP_ASCENT_BASE);
@@ -1388,13 +1493,16 @@ mod tests {
         g.player.ledge_jump = true;
         assert_eq!(g.progress(), (1, 2));
         g.player.ledge_jump = false;
+        assert_eq!(g.progress(), (1, 2));
+        g.mainline_roar();
         assert_eq!(g.progress(), (2, 2));
-        assert!(!g.story_unlocked(&STORY_SCENES[14]));
+        let ending = STORY_SCENES.iter().find(|s| s.chapter == 23).unwrap();
+        assert!(!g.story_unlocked(ending));
         g.wild.next_event = 600.;
         g.wild.raid_checked = true;
         g.update(0.05, Control::default(), &World::new());
         assert_eq!(g.chapter, 24);
-        assert!(g.story_due(&STORY_SCENES[14]));
+        assert!(g.story_due(ending));
         checkpoint(&mut g, 24);
     }
     #[test]
@@ -1761,7 +1869,7 @@ mod tests {
         }
     }
     #[test]
-    fn empty_stores_after_defending_camp_mark_food_instead_of_the_player() {
+    fn final_raid_finishes_without_eating_and_posts_the_theft() {
         let mut g = Game::new(1);
         g.chapter = 19;
         g.sync_story();
@@ -1771,8 +1879,9 @@ mod tests {
         g.pride.stores = 0;
         g.player.pos = CAMP;
         let target = g.objective().unwrap();
-        assert_ne!(target.0, g.player.pos);
-        assert!(target.1.1.contains("A"));
+        assert_eq!(target.0, CAMP);
+        assert!(target.1.1.contains("偷走"));
+        assert_eq!(g.progress(), (1, 1));
     }
     #[test]
     fn chapter_two_finishes_after_the_hyena_dies_before_the_dodge() {
@@ -1933,21 +2042,22 @@ mod tests {
         }
     }
     #[test]
-    fn painted_stones_is_a_nonlethal_fight_with_both_lionesses() {
+    fn shallows_reunion_is_nonlethal_and_precedes_reserves_and_inspection() {
         use crate::campaign::REUNION_SISTERS;
         let world = World::with_solids(vec![]);
         let mut g = Game::new(1);
-        g.chapter = 14;
+        g.chapter = 10;
         g.pride.recruited = true;
         g.campaign.nara_joined = true;
         g.sync_story();
-        g.player.pos = PAINTED_STONES;
-        g.pride.pos = PAINTED_STONES + V2::new(-3., 1.);
-        g.pride.companions[0].pos = PAINTED_STONES + V2::new(3., 1.);
+        g.player.pos = NACRE_FORD;
+        g.pride.pos = NACRE_FORD + V2::new(-3., 1.);
+        g.pride.companions[0].pos = NACRE_FORD + V2::new(3., 1.);
         assert!(!g.story_interaction_ready());
         for a in &mut g.animals {
             if let Some(i) = REUNION_SISTERS.iter().position(|&id| a.id == id) {
-                a.pos = PAINTED_STONES + V2::new(if i == 0 { -3. } else { 3. }, 4.);
+                a.pos = NACRE_FORD + V2::new(if i == 0 { -3. } else { 3. }, 4.);
+                a.arrival = None;
                 a.alert = 5.;
             }
         }
@@ -1969,14 +2079,13 @@ mod tests {
         assert!(g.animals.iter().all(|a| !REUNION_SISTERS.contains(&a.id)));
         assert_eq!(g.stats.hunts, hunts);
         assert!(g.campaign.mainline_hold > 0.);
-        act(&mut g, &world, PAINTED_STONES, false, false);
-        checkpoint(&mut g, 15);
+        act(&mut g, &world, NACRE_FORD, false, false);
+        checkpoint(&mut g, 10);
         assert_eq!(g.members(), 5);
-        assert!(
-            STORY_SCENES
-                .iter()
-                .any(|s| s.chapter == 14 && g.story_due(s))
-        );
+        g.pride.stores = 20;
+        act(&mut g, &world, NACRE_FORD, false, false);
+        act(&mut g, &world, NACRE_FORD, true, false);
+        checkpoint(&mut g, 11);
     }
     /// Chapter five: roar the wounded scout away, then clear the pack.
     fn raid(g: &mut Game, world: &World) {
@@ -2036,13 +2145,32 @@ mod tests {
     fn follow(g: &mut Game, world: &World) {
         let chapter = g.chapter;
         if g.finding_own_way() {
+            if chapter == 22 {
+                for member in crate::final_return::RETURN_ORDER {
+                    let pos = g.return_hunter_site(member);
+                    g.player.pos = pos;
+                    if member == 0 {
+                        g.pride.pos = pos;
+                    } else {
+                        g.pride.companions[member - 1].pos = pos;
+                    }
+                    g.interact();
+                    assert_eq!(g.campaign.return_speaker, Some(member as u8));
+                    g.tick_return_talk(5.);
+                }
+                act(g, world, crate::campaign::CAMP_APPROACH, false, false);
+                return;
+            }
             for &point in g.story_route() {
                 act(g, world, point, false, false);
             }
             if chapter == 23 {
                 act(g, world, CAMP, true, false);
                 assert_eq!(g.progress(), (1, 2));
-                act(g, world, crate::world::CAMP_SUMMIT, false, false);
+                act(g, world, crate::world::CAMP_SUMMIT, false, true);
+                for _ in 0..30 {
+                    g.update(0.05, Control::default(), world);
+                }
             }
             return;
         }
@@ -2056,7 +2184,10 @@ mod tests {
             if g.chapter == 23 && g.campaign.site >= 3 && g.campaign.guide.dist(CAMP) < 9. {
                 act(g, world, CAMP, true, false);
                 assert_eq!(g.progress(), (1, 2));
-                act(g, world, crate::world::CAMP_SUMMIT, false, false);
+                act(g, world, crate::world::CAMP_SUMMIT, false, true);
+                for _ in 0..30 {
+                    g.update(0.05, Control::default(), world);
+                }
                 return;
             }
             let Some((from, to)) = g.story_guide() else {
@@ -2247,9 +2378,17 @@ mod tests {
                     act(&mut g, &world, WEST_BOUNDARY, true, false);
                     checkpoint(&mut g, 10);
                     g.update(0.01, Control::default(), &world);
-                    defeat(&mut g, &FORD_GUARDS);
-                    act(&mut g, &world, STONES[1], false, true);
-                    act(&mut g, &world, STONES[1], true, false);
+                    let sister = g
+                        .animals
+                        .iter()
+                        .position(|a| a.id == crate::campaign::REUNION_SISTERS[0])
+                        .unwrap();
+                    g.player.pos = NACRE_FORD;
+                    g.hurt_animal(sister, 1000.);
+                    checkpoint(&mut g, 10);
+                    g.pride.stores = 20;
+                    act(&mut g, &world, NACRE_FORD, false, false);
+                    act(&mut g, &world, NACRE_FORD, true, false);
                     checkpoint(&mut g, 11);
                     assert!(g.choose_story_route(11, hunt));
                     let buffalo = g
@@ -2260,6 +2399,8 @@ mod tests {
                         .pos;
                     defeat(&mut g, &[crate::campaign::HERD_ID]);
                     act(&mut g, &world, buffalo, true, false);
+                    assert_eq!(g.chapter, 11);
+                    act(&mut g, &world, STONES[1], false, true);
                     checkpoint(&mut g, 12);
                     act(&mut g, &world, HERD_TRACKS[0], true, false);
                     act(&mut g, &world, HERD_TRACKS[0], false, true);
@@ -2267,13 +2408,7 @@ mod tests {
                     act(&mut g, &world, HERD_TRACKS[0], true, false);
                     follow(&mut g, &world);
                     checkpoint(&mut g, 14);
-                    g.player.pos = PAINTED_STONES;
-                    let sister = g
-                        .animals
-                        .iter()
-                        .position(|a| a.id == crate::campaign::REUNION_SISTERS[0])
-                        .unwrap();
-                    g.hurt_animal(sister, 1000.);
+                    defeat(&mut g, &FORD_GUARDS);
                     act(&mut g, &world, PAINTED_STONES, false, false);
                     checkpoint(&mut g, 15);
                     assert_eq!(g.members(), 5);
@@ -2352,12 +2487,19 @@ mod tests {
                     g.wild.meal_cooldown = 0.;
                     act(&mut g, &world, CAMP, true, false);
                     checkpoint(&mut g, 20);
-                    act(&mut g, &world, HERD_TRACKS[0], false, true);
-                    g.pride.pos = RIDGE_RENDEZVOUS;
-                    for companion in &mut g.pride.companions {
-                        companion.pos = RIDGE_RENDEZVOUS;
+                    assert_eq!(g.pride.stores, 0);
+                    g.animals.retain(|a| a.species.predator());
+                    for site in crate::final_hunt::EMPTY_HUNT_SITES.into_iter().take(2) {
+                        g.player.pos = site;
+                        g.track_final_hunt(3., &world);
                     }
-                    act(&mut g, &world, RIDGE_RENDEZVOUS, false, false);
+                    g.finish_final_chase_for_test(&world);
+                    assert_eq!(g.campaign.searches, 3);
+                    let clue = g.boss_clue();
+                    let king = g.animals.iter_mut().find(|a| a.id == 40).unwrap();
+                    king.arrival = None;
+                    king.pos = clue;
+                    act(&mut g, &world, BOSS + V2::new(0., 12.), false, false);
                     checkpoint(&mut g, 21);
                     defeat(&mut g, &[40]);
                     assert!(g.mainline_scene_caption().is_some());
@@ -2367,6 +2509,17 @@ mod tests {
                     checkpoint(&mut g, 23);
                     follow(&mut g, &world);
                     checkpoint(&mut g, 24);
+                    println!(
+                        "Growth at ending: {instinct:?}/{pact:?}/hunt={hunt}, level={}, xp={}/{}, points={}, hunts={}",
+                        g.player.level,
+                        g.player.xp,
+                        g.player.next_xp(),
+                        g.player.points,
+                        g.stats.hunts,
+                    );
+                    assert!((7..=8).contains(&g.player.level));
+                    assert_eq!(g.player.points, g.player.level - 1);
+                    assert!(g.player.points < 15, "the ending must leave skills to earn");
                     assert!(g.boss_dead && g.territories.iter().all(|&v| v));
                     assert_eq!((g.campaign.instinct, g.campaign.pact), (instinct, pact));
                     assert_eq!(
@@ -2380,6 +2533,43 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn reunion_illustration_follows_reunion_before_provisions_and_keeps_its_save_bit() {
+        let scene = &STORY_SCENES[7];
+        assert_eq!((scene.chapter, scene.id, scene.illustration), (10, 7, 7));
+        assert!(!STORY_SCENES.iter().any(|s| s.chapter == 14));
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        assert!(!g.story_unlocked(scene));
+        assert!(!g.story_due(scene));
+        g.campaign.sisters_joined = true;
+        g.campaign.mainline_hold = REUNION_HOLD;
+        assert!(!g.story_due(scene));
+        g.campaign.mainline_hold = 0.;
+        g.campaign.food_mission = Some(2);
+        assert_eq!(g.food_mission().unwrap().target, 20);
+        assert!(g.story_due(scene));
+        g.finish_story_scene(scene);
+        assert!(!g.story_due(scene));
+        assert_eq!(g.campaign.scenes_seen, 1 << 7);
+        assert_eq!(g.chapter, 10);
+        assert_eq!(g.campaign.food_mission, Some(2));
+        assert_eq!(g.campaign.food_missions_done & 4, 0);
+        let loaded = crate::save::SaveData::decode(
+            &serde_json::to_vec(&crate::save::SaveData {
+                game: Some(g.clone()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        assert!(!loaded.story_due(scene));
+        assert!(loaded.food_mission().is_some());
+        g.chapter = 15;
+        assert!(!g.story_due(scene));
     }
     #[test]
     fn scene_eligibility_and_cub_roles_follow_completed_actions() {
@@ -2401,8 +2591,10 @@ mod tests {
                 .any(|a| a.role == crate::narrative::FieldRole::Cub)
         );
         g.chapter = 17;
-        assert!(g.story_unlocked(&STORY_SCENES[10]));
-        assert!(!g.story_unlocked(&STORY_SCENES[11]));
+        let choice = STORY_SCENES.iter().find(|s| s.chapter == 17).unwrap();
+        let hunt = STORY_SCENES.iter().find(|s| s.chapter == 18).unwrap();
+        assert!(g.story_unlocked(choice));
+        assert!(!g.story_unlocked(hunt));
         g.chapter = 2;
         assert_eq!(
             g.field_actors()
@@ -2416,7 +2608,7 @@ mod tests {
     fn guides_walk_the_real_terrain_and_wait_for_the_player() {
         let world = World::new();
         for pact in [WaterPact::Shared, WaterPact::Separate] {
-            for chapter in [7, 13, 17, 22, 23] {
+            for chapter in [7, 13, 17] {
                 let mut g = Game::new(1);
                 g.chapter = chapter;
                 g.pride.recruited = true;
@@ -2535,7 +2727,7 @@ mod tests {
         let _ = world;
     }
     #[test]
-    fn ridge_rendezvous_waits_for_a_wounded_companion() {
+    fn seeing_the_king_does_not_skip_the_gazelle_kill_or_require_a_party_rendezvous() {
         let world = World::new();
         let mut g = Game::new(1);
         g.chapter = 20;
@@ -2543,6 +2735,8 @@ mod tests {
         g.campaign.nara_joined = true;
         g.campaign.sisters_joined = true;
         g.sync_story();
+        g.steal_final_food();
+        g.campaign.searches = 3;
         g.campaign.steps = 1;
         g.player.pos = RIDGE_RENDEZVOUS;
         g.pride.pos = RIDGE_RENDEZVOUS + V2::new(-3., 1.);
@@ -2553,14 +2747,33 @@ mod tests {
         wounded.health = 15.;
         checkpoint(&mut g, 20);
         assert!(g.ridge_party_waiting().is_some());
+        let king_pos = world.resolve_body(BOSS, 0., Species::Rival.body());
+        g.player.pos = (0..16)
+            .map(|i| {
+                world.resolve_body(
+                    king_pos + V2::from_angle(i as f32 * 0.4) * 10.,
+                    0.,
+                    Body::LION,
+                )
+            })
+            .find(|p| world.melee_clear(*p, king_pos))
+            .unwrap();
+        let king = g.animals.iter_mut().find(|a| a.id == 40).unwrap();
+        king.arrival = None;
+        king.pos = king_pos;
+        g.campaign.steps = 0;
         for _ in 0..240 {
             g.update(0.05, Control::default(), &world);
             if g.chapter != 20 {
                 break;
             }
         }
+        assert_eq!(g.chapter, 20);
+        g.pride.companions[2].pos = CAMP;
+        g.finish_final_chase_for_test(&world);
+        g.update(0.05, Control::default(), &world);
         assert_eq!(g.chapter, 21);
-        assert!(g.pride.companions[2].pos.dist(RIDGE_RENDEZVOUS) < 8.);
+        assert!(g.pride.companions[2].pos.dist(BOSS) > 8.);
     }
     #[test]
     fn ridge_king_is_hidden_between_his_story_appearances_and_after_reload() {

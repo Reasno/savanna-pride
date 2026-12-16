@@ -73,17 +73,17 @@ fn screenplay() {
         "沿通路到彩绘岩 · 吼退追兵 · X 共享猎物",
         "L2 收低身体 · Y 向纳拉轻吼 · X 留出进食位置",
         "Y 宣示西坡 · X 查看边界",
-        "击退三只守卫 · Y 宣示 · X 查看干河床",
-        "插图中选择猎物 · B 避开重击 · A 攻击侧身 · X 收集",
+        "B 或 Y 与两姐妹相认 · 储备20份 · X 查看干涸浅滩",
+        "B 避开重击 · A 攻击侧身 · X 收集 · Y 宣示第二块领地",
         "到北岭前沿 · X 查看气味 · Y 回应低吼",
         "跟随纳拉 · X 查看蹄印 · 到达观察位置",
-        "到彩绘岩 · B 闪开或 Y 低吼 · 让同伴隔开双方",
+        "到彩绘岩 · B 闪避 · A 反击 · Y 吼退荆棘三狮",
         "全群到裂石泉 · 驱散鬣狗 · X 一起饮水 · 离开近岸",
         "X 查看浅洼 · 避开守卫 · 退离近岸",
         "选择共饮或独占 · 跟随纳拉 · Y 确认边界",
         "L2 接近 · Y 驱赶 · A 扑击 · X 收集",
         "到泉岸等候 · 听见鬣狗后回营防卫",
-        "沿兽道到北岭 · Y 留下气味 · 与雌狮进入窄谷",
+        "日辉草原寻猎 · 东岸寻猎 · 泉边寻找瞪羚 · 追随瞪羚前往赤岩",
         "B 侧闪冲锋 · A 反击 · 留出侧闪空间",
         "沿通路跟随纳拉 · 落后时回到等候的同伴身边",
         "回营 · X 相聚 · 沿侧坡登上石顶",
@@ -127,7 +127,7 @@ fn screenplay() {
         let description = field_value(section, "缘由：");
         let english_goal = field_value(english[chapter], "Goal: ");
         let english_description = field_value(english[chapter], "Context: ");
-        writeln!(output, "Chapter {{ title: Text({english_title:?}, {title:?}), goal: Text({english_goal:?}, {goal:?}), description: Text({english_description:?}, {description:?}), hint: Text({english_hint:?}, {hint:?}), xp: 60 }},", hint=hints[chapter]).unwrap();
+        writeln!(output, "Chapter {{ title: Text({english_title:?}, {title:?}), goal: Text({english_goal:?}, {goal:?}), description: Text({english_description:?}, {description:?}), hint: Text({english_hint:?}, {hint:?}), xp: 30 }},", hint=hints[chapter]).unwrap();
         let field = section
             .split("【现场台词】")
             .nth(1)
@@ -272,15 +272,34 @@ fn screenplay() {
             );
         }
     }
-    output.push_str("];\npub const STORY_SCENES: [StoryScene; 17] = [\n");
-    assert_eq!(scenes.len(), 17);
+    output.push_str("];\npub const STORY_SCENES: [StoryScene; 15] = [\n");
+    assert_eq!(scenes.len(), 15);
     // Keep published scene indices and save bits stable.
     scenes.sort_by_key(|scene| match scene.0 {
+        10 => 14,
         11 => 24,
         19 => 25,
         chapter => chapter,
     });
-    for (id, (chapter, title, english_title, lines, english_pages)) in scenes.iter().enumerate() {
+    for (chapter, title, english_title, lines, english_pages) in &scenes {
+        let id = match chapter {
+            0 => 0,
+            2 => 1,
+            3 => 2,
+            6 => 3,
+            7 => 4,
+            9 => 5,
+            12 => 6,
+            10 => 7,
+            15 => 8,
+            17 => 10,
+            18 => 11,
+            21 => 12,
+            23 => 14,
+            11 => 15,
+            19 => 16,
+            _ => unreachable!("Unknown illustrated chapter"),
+        };
         let illustration = if *chapter == 9 {
             19
         } else if *chapter == 17 {

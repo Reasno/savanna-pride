@@ -5,7 +5,7 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    FoodDay,
+    FoodBalance,
     campaign::*,
     content::*,
     game::*,
@@ -620,12 +620,7 @@ impl Ui {
         let p = &g.player;
         self.status_frame(g);
         self.right(
-            &format!(
-                "{} {}  ·  {}",
-                Text("DAY", "第").get(self.zh),
-                g.day,
-                REGION_NAMES[region(p.pos)].get(self.zh)
-            ),
+            REGION_NAMES[region(p.pos)].get(self.zh),
             w - 19.,
             5.,
             16.,
@@ -943,8 +938,6 @@ impl Ui {
         let scene = &STORY_SCENES[a.story_scene];
         let idx = if a.game.cub_killed() && scene.chapter == 7 {
             15
-        } else if a.game.cub_killed() && scene.chapter == 22 {
-            16
         } else if a.game.cub_killed() && scene.chapter == 23 {
             17
         } else {
@@ -959,14 +952,11 @@ impl Ui {
             5 => include_bytes!("../assets/screenplay/5.png"),
             6 => include_bytes!("../assets/screenplay/6.png"),
             7 => include_bytes!("../assets/screenplay/7.png"),
-            8 => include_bytes!("../assets/screenplay/8.png"),
             9 => include_bytes!("../assets/screenplay/9.png"),
             10 => include_bytes!("../assets/screenplay/10.png"),
             11 => include_bytes!("../assets/screenplay/11.png"),
             12 => include_bytes!("../assets/screenplay/12.png"),
-            13 => include_bytes!("../assets/screenplay/13.png"),
             15 => include_bytes!("../assets/screenplay/bereaved-reunion.png"),
-            16 => include_bytes!("../assets/screenplay/own-way.png"),
             17 => include_bytes!("../assets/screenplay/bereaved-home.png"),
             18 => include_bytes!("../assets/screenplay/splitrock-standoff.png"),
             19 => include_bytes!("../assets/screenplay/west-boundary.png"),
@@ -1160,6 +1150,7 @@ impl Ui {
             {
                 let label = match (sister, a.species) {
                     _ if a.id == 120 => Text("Thorn pride guard", "荆棘狮群守卫"),
+                    _ if (170..=172).contains(&a.id) => Text("Thorn pride", "荆棘狮群"),
                     (Some(0), _) => Text("Imani", "伊玛妮"),
                     (Some(1), _) => Text("Kora", "科拉"),
                     (_, Species::Giraffe) => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
@@ -1285,7 +1276,9 @@ impl Ui {
             self.chip("A", Text("Replay", "回看"), 177., 451.);
             self.chip("X", Text("Field memories", "旷野见闻"), 282., 451.);
         } else if a.tab == 3 {
-            self.chip("A", Text("Set duty", "安排任务"), 190., 451.);
+            if !g.final_hunt_active() {
+                self.chip("A", Text("Set duty", "安排任务"), 190., 451.);
+            }
             self.chip("X", Text("Food ledger", "食物账本"), 338., 451.);
         } else {
             self.chip("A", Text("Choose", "确认"), 190., 451.);
@@ -1972,9 +1965,62 @@ impl Ui {
     fn pride(&self, a: &App) {
         let g = &a.game;
         let w = self.width;
+        if g.final_hunt_active() {
+            self.text(
+                Text("THE PRIDE'S LAST HUNT", "狮群最后的寻猎"),
+                34.,
+                120.,
+                25.,
+                GOLD,
+            );
+            self.wrap(
+                Text(
+                    "Hyenas stole all the food. Assignments are suspended until the journey ends.",
+                    "鬣狗偷走了全部食物。主线结束前，狮群任务暂停。",
+                )
+                .get(self.zh),
+                34.,
+                168.,
+                18.,
+                w - 68.,
+                SOFT,
+            );
+            self.text(
+                if g.solo_final_battle() {
+                    Text(
+                        "Four lionesses guard camp. You seek food alone.",
+                        "四头雌狮留守营地，你独自寻找食物。",
+                    )
+                } else if g.chapter >= 22 {
+                    Text(
+                        "Greet each lioness on the way home.",
+                        "归途与每头雌狮蹭颊，随后回家。",
+                    )
+                } else {
+                    Text(
+                        "All four lionesses follow you to seek food.",
+                        "四头雌狮跟随你寻找食物。",
+                    )
+                },
+                34.,
+                255.,
+                18.,
+                GOLD,
+            );
+            self.text(
+                Text(
+                    "Stored assignments resume after the final roar.",
+                    "岩顶狮吼、主线结束后恢复排班。",
+                ),
+                34.,
+                305.,
+                18.,
+                SOFT,
+            );
+            return;
+        }
         let editing = a.duty_menu.and_then(|i| g.duty_choices(a.choice).nth(i));
         let proposed = editing.map(|d| (a.choice, d));
-        let (_, need) = g.food_plan();
         let paused = g.work_paused() && (0..HUNTERS.len()).any(|i| g.hunter_available(i));
         let caught = g.food_today().gathered;
         let x = 34.;
@@ -2020,8 +2066,8 @@ impl Ui {
             );
             self.text(
                 Text(
-                    "Daily estimate includes 3 player meals",
-                    "预计日耗含主角三份",
+                    "Food is consumed as the pride feeds",
+                    "狮群进食时扣除食物，收获依实际击杀",
                 ),
                 x,
                 144.,
@@ -2035,11 +2081,11 @@ impl Ui {
                 Text("Food", "食物"),
                 format!("{} / {}", g.pride.stores, g.food_capacity()),
             ),
+            (Text("Solo hunting catch", "独猎收获"), format!("+{caught}")),
             (
-                Text("Solo catch today", "今日独猎收获"),
-                format!("+{caught}"),
+                Text("Pride members", "狮群成员"),
+                format!("{}", g.members()),
             ),
-            (Text("Est. daily meals", "预计日耗"), format!("-{need}")),
             (
                 Text("Next catch", "后续收获"),
                 Text("Depends on kills", "依实际击杀")
@@ -2092,7 +2138,7 @@ impl Ui {
             format!("{raid}%")
         };
         self.text(
-            Text("Daily raid risk", "每日突袭概率"),
+            Text("Camp raid risk", "营地遇袭概率"),
             x + 11.,
             333.,
             14.,
@@ -2112,7 +2158,10 @@ impl Ui {
                 Text("Raid active · check the map", "突袭进行中 · 查看地图")
             }
         } else if g.wild.raid_checked && editing.is_some() {
-            Text("Today's check is complete", "今日收支已定 · 改派从下次生效")
+            Text(
+                "Next raid check uses these duties",
+                "下次袭击判定按当前排班守卫",
+            )
         } else if raid == 0 {
             Text("No nearby rivals", "附近没有敌对狮群")
         } else {
@@ -2221,7 +2270,7 @@ impl Ui {
         }
     }
     fn food_book(&self, g: &Game) {
-        let width = (self.width - 84.) * 0.5;
+        let width = self.width - 68.;
         self.text(Text("FOOD LEDGER", "食物账本"), 34., 121., 25., GOLD);
         self.right(
             Text("Units: meals", "单位：份").get(self.zh),
@@ -2230,47 +2279,18 @@ impl Ui {
             14.,
             SOFT,
         );
-        self.food_day(g.food_today(), 34., width, true);
-        let right = 50. + width;
-        if let Some(prev) = g.food_yesterday() {
-            self.food_day(prev, right, width, false);
-        } else {
-            panel(right, 159., width, 262.);
-            self.text(Text("Yesterday", "昨日结算"), right + 13., 173., 18., GOLD);
-            self.wrap(
-                Text(
-                    "A full day will appear here after it ends.",
-                    "这一生态日结束后，结算会显示在这里。",
-                )
-                .get(self.zh),
-                right + 13.,
-                213.,
-                15.,
-                width - 26.,
-                SOFT,
-            );
-        }
+        self.food_balance(g.food_balance(), 34., width, true);
     }
-    fn food_day(&self, day: FoodDay, x: f32, width: f32, current: bool) {
+    fn food_balance(&self, day: FoodBalance, x: f32, width: f32, current: bool) {
         panel(x, 159., width, 262.);
         let indent = x + 13.;
         let edge = x + width - 13.;
-        let title = if current {
-            Text("Today", "今日收支")
-        } else {
-            Text("Yesterday", "昨日结算")
-        };
+        let title = Text("Food balance", "食物收支");
         self.text(title, indent, 169., 18., GOLD);
-        let day_label = if self.zh {
-            format!("第 {} 日", day.day)
-        } else {
-            format!("Day {}", day.day)
-        };
-        self.right(&day_label, edge, 170., 14., SOFT);
         let opening = if day.partial {
             Text("Stock when logging began", "开始记账时库存")
         } else {
-            Text("Opening stock", "日初库存")
+            Text("Opening stock", "起始库存")
         };
         for (i, (label, count)) in [
             (opening, day.opening as i32),
@@ -2314,7 +2334,7 @@ impl Ui {
             if current {
                 Text("In store", "当前库存")
             } else {
-                Text("Closing stock", "日末库存")
+                Text("Closing stock", "结余库存")
             },
             indent,
             395.,

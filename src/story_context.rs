@@ -12,16 +12,16 @@ impl Game {
                 "你已经找到裂石泉。先查看北岭的新气味，确认哪些通路能让全群安全往返。",
             ),
             13 if self.campaign.flagged => Text(
-                "Nara recognizes Imani and Kora's scent beside the same herd's tracks. Follow her to the lookout to check their route past the painted stones to the spring you found.",
-                "纳拉认出伊玛妮与科拉的气味，她们跟着同一群兽经过这里。跟她到观察处，确认这条经过彩绘岩、通向已知泉水的路。",
+                "Nara has inspected fresh hoofprints. Follow her to the lookout to check the trail past the painted stones to the spring you found.",
+                "纳拉已经辨认新鲜蹄印。跟她到观察处，确认这条经过彩绘岩、通向已知泉水的路。",
             ),
             13 => Text(
-                "Splitrock is known, but the sisters are missing. Follow Nara along the hoofprints to find them and check their route to the spring.",
-                "裂石泉的位置已经知道，姊妹却仍失散。跟纳拉辨认蹄印，接回她们，并确认通往泉岸的兽道。",
+                "Splitrock's location is known. Follow Nara along the hoofprints to check a safe route for the whole pride.",
+                "裂石泉的位置已经知道。跟纳拉辨认蹄印，确认能让全群安全前往泉岸的兽道。",
             ),
             14 if self.campaign.sisters_joined => Text(
-                "The sisters are together again. Lead them from the painted stones to the spring you found.",
-                "姊妹已经相认。从彩绘岩带她们去你发现的裂石泉，一起确认岸边安全。",
+                "The Thorn pride blocks the painted stones. Drive off its three lionesses, then lead your companions to the spring you found.",
+                "荆棘狮群挡住彩绘岩。击退三头雌狮，再带同伴前往你发现的裂石泉。",
             ),
             15 if self.campaign.steps & 2 == 0 => Text(
                 "Bring everyone to the spring you found. Drive off the hyenas blocking its bank, drink together, then leave the shallows.",
@@ -58,12 +58,8 @@ impl Game {
         }
         Some(match (chapter, page) {
             (12, 3) => Text(
-                "The Ridge King would not yield. You withdrew with his scent fixed in memory. Splitrock held water; now the pride needed a safe way to reach it. Nara turned toward tracks skirting his marks. The missing sisters had passed that way.",
-                "赤岩之王没有退让。你记住他的气味，和同伴退回山脊前。你见过裂石泉的水，现在要让全群能安全走到那里。纳拉转向绕开他尿迹的蹄印：失散的姊妹也从这里经过。",
-            ),
-            (14, 3) => Text(
-                "You knew where Splitrock lay, but not whether its bank could shelter the whole pride. Nara turned toward it. Sena left space for the sisters to follow. Together you set out from the painted stones to secure the known water.",
-                "裂石泉的位置你已经知道，岸边能否容下全群却还要确认。纳拉转向泉水，塞娜给两姐妹留出跟来的位置。伊玛妮与科拉迈出第一步，全群从彩绘岩出发，去守住已找到的水源。",
+                "The Ridge King would not yield. You withdrew with his scent fixed in memory. Splitrock held water; now the pride needed a safe way to reach it. Nara turned toward hoofprints skirting his marks. The whole pride followed her.",
+                "赤岩之王没有退让。你记住他的气味，和同伴退回山脊前。你见过裂石泉的水，现在要让全群能安全走到那里。纳拉转向绕开他尿迹的蹄印，全群跟上她。",
             ),
             _ => return None,
         })
@@ -116,7 +112,7 @@ mod tests {
                 .unwrap();
             assert!(g.food_mission().is_none());
             assert_eq!(g.pride.stores, 3);
-            assert_eq!(g.campaign.food_missions_done, done);
+            assert_eq!(g.campaign.food_missions_done, done | 4);
             for chapter in 16..19 {
                 g.chapter = chapter;
                 g.begin_food_mission();
@@ -124,7 +120,7 @@ mod tests {
             }
             g.chapter = 19;
             g.begin_food_mission();
-            assert_eq!(g.food_mission().is_some(), done == 0);
+            assert!(g.food_mission().is_none());
         }
     }
 
@@ -132,18 +128,36 @@ mod tests {
     fn reunion_call_needs_no_damage_and_companions_do_not_attack() {
         for instinct in [Instinct::Restraint, Instinct::Threat] {
             let mut g = Game::new(1);
-            g.chapter = 14;
+            g.chapter = 10;
             g.campaign.instinct = instinct;
             g.pride.recruited = true;
             g.campaign.nara_joined = true;
             g.pride.command = Duty::Hunt;
-            g.player.pos = PAINTED_STONES;
+            g.animals.retain(|a| [154, 155].contains(&a.id));
+            g.player.pos = NACRE_FORD;
             g.sync_story();
             let world = World::with_solids(vec![]);
+            assert!(
+                g.animals
+                    .iter()
+                    .filter(|a| [154, 155].contains(&a.id))
+                    .all(|a| a.pos.dist(g.player.pos) > 66.)
+            );
+            for _ in 0..3600 {
+                g.update_animals(0.05, &world);
+                if g.animals
+                    .iter()
+                    .filter(|a| [154, 155].contains(&a.id))
+                    .all(|a| a.arrival.is_none())
+                {
+                    break;
+                }
+            }
             g.update_pride(0.05, &world);
             for a in g.animals.iter().filter(|a| [154, 155].contains(&a.id)) {
                 assert_eq!(a.health, 72.);
             }
+            let health = g.player.health;
             g.update(
                 0.05,
                 Control {
@@ -155,7 +169,7 @@ mod tests {
             assert!(g.campaign.sisters_joined);
             assert_eq!(g.stats.hunts, 0);
             assert!(g.campaign.mainline_hold > 0.);
-            assert_eq!(g.player.health, g.player.max_health());
+            assert_eq!(g.player.health, health);
         }
     }
 
@@ -171,9 +185,6 @@ mod tests {
         g.chapter = 10;
         assert_eq!(g.forecast(None).0, 0);
         g.chapter = 18;
-        for dry in [false, true] {
-            g.campaign.dry_today = dry;
-            assert_eq!(g.forecast(None).0, 0);
-        }
+        assert_eq!(g.forecast(None).0, 0);
     }
 }

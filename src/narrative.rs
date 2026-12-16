@@ -20,33 +20,35 @@ mod tests {
     #[test]
     fn ford_victory_dialogue_does_not_wait_for_southern_reed_guards() {
         let mut g = Game::new(1);
-        g.chapter = 10;
+        g.chapter = 14;
         g.sync_story();
         g.update_wild(0.05, &World::new());
-        assert!(!g.dialogue_action_ready(10, 4));
+        assert!(!g.dialogue_action_ready(14, 4));
         for a in &mut g.animals {
             if crate::campaign::FORD_GUARDS.contains(&a.id) {
                 a.health = 0.;
             }
         }
         assert_eq!(g.rival_alive(1), 3);
-        assert!(g.dialogue_action_ready(10, 4));
+        assert!(g.dialogue_action_ready(14, 4));
     }
     #[test]
     fn field_animals_appear_in_their_chapters_and_keep_saved_positions() {
         for chapter in 0..=24 {
             let mut g = Game::new(1);
             g.chapter = chapter;
+            g.campaign.outline = 1;
+            g.campaign.sisters_joined = chapter >= 11;
             let wildlife = serde_json::to_vec(&g.animals).unwrap();
             let actors = g.field_actors();
             for (role, first_chapter) in [
                 (FieldRole::Sena, 2),
                 (FieldRole::Nara, 6),
-                (FieldRole::Imani, 14),
-                (FieldRole::Kora, 14),
+                (FieldRole::Imani, 11),
+                (FieldRole::Kora, 11),
             ] {
                 assert_eq!(
-                    actors.iter().any(|a| a.role == role),
+                    g.field_role_unlocked(role),
                     chapter >= first_chapter,
                     "chapter {chapter}, {role:?}"
                 );
@@ -376,7 +378,7 @@ mod tests {
                 assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
                 continue;
             }
-            if matches!(chapter, 4 | 8 | 18) {
+            if matches!(chapter, 4 | 18) {
                 assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
                 g.tick_narrative(4.1, &world);
                 assert_eq!(g.narrative.next_line, 1);
@@ -387,7 +389,7 @@ mod tests {
                 if chapter == 19 {
                     5
                 } else {
-                    usize::from(matches!(chapter, 4 | 8 | 18))
+                    usize::from(matches!(chapter, 4 | 18))
                 }
             );
         }
@@ -433,8 +435,8 @@ pub const LANDMARK_LORE: [Text; 6] = [
         "同一段河湾，北侧积水，南侧是兽群过河的浅滩。旱季水退，河床露出。",
     ),
     Text(
-        "The Thorn pride marks the herd's route north toward the spring.",
-        "荆棘猎场扼住兽群北上饮水的通路。荆棘狮群的气味，沿蹄印一直伸向裂石泉。",
+        "The Thorn pride followed the herd trail from the painted stones to Splitrock. Now starving, they guard the southern approach to water.",
+        "荆棘狮群从彩绘岩沿兽径追到裂石泉，如今饥饿瘦弱，守着南侧饮水通路。",
     ),
     Text(
         "Rest beside the painted stones.",
@@ -531,6 +533,12 @@ impl Narrative {
 }
 impl Game {
     pub fn dialogue_words(&self, id: usize, line: usize) -> Text {
+        if id == 21 && line == 0 && self.campaign.pact == crate::campaign::WaterPact::Separate {
+            return Text(
+                "The Thorn pride stands beside the Ridge King. Denied the spring, they now fight for his hunting ground.",
+                "荆棘狮群站在赤岩之王身侧。被你拒绝共饮之后，它们投靠了他，如今一起守住这片猎场。",
+            );
+        }
         if id == 11 && self.hunt_species() == crate::game::Species::Giraffe {
             match line {
                 1 => {
@@ -646,7 +654,7 @@ impl Game {
             7 => PAINTED_STONES,
             8 => NARA_SHADE,
             9 => WEST_BOUNDARY,
-            10 => STONES[1],
+            10 => NACRE_FORD,
             11 => animal(crate::campaign::HERD_ID)?,
             12 => HERD_TRACKS[0],
             13 => self.campaign.guide,
@@ -658,8 +666,7 @@ impl Game {
             19 if line < 5 => SPRING_BANK,
             19 => CAMP,
             15 => SPRING_BANK,
-            20 if line == 0 => HERD_TRACKS[0],
-            20 => RIDGE_RENDEZVOUS,
+            20 => self.objective_pos(),
             21 => self.boss_clue(),
             22 if self.finding_own_way() => self.player.pos,
             22 => self.campaign.guide,
@@ -672,7 +679,7 @@ impl Game {
         if id != self.chapter || self.retreat.is_some() || self.food_mission().is_some() {
             return false;
         }
-        if matches!(id, 4 | 8 | 18) && line == 0 {
+        if matches!(id, 4 | 18) && line == 0 {
             return self.campaign.steps & 1 != 0;
         }
         let Some(_row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
@@ -714,6 +721,9 @@ impl Game {
         })
     }
     fn dialogue_action_ready(&self, chapter: usize, line: usize) -> bool {
+        if chapter == 22 && (7..=10).contains(&line) {
+            return false;
+        }
         if chapter < self.chapter {
             return true;
         }
@@ -744,27 +754,39 @@ impl Game {
             (8, 4..) => steps & 6 == 6,
             (9, 1..=3) => steps & 1 != 0,
             (9, 4..) => steps & 2 != 0,
-            (10, 4) => self.mainline_enemies_clear(&crate::campaign::FORD_GUARDS),
-            (10, 5..) => self.territories[1],
+            (10, 3..=4) => self.campaign.sisters_joined,
+            (10, 5..) => self.campaign.sisters_joined && self.campaign.food_missions_done & 4 != 0,
             (11, 7..) => steps & 1 != 0,
             (12, 1..=2) => steps & 2 != 0,
             (12, 3..) => steps & 1 != 0,
             (13, 1..) => self.campaign.flagged,
-            (14, 3..) => self.campaign.sisters_joined,
+            (14, 3..) => self.mainline_enemies_clear(&crate::campaign::FORD_GUARDS),
             (16, 3..) => steps & 2 != 0,
             (17, 9 | 16) => steps & 4 != 0,
             (17, _) => true,
             (18, 7..) => steps & 4 != 0,
             (19, 1..=4) => false, // The standoff and decision are part of the illustrated scene.
+            (19, 7..) => self.campaign.food_stolen,
             (19, 5..) => steps & 1 != 0 && self.campaign.raid_started,
             (15, 4..=5) => steps & 2 != 0 && self.mainline_enemies_clear(&[140, 141]),
             (15, 6..) => steps & 4 != 0,
-            (20, 1..) => steps & 1 != 0,
+            (20, 1) => self.campaign.searches >= 1,
+            (20, 2) => self.campaign.searches >= 2,
+            (20, 3..=6) => self.campaign.searches >= 3,
+            (20, 7..) => self.campaign.final_chase == 3,
             (23, 2..) => self.campaign.flagged,
             _ => true,
         }
     }
     fn field_role_unlocked(&self, role: FieldRole) -> bool {
+        if self.solo_final_battle()
+            && matches!(
+                role,
+                FieldRole::Sena | FieldRole::Nara | FieldRole::Imani | FieldRole::Kora
+            )
+        {
+            return false;
+        }
         match role {
             FieldRole::Keeper => false,
             FieldRole::Cub => {
@@ -774,7 +796,7 @@ impl Game {
             }
             FieldRole::Sena => self.chapter >= 2 || self.pride.recruited,
             FieldRole::Nara => self.chapter >= 6 || self.hunter_available(1),
-            FieldRole::Imani | FieldRole::Kora => self.chapter >= 14 || self.hunter_available(2),
+            FieldRole::Imani | FieldRole::Kora => self.hunter_available(2),
             FieldRole::Stranger => true,
         }
     }
@@ -926,7 +948,7 @@ impl Game {
                 pos,
                 yaw: (target - pos).angle(),
                 speed,
-                phase: self.time * 5.,
+                phase: self.motion_phase * 5.,
                 scrape: false,
                 navigation: Navigation::default(),
             });
@@ -991,7 +1013,7 @@ impl Game {
                 );
             }
         }
-        if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 8 | 15 | 23) {
+        if !self.cub_killed() && !matches!(self.chapter, 6 | 7 | 8 | 15) {
             let site = if self.pride.cub {
                 crate::pride::hunter_home(1) + V2::new(1.4, -1.)
             } else {
@@ -999,16 +1021,16 @@ impl Game {
             };
             add(FieldRole::Cub, site, site, 0.);
         }
-        if self.chapter == 14 && self.campaign.sisters_joined {
+        if self.chapter == 10 && self.campaign.sisters_joined {
             add(
                 FieldRole::Imani,
-                PAINTED_STONES + V2::new(-2., 1.),
+                NACRE_FORD + V2::new(-2., 1.),
                 self.player.pos,
                 0.,
             );
             add(
                 FieldRole::Kora,
-                PAINTED_STONES + V2::new(2., 1.),
+                NACRE_FORD + V2::new(2., 1.),
                 self.player.pos,
                 0.,
             );
@@ -1037,7 +1059,7 @@ impl Game {
                     add(FieldRole::Cub, mother + V2::new(1.4, -1.), mother, 0.);
                 }
             }
-            if self.chapter == 16 && self.campaign.sisters_joined {
+            if self.chapter >= 11 && self.campaign.sisters_joined {
                 add(
                     FieldRole::Imani,
                     site + V2::new(-5., 4.),
@@ -1048,23 +1070,23 @@ impl Game {
             }
         }
         if self.finding_own_way() {
-            let forward = V2::from_angle(self.player.yaw);
-            let side = V2::new(-forward.z, forward.x);
-            let sisters = self.player.pos - forward * 6. + side * 4.;
-            add(
+            for (member, role) in [
                 FieldRole::Sena,
-                self.player.pos - side * 3. - forward * 2.,
-                self.player.pos,
-                0.,
-            );
-            add(FieldRole::Nara, sisters, sisters + side * 2., 0.);
-            add(FieldRole::Kora, sisters + side * 2., self.player.pos, 0.);
-            add(
+                FieldRole::Nara,
                 FieldRole::Imani,
-                self.player.pos - forward * 8. + side * 7.,
-                self.player.pos,
-                0.,
-            );
+                FieldRole::Kora,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let site = if self.chapter == 23 || self.campaign.return_talks & (1 << member) != 0
+                {
+                    crate::pride::hunter_home(member)
+                } else {
+                    self.return_hunter_site(member)
+                };
+                add(role, site, self.player.pos, 0.);
+            }
         }
         for actor in &mut actors {
             if actor.role == FieldRole::Cub && actor.speed == 0. {

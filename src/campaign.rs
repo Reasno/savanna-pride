@@ -33,7 +33,7 @@ const SPRING_GUARDS: [(u32, V2); 2] = [
     (141, V2::new(SPRING_BANK.x, SPRING_BANK.z + 4.)),
 ];
 const SPRING_HUNT: [(u32, V2); 1] = [(AMBUSH_ID, SPRING_ZEBRA)];
-pub const DAY_SECONDS: f32 = 720.;
+const FEEDING_INTERVAL: f64 = 720.;
 pub const CAMP_APPROACH: V2 = V2::new(0., 4.);
 pub const EAST_BANK_TRAIL: [V2; 3] = [
     V2::new(STONES[0].x + 3.5, STONES[0].z - 3.),
@@ -118,18 +118,15 @@ pub struct Campaign {
     pub flagged: bool,
     pub pact: WaterPact,
     pub hunt_target: HuntTarget,
-    pub supply_income: f64,
     pub supply_cost: f64,
     pub cub_food_clock: f64,
-    pub supply_clock: f64,
-    pub dry_today: bool,
-    pub dry_previous: bool,
     pub meals: u32,
     pub guide: V2,
     #[serde(skip)]
     pub guide_navigation: Navigation,
     pub scenes_seen: u32,
     pub screenplay: u8,
+    pub outline: u8,
     pub geography: u8,
     pub steps: u32,
     pub group_drink_clock: f32,
@@ -148,6 +145,18 @@ pub struct Campaign {
     pub raid_done: bool,
     pub raid_loss: u32,
     pub raid_time: f32,
+    pub food_stolen: bool,
+    pub stolen_food: u32,
+    pub absent_prey: Vec<Animal>,
+    pub seasonal_prey: Vec<Animal>,
+    pub thorn_defeated: u8,
+    pub searches: u8,
+    pub search_clock: f32,
+    pub final_chase: u8,
+    pub final_kill_clock: f32,
+    pub return_talks: u8,
+    pub return_speaker: Option<u8>,
+    pub return_talk_clock: f32,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -418,21 +427,39 @@ impl Campaign {
             && (0.0..=12.0).contains(&self.instinct_camp_remaining)
             && self.food_mission.is_none_or(|id| id < 3)
             && self.food_missions_done < 8
-            && self.scenes_seen < 1u32 << STORY_SCENES.len()
+            && self.scenes_seen < STORY_SCENES.last().map_or(1, |scene| scene.bit() << 1)
             && self.steps < 1 << 16
             && (0.0..=3.1).contains(&self.group_drink_clock)
             && (0.0..=3.).contains(&self.spring_standoff_clock)
             && (0.0..=crate::mainline::VICTORY_HOLD).contains(&self.mainline_hold)
             && self.reunion_retreat < 2
-            && self.raid_loss <= 2
+            && self.raid_loss <= 1021
+            && self.stolen_food <= 1021
+            && self.absent_prey.len() <= 60
+            && self.seasonal_prey.len() <= 60
+            && self
+                .seasonal_prey
+                .iter()
+                .all(|a| !a.species.predator() && a.valid())
+            && self.thorn_defeated < 8
+            && self
+                .absent_prey
+                .iter()
+                .all(|a| !a.species.predator() && a.valid())
+            && self.searches <= 3
+            && self.final_chase <= 3
+            && (0.0..=2.).contains(&self.final_kill_clock)
+            && (0.0..=3.).contains(&self.search_clock)
             && (0.0..=180.0).contains(&self.raid_time)
+            && self.return_talks < 16
+            && self.return_speaker.is_none_or(|member| member < 4)
+            && (0.0..=4.5).contains(&self.return_talk_clock)
             && self.guide.finite()
             && self.guide.x.abs() <= PLAY_X + 2.
             && (PLAY_Z_NEG - 2. ..=PLAY_Z_POS + 2.).contains(&self.guide.z)
-            && [self.supply_income, self.supply_cost, self.cub_food_clock]
+            && [self.supply_cost, self.cub_food_clock]
                 .iter()
                 .all(|v| (0.0..1.01).contains(v))
-            && (0.0..=DAY_SECONDS as f64).contains(&self.supply_clock)
     }
 }
 
@@ -661,7 +688,7 @@ impl Game {
         self.campaign.instinct == Instinct::Threat
     }
     pub fn finding_own_way(&self) -> bool {
-        self.cub_killed() && matches!(self.chapter, 22 | 23)
+        matches!(self.chapter, 22 | 23)
     }
     pub fn members(&self) -> u32 {
         1 + u32::from(self.pride.recruited)
@@ -793,6 +820,21 @@ impl Game {
             self.save_due = true;
         }
         self.migrate_drought();
+        if self.campaign.outline == 0 {
+            if self.chapter > 10 {
+                self.campaign.sisters_joined = true;
+                self.campaign.food_missions_done |= 4;
+                self.campaign.food_mission = self.campaign.food_mission.filter(|&id| id != 2);
+            } else if self.chapter == 10 {
+                self.campaign.steps &= !2;
+            }
+            if self.chapter == 14 {
+                self.campaign.steps = 0;
+                self.campaign.mainline_hold = 0.;
+            }
+            self.campaign.outline = 1;
+            self.save_due = true;
+        }
         if self.chapter < 11 {
             self.campaign.hunt_target = HuntTarget::Undecided;
         }
@@ -804,7 +846,7 @@ impl Game {
         if self.campaign.screenplay != 2 {
             self.campaign.screenplay = 2;
             self.campaign.nara_joined = self.chapter >= 9;
-            self.campaign.sisters_joined = self.chapter >= 15;
+            self.campaign.sisters_joined = self.chapter >= 11;
             self.campaign.instinct = if self.chapter >= 7 {
                 Instinct::Restraint
             } else {
@@ -871,25 +913,57 @@ impl Game {
         }
     }
     pub(crate) fn sync_story(&mut self) {
+        if self.chapter == 22 {
+            let mut completed = 0;
+            for member in crate::final_return::RETURN_ORDER {
+                if self.campaign.return_talks & (1 << member) == 0 {
+                    break;
+                }
+                completed |= 1 << member;
+            }
+            self.campaign.return_talks = completed;
+            if let Some(member) = self.campaign.return_speaker {
+                let next = crate::final_return::RETURN_ORDER
+                    .into_iter()
+                    .find(|&i| completed & (1 << i) == 0);
+                if next != Some(member as usize) {
+                    self.campaign.return_speaker = None;
+                    self.campaign.return_talk_clock = 0.;
+                }
+            }
+        }
+        if self.chapter == 23 {
+            self.campaign.flagged = true;
+        }
+        if self.return_staging() {
+            self.player.stamina = 0.;
+        }
         self.finish_food_mission();
+        if self.chapter == 10 && self.campaign.sisters_joined && self.campaign.mainline_hold == 0. {
+            self.begin_food_mission();
+            self.finish_food_mission();
+        }
         if self.food_mission().is_some() {
             return;
         }
         self.opening_prey_health();
-        if self.chapter == 14 && !self.campaign.sisters_joined {
+        if self.chapter == 10 && !self.campaign.sisters_joined {
             for (i, id) in REUNION_SISTERS.into_iter().enumerate() {
                 if !self.animals.iter().any(|a| a.id == id) {
                     let facing = 0.;
-                    let site = PAINTED_STONES + V2::new(if i == 0 { -3. } else { 3. }, 3.);
+                    let site = NACRE_FORD + V2::new(if i == 0 { -3. } else { 3. }, 3.);
                     let site = World::new().resolve_body(site, facing, Species::Nomad.body());
-                    let mut sister = Animal::new(id, Species::Nomad, site, facing);
-                    sister.health = 72.;
-                    sister.max_health = 72.;
-                    self.animals.push(sister);
+                    self.summon_animal(id, Species::Nomad, site, facing);
+                    if let Some(sister) = self.animals.iter_mut().find(|a| a.id == id) {
+                        sister.health = 72.;
+                        sister.max_health = 72.;
+                    }
                 }
             }
         } else {
-            self.animals.retain(|a| !REUNION_SISTERS.contains(&a.id));
+            for id in REUNION_SISTERS {
+                self.dismiss_animal(id);
+            }
         }
         if self.chapter == 11 {
             for a in &mut self.animals {
@@ -917,7 +991,7 @@ impl Game {
                 SUNGRASS_GUARD => self.chapter == 1,
                 HERD_ID => self.chapter == 11,
                 THORN_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
-                160..=162 => self.chapter == 10,
+                160..=162 => self.chapter == 14,
                 130 => false,
                 140 | 141 => self.chapter == 15,
                 150 | 151 => matches!(self.chapter, 5 | 19),
@@ -928,7 +1002,7 @@ impl Game {
         for id in leaving {
             self.dismiss_animal(id);
         }
-        if self.chapter == 10 && !self.territories[1] {
+        if self.chapter == 14 {
             for (i, id) in FORD_GUARDS.into_iter().enumerate() {
                 let defeated_bit = 16 << i;
                 if self.animals.iter().any(|a| a.id == id && !a.active()) {
@@ -940,7 +1014,7 @@ impl Game {
                     self.summon_animal(
                         id,
                         Species::Nomad,
-                        STONES[1] + V2::from_angle(i as f32 * 2.4) * 5.,
+                        PAINTED_STONES + V2::from_angle(i as f32 * 2.4) * 5.,
                         i as f32 * 2.4,
                     );
                     if let Some(a) = self.animals.iter_mut().find(|a| a.id == id) {
@@ -954,7 +1028,9 @@ impl Game {
             self.boss_dead = false;
         }
         if matches!(self.chapter, 18..=20) {
-            let home = if self.chapter == 19
+            let home = if self.chapter == 20 && self.final_hunt_active() {
+                self.boss_clue()
+            } else if self.chapter == 19
                 && (self.story.chapter != 19 || self.campaign.steps & 1 == 0)
             {
                 SPRING_STANDOFF
@@ -1083,7 +1159,7 @@ impl Game {
             start: self.stats.clone(),
             visited: 0,
         };
-        self.campaign.flagged = false;
+        self.campaign.flagged = self.chapter == 23;
         self.campaign.site = 0;
         self.campaign.steps = 0;
         self.campaign.group_drink_clock = 0.;
@@ -1227,14 +1303,19 @@ impl Game {
             7 => {
                 p.dist(PAINTED_STONES) < 6.
                     && self.campaign.guide.dist(PAINTED_STONES) < 8.
-                    && !self
-                        .animals
-                        .iter()
-                        .any(|a| CUB_PURSUERS.contains(&a.id) && a.active() && a.pos.dist(p) < 12.)
+                    && !self.animals.iter().any(|a| {
+                        CUB_PURSUERS.contains(&a.id)
+                            && a.active()
+                            && a.pos.dist(PAINTED_STONES) < 18.
+                    })
             }
             8 => p.dist(NARA_SHADE) < 6. && self.campaign.steps & 6 == 6,
             9 => self.campaign.steps & 1 != 0 && p.dist(WEST_BOUNDARY) < 6.,
-            10 => self.territories[1] && p.dist(STONES[1]) < 7.,
+            10 => {
+                self.campaign.sisters_joined
+                    && self.campaign.food_missions_done & 4 != 0
+                    && p.dist(NACRE_FORD) < 7.
+            }
             12 => self.campaign.steps & 2 == 0 && p.dist(HERD_TRACKS[0]) < 6.,
             13 => {
                 self.campaign.steps & 2 == 0
@@ -1244,12 +1325,7 @@ impl Game {
             16 => p.dist(SPRING_SIGN) < 7.,
             17 => false,
             15 => p.dist(SPRING_BANK) < 7. && self.mainline_enemies_clear(&[140, 141]),
-            23 => {
-                !self.campaign.flagged
-                    && self.campaign.site >= 3
-                    && p.dist(CAMP) < 6.
-                    && (self.finding_own_way() || self.campaign.guide.dist(CAMP) < 9.)
-            }
+            23 => false,
             _ => false,
         }
     }
@@ -1277,8 +1353,8 @@ impl Game {
                 ));
             }
             13 => self.notice(Text(
-                "Nara recognizes her sisters' scent · Follow her to the lookout",
-                "纳拉认出姊妹的气味 · 跟她到观察处辨认去向",
+                "Nara reads the water trail · Follow her to the lookout",
+                "纳拉辨认通往水源的兽迹 · 跟她到观察处查看",
             )),
             _ => {}
         }
@@ -1384,6 +1460,7 @@ impl Game {
         }
     }
     pub(crate) fn track_story(&mut self, dt: f32, world: &World) {
+        self.tick_return_talk(dt);
         if self.food_mission().is_some() {
             return;
         }
@@ -1482,47 +1559,48 @@ impl Game {
             7 => flag(steps & 2 != 0),
             8 => flag(steps & 15 == 15),
             9 => flag(steps & 3 == 3),
-            10 => {
-                let guards = FORD_GUARDS.len() as u32;
-                let defeated = if self.territories[1] {
-                    guards
-                } else {
-                    FORD_GUARDS
-                        .iter()
-                        .enumerate()
-                        .filter(|&(i, &id)| {
-                            self.campaign.steps & (16 << i) != 0
-                                || self.animals.iter().any(|a| a.id == id && !a.active())
-                        })
-                        .count() as u32
-                };
-                (
-                    defeated + u32::from(self.territories[1]) + u32::from(steps & 2 != 0),
-                    guards + 2,
-                )
-            }
-            11 => flag(steps & 1 != 0),
+            10 => (
+                u32::from(self.campaign.sisters_joined)
+                    + u32::from(self.campaign.food_missions_done & 4 != 0)
+                    + u32::from(steps & 2 != 0),
+                3,
+            ),
+            11 => (
+                u32::from(steps & 1 != 0) + u32::from(self.territories[1]),
+                2,
+            ),
             12 => flag(steps & 3 == 3),
             13 => flag(self.campaign.flagged && self.campaign.site >= 2),
-            14 => flag(self.campaign.sisters_joined && self.campaign.mainline_hold == 0.),
+            14 => (
+                FORD_GUARDS
+                    .iter()
+                    .enumerate()
+                    .filter(|&(i, &id)| {
+                        steps & (16 << i) != 0
+                            || self.animals.iter().any(|a| a.id == id && !a.active())
+                    })
+                    .count() as u32,
+                3,
+            ),
             16 => flag(
                 steps & 3 == 3
                     && self.player.pos.dist(SPRING_SIGN) > 8.
                     && self.player.pos.dist(SPRING) > 10.,
             ),
             17 => flag(self.campaign.pact != WaterPact::Undecided && steps & 4 != 0),
-            19 => flag(steps & 1 != 0 && self.campaign.raid_done && steps & 2 != 0),
+            19 => flag(steps & 1 != 0 && self.campaign.raid_done),
             15 => flag(steps & 7 == 7 && self.player.pos.dist(SPRING_BANK) > 14.),
-            20 => flag(
-                steps & 1 != 0
-                    && self.player.pos.dist(RIDGE_RENDEZVOUS) < 7.
-                    && self.ridge_party_waiting().is_none(),
-            ),
+            20 => flag(self.campaign.searches == 3 && steps & 1 != 0),
             21 => flag(self.boss_dead && self.campaign.mainline_hold == 0.),
-            22 => flag(self.campaign.site >= self.story_route().len() as u8),
+            22 => ((self.campaign.return_talks & 15).count_ones(), 4),
             23 => (
                 u32::from(self.campaign.flagged)
-                    + u32::from(self.campaign.flagged && self.at_camp_summit()),
+                    + u32::from(
+                        self.campaign.flagged
+                            && self.campaign.steps & 1 != 0
+                            && self.player.roar <= 5.8
+                            && self.at_camp_summit(),
+                    ),
                 2,
             ),
             _ => (1, 1),
@@ -1538,6 +1616,12 @@ impl Game {
         self.mainline_objective()
     }
     pub fn objective_hint(&self) -> Text {
+        if self.chapter == BOSS_CHAPTER && self.thorn_final_battle() {
+            return Text(
+                "Defeat the Ridge King · Thorn pride fights beside him",
+                "战胜赤岩之王 · 荆棘狮群与他并肩作战",
+            );
+        }
         if self.needs_dodge_practice() {
             return Text(
                 "Side stick + B · Practice a dodge here",
@@ -1560,7 +1644,7 @@ impl Game {
         }
         match stone {
             0 => a.id == SUNGRASS_GUARD,
-            1 => FORD_GUARDS.contains(&a.id),
+            1 => !self.campaign.sisters_joined && REUNION_SISTERS.contains(&a.id),
             2 => self.campaign.pact == WaterPact::Separate && a.id == THORN_GUARD,
             _ => false,
         }
@@ -1571,7 +1655,7 @@ impl Game {
                 "Nara is safe beneath the rocks.",
                 "纳拉已在岩壁下暂歇。",
             )),
-            14 => self.notice(Text("Five adult scents.", "五头成年狮的脚印，落在一起。")),
+            10 => self.notice(Text("Five adult scents.", "五头成年狮的脚印，落在一起。")),
             21 => self.notice(Text(
                 "The king lies still.",
                 "赤岩之王倒在窄谷岩壁下。他的身体不再起伏。",
@@ -1581,15 +1665,11 @@ impl Game {
     }
     pub(crate) fn update_supplies(&mut self, dt: f32) {
         let (_, need) = self.food_plan();
-        if self.campaign.supply_clock == 0. {
-            self.sync_food_log();
-        }
-        self.campaign.supply_clock += dt as f64;
-        self.campaign.supply_income = 0.;
+        self.sync_food_log();
+        self.motion_phase = (self.motion_phase + dt).rem_euclid(720.);
         let cub_ration = u32::from(self.pride.cub);
-        self.campaign.supply_cost +=
-            dt as f64 * (need - 3 - cub_ration) as f64 / DAY_SECONDS as f64;
-        self.campaign.cub_food_clock += dt as f64 * cub_ration as f64 / DAY_SECONDS as f64;
+        self.campaign.supply_cost += dt as f64 * (need - 3 - cub_ration) as f64 / FEEDING_INTERVAL;
+        self.campaign.cub_food_clock += dt as f64 * cub_ration as f64 / FEEDING_INTERVAL;
         if self.campaign.supply_cost >= 1. {
             self.campaign.supply_cost -= 1.;
             self.spend_food(FoodOut::Pride, 1);
@@ -1611,20 +1691,6 @@ impl Game {
         {
             self.eat();
         }
-        if self.campaign.supply_clock >= DAY_SECONDS as f64 {
-            self.campaign.supply_clock -= DAY_SECONDS as f64;
-            self.close_food_day();
-            self.wild.raid_checked = false;
-            let was_dry = self.campaign.dry_today;
-            self.campaign.dry_today =
-                self.waters() == 2 && !was_dry && !self.campaign.dry_previous && self.rng % 5 == 0;
-            self.campaign.dry_previous = was_dry;
-            let mut rng = crate::math::Rng(self.rng);
-            rng.next_u32();
-            self.rng = rng.0;
-            self.save_due = true;
-        }
-        self.time = (self.campaign.supply_clock as f32).min(DAY_SECONDS.next_down());
     }
 }
 
@@ -1874,7 +1940,7 @@ mod tests {
     }
 
     #[test]
-    fn opened_territories_support_three_days_of_travel_without_hunting() {
+    fn prolonged_travel_keeps_a_cumulative_food_balance_across_reload() {
         let mut g = Game::new(1);
         g.chapter = 24;
         g.territories = [true; 3];
@@ -1888,8 +1954,7 @@ mod tests {
         assert_eq!(g.members(), 5);
         assert_eq!(g.food_plan(), (0, 12));
         let mut balances = Vec::new();
-        for (index, dry) in [false, true, false].into_iter().enumerate() {
-            g.campaign.dry_today = dry;
+        for index in 0..3 {
             let opening = g.pride.stores;
             let mut eaten = 0;
             for _ in 0..7200 {
@@ -1901,19 +1966,19 @@ mod tests {
                 assert!(g.player.hunger >= 35.9);
             }
             assert_eq!(eaten, 3);
-            let settled = g
-                .food_yesterday()
-                .expect("day closed when the supply clock rolled over");
-            assert_eq!(settled.day, index as u32 + 1);
-            assert_eq!(settled.opening, opening);
+            let settled = g.food_today();
+            assert_eq!(settled.opening, 48);
             assert_eq!(settled.gathered, 0);
-            assert_eq!((settled.player_meals, settled.pride_meals), (3, 9));
+            assert_eq!(
+                (settled.player_meals, settled.pride_meals),
+                (3 * (index + 1), 9 * (index + 1))
+            );
             assert_eq!(settled.closing(), g.pride.stores);
-            assert_eq!(g.food_today().opening, g.pride.stores);
+            assert_eq!(opening - g.pride.stores, 12);
             balances.push(g.pride.stores);
             let data = serde_json::to_vec(&g).unwrap();
             g = serde_json::from_slice(&data).unwrap();
-            assert_eq!(g.food_yesterday(), Some(settled));
+            assert_eq!(g.food_today(), settled);
         }
         assert_eq!(balances, [36, 24, 12]);
     }

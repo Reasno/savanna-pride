@@ -24,7 +24,7 @@ each choice has its price.
 valley, and the last fight with the ridge king. The story ends at the dry-river
 camp: the drought and his wandering are both over.
 
-Twenty-four chapters, seventeen illustrated scenes of four pages each, and field
+Twenty-four chapters, fifteen illustrated scenes of four pages each, and field
 dialogue that unlocks as you act. Instinct, prey and water choices are confirmed
 on the final illustrated page. Sparing or killing the cub, sharing the water or
 claiming the hunting ground, changes what is said and how it closes.

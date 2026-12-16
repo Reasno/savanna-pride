@@ -16,6 +16,7 @@ enum FieldAction {
     Drink,
     Eat,
     Talk(usize),
+    ReturnTalk(usize, Text),
     Blocked(Text),
     Hint(Text),
 }
@@ -35,12 +36,22 @@ impl FieldAction {
             Self::Drink => Text("X  Drink", "X  饮水"),
             Self::Eat => Text("X  Eat", "X  进食"),
             Self::Talk(_) => Text("X  View camp", "X  查看营地"),
+            Self::ReturnTalk(_, text) => text,
         }
     }
 }
 
 impl Game {
     fn field_action(&self) -> FieldAction {
+        if self.chapter == 23 && self.at_camp_summit() {
+            return FieldAction::Hint(if self.campaign.steps & 1 != 0 {
+                Text("Your roar carries over home", "狮吼响彻家园")
+            } else if self.player.roar > 0. || self.player.stamina < 20. {
+                Text("Let your roar recover · Y", "等吼叫恢复 · Y 狮吼")
+            } else {
+                Text("Y  Roar from the summit", "Y  在岩顶狮吼")
+            });
+        }
         if self.story_choice_pending(self.chapter) {
             return FieldAction::Hint(Text(
                 "Choose in the illustrated scene",
@@ -84,6 +95,29 @@ impl Game {
             });
         }
         let p = self.player.pos;
+        if self.chapter == 22 && self.campaign.return_speaker.is_some() {
+            return FieldAction::Blocked(Text("Wait for the head rub", "等待蹭颊回应"));
+        }
+        let return_hunter = self.pending_return_hunter();
+        if let Some(member) = return_hunter
+            && self.return_hunter_ready(member)
+            && !self.animals.iter().any(|a| {
+                a.corpse > 0.
+                    && a.food > 0
+                    && self.access().contains(a.pos)
+                    && p.dist(a.pos) < p.dist(self.hunter_position(member))
+            })
+            && ![
+                (WATER, self.water_levels()[0]),
+                (SPRING, self.water_levels()[1]),
+            ]
+            .iter()
+            .any(|&(water, level)| {
+                level.is_some() && p.dist(water) < p.dist(self.hunter_position(member))
+            })
+        {
+            return FieldAction::ReturnTalk(member, self.return_talk_prompt(member));
+        }
         if p.dist(CUB) < CUB_RESCUE_REACH {
             if let Some(state) = self.cub_rescue() {
                 return if matches!(state, CubRescue::Ready) {
@@ -167,6 +201,15 @@ impl Game {
                 return FieldAction::Talk(id);
             }
         }
+        if self.chapter == 20 && self.final_hunt_active() && self.campaign.searches >= 2 {
+            return FieldAction::Hint(if self.final_kill_scene() {
+                Text("Watch the Ridge King strike", "观看赤岩之王扑杀瞪羚")
+            } else if self.campaign.final_chase == 0 {
+                Text("Approach the last gazelle", "靠近最后一只瞪羚")
+            } else {
+                Text("Follow the gazelle's gold marker", "沿金色感叹号追随瞪羚")
+            });
+        }
         if self.pride.stores > 0 {
             self.meal_block_reason()
                 .map_or(FieldAction::Eat, FieldAction::Hint)
@@ -241,6 +284,7 @@ impl Game {
                 self.eat();
             }
             FieldAction::Talk(id) => self.request_dialogue(id),
+            FieldAction::ReturnTalk(member, _) => self.start_return_talk(member),
             FieldAction::Blocked(reason) => self.notice(reason),
             FieldAction::Hint(_) => {}
         }

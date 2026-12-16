@@ -13,6 +13,69 @@ use serde::{Deserialize, Serialize};
 mod camp_tests;
 
 #[cfg(test)]
+mod growth_tests {
+    use super::*;
+    use crate::save::SaveData;
+
+    #[test]
+    fn an_existing_save_keeps_growth_and_postgame_hunts_unlock_remaining_skills() {
+        let mut g = Game::new(1);
+        g.chapter = CHAPTERS.len();
+        g.story.chapter = g.chapter;
+        g.player.level = 7;
+        g.player.xp = 200;
+        g.player.skills = [2, 2, 1];
+        g.player.points = 1;
+        let original = (
+            g.player.level,
+            g.player.xp,
+            g.player.skills,
+            g.player.points,
+        );
+        g = SaveData::decode(
+            &serde_json::to_vec(&SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        assert_eq!(
+            (
+                g.player.level,
+                g.player.xp,
+                g.player.skills,
+                g.player.points
+            ),
+            original
+        );
+        assert!(g.upgrade(2));
+        let ending_level = g.player.level;
+        let mut hunts = 0;
+        while g.player.skills.iter().sum::<u32>() < 15 {
+            assert!(hunts < 200, "remaining growth must be reachable");
+            g.animals = vec![Animal::new(2, Species::Buffalo, g.player.pos, 0.)];
+            g.hurt_animal(0, Species::Buffalo.health());
+            hunts += 1;
+            while g.player.points > 0 {
+                let skill = g.player.skills.iter().position(|&rank| rank < 5).unwrap();
+                assert!(g.upgrade(skill));
+            }
+        }
+        assert_eq!(g.chapter, CHAPTERS.len());
+        assert_eq!(g.player.level, 16);
+        assert_eq!(g.player.skills, [5; 3]);
+        assert_eq!(g.player.points, 0);
+        assert!(!g.upgrade(0));
+        println!(
+            "Postgame growth: level {ending_level}->16, {hunts} buffalo hunts, all 15 ranks earned"
+        );
+    }
+}
+
+#[cfg(test)]
 mod roar_tests {
     use super::*;
 
@@ -257,15 +320,15 @@ impl Species {
     }
     pub fn xp(self) -> u32 {
         match self {
-            Self::Gazelle => 18,
-            Self::Zebra => 25,
-            Self::Warthog => 32,
-            Self::Buffalo => 58,
-            Self::Giraffe => 95,
-            Self::Elephant => 135,
-            Self::Hyena => 30,
-            Self::Rival => 150,
-            Self::Nomad => 45,
+            Self::Gazelle => 9,
+            Self::Zebra => 13,
+            Self::Warthog => 16,
+            Self::Buffalo => 29,
+            Self::Giraffe => 48,
+            Self::Elephant => 68,
+            Self::Hyena => 15,
+            Self::Rival => 75,
+            Self::Nomad => 23,
         }
     }
 }
@@ -326,12 +389,56 @@ pub struct Animal {
     pub story_fleeing: bool,
     #[serde(default)]
     pub story_returning: bool,
+    #[serde(default)]
+    pub final_departure: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub story_origin: Option<V2>,
     #[serde(default)]
     pub drinking: crate::drinking::Drinking,
 }
 impl Animal {
+    pub(crate) fn valid(&self) -> bool {
+        self.id < 1000
+            && self.pos.finite()
+            && self.home.finite()
+            && self.pos.x.abs() < 150.
+            && self.pos.z.abs() < 150.
+            && self.home.x.abs() < 150.
+            && self.home.z.abs() < 150.
+            && self.drinking.valid()
+            && [self.departure, self.arrival, self.story_origin]
+                .into_iter()
+                .flatten()
+                .all(|p| p.finite() && p.x.abs() < 150. && p.z.abs() < 150.)
+            && self
+                .strike_path
+                .is_none_or(|(s, e)| s.finite() && e.finite() && s.dist(e) < 3.)
+            && [
+                self.yaw,
+                self.health,
+                self.alert,
+                self.roar_exposure,
+                self.windup,
+                self.charge,
+                self.stun,
+                self.cooldown,
+                self.corpse,
+                self.respawn,
+                self.phase,
+                self.speed,
+                self.knock.x,
+                self.knock.z,
+                self.stagger_resist,
+                self.max_health,
+            ]
+            .into_iter()
+            .all(f32::is_finite)
+            && self.max_health >= 0.
+            && self.health >= 0.
+            && self.health <= self.health_cap() + 0.001
+            && (0. ..=6.).contains(&self.roar_exposure)
+            && self.food <= 8
+    }
     pub(crate) fn new(id: u32, species: Species, pos: V2, phase: f32) -> Self {
         let pos = constrain_to_perimeter(pos, phase, species.body());
         Self {
@@ -367,6 +474,7 @@ impl Animal {
             arrival: None,
             story_fleeing: false,
             story_returning: false,
+            final_departure: false,
             story_origin: None,
             drinking: crate::drinking::Drinking::new(id),
         }
@@ -954,8 +1062,9 @@ pub struct Game {
     pub territories: [bool; 3],
     pub discoveries: [bool; 6],
     pub boss_dead: bool,
-    pub time: f32,
-    pub day: u32,
+    /// Transient movement phase; never a world clock or saved calendar.
+    #[serde(skip)]
+    pub motion_phase: f32,
     pub rng: u64,
     #[serde(default)]
     pub rare_wildlife_timer: f32,
@@ -1073,8 +1182,7 @@ impl Game {
             territories: [false; 3],
             discoveries: [false; 6],
             boss_dead: false,
-            time: 0.,
-            day: 1,
+            motion_phase: 0.,
             rng: rng.0,
             rare_wildlife_timer: 0.,
             difficulty: difficulty.min(2),
@@ -1102,7 +1210,7 @@ impl Game {
         meal.food = 1;
         meal.corpse = 180.;
         game.animals.push(meal);
-        game.notice(Text("A new day. A new pride.", "新的一天，新的狮群。"));
+        game.notice(Text("A new journey. A new pride.", "新的旅程，新的狮群。"));
         game
     }
     pub(crate) fn place_patrols(&mut self) {
@@ -1162,7 +1270,7 @@ impl Game {
             p.evade,
             p.speed,
             p.phase,
-            self.time,
+            self.motion_phase,
             self.rare_wildlife_timer,
             self.stats.steps,
             self.pride.health,
@@ -1208,9 +1316,8 @@ impl Game {
             && (0.0..=100.0).contains(&p.hunger)
             && self.chapter <= CHAPTERS.len()
             && self.difficulty <= 2
-            && self.time >= 0.
-            && self.time < 720.
-            && self.day >= 1
+            && self.motion_phase >= 0.
+            && self.motion_phase < 720.
             && self.animals.len() <= 64
             && self.wild.valid()
             && self.solo_state_valid()
@@ -1437,6 +1544,11 @@ impl Game {
             return;
         }
         self.player.roar = 7.;
+        if self.chapter == 23 && self.at_camp_summit() {
+            self.player.attack = 0.;
+            self.player.bite_origin = None;
+            self.player.dodge_direction = None;
+        }
         self.player.stamina -= 20.;
         self.stats.roars += 1;
         self.mainline_roar();
@@ -1471,7 +1583,17 @@ impl Game {
             ));
         }
         for (i, pos) in STONES.iter().enumerate() {
-            if self.chapter != [2, 10, 17][i] || self.territories[i] || p.dist(*pos) > 6. {
+            if self.chapter != [2, 11, 17][i] || self.territories[i] || p.dist(*pos) > 6. {
+                continue;
+            }
+            if i == 1
+                && self.campaign.steps & 1 == 0
+                && !self.animals.iter().any(|a| a.id == HERD_ID && !a.alive())
+            {
+                self.notice(Text(
+                    "Defeat the elephant first.",
+                    "先战胜大象，再宣示领地。",
+                ));
                 continue;
             }
             if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
@@ -1482,7 +1604,7 @@ impl Game {
                 continue;
             }
             self.territories[i] = true;
-            self.gain_xp(55);
+            self.gain_xp(28);
             self.emit(Event::Claim, *pos);
             self.notice(Text(
                 "This territory belongs to your pride.",
@@ -1503,11 +1625,12 @@ impl Game {
         hunter: bool,
     ) {
         if !self.animals[index].active()
+            || self.final_actor_protected(self.animals[index].id)
             || self.animals[index].species == Species::Rival && self.chapter < BOSS_CHAPTER
         {
             return;
         }
-        if self.chapter == 14
+        if self.chapter == 10
             && crate::campaign::REUNION_SISTERS.contains(&self.animals[index].id)
             && self.animals[index].health - damage <= crate::campaign::REUNION_RETREAT_HEALTH
         {
@@ -1607,6 +1730,9 @@ impl Game {
             if species == Species::Rival {
                 self.boss_dead = true;
                 self.campaign.mainline_hold = crate::mainline::VICTORY_HOLD;
+                if self.chapter == BOSS_CHAPTER {
+                    self.player.stamina = 0.;
+                }
                 self.target = None;
                 self.save_due = true;
             }
@@ -1721,6 +1847,9 @@ impl Game {
         self.player.attack = 0.;
         self.player.evade = 0.;
         self.player.dodge_direction = None;
+        if self.chapter == 23 && self.player.roar > 5.8 {
+            self.campaign.steps &= !1;
+        }
         self.player.roar = 0.;
         self.target = None;
         self.jump_buffer = None;
@@ -1752,12 +1881,45 @@ impl Game {
         }
         let dt = dt.min(0.05);
         self.sync_story();
+        self.normalize_final_hunt();
+        let return_staging = self.return_staging();
+        if return_staging {
+            self.player.stamina = 0.;
+        }
+        let input = if self.chapter == 23
+            && (self.campaign.steps & 1 != 0 && self.player.roar > 5.8
+                || input.roar
+                    && self.player.roar == 0.
+                    && self.player.stamina >= 20.
+                    && self.at_camp_summit())
+        {
+            Control {
+                roar: input.roar,
+                ..Default::default()
+            }
+        } else {
+            input
+        };
         self.events.clear();
+        if self.final_kill_scene() {
+            self.move_final_actors(dt, world);
+            self.advance_story();
+            return;
+        }
         if self.campaign.mainline_hold > 0. {
             self.tick_mainline_hold(dt, world);
             return;
         }
         self.tick_narrative(dt, world);
+        if self.chapter == 22 && self.campaign.return_speaker.is_some() {
+            self.player.dodge_direction = None;
+            self.player.jump_elapsed = 0.;
+            self.player.ledge_jump = false;
+            self.player.evade = 0.;
+            self.perform_return_greeting(dt, world);
+            self.advance_story();
+            return;
+        }
         if self.campaign.instinct_performance > 0. {
             self.campaign.instinct_performance = (self.campaign.instinct_performance - dt).max(0.);
             let stroke = ((self.campaign.instinct_performance - 2.6) / 0.6).clamp(0., 1.);
@@ -1963,8 +2125,11 @@ impl Game {
         } else {
             16.
         };
-        p.stamina =
-            (p.stamina + if sprint { -10. * dt } else { recovery * dt }).clamp(0., p.max_stamina());
+        p.stamina = if return_staging {
+            0.
+        } else {
+            (p.stamina + if sprint { -10. * dt } else { recovery * dt }).clamp(0., p.max_stamina())
+        };
         p.hunger = (p.hunger - dt * (if sprint { 0.25 } else { 0.15 })).max(0.);
         if p.hunger > 65. && p.attack == 0. && !threatened && p.health < p.max_health() {
             p.health = (p.health + dt * 0.18).min(p.max_health());
@@ -2025,7 +2190,7 @@ impl Game {
         if self.campaign.mainline_hold > 0. {
             return;
         }
-        if self.chapter == 14 && !self.campaign.sisters_joined {
+        if self.chapter == 10 && !self.campaign.sisters_joined {
             if let Some(sister) = self.animals.iter().find(|a| {
                 crate::campaign::REUNION_SISTERS.contains(&a.id) && a.pos.dist(self.player.pos) < 9.
             }) {
@@ -2070,15 +2235,22 @@ impl Game {
             if !self.discoveries[i] && access.contains(*pos) && near {
                 self.discoveries[i] = true;
                 self.notice(*name);
-                self.gain_xp(25);
+                self.gain_xp(13);
                 self.emit(Event::Discover, *pos);
             }
         }
         self.track_story(dt, world);
+        self.track_final_hunt(dt, world);
         self.advance_story();
         self.update_achievements();
+        if return_staging {
+            self.player.stamina = 0.;
+        }
     }
     fn update_rare_wildlife(&mut self, dt: f32, world: &World) {
+        if self.final_hunt_active() || self.chapter == 11 {
+            return;
+        }
         self.rare_wildlife_timer += dt;
         if self.rare_wildlife_timer < 120. {
             return;
@@ -2133,63 +2305,6 @@ impl Game {
         self.rng = rng.0;
     }
 
-    fn sync_elephant_exodus(&mut self, world: &World) {
-        let access = self.access();
-        for a in &mut self.animals {
-            if self.chapter != 11 {
-                if a.story_fleeing {
-                    a.story_fleeing = false;
-                    a.story_returning = true;
-                    a.begin_departure(a.story_origin.unwrap_or(a.home));
-                    a.navigation = Navigation::default();
-                    self.save_due = true;
-                }
-                if a.story_returning && a.departure.is_some_and(|to| a.pos.dist(to) < 0.1) {
-                    a.story_returning = false;
-                    a.story_origin = None;
-                    a.departure = None;
-                    a.navigation = Navigation::default();
-                    self.save_due = true;
-                }
-                continue;
-            }
-            if !a.alive()
-                || a.species.predator()
-                || a.id == HERD_ID
-                || a.story_fleeing
-                || region(a.pos) != 0
-            {
-                continue;
-            }
-            // Cross into a neighboring hunting ground on foot. Retain the
-            // original home so ordinary roaming can resume after the chapter.
-            let candidates = [
-                V2::new(42., a.pos.z.clamp(-22., 45.)),
-                V2::new(a.pos.x.clamp(-55., 22.), -48.),
-            ];
-            let route_cost = |p: V2| {
-                let delta = p - a.pos;
-                let closest = a.pos
-                    + delta
-                        * ((CAMP - a.pos).dot(delta) / delta.dot(delta).max(0.01)).clamp(0., 1.);
-                a.pos.dist(p) + (18. - closest.dist(CAMP)).max(0.) * 8.
-            };
-            let to = candidates
-                .into_iter()
-                .map(|p| world.resolve_body(p, a.yaw, a.species.body()))
-                .filter(|p| region(*p) != 0 && access.contains(*p))
-                .min_by(|p, q| route_cost(*p).total_cmp(&route_cost(*q)));
-            if let Some(to) = to {
-                a.story_origin.get_or_insert(a.pos);
-                a.story_returning = false;
-                a.begin_departure(to);
-                a.navigation = Navigation::default();
-                a.story_fleeing = true;
-                self.save_due = true;
-            }
-        }
-    }
-
     /// The ended dry season leaves a little more prey on the plains.
     fn settle_wet_season(&mut self, world: &World) {
         if !self.wet_season() {
@@ -2234,11 +2349,14 @@ impl Game {
         let water_levels = self.water_levels();
         let spring_open = self.chapter >= 18 && self.player.pos.dist(SPRING) > 12.;
         world.begin_navigation_frame();
-        self.sync_elephant_exodus(world);
+        self.sync_seasonal_prey(world);
+        self.sync_final_prey(world);
+        self.move_final_actors(dt, world);
         self.settle_wet_season(world);
         let player = self.player.pos;
         let protected = player.dist(CAMP) < 9.;
         let access = self.access();
+        let final_hunt = self.final_hunt_active();
         let rescue_exit = self.pride.cub
             && (self.chapter == CUB_RESCUE_CHAPTER
                 || self.chapter == CUB_RESCUE_CHAPTER + 1 && !self.campaign.flagged);
@@ -2249,26 +2367,29 @@ impl Game {
         let encounter_site = self.wild.encounter.as_ref().map(|e| e.pos);
         let raid_defender = self.raid_defender();
         // Every hostile animal can turn on the lionesses that fight beside you.
-        let allies: Vec<(usize, V2, f32, f32)> = if self.pride.recruited {
-            std::iter::once((0usize, self.pride.pos, self.pride.yaw, self.pride.health))
-                .chain(
-                    self.pride
-                        .companions
-                        .iter()
-                        .enumerate()
-                        .filter(|(i, _)| self.hunter_available(i + 1))
-                        .map(|(i, c)| (i + 1, c.pos, c.yaw, c.health)),
-                )
-                .filter(|(_, _, _, health)| *health > 10.)
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let allies: Vec<(usize, V2, f32, f32)> =
+            if self.pride.recruited && !self.solo_final_battle() {
+                std::iter::once((0usize, self.pride.pos, self.pride.yaw, self.pride.health))
+                    .chain(
+                        self.pride
+                            .companions
+                            .iter()
+                            .enumerate()
+                            .filter(|(i, _)| self.hunter_available(i + 1))
+                            .map(|(i, c)| (i + 1, c.pos, c.yaw, c.health)),
+                    )
+                    .filter(|(_, _, _, health)| *health > 10.)
+                    .collect()
+            } else {
+                Vec::new()
+            };
         let difficulty = self.difficulty;
-        let mut pack_turn = [false; 6];
+        self.sync_thorn_reinforcements();
+        let mut pack_turn = [false; 7];
         // 动物走到远处后离场，倒下的动物留到倒计时结束。
         self.animals.retain(|a| {
-            (a.story_fleeing
+            (a.id == crate::final_hunt::FINAL_GAZELLE
+                || a.story_fleeing
                 || a.story_returning
                 || a.departure.is_none()
                 || a.pos.dist(player) < 66.)
@@ -2276,7 +2397,7 @@ impl Game {
                     || a.alive()
                     || a.corpse > 0.
                     || a.id == AMBUSH_ID && matches!(self.chapter, 4 | 18)
-                    || crate::campaign::FORD_GUARDS.contains(&a.id) && self.chapter == 10
+                    || crate::campaign::FORD_GUARDS.contains(&a.id) && self.chapter == 14
                     || a.id == HERD_ID && self.chapter == 11)
         });
         for a in &self.animals {
@@ -2287,6 +2408,7 @@ impl Game {
                 150 | 151 | 154 | 155 => Some(3),
                 300..=309 => Some(4),
                 160..=162 => Some(5),
+                170..=172 => Some(6),
                 _ => None,
             };
             if pack.is_some()
@@ -2299,6 +2421,12 @@ impl Game {
         let mut attacks = Vec::new();
         let mut warning = false;
         for a in &mut self.animals {
+            if self.chapter == 20
+                && final_hunt
+                && (a.id == crate::final_hunt::FINAL_GAZELLE || a.id == 40)
+            {
+                continue;
+            }
             a.roar_exposure = (a.roar_exposure - dt).max(0.);
             if (200..210).contains(&a.id) && self.campaign.pact == WaterPact::Shared {
                 a.alert = 0.;
@@ -2352,6 +2480,8 @@ impl Game {
                     && crate::drinking::SPRING_GAZELLES.contains(&a.id)
                     && a.alert > 0.;
                 let staged_walk = a.id == 40 && (18..=BOSS_CHAPTER).contains(&self.chapter)
+                    || final_hunt && !a.species.predator()
+                    || a.final_departure
                     || self.chapter == 19 && matches!(a.id, 150 | 151)
                     || spring_flight;
                 if !staged_walk
@@ -2384,7 +2514,11 @@ impl Game {
                     let travel = dt
                         * if a.id == 40 && staged_walk && self.chapter < BOSS_CHAPTER {
                             3.2
-                        } else if a.story_fleeing || a.story_returning || spring_flight {
+                        } else if a.final_departure
+                            || a.story_fleeing
+                            || a.story_returning
+                            || spring_flight
+                        {
                             a.species.speed()
                         } else if a.species == Species::Zebra {
                             3.
@@ -2449,11 +2583,16 @@ impl Game {
                     && a.species != Species::Rival
                     && !(matches!(a.id, 4 | 5) && self.chapter == 7)
                     && !a.species.large()
+                    && !(final_hunt && !a.species.predator())
+                    && !(a.final_departure && !a.species.predator())
                     && !(self.chapter == 11 && !a.species.predator() && region(a.home) == 0)
                 {
                     // A visible empty slot receives a newcomer from beyond
                     // the draw distance, never a live replacement at home.
                     let start = animal_entry(world, player, a.home, a.phase, a.species);
+                    if start.dist(player) <= crate::continuity::VISIBLE_WILDLIFE_RADIUS {
+                        continue;
+                    }
                     let home = a.home;
                     *a = Animal::new(a.id, a.species, start, a.phase);
                     a.home = home;
@@ -2743,6 +2882,7 @@ impl Game {
                         150 | 151 | 154 | 155 => Some(3),
                         300..=309 => Some(4),
                         160..=162 => Some(5),
+                        170..=172 => Some(6),
                         _ => None,
                     };
                     if distance < attack_range
@@ -2807,8 +2947,8 @@ impl Game {
                 }
             } else {
                 let wander = V2::new(
-                    (self.time * 0.085 + a.id as f32 * 1.7).sin() * 6.,
-                    (self.time * 0.07 + a.id as f32).cos() * 6.,
+                    (self.motion_phase * 0.085 + a.id as f32 * 1.7).sin() * 6.,
+                    (self.motion_phase * 0.07 + a.id as f32).cos() * 6.,
                 );
                 direction = a.home
                     + if blocking_crossing
@@ -2890,6 +3030,20 @@ impl Game {
         }
     }
     pub(crate) fn update_pride(&mut self, dt: f32, world: &World) {
+        if matches!(self.chapter, 22 | 23) || self.chapter == 21 && self.boss_dead {
+            self.stage_return_hunters(dt, world);
+            return;
+        }
+        if self.solo_final_battle() {
+            self.stage_final_watch(dt, world);
+            return;
+        }
+        if matches!(self.chapter, 20 | 21 | 22) {
+            self.pride.health = self.pride.health.max(10.5);
+            for c in &mut self.pride.companions {
+                c.health = c.health.max(10.5);
+            }
+        }
         if self.gathering_at_ridge() {
             self.stage_ridge_party(dt, world);
             return;
@@ -2930,12 +3084,14 @@ impl Game {
         let clearing_water = self.water_scene_active();
         let ambush = self.ambush_zebra().filter(|(_, a)| a.alive());
         // A claimed stone is a safe story meeting, even if Sena's duties are paused.
-        let with_player = self.chapter == 20
+        let with_player = self.final_hunt_active()
+            || self.chapter == 20
             || rendezvous
             || clearing_water
             || self.pride.health > 10. && (self.mission_hunt(0) || duty == Duty::Hunt || escort);
         let coordinated = self.hunt_route(0, self.pride.pos);
-        let target = if matches!(self.chapter, 14 | 22 | 23)
+        let target = if matches!(self.chapter, 22 | 23)
+            || self.chapter == 10 && !self.campaign.sisters_joined
             || escort
             || cover_cub
             || clearing_water
@@ -3101,7 +3257,7 @@ impl Game {
             if self.update_worker(member, dt, world) {
                 continue;
             }
-            if self.chapter == 14 && !self.hunter_available(member) {
+            if self.chapter == 10 && !self.hunter_available(member) {
                 continue;
             }
             if self.chapter == 15 {
@@ -3143,7 +3299,10 @@ impl Game {
             let hunting =
                 (duty == Duty::Hunt || self.mission_hunt(member)) && companion.health > 10.;
             let coordinated = self.hunt_route(member, companion.pos);
-            let target = if matches!(self.chapter, 14 | 22 | 23) || self.spring_escort() {
+            let target = if matches!(self.chapter, 22 | 23)
+                || self.chapter == 10 && !self.campaign.sisters_joined
+                || self.spring_escort()
+            {
                 None
             } else if duty == Duty::Guard && !self.mission_hunt(member) {
                 self.raid_target(companion.pos)
@@ -3176,7 +3335,7 @@ impl Game {
             let home = CAMP + V2::new(-8. + (member - 1) as f32 * 7., -4.);
             // Duty first: a hunter chases prey or escorts the player, and only
             // an unassigned lioness walks to a story gathering.
-            let follow = if self.chapter == 20 {
+            let follow = if self.final_hunt_active() || self.chapter == 20 {
                 self.player.pos + V2::from_angle(self.player.yaw + 1.3 + member as f32) * 4.5
             } else if let Some((_, destination, _)) = coordinated {
                 destination
@@ -3434,17 +3593,20 @@ impl Game {
         }
     }
     fn tick_mainline_hold(&mut self, dt: f32, world: &World) {
-        if self.chapter == 14 {
+        let return_staging = self.chapter == 21 && self.boss_dead;
+        if self.chapter == 10 {
             self.stage_reunion(dt, world);
+        } else if return_staging {
+            self.stage_return_hunters(dt, world);
         }
         self.player.speed = 0.;
-        if self.chapter != 14 {
+        if self.chapter != 10 && !return_staging {
             self.pride.speed = 0.;
         }
         self.pride.cooldown = 0.;
         for c in &mut self.pride.companions {
             c.cooldown = 0.;
-            if self.chapter != 14 {
+            if self.chapter != 10 && !return_staging {
                 c.speed = 0.;
             }
         }
@@ -3476,6 +3638,7 @@ impl Game {
         self.gain_xp(xp);
         self.emit(Event::Quest, self.player.pos);
         if self.chapter == CHAPTERS.len() {
+            self.restore_final_food();
             self.notice(Text(
                 "Your pride has found its home. The wild is still yours.",
                 "狮群终于拥有了家园。旷野仍等你探索。",
@@ -3531,7 +3694,7 @@ impl Game {
             SPRING_BANK,
             CAMP,
         ];
-        let center = centers[index.min(14)];
+        let center = centers[usize::from(scene.id).min(14)];
         let mut g = Self::new(1);
         g.chapter = scene.chapter;
         g.pride.recruited = g.chapter >= 3;
@@ -3603,7 +3766,7 @@ impl Game {
             for _ in 0..frame.parse::<usize>().unwrap_or(0).min(24) {
                 g.update_animals(1. / 30., &world);
             }
-            g.time = 90.;
+            g.motion_phase = 90.;
             g.notices.clear();
             return g;
         }
@@ -3639,7 +3802,6 @@ impl Game {
                 g.add_food(FoodIn::Forage, 16);
                 g.spend_food(FoodOut::Pride, 9);
                 g.spend_food(FoodOut::Player, 3);
-                g.close_food_day();
                 g.collect_food(2);
                 g.add_food(FoodIn::Forage, 4);
                 g.spend_food(FoodOut::Pride, 2);
@@ -3743,7 +3905,6 @@ impl Game {
                 g.territories = [true; 3];
                 g.boss_dead = true;
                 g.campaign.pact = WaterPact::Separate;
-                g.campaign.supply_clock = 90.;
                 g.pride.recruited = true;
                 g.pride.cub = true;
                 g.pride.cub_fed = 6;
@@ -3820,7 +3981,7 @@ impl Game {
             }
         }
         g.fit_boundaries();
-        g.time = 90.;
+        g.motion_phase = 90.;
         g.notices.clear();
         g
     }
@@ -4106,40 +4267,43 @@ mod tests {
         let mut g = Game::default();
         g.chapter = 11;
         g.sync_story();
-        g.player.pos = V2::new(65., -65.);
-        g.animals[0].pos = world.resolve_body(
-            g.animals[0].pos + V2::new(3., 0.),
-            g.animals[0].yaw,
-            g.animals[0].species.body(),
-        );
+        g.player.pos = V2::new(-40., 20.);
+        g.animals.retain(|a| a.id == HERD_ID);
+        for id in [0, 6, 7] {
+            let home = world.resolve_body(
+                g.player.pos + V2::new(id as f32, 3.),
+                0.,
+                Species::Gazelle.body(),
+            );
+            g.animals.push(Animal::new(id, Species::Gazelle, home, 0.));
+        }
         let initial: Vec<_> = g
             .animals
             .iter()
-            .filter(|a| a.alive() && !a.species.predator() && a.id != HERD_ID && region(a.pos) == 0)
+            .filter(|a| a.id < 100)
             .map(|a| (a.id, a.pos, a.home))
             .collect();
         assert!(!initial.is_empty());
-        g.sync_elephant_exodus(&world);
+        g.sync_seasonal_prey(&world);
         for (id, pos, home) in &initial {
             let a = g.animals.iter().find(|a| a.id == *id).unwrap();
             assert_eq!(a.pos, *pos);
             assert_eq!(a.home, *home);
-            assert!(a.story_fleeing);
-            assert_eq!(a.story_origin, Some(*pos));
+            assert!(a.final_departure);
         }
-        for frame in 0..1800 {
+        for frame in 0..5000 {
             let before: Vec<_> = g
                 .animals
                 .iter()
-                .filter(|a| a.story_fleeing)
+                .filter(|a| a.final_departure)
                 .map(|a| (a.id, a.pos, a.species.speed()))
                 .collect();
             g.update_animals(1. / 30., &world);
             for (id, pos, speed) in before {
-                let a = g.animals.iter().find(|a| a.id == id).unwrap();
-                if pos.dist(g.player.pos) > 66. && a.pos.dist(g.player.pos) > 66. {
+                let Some(a) = g.animals.iter().find(|a| a.id == id) else {
+                    assert!(pos.dist(g.player.pos) > 66.);
                     continue;
-                }
+                };
                 assert!(
                     a.pos.dist(pos) <= speed / 30. + 0.03,
                     "prey {id} moved {} at frame {frame}",
@@ -4152,69 +4316,31 @@ mod tests {
                 assert!(g.validate());
                 g.sync_story();
             }
-        }
-        for (id, _, home) in &initial {
-            let a = g.animals.iter().find(|a| a.id == *id).unwrap();
-            assert_ne!(region(a.pos), 0, "prey {id} did not leave: {:?}", a.pos);
-            assert_eq!(a.home, *home);
-        }
-        let before: Vec<_> = g
-            .animals
-            .iter()
-            .filter(|a| a.story_fleeing)
-            .map(|a| (a.id, a.pos))
-            .collect();
-        g.chapter = 12;
-        g.sync_elephant_exodus(&world);
-        for (id, pos) in before {
-            let a = g.animals.iter().find(|a| a.id == id).unwrap();
-            assert_eq!(a.pos, pos);
-            assert!(!a.story_fleeing);
-            assert!(a.story_returning);
-            assert_eq!(a.departure, a.story_origin);
-        }
-        for frame in 0..2400 {
-            let before: Vec<_> = g
-                .animals
-                .iter()
-                .filter(|a| a.story_returning)
-                .map(|a| (a.id, a.pos, a.species.speed()))
-                .collect();
-            if before.is_empty() {
+            if g.animals.iter().all(|a| a.id >= 100) {
                 break;
             }
-            g.update_animals(1. / 30., &world);
-            for (id, pos, speed) in before {
-                let a = g.animals.iter().find(|a| a.id == id).unwrap();
-                if pos.dist(g.player.pos) > 66. && a.pos.dist(g.player.pos) > 66. {
-                    continue;
-                }
-                assert!(
-                    a.pos.dist(pos) <= speed / 30. + 0.03,
-                    "returning prey {id} jumped at frame {frame}"
-                );
-            }
-            if frame == 100 {
-                let saved = serde_json::to_string(&g).unwrap();
-                g = serde_json::from_str(&saved).unwrap();
-                assert!(g.validate());
-            }
         }
-        for (id, origin, home) in initial {
-            let a = g.animals.iter().find(|a| a.id == id).unwrap();
-            assert!(
-                !a.story_returning,
-                "prey {id} stuck returning at {:?}",
-                a.pos
-            );
-            assert!(
-                a.pos.dist(origin) < 0.1,
-                "prey {id} did not restore {origin:?}: {:?}",
-                a.pos
-            );
-            assert_eq!(a.home, home);
-            assert_eq!(a.departure, None);
-            assert_eq!(a.story_origin, None);
+        for (id, _, home) in &initial {
+            assert!(!g.animals.iter().any(|a| a.id == *id));
+            let a = g
+                .campaign
+                .seasonal_prey
+                .iter()
+                .find(|a| a.id == *id)
+                .unwrap();
+            assert_eq!(a.home, *home);
+        }
+        g.chapter = 12;
+        g.sync_seasonal_prey(&world);
+        for (id, _, home) in initial {
+            if Game::reduced_prey_slot(id) {
+                assert!(!g.animals.iter().any(|a| a.id == id));
+            } else {
+                let a = g.animals.iter().find(|a| a.id == id).unwrap();
+                assert!(a.pos.dist(g.player.pos) > 66.);
+                assert_eq!(a.home, home);
+                assert_eq!(a.departure, None);
+            }
         }
     }
 
@@ -4253,11 +4379,12 @@ mod tests {
         g.chapter = 12;
         g.update_animals(0.05, &world);
         assert!(g.animals[0].alive());
-        g.animals[1].pos = V2::new(27., 20.);
+        g.animals = vec![Animal::new(1, Species::Zebra, V2::new(27., 20.), 0.)];
+        g.player.pos = V2::new(27., 25.);
         g.chapter = 11;
-        g.sync_elephant_exodus(&world);
-        assert!(g.animals[1].story_fleeing);
-        assert_eq!(g.animals[1].pos, V2::new(27., 20.));
+        g.sync_seasonal_prey(&world);
+        assert!(g.animals[0].final_departure);
+        assert_eq!(g.animals[0].pos, V2::new(27., 20.));
     }
 
     #[test]
@@ -5294,7 +5421,7 @@ mod tests {
             .game
             .unwrap();
         g.hurt_player(1000.);
-        let time = g.time;
+        let phase = g.motion_phase;
         g.update(
             0.05,
             Control {
@@ -5304,8 +5431,13 @@ mod tests {
             &w,
         );
         assert_eq!(
-            (g.pride.stores, g.stats.defeats, g.player.pos, g.time),
-            (7, 1, fallen, time)
+            (
+                g.pride.stores,
+                g.stats.defeats,
+                g.player.pos,
+                g.motion_phase
+            ),
+            (7, 1, fallen, phase)
         );
         g.complete_retreat(&w);
         g.complete_retreat(&w);
@@ -5386,7 +5518,7 @@ mod tests {
             g.update(dt, Control::default(), &w);
         }
         assert!(g.validate());
-        assert_eq!(g.time, 0.);
+        assert_eq!(g.motion_phase, 0.);
     }
     #[test]
     fn roar_claim_requires_no_predator() {
@@ -5451,7 +5583,7 @@ mod tests {
     #[test]
     fn ford_roar_scatters_near_wounded_guards_but_leaves_the_claim_contested() {
         let mut g = Game::default();
-        g.chapter = 10;
+        g.chapter = 14;
         g.sync_story();
         g.wild.dens_seen[1] = true;
         g.player.pos = STONES[1] + V2::new(-3., 0.);
@@ -5476,7 +5608,7 @@ mod tests {
         let from = retreating.pos;
         assert!(retreating.alive() && retreating.departure.is_some());
         assert!(g.animals[1..].iter().all(Animal::active));
-        assert_eq!(g.progress(), (1, 5));
+        assert_eq!(g.progress(), (1, 3));
         assert!(!g.territories[1]);
         let mut g: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         let world = World::with_solids(vec![]);
@@ -5484,7 +5616,7 @@ mod tests {
             g.update_animals(0.05, &world);
         }
         assert!(g.animals[0].pos.dist(from) > 3.);
-        assert_eq!(g.progress(), (1, 5));
+        assert_eq!(g.progress(), (1, 3));
     }
     #[test]
     fn rescue_and_recruit_cannot_skip_their_requirements() {

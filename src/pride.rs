@@ -84,10 +84,13 @@ impl Game {
         self.stored_duty(i)
     }
     pub fn work_paused(&self) -> bool {
-        self.pride.stores == 0
+        self.final_hunt_active() || self.pride.stores == 0
     }
     pub fn active_duty(&self, i: usize) -> Duty {
-        if !self.hunter_available(i) || self.work_paused() && self.duty(i) != Duty::Hunt {
+        if self.final_hunt_active()
+            || !self.hunter_available(i)
+            || self.work_paused() && self.duty(i) != Duty::Hunt
+        {
             Duty::Idle
         } else {
             self.duty(i)
@@ -107,7 +110,7 @@ impl Game {
             Duty::Guard => (CAMP + V2::new(0., -8.), 5.),
             _ => return None,
         };
-        let phase = self.time * 0.18 + hunter as f32 * 1.7;
+        let phase = self.motion_phase * 0.18 + hunter as f32 * 1.7;
         Some(center + V2::from_angle(phase) * radius)
     }
     fn replace_duty(&mut self, i: usize, duty: Duty) {
@@ -130,6 +133,9 @@ impl Game {
         }
     }
     pub fn hunter_on_mission(&self, i: usize) -> bool {
+        if self.final_hunt_active() {
+            return self.hunter_available(i);
+        }
         match i {
             0 => {
                 matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 15 | 18 | 20..=23)
@@ -145,6 +151,9 @@ impl Game {
         }
     }
     pub fn mission_hunt(&self, i: usize) -> bool {
+        if self.solo_final_battle() {
+            return false;
+        }
         self.hunter_available(i)
             && (matches!(self.chapter, 11 | 18 | 20..=23) || self.spring_escort())
             || i == 0 && self.pride.recruited && self.chapter == 4
@@ -153,7 +162,10 @@ impl Game {
         [Duty::Hunt, Duty::Forage, Duty::Guard, Duty::Idle].into_iter()
     }
     pub fn assign_duty(&mut self, hunter: usize, duty: Duty) -> bool {
-        if !self.hunter_available(hunter) || !self.duty_choices(hunter).any(|d| d == duty) {
+        if self.final_hunt_active()
+            || !self.hunter_available(hunter)
+            || !self.duty_choices(hunter).any(|d| d == duty)
+        {
             return false;
         }
         if duty == Duty::Guard {
@@ -359,7 +371,7 @@ mod tests {
         let world = crate::world::World::new();
         let income = g.forecast(None);
         for _ in 0..1200 {
-            g.time += 0.05;
+            g.motion_phase += 0.05;
             world.begin_navigation_frame();
             g.update_pride(0.05, &world);
         }
@@ -371,7 +383,7 @@ mod tests {
             g.pride.companions[1].pos,
         ];
         for _ in 0..160 {
-            g.time += 0.05;
+            g.motion_phase += 0.05;
             world.begin_navigation_frame();
             g.update_pride(0.05, &world);
         }
@@ -420,7 +432,6 @@ mod tests {
         .unwrap();
         let mut g = SaveData::decode(&bytes).unwrap().game.unwrap();
         g.pride.stores = 1;
-        g.campaign.supply_income = 0.99999;
         g.campaign.cub_food_clock = 0.99999;
         g.update_supplies(0.05);
         assert_eq!((g.pride.stores, g.pride.cub_fed), (0, 2));
@@ -495,9 +506,7 @@ mod tests {
         g.pride.cub = true;
         g.player.hunger = 60.;
         g.assign_duty(1, Duty::Forage);
-        g.campaign.supply_income = 0.99999;
         g.update_supplies(0.05);
-        assert_eq!(g.campaign.supply_income, 0.);
         assert_eq!(g.pride.stores, 0);
         assert_eq!(g.active_duty(1), Duty::Idle);
         assert_eq!(g.duty(1), Duty::Forage);
@@ -506,7 +515,6 @@ mod tests {
         assert_eq!(g.active_duty(1), Duty::Forage);
         g.update_supplies(0.05);
         assert_eq!(g.pride.stores, 1);
-        assert!(g.campaign.supply_income < 0.01);
     }
     #[test]
     fn one_hunter_per_route_and_drought_matches_the_forecast() {
@@ -526,7 +534,6 @@ mod tests {
         assert_eq!(g.food_plan(), (0, 12));
         assert!(g.assign_duty(0, Duty::Hunt));
         assert!(g.assign_duty(3, Duty::Guard));
-        g.campaign.dry_today = true;
         assert_eq!(g.food_plan(), (0, 12));
     }
 }

@@ -19,7 +19,7 @@ impl StoryScene {
         1 << self.id
     }
     pub const fn before_action(&self) -> bool {
-        matches!(self.chapter, 11 | 17 | 21 | 22)
+        matches!(self.chapter, 11 | 17 | 21)
     }
 }
 pub struct Chapter {

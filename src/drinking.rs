@@ -14,7 +14,7 @@ pub(crate) const SPRING_GAZELLES: [u32; 2] = [96, 97];
 
 impl crate::game::Game {
     pub(crate) fn ensure_spring_herd(&mut self) {
-        if self.chapter < 16 {
+        if self.chapter < 16 || self.final_hunt_active() {
             return;
         }
         for (id, offset) in SPRING_GAZELLES
@@ -24,9 +24,10 @@ impl crate::game::Game {
             if self.animals.iter().any(|a| a.id == id) || self.animals.len() >= 60 {
                 continue;
             }
-            let mut a = Animal::new(id, Species::Gazelle, SPRING + offset, 0.);
-            a.drinking.cooldown = 1. + (id - 96) as f32 * 3.;
-            self.animals.push(a);
+            self.summon_animal(id, Species::Gazelle, SPRING + offset, 0.);
+            if let Some(a) = self.animals.iter_mut().find(|a| a.id == id) {
+                a.drinking.cooldown = 1. + (id - 96) as f32 * 3.;
+            }
         }
     }
 

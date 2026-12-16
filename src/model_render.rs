@@ -231,9 +231,23 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
         model.sample("bite", elapsed / BITE_CYCLE, &mut strike);
         mix_palette(&mut matrices, &strike, (elapsed / 0.065).clamp(0., 1.));
     } else if p.roar {
-        model.sample("roar", 0.5, &mut matrices);
+        model.sample("roar", p.roar_phase, &mut matrices);
     } else if p.stalk && movement == 0. {
         model.sample("stalk", 0., &mut matrices);
+    }
+    if p.head_rub != 0. {
+        // Turn the exported neck, skull and jaw around the neck attachment.
+        for (bone, matrix) in matrices.iter_mut().enumerate().take(6).skip(3) {
+            let angle = p.head_rub * if bone == 3 { 0.5 } else { 1. };
+            let (s, c) = angle.sin_cos();
+            let old = *matrix;
+            for column in 0..4 {
+                let x = old[column];
+                let z = old[8 + column] - if column == 3 { 0.65 } else { 0. };
+                matrix[column] = c * x + s * z;
+                matrix[8 + column] = -s * x + c * z + if column == 3 { 0.65 } else { 0. };
+            }
+        }
     }
     matrices
 }
@@ -391,6 +405,33 @@ fn append(
 mod tests {
     use super::*;
     use savanna_pride::math::V2;
+    #[test]
+    fn roar_and_head_rub_animate_the_exported_head() {
+        for name in ["lion", "lioness"] {
+            let mut pose = Pose::still(V2::new(0., 8.), 0., 1.);
+            let idle = head_anchor(&pose, name);
+            pose.head_rub = 0.2;
+            let rub = head_anchor(&pose, name);
+            assert!((rub[0] - idle[0]).abs() > 0.05);
+            pose.head_rub = 0.;
+            pose.roar = true;
+            pose.roar_phase = 0.;
+            let start = head_anchor(&pose, name);
+            pose.roar_phase = 0.5;
+            let middle = head_anchor(&pose, name);
+            pose.roar_phase = 1.;
+            let finish = head_anchor(&pose, name);
+            assert!((middle[1] - start[1]).abs() > 0.05);
+            assert!((finish[1] - start[1]).abs() < 0.01);
+            assert!(
+                rub.iter()
+                    .chain(&middle)
+                    .chain(&finish)
+                    .all(|v| v.is_finite())
+            );
+        }
+    }
+
     #[test]
     fn head_markers_follow_species_animation_and_actor_rotation() {
         for name in [

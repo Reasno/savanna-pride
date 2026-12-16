@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
 export async function testStories(browser, url, output) {
-  const chapters = [0,2,3,6,7,9,12,14,15,16,17,18,21,22,23,11,19];
+  const chapters = [0,2,3,6,7,9,12,10,15,17,18,21,23,11,19];
+  const savedScenes = [0,1,2,3,4,5,6,7,8,10,11,12,14,15,16];
   const context = await browser.newContext({ viewport: { width:640, height:480 } });
   const page = await context.newPage();
   const errors = [], checks = [];
@@ -22,11 +23,17 @@ export async function testStories(browser, url, output) {
     const seed = (await inspect()).game;
     for (const zh of [true,false]) {
       for (const [scene, chapter] of chapters.entries()) {
+        const savedScene = savedScenes[scene];
         await page.goto(`${url}/?scene=story-${scene}&playtest=1`);
         await ready();
         const game = structuredClone(seed);
         // All other scenes are read; this scene is eligible for replay.
-        game.chapter = chapter + Number(![11,17,21,22].includes(chapter));
+        game.chapter = chapter + Number(![11,17,21].includes(chapter));
+        if (chapter === 10) {
+          game.chapter = 10;
+          game.campaign.sisters_joined = true;
+          game.campaign.mainline_hold = 0;
+        }
         if (chapter === 19) {
           game.chapter = 19;
           game.campaign.steps = 32;
@@ -34,7 +41,7 @@ export async function testStories(browser, url, output) {
         }
         game.story.chapter = game.chapter;
         game.campaign.screenplay = 2;
-        game.campaign.scenes_seen = 131071 & ~(1 << scene);
+        game.campaign.scenes_seen = 131071 & ~(1 << savedScene);
         game.campaign.hunt_target = "Elephant";
         game.campaign.instinct = "Restraint";
         game.campaign.pact = "Shared";
@@ -75,7 +82,7 @@ export async function testStories(browser, url, output) {
         const finished = await inspect();
         assert.equal(finished.page,1);
         assert.equal(finished.game.chapter,game.chapter);
-        assert.ok(finished.game.campaign.scenes_seen & (1 << scene));
+        assert.ok(finished.game.campaign.scenes_seen & (1 << savedScene));
         checks.push(`scene ${scene + 1}: four pages, freeze and save (${zh ? "zh" : "en"})`);
       }
     }
@@ -124,6 +131,6 @@ export async function testStories(browser, url, output) {
         : "premature future read flags are cleared on load without replaying future art");
     }
     assert.deepEqual(errors,[]);
-    return {mode:"17 screenplay scenes",checks};
+    return {mode:"15 screenplay scenes",checks};
   } finally { await context.close(); }
 }

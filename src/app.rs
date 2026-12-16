@@ -323,13 +323,45 @@ impl App {
                 self.camera.recenter(self.game.player.yaw);
             }
             let turn = c.camera.x + f32::from(c.down(B::R1)) - f32::from(c.down(B::L1));
-            self.camera.update_at_height(
-                self.game.player.bite_origin.unwrap_or(self.game.player.pos),
-                savanna_pride::world::height(self.game.player.pos) + self.game.player.jump,
-                turn * self.settings.sensitivity,
-                c.camera.z * if self.settings.invert_y { -1. } else { 1. },
-                dt,
-            );
+            if !self.game.final_kill_scene() {
+                self.camera.update_at_height(
+                    self.game.player.bite_origin.unwrap_or(self.game.player.pos),
+                    savanna_pride::world::height(self.game.player.pos) + self.game.player.jump,
+                    turn * self.settings.sensitivity,
+                    c.camera.z * if self.settings.invert_y { -1. } else { 1. },
+                    dt,
+                );
+            }
+            if self.game.final_kill_scene() {
+                self.camera
+                    .story_distance
+                    .get_or_insert(self.camera.distance);
+                let prey = self.game.final_chase_target();
+                let center = self
+                    .game
+                    .animals
+                    .iter()
+                    .find(|a| a.id == 40)
+                    .map_or(prey, |king| (prey + king.pos) * 0.5);
+                let direction = (center - self.game.player.pos).angle();
+                self.camera.yaw =
+                    savanna_pride::math::angle_lerp(self.camera.yaw, direction, (dt * 5.).min(1.));
+                self.camera.distance += (13.5 - self.camera.distance) * (dt * 6.).min(1.);
+                self.camera.pitch += (0.36 - self.camera.pitch) * (dt * 6.).min(1.);
+                self.camera.update_at_height(
+                    center,
+                    savanna_pride::world::height(center),
+                    0.,
+                    0.,
+                    dt,
+                );
+            } else if let Some(distance) = self.camera.story_distance {
+                self.camera.distance += (distance - self.camera.distance) * (dt * 6.).min(1.);
+                if (self.camera.distance - distance).abs() < 0.01 {
+                    self.camera.distance = distance;
+                    self.camera.story_distance = None;
+                }
+            }
             let f = V2::from_angle(self.camera.yaw);
             // The view looks along +f with +Y up: screen-right is f × up.
             let right = V2::new(-f.z, f.x);
@@ -558,7 +590,7 @@ impl App {
                                 ));
                             }
                         }
-                        3 => {
+                        3 if !self.game.final_hunt_active() => {
                             if self.game.hunter_available(self.choice) {
                                 self.duty_menu = self
                                     .game
@@ -991,7 +1023,7 @@ mod tests {
         app.game.player.pos = LOOKOUT;
         app.game.narrative_chapter(false);
         app.open_dialogue(3, Page::Play);
-        let time = app.game.time;
+        let phase = app.game.motion_phase;
         let hunger = app.game.player.hunger;
         let mut controls = Controls {
             pressed: B::A.bit(),
@@ -1004,7 +1036,10 @@ mod tests {
         assert_eq!(app.dialogue_line, 2);
         assert_eq!(app.game.narrative.next_line, 2);
         assert!(app.game.narrative.subtitle.is_none());
-        assert_eq!((app.game.time, app.game.player.hunger), (time, hunger));
+        assert_eq!(
+            (app.game.motion_phase, app.game.player.hunger),
+            (phase, hunger)
+        );
         app.open_dialogue(3, Page::Journal);
         app.update(0.05, &mut controls);
         assert_eq!(
@@ -1111,6 +1146,47 @@ mod tests {
     }
 
     #[test]
+    fn return_to_camp_stays_in_play_and_out_of_the_illustrated_journal() {
+        use savanna_pride::campaign::{Instinct, WaterPact};
+        for instinct in [Instinct::Restraint, Instinct::Threat] {
+            for pact in [WaterPact::Shared, WaterPact::Separate] {
+                for greeted in [0, 8, 12, 14] {
+                    let mut app = App::load();
+                    app.game = Game::new(1);
+                    app.game.chapter = 22;
+                    app.game.boss_dead = true;
+                    app.game.campaign.instinct = instinct;
+                    app.game.campaign.pact = pact;
+                    app.game.campaign.nara_joined = true;
+                    app.game.campaign.sisters_joined = true;
+                    app.game.campaign.return_talks = greeted;
+                    app.game.pride.recruited = true;
+                    app.game.pride.cub = instinct == Instinct::Restraint;
+                    app.game.campaign.scenes_seen = 1 << 13;
+                    let saved = SaveData::decode(
+                        &serde_json::to_vec(&SaveData {
+                            game: Some(app.game),
+                            ..Default::default()
+                        })
+                        .unwrap(),
+                    )
+                    .unwrap();
+                    app.game = saved.game.unwrap();
+                    app.page = Page::Play;
+                    assert_eq!(app.game.chapter, 22);
+                    assert_eq!(app.game.campaign.return_talks, greeted);
+                    assert!(!app.maybe_story());
+                    assert_eq!(app.page, Page::Play);
+                    assert!(
+                        app.story_journal_indices()
+                            .iter()
+                            .all(|&i| STORY_SCENES[i].chapter != 22)
+                    );
+                }
+            }
+        }
+    }
+    #[test]
     fn each_story_node_plays_its_illustration_with_unrelated_scenes_unread() {
         let dir = std::env::temp_dir().join(format!("savanna-story-node-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -1122,12 +1198,19 @@ mod tests {
             app.game.campaign.pact = savanna_pride::campaign::WaterPact::Shared;
             app.has_save = true;
             app.game.chapter = scene.chapter + usize::from(!scene.before_action());
+            if scene.chapter == 10 {
+                app.game.chapter = 10;
+                app.game.campaign.sisters_joined = true;
+                app.game.campaign.mainline_hold = 0.;
+            }
             if scene.chapter == 19 {
                 app.game.chapter = 19;
                 app.game.campaign.steps = 32;
                 app.game.campaign.spring_standoff_clock = 1.2;
             }
-            let preceding = if scene.before_action() {
+            let preceding = if scene.chapter == 10 {
+                STORY_SCENES.iter().find(|s| s.chapter == 9).unwrap().bit()
+            } else if scene.before_action() {
                 STORY_SCENES
                     .iter()
                     .filter(|s| !s.before_action() && s.chapter + 1 == scene.chapter)

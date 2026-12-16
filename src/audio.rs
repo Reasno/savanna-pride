@@ -319,9 +319,9 @@ mod tests {
                 let wave =
                     r::LoadWaveFromMemory(c".ogg".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
                 assert!(r::IsWaveValid(wave));
-                assert_eq!(wave.sampleRate, 32000);
+                assert_eq!(wave.sampleRate, 44100);
                 assert_eq!(wave.channels, 2);
-                assert!(wave.frameCount > 60 * 32000);
+                assert!(wave.frameCount > 60 * 44100);
                 r::UnloadWave(wave);
             }
         }

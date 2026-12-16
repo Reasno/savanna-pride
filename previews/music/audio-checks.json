@@ -1,42 +1,42 @@
 [
   {
     "file": "score-wild.ogg",
-    "duration_seconds": 98.46153125,
-    "decoded_peak": 0.7138745784759521,
-    "decoded_rms": 0.11542575061321259,
-    "loop_boundary_step": 0.0034120939671993256,
-    "ordinary_step_p99_9": 0.03614259138703346,
-    "mono_rms_ratio": 0.9950686097145081,
-    "bytes": 897509
+    "duration_seconds": 165.45795918367347,
+    "decoded_peak": 0.7934520840644836,
+    "decoded_rms": 0.10619123691731738,
+    "loop_boundary_step": 0.003719043219462037,
+    "ordinary_step_p99_9": 0.170089102447033,
+    "mono_rms_ratio": 0.9432843384981555,
+    "bytes": 2555069
   },
   {
     "file": "score-camp.ogg",
-    "duration_seconds": 87.27271875,
-    "decoded_peak": 0.7086642980575562,
-    "decoded_rms": 0.1125924289226532,
-    "loop_boundary_step": 0.0051826187409460545,
-    "ordinary_step_p99_9": 0.05932173505425453,
-    "mono_rms_ratio": 0.9951474070549011,
-    "bytes": 556480
+    "duration_seconds": 85.16485260770975,
+    "decoded_peak": 0.8035831451416016,
+    "decoded_rms": 0.10576998040226268,
+    "loop_boundary_step": 0.0008174646645784378,
+    "ordinary_step_p99_9": 0.20614650948346586,
+    "mono_rms_ratio": 0.9446043890342894,
+    "bytes": 1350573
   },
   {
     "file": "score-story.ogg",
-    "duration_seconds": 96.0,
-    "decoded_peak": 0.48598232865333557,
-    "decoded_rms": 0.11546396464109421,
-    "loop_boundary_step": 0.000673060305416584,
-    "ordinary_step_p99_9": 0.03155281022191048,
-    "mono_rms_ratio": 0.9967012405395508,
-    "bytes": 954226
+    "duration_seconds": 90.8184126984127,
+    "decoded_peak": 0.8134212493896484,
+    "decoded_rms": 0.09759808996391056,
+    "loop_boundary_step": 0.03384484490379691,
+    "ordinary_step_p99_9": 0.29459913630784457,
+    "mono_rms_ratio": 0.8549311534848446,
+    "bytes": 1460790
   },
   {
     "file": "score-battle.ogg",
-    "duration_seconds": 71.111125,
-    "decoded_peak": 0.7102987766265869,
-    "decoded_rms": 0.11527688056230545,
-    "loop_boundary_step": 0.016675114631652832,
-    "ordinary_step_p99_9": 0.03199559822678566,
-    "mono_rms_ratio": 0.9974681735038757,
-    "bytes": 750794
+    "duration_seconds": 94.52154195011337,
+    "decoded_peak": 0.814616858959198,
+    "decoded_rms": 0.10304996092551302,
+    "loop_boundary_step": 0.0007944999961182475,
+    "ordinary_step_p99_9": 0.2108227236904207,
+    "mono_rms_ratio": 0.8933678150589328,
+    "bytes": 1552867
   }
 ]

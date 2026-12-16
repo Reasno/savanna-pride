@@ -23,6 +23,14 @@ impl Game {
     }
     pub fn hunter_resting(&self, member: usize) -> bool {
         let (pos, _, health) = self.worker_pose(member);
+        if self.chapter == 23 {
+            let speed = if member == 0 {
+                self.pride.speed
+            } else {
+                self.pride.companions[member - 1].speed
+            };
+            return self.hunter_available(member) && pos.dist(CAMP) < 12. && speed < 0.2;
+        }
         self.hunter_available(member)
             && !self.hunter_on_mission(member)
             && (self.active_duty(member) == Duty::Idle || health <= 10.)
@@ -119,7 +127,8 @@ impl Game {
                 sites[i]
             }
         } else if guard {
-            CAMP + V2::new(0., -8.) + V2::from_angle(self.time * 0.18 + member as f32 * 1.7) * 5.
+            CAMP + V2::new(0., -8.)
+                + V2::from_angle(self.motion_phase * 0.18 + member as f32 * 1.7) * 5.
         } else {
             home
         };
@@ -253,7 +262,6 @@ mod tests {
     fn no_daily_income_and_empty_workers_rest_then_resume_without_losing_assignment() {
         let mut g = setup(Duty::Forage);
         g.pride.stores = 0;
-        g.campaign.supply_income = 1.;
         let world = World::with_solids(vec![]);
         for _ in 0..800 {
             g.update_worker(0, 0.05, &world);
@@ -261,7 +269,6 @@ mod tests {
         assert!(g.hunter_resting(0));
         g.update_supplies(0.05);
         assert_eq!(g.pride.stores, 0);
-        assert_eq!(g.campaign.supply_income, 0.);
         let saved = SaveData {
             game: Some(g),
             ..Default::default()
@@ -343,7 +350,7 @@ mod tests {
         let world = World::with_solids(vec![]);
         let before = g.pride.pos;
         for _ in 0..200 {
-            g.time += 0.05;
+            g.motion_phase += 0.05;
             g.update_worker(0, 0.05, &world);
         }
         assert!(g.pride.pos.dist(before) > 1.);
@@ -354,7 +361,7 @@ mod tests {
             0.,
         ));
         for _ in 0..400 {
-            g.time += 0.05;
+            g.motion_phase += 0.05;
             g.update_pride(0.05, &world);
         }
         assert!(!g.animals[0].alive());
@@ -362,7 +369,7 @@ mod tests {
         assert_eq!(g.food_today().gathered, 0);
         g.animals[0] = Animal::new(8, Species::Hyena, CAMP + V2::new(0., -40.), 0.);
         for _ in 0..400 {
-            g.time += 0.05;
+            g.motion_phase += 0.05;
             g.update_pride(0.05, &world);
         }
         assert_eq!(g.animals[0].health, Species::Hyena.health());

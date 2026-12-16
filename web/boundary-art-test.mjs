@@ -19,7 +19,7 @@ try {
   await ready();
   const seed = await page.evaluate(() => savannaInspection.game);
   for (const [scene, chapter, name] of [[1, 2, "sena-drinking"], [5, 9, "west-boundary"],
-    [10, 17, "thorn-boundary"], [11, 18, "spring-ambush"], [14, 23, "camp-summit"]]) {
+    [9, 17, "thorn-boundary"], [10, 18, "spring-ambush"], [12, 23, "camp-summit"]]) {
     for (const zh of [true, false]) {
       const game = structuredClone(seed);
       game.chapter = chapter;

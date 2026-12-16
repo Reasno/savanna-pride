@@ -1,5 +1,5 @@
 use crate::{
-    campaign::{DAY_SECONDS, OPEN_SLOPE, WaterPact},
+    campaign::{OPEN_SLOPE, WaterPact},
     content::*,
     food::FoodOut,
     game::*,
@@ -45,7 +45,10 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
     },
 ];
 const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
-pub const RAID_CHECK_AT: f64 = DAY_SECONDS as f64 / 2.;
+const RAID_INTERVAL: f32 = 720.;
+fn first_raid_delay() -> f32 {
+    360.
+}
 const RAID_REACH: f32 = 90.;
 pub const CACHE_MEALS: u32 = 3;
 pub const CACHE_REMAINS_ID: u32 = 320;
@@ -134,6 +137,8 @@ pub struct Wild {
     pub upkeep: f32,
     pub meal_cooldown: f32,
     pub raid_checked: bool,
+    #[serde(default = "first_raid_delay")]
+    pub raid_timer: f32,
 }
 impl Default for Wild {
     fn default() -> Self {
@@ -151,6 +156,7 @@ impl Default for Wild {
             upkeep: 0.,
             meal_cooldown: 0.,
             raid_checked: false,
+            raid_timer: first_raid_delay(),
         }
     }
 }
@@ -165,6 +171,8 @@ impl Wild {
             && (0.0..=240.0).contains(&self.upkeep)
             && self.meal_cooldown.is_finite()
             && (0.0..=6.0).contains(&self.meal_cooldown)
+            && self.raid_timer.is_finite()
+            && (0.0..=RAID_INTERVAL).contains(&self.raid_timer)
             && self.encounter.as_ref().is_none_or(|e| {
                 e.pos.finite()
                     && e.pos.x.abs() < 85.
@@ -202,6 +210,9 @@ impl Game {
         }
     }
     pub fn raid_defender(&self) -> Option<(usize, V2, f32)> {
+        if self.final_hunt_active() {
+            return None;
+        }
         let member = self.duty_holder(Duty::Guard, None)?;
         if self.active_duty(member) != Duty::Guard || self.hunter_on_mission(member) {
             return None;
@@ -363,7 +374,7 @@ impl Game {
         };
         self.wild.secured[index] = true;
         self.wild.safe_for[index] = 0.;
-        self.gain_xp(90 + index as u32 * 30);
+        self.gain_xp(45 + index as u32 * 15);
         self.emit(Event::Claim, RIVAL_DENS[index].pos);
         self.notice(Text(
             "Trail secured. This pride will not raid the den.",
@@ -480,9 +491,9 @@ impl Game {
         self.wild.completed += 1;
         self.wild.next_event = 150.;
         self.gain_xp(if e.kind == EncounterKind::Rescue {
-            110
+            55
         } else {
-            85
+            43
         });
         self.emit(Event::Quest, e.pos);
         self.notice(notice);
@@ -552,6 +563,10 @@ impl Game {
         self.save_due = true;
     }
     pub(crate) fn update_wild(&mut self, dt: f32, world: &World) {
+        if self.final_hunt_active() {
+            return;
+        }
+        self.wild.raid_timer = (self.wild.raid_timer - dt).max(0.);
         let access = self.access();
         if let Some(a) = &mut self.wild.rescue_lioness {
             let before = a.pos;
@@ -702,7 +717,10 @@ impl Game {
             }
             self.animals
                 .retain(|a| !encounter_animal(a) || a.pos.dist(player) < 66. || a.corpse > 0.);
-            if !self.wild.raid_checked && self.campaign.supply_clock >= RAID_CHECK_AT {
+            // Camp raids have their own saved timer, independent of a calendar
+            // and of the player's distance from camp.
+            if self.wild.raid_timer == 0. {
+                self.wild.raid_timer = RAID_INTERVAL;
                 self.wild.raid_checked = true;
                 self.save_due = true;
                 let chance = self.raid_chance(None);
@@ -771,6 +789,49 @@ mod tests {
         World::with_solids(vec![])
     }
     #[test]
+    fn camp_raid_timer_triggers_away_from_camp_and_survives_reload() {
+        let w = world();
+        let mut g = Game::new(1);
+        g.chapter = 24;
+        g.story.chapter = 24;
+        g.territories = [true; 3];
+        g.wild.dens_seen = [true; 3];
+        g.wild.secured = [true; 3];
+        g.wild.next_event = 600.;
+        g.player.pos = CAMP + V2::new(0., 40.);
+        g.pride.stores = 12;
+        g.wild.raid_timer = 0.1;
+        g.update_wild(0.05, &w);
+        assert!(g.wild.encounter.is_none());
+        assert!((g.wild.raid_timer - 0.05).abs() < 0.001);
+        let mut g = crate::save::SaveData::decode(
+            &serde_json::to_vec(&crate::save::SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        assert!((g.wild.raid_timer - 0.05).abs() < 0.001);
+        g.rng = (1..).find(|r| Rng(*r).next_u32() % 100 == 0).unwrap();
+        g.update_wild(0.05, &w);
+        assert_eq!(g.wild.raid_timer, RAID_INTERVAL);
+        assert_eq!(g.wild.encounter.as_ref().unwrap().kind, EncounterKind::Raid);
+        assert_eq!(g.wild.encounter.as_ref().unwrap().seconds, 180.);
+        g.update_wild(1., &w);
+        assert_eq!(g.wild.encounter.as_ref().unwrap().seconds, 179.);
+        let value = serde_json::to_value(&g).unwrap();
+        assert!(value.get("day").is_none() && value.get("time").is_none());
+        let mut legacy = serde_json::to_value(Wild::default()).unwrap();
+        legacy.as_object_mut().unwrap().remove("raid_timer");
+        assert_eq!(
+            serde_json::from_value::<Wild>(legacy).unwrap().raid_timer,
+            360.
+        );
+    }
+    #[test]
     fn southern_dens_leave_mainline_routes_outside_guard_pursuit() {
         let w = World::new();
         let routes = [
@@ -814,14 +875,14 @@ mod tests {
     fn ford_claim_and_southern_reed_claim_are_independent() {
         let w = World::new();
         let mut g = Game::new(1);
-        g.chapter = 10;
+        g.chapter = 14;
         g.sync_story();
         g.update_wild(0.05, &w);
         assert_eq!(g.rival_alive(1), 3);
         assert!(crate::campaign::FORD_GUARDS.iter().all(|id| {
             g.animals
                 .iter()
-                .any(|a| a.id == *id && a.home.dist(STONES[1]) < 8.)
+                .any(|a| a.id == *id && a.home.dist(PAINTED_STONES) < 8.)
         }));
         for a in &mut g.animals {
             if crate::campaign::FORD_GUARDS.contains(&a.id) {
@@ -830,7 +891,7 @@ mod tests {
             }
         }
         g.sync_story();
-        assert_eq!(g.progress(), (3, 5));
+        assert_eq!(g.progress(), (3, 3));
         g.animals
             .retain(|a| !crate::campaign::FORD_GUARDS.contains(&a.id));
         g.sync_story();
@@ -840,6 +901,9 @@ mod tests {
                 .any(|a| crate::campaign::FORD_GUARDS.contains(&a.id))
         );
         g.player.pos = STONES[1];
+        g.chapter = 11;
+        g.story.chapter = 11;
+        g.campaign.steps = 1;
         g.update(
             0.05,
             Control {
@@ -1116,7 +1180,7 @@ mod tests {
             g.update(1. / 60., Control::default(), &w);
         }
         assert_eq!(g.player.health, 24.);
-        assert_eq!(g.objective_pos(), HERD_TRACKS[0]);
+        assert_eq!(g.objective_pos(), crate::final_hunt::EMPTY_HUNT_SITES[0]);
         assert!(g.animals[0].pos.dist(site) <= before - 8.);
         assert!(g.animals.iter().all(|a| a.alive() && a.alert == 0.));
         assert_eq!(g.encounter_alive(), 2);
@@ -1335,11 +1399,11 @@ mod tests {
         let mut saved: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
         saved.rng = seed(0);
         saved.update_wild(0.05, &w);
-        assert!(saved.wild.encounter.is_none()); // The day was already rolled.
-        saved.campaign.supply_clock = DAY_SECONDS as f64 - 0.01;
-        saved.update_supplies(0.02);
-        assert!(!saved.wild.raid_checked);
-        saved.campaign.supply_clock = RAID_CHECK_AT;
+        assert!(saved.wild.encounter.is_none());
+        saved.player.pos = CAMP + V2::new(0., 40.);
+        saved.update_wild(0.05, &w);
+        assert!(saved.wild.raid_timer > 0.);
+        saved.wild.raid_timer = 0.;
         assert!(saved.assign_duty(3, Duty::Guard));
         saved.rng = seed(2);
         saved.update_wild(0.05, &w);

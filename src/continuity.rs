@@ -287,12 +287,15 @@ impl Game {
                 return;
             }
             // A carcass remains in place through its full visible lifetime.
-            if a.corpse > 0. && a.pos.dist(self.player.pos) < 66. {
+            if a.corpse > 0. && a.pos.dist(self.player.pos) <= VISIBLE_WILDLIFE_RADIUS {
                 return;
             }
         }
         let world = World::new();
         let start = animal_entry(&world, self.player.pos, home, yaw, species);
+        if start.dist(self.player.pos) <= VISIBLE_WILDLIFE_RADIUS {
+            return;
+        }
         let home = world.resolve_body(home, yaw, species.body());
         let mut animal = Animal::new(id, species, start, yaw);
         animal.home = home;

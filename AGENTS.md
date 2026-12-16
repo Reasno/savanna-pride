@@ -24,6 +24,20 @@ Read README.md for the game, controls and build commands.
 - Store screenshots must come from the game, with no diagnostic overlays.
 - Native UI must be legible at 640x480 and adapt to 1024x768 and wide windows.
 - Do not claim handheld performance without measurements on a real device.
+- Animals must move continuously whenever visible. Entry, removal, relocation,
+  respawn, chapter staging and save restoration must never teleport an animal
+  within the player's view. Use walking routes and perform direct relocation
+  only when both positions are outside every draw radius.
+- Task NPCs appear only when their chapter and interaction state are active.
+  Future task NPCs must not be rendered or exposed through interactions,
+  targeting, labels or map markers before their debut.
+- The elephant chapter temporarily sends ordinary prey out of view. They
+  return after that chapter at the reduced population, which persists until
+  the finale clears prey and the completed mainline restores a richer ecology.
+- The game has no world calendar, day counter or daily settlement. Hunger,
+  feeding, movement and combat keep their own continuous simulation.
+- Camp raids retain their own saved trigger timer and encounter countdown;
+  raids can trigger while the player is away from camp.
 - Do not commit, push, create a remote or publish without user authorization.
 - Do not compile C++ or run C++ tests on the local Mac.
 - Publish development releases after build and package audits, then run logic,

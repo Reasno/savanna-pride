@@ -14,7 +14,8 @@
       1280,
       720
     ],
-    "sha256": "5b8aa2a653dde8a65183ed42f6325e0df63b61037d5b6cd17cd7f700e46f189a"
+    "sha256": "5b8aa2a653dde8a65183ed42f6325e0df63b61037d5b6cd17cd7f700e46f189a",
+    "source_sha256": "d786a9c2caa29cf9dc54b4c93da6774adc9f5b6fef6ea9ded0172530fd72eb1e"
   },
   {
     "scene": 1,
@@ -31,7 +32,8 @@
       1280,
       720
     ],
-    "sha256": "36cc3a09681cadc5eeebd4fcc95e987368bc7e98369918d49fab797cb2d8475c"
+    "sha256": "36cc3a09681cadc5eeebd4fcc95e987368bc7e98369918d49fab797cb2d8475c",
+    "source_sha256": "8a8e0482dd2d3782432a8002df05a090d1c79caea3cb7f4117943618f74bd23e"
   },
   {
     "scene": 2,
@@ -48,7 +50,8 @@
       1280,
       720
     ],
-    "sha256": "bc23b781891234f874e55d5cd96d05546db43fe05e17a3ae06b001b6b61760d2"
+    "sha256": "bc23b781891234f874e55d5cd96d05546db43fe05e17a3ae06b001b6b61760d2",
+    "source_sha256": "245f1c5901dd27d588eafc2836fb93fc672910894d1c2d8438c4bb7386e2db66"
   },
   {
     "scene": 3,
@@ -65,7 +68,8 @@
       1280,
       720
     ],
-    "sha256": "f6bb87aadb8c73825040735eeb083bd366264089d5f24e3a62e4fa24953881c3"
+    "sha256": "f6bb87aadb8c73825040735eeb083bd366264089d5f24e3a62e4fa24953881c3",
+    "source_sha256": "b091fe57a90f09603a7d0d0ba1f7f22fd3b5ce7c179224fe0d3c41c649c5956d"
   },
   {
     "scene": 4,
@@ -82,7 +86,8 @@
       1280,
       720
     ],
-    "sha256": "eba98588dca32c6339cf33c87d3a7f947a4b59396fe7c19a9fe9a11271a725ba"
+    "sha256": "eba98588dca32c6339cf33c87d3a7f947a4b59396fe7c19a9fe9a11271a725ba",
+    "source_sha256": "8086a59673d24de0cd4089a5cef4bab0d3bc76c6c3377c4ca73017ab836d36bc"
   },
   {
     "scene": 6,
@@ -99,13 +104,14 @@
       1280,
       720
     ],
-    "sha256": "e4c1b5020265ce5a1bca2285bdaaf954f0f24326fb7846dae260b746b008e649"
+    "sha256": "e4c1b5020265ce5a1bca2285bdaaf954f0f24326fb7846dae260b746b008e649",
+    "source_sha256": "5a39893d721ef33c5a4d77f75d22f49ed56bfe7867edf0574ec72f5f1878f3ae"
   },
   {
     "scene": 7,
-    "chapter": 15,
-    "name": "彩绘岩重逢",
-    "source": "generated/painted-stones-drought-reunion.jpg",
+    "chapter": 11,
+    "name": "浅滩姊妹相认",
+    "source": "generated/pearl-shallows-drought-reunion.jpg",
     "runtime": "7.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -116,24 +122,8 @@
       1280,
       720
     ],
-    "sha256": "dbe4b92c36cc0cf95ea6c47c8da31d4d0a5939fa391574ca62c4952f35f8b412"
-  },
-  {
-    "scene": 9,
-    "chapter": 17,
-    "name": "枯竭泉岸",
-    "source": "generated/08-dry-spring.jpg",
-    "runtime": "8.png",
-    "method": "GenerateImage",
-    "source_dimensions": [
-      2560,
-      1440
-    ],
-    "runtime_dimensions": [
-      1280,
-      720
-    ],
-    "sha256": "e040f90d817ca3fb7e6100b162e3cf9056aacc29fcb91bbac7e60f15bef6f3f0"
+    "sha256": "f0d26405ab33d051dfeb411ab056aa7ec210fff0b69ef184d61cff9523b3f4ea",
+    "source_sha256": "a7975d90fc822c1a232d17eea23ef55866e7cd85b5e6de905dbc7385d01638a8"
   },
   {
     "scene": 11,
@@ -150,7 +140,8 @@
       1280,
       720
     ],
-    "sha256": "746819d63bfa6bf56abc906e086f63afaf0ee5041934355588c460e0f32c23b8"
+    "sha256": "746819d63bfa6bf56abc906e086f63afaf0ee5041934355588c460e0f32c23b8",
+    "source_sha256": "de5432e2f3b14410c1dcc6093abcef81706c8fabbe5e2a302a423c12cbbc33d7"
   },
   {
     "scene": 8,
@@ -167,7 +158,8 @@
       1280,
       720
     ],
-    "sha256": "03fa204e22b8157e2b9cd5986c0ba6932e3ab01e1ee27f81522e4dd97f79bf5b"
+    "sha256": "03fa204e22b8157e2b9cd5986c0ba6932e3ab01e1ee27f81522e4dd97f79bf5b",
+    "source_sha256": "dec40e1833c95f09a75d0a17a4a8c870c2e5e1277dd1a9f99d9be1b5fb1ecdf6"
   },
   {
     "scene": 12,
@@ -175,7 +167,7 @@
     "name": "赤岩之王",
     "source": "generated/12-ridge-king.jpg",
     "runtime": "12.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; cropped to the two male lions",
     "source_dimensions": [
       2560,
       1440
@@ -184,24 +176,14 @@
       1280,
       720
     ],
-    "sha256": "b11ea443cbd91299cd07ea9866fd54881dc1721eb30cca3f5c5da435cc92c1a4"
-  },
-  {
-    "scene": 13,
-    "chapter": 23,
-    "name": "风中指引",
-    "source": "generated/13-nara-guide.jpg",
-    "runtime": "13.png",
-    "method": "GenerateImage",
-    "source_dimensions": [
-      2560,
-      1440
-    ],
-    "runtime_dimensions": [
-      1280,
-      720
-    ],
-    "sha256": "06d3525f3ae638fc922786488ba55ba1c89072a203634f84ca500545989d8ec4"
+    "sha256": "c3cf705e79f392e450b11251b8939e49b72aed239e21360d90d7c692b6d98727",
+    "source_sha256": "fc6d68bd845105e01495cfe9e74a54023a284a158db8e4f1f3fdbcf9e07d1fce",
+    "crop_box": [
+      627,
+      317,
+      1946,
+      1058
+    ]
   },
   {
     "scene": 14,
@@ -218,7 +200,8 @@
       1280,
       720
     ],
-    "sha256": "f4e56efc3e8f06643a5f676ead76b43a259402e376c1d1054c02d50ff6097a71"
+    "sha256": "f4e56efc3e8f06643a5f676ead76b43a259402e376c1d1054c02d50ff6097a71",
+    "source_sha256": "a3a82cf040aed6b65bdc646e5deeea51afe9b5869b9915ae2811b3fa66dbe773"
   },
   {
     "scene": 16,
@@ -235,7 +218,8 @@
       1280,
       720
     ],
-    "sha256": "bbcb4376e4cf08035c15d704b1d683a3f45daf17176b1cb2b6dfea6b2c5c65e7"
+    "sha256": "bbcb4376e4cf08035c15d704b1d683a3f45daf17176b1cb2b6dfea6b2c5c65e7",
+    "source_sha256": "68aa4667e57ee6861ed4c310b63c010a5f85c1965e4e55b5e2b2aca1aa545c5b"
   },
   {
     "scene": 5,
@@ -258,8 +242,8 @@
   {
     "scene": 10,
     "chapter": 18,
-    "name": "猎场的界线",
-    "source": "generated/thorn-spring-bank.jpg",
+    "name": "泉岸共饮抉择",
+    "source": "generated/water-choice.jpg",
     "runtime": "thorn-boundary.png",
     "method": "GenerateImage",
     "source_dimensions": [
@@ -270,7 +254,25 @@
       1280,
       720
     ],
-    "sha256": "caf80b8994ada2fd2eeedc1751ffa1e32963c8ee042f64ed644bad3e4144cab7",
-    "source_sha256": "49f4e1286c61d6faf95b19262055447056114868e249f7be36da6532d89c6d75"
+    "sha256": "d178639890336ebc05657fbcecd9a14e6a07c2a1025924148cfdf7cf50d73975",
+    "source_sha256": "78425d0cb15288ba918b9a2bc5c60184ff53099cf7771636415c77945ae72a9e"
+  },
+  {
+    "scene": 15,
+    "chapter": 12,
+    "name": "大型猎物选择",
+    "source": "generated/hunt-choice.jpg",
+    "runtime": "5.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "source_sha256": "19aca2c54a3d5a623474437b3d85392f5afb3dbf3856085cc1359eafc9a6b475",
+    "sha256": "dead025a0108ad2fbd6808a89a4d2214a24566668922b78b8b2a4a021c22b213"
   }
 ]

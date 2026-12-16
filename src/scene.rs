@@ -24,6 +24,7 @@ pub struct Camera {
     pub focus: V2,
     pub y: f32,
     pub distance: f32,
+    pub story_distance: Option<f32>,
     clearance: f32,
     lift: f32,
     recenter: Option<f32>,
@@ -55,6 +56,7 @@ impl Camera {
             focus: p,
             y: height(p) + 1.1,
             distance: 10.5,
+            story_distance: None,
             clearance: 10.5,
             lift: 0.,
             recenter: None,
@@ -826,7 +828,7 @@ impl Scene {
         height_px: i32,
         collapse: f32,
     ) {
-        let dusk = ((game.time / 720. * TAU - 1.3).sin() + 1.) * 0.5;
+        let dusk = ((-1.3f32).sin() + 1.) * 0.5;
         let fog = blend(0xc8d6bb, 0xcbb48e, dusk * 0.75);
         let sky = blend(0x77abaf, 0x8e9a9c, dusk * 0.8);
         let storm = if matches!(game.chapter, 22 | 23) {
@@ -1074,6 +1076,7 @@ impl Scene {
             };
             let mut p = Pose::animal(a, detail);
             p.roar = a.id == 40 && game.spring_king_roaring();
+            p.roar_phase = 0.5;
             let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, d);
             let g = if opacity < 1. {
@@ -1085,7 +1088,7 @@ impl Scene {
                 &mut *g
             };
             let start = g.colors.len();
-            if a.picked_clean() {
+            if a.picked_clean() && game.final_gazelle().is_none_or(|prey| prey.id != a.id) {
                 animals::skeleton(g, &p, a.species);
             } else if let Some(i) = savanna_pride::campaign::REUNION_SISTERS
                 .iter()
@@ -1148,7 +1151,12 @@ impl Scene {
             },
             attack: lion.attack,
             stalk: lion.stalking,
-            roar: lion.roar > 5.2,
+            roar: game.roar_animation_progress().is_some(),
+            roar_phase: game.roar_animation_progress().unwrap_or(0.),
+            head_rub: game
+                .campaign
+                .return_speaker
+                .map_or(0., |member| -game.return_head_rub(member as usize)),
             dead: false,
             detail: 2,
         };
@@ -1179,6 +1187,7 @@ impl Scene {
         }
         let pride = &game.pride;
         if (pride.recruited || game.chapter == 3)
+            && !game.solo_final_battle()
             && pride.pos.dist(camera.focus) < 55.
             && !field_actors.iter().any(|a| a.role == FieldRole::Sena)
         {
@@ -1186,6 +1195,7 @@ impl Scene {
             p.phase = pride.stride_phase + if pride.speed < 0.2 { clock * 0.5 } else { 0. };
             p.speed = pride.speed;
             p.attack = pride.strike_timer();
+            p.head_rub = game.return_head_rub(0);
             p.stalk = game.sneaking_to_cub();
             if game.narrative.subtitle.as_ref().is_some_and(|s| {
                 savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
@@ -1260,6 +1270,13 @@ impl Scene {
             } else {
                 0.
             };
+            p.head_rub = game.return_head_rub(match actor.role {
+                FieldRole::Sena => 0,
+                FieldRole::Nara => 1,
+                FieldRole::Imani => 2,
+                FieldRole::Kora => 3,
+                _ => 4,
+            });
             if actor.role == FieldRole::Sena && game.campaign.instinct_performance > 2.6 {
                 p.attack = 0.3;
             }
@@ -1337,6 +1354,7 @@ impl Scene {
                             };
                         p.speed = companion.speed;
                         p.attack = companion.strike_timer();
+                        p.head_rub = game.return_head_rub(i);
                         p.stalk = game.sneaking_to_cub();
                         p.detail = if companion.pos.dist(camera.focus) > 24. {
                             0
@@ -1364,8 +1382,8 @@ impl Scene {
             wet_rock_trail(g);
         }
         g.transform = Transform::default();
-        if lion.roar > 5. {
-            let radius = (6. - lion.roar) * 10.;
+        if let Some(progress) = game.roar_animation_progress() {
+            let radius = 0.5 + progress * 12.;
             g.ground_ring(lion.pos, radius, 0.1, 0xead6a7);
         }
         for spark in &game.sparks {

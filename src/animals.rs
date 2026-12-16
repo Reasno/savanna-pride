@@ -22,6 +22,8 @@ pub struct Pose {
     pub attack: f32,
     pub stalk: bool,
     pub roar: bool,
+    pub roar_phase: f32,
+    pub head_rub: f32,
     pub dead: bool,
     pub detail: u8,
 }
@@ -54,6 +56,8 @@ impl Pose {
             },
             stalk: a.windup > 0. && a.strike_timer() == 0.,
             roar: false,
+            roar_phase: 0.,
+            head_rub: 0.,
             dead: !a.alive(),
             detail,
         }
@@ -72,6 +76,8 @@ impl Pose {
             attack: 0.,
             stalk: false,
             roar: false,
+            roar_phase: 0.,
+            head_rub: 0.,
             dead: false,
             detail: 2,
         }

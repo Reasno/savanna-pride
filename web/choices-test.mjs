@@ -47,7 +47,8 @@ try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const seed = structuredClone((await inspect()).game);
   for (const zh of [true,false]) {
-    for (const [chapter,scene] of [[6,3],[11,15],[17,10]]) {
+    for (const [chapter,scene] of [[6,3],[11,13],[17,9]]) {
+      const savedScene = chapter === 11 ? 15 : chapter === 17 ? 10 : 3;
       for (const choice of [0,1]) {
         const game = structuredClone(seed);
         game.chapter=chapter;game.story.chapter=999;
@@ -83,7 +84,7 @@ try {
         const field=chapter===6?"instinct":chapter===11?"hunt_target":"pact";
         const value=chapter===6?(choice?"Threat":"Restraint"):chapter===11?(choice?"Giraffe":"Elephant"):(choice?"Separate":"Shared");
         assert.equal(s.game.campaign[field],value);
-        assert.ok(s.game.campaign.scenes_seen&(1<<scene));
+        assert.ok(s.game.campaign.scenes_seen&(1<<savedScene));
         if(chapter===11) {
           const prey=s.game.animals.filter(a=>a.id===118);
           assert.equal(prey.length,1);assert.equal(prey[0].species,value);

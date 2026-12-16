@@ -90,9 +90,10 @@ try {
     await shot(`ravine-aftermath-${zh ? "zh" : "en"}`);
     await page.waitForFunction(() => savannaInspection.game.chapter === 7);
     checks.push(`Y kills cub, short performance, then chapter 8 (${zh ? "zh" : "en"})`);
-    for (const [chapter, scene] of [[8, 4], [22, 13], [24, 14]]) {
+    for (const [chapter, scene] of [[8, 4], [24, 12]]) {
+      const savedScene = chapter === 24 ? 14 : chapter === 11 ? 15 : chapter === 17 ? 10 : scene;
       const replay = gameAt(chapter);
-      replay.campaign.scenes_seen &= ~(1 << scene);
+      replay.campaign.scenes_seen &= ~(1 << savedScene);
       await load(replay, zh);
       assert.equal((await inspect()).page, 7);
       for (let i = 0; i < 4; i++) {
@@ -106,14 +107,15 @@ try {
     }
     for (const [chapter, scene, field, values] of [
       [6, 3, "instinct", ["Restraint", "Threat"]],
-      [11, 15, "hunt_target", ["Elephant", "Giraffe"]],
-      [17, 10, "pact", ["Shared", "Separate"]],
+      [11, 13, "hunt_target", ["Elephant", "Giraffe"]],
+      [17, 9, "pact", ["Shared", "Separate"]],
     ]) {
+      const savedScene = chapter === 24 ? 14 : chapter === 11 ? 15 : chapter === 17 ? 10 : scene;
       for (let selectedChoice = 0; selectedChoice < 2; selectedChoice++) {
         if (chapter === 6 && selectedChoice === 1) continue; // Death performance verified above.
         const candidate = gameAt(chapter);
         candidate.campaign[field] = "Undecided";
-        candidate.campaign.scenes_seen &= ~(1 << scene);
+        candidate.campaign.scenes_seen &= ~(1 << savedScene);
         candidate.campaign.steps = chapter === 6 ? 1 : 0;
         candidate.pride.cub = chapter === 6;
         await load(candidate, zh);
@@ -128,7 +130,7 @@ try {
         }
         const chosen = await inspect();
         assert.equal(chosen.game.campaign[field], values[selectedChoice]);
-        assert.ok(chosen.game.campaign.scenes_seen & (1 << scene));
+        assert.ok(chosen.game.campaign.scenes_seen & (1 << savedScene));
         // Continue from a real saved choice, rather than injecting the selected field.
         await page.goto(`${url}/?playtest=1`); await ready();
         assert.equal((await inspect()).game.campaign[field], values[selectedChoice]);

@@ -8,9 +8,10 @@ const ROAR: usize = 3;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum MusicScene {
     Wild,
-    Camp,
-    Story,
+    Menu,
+    Continue,
     Battle,
+    Victory,
 }
 
 struct Track {
@@ -28,23 +29,26 @@ struct MusicState {
 impl MusicState {
     fn new() -> Self {
         Self {
-            scene: MusicScene::Camp,
+            scene: MusicScene::Menu,
             battle_hold: 0.,
         }
     }
 
     fn update(&mut self, dt: f32, on: bool, paused: bool, scene: MusicScene) {
-        // Story pages take priority; a short alert gap should not end a fight's phrase.
-        if !on || scene == MusicScene::Story {
+        // Narrative pages keep the current track and freeze the combat phrase hold.
+        if scene == MusicScene::Continue && self.scene == MusicScene::Menu {
+            self.scene = MusicScene::Wild;
+        }
+        if !on || matches!(scene, MusicScene::Menu | MusicScene::Victory) {
             self.battle_hold = 0.;
-        } else if !paused {
+        } else if !paused && scene != MusicScene::Continue {
             if scene == MusicScene::Battle {
                 self.battle_hold = 4.;
             } else {
                 self.battle_hold = (self.battle_hold - dt.max(0.)).max(0.);
             }
         }
-        if !paused || scene == MusicScene::Story {
+        if scene == MusicScene::Menu || (!paused && scene != MusicScene::Continue) {
             self.scene = if self.battle_hold > 0. {
                 MusicScene::Battle
             } else {
@@ -155,16 +159,16 @@ impl Audio {
                     include_bytes!("../assets/audio/score-wild.ogg"),
                 ),
                 (
-                    MusicScene::Camp,
+                    MusicScene::Menu,
                     include_bytes!("../assets/audio/score-camp.ogg"),
-                ),
-                (
-                    MusicScene::Story,
-                    include_bytes!("../assets/audio/score-story.ogg"),
                 ),
                 (
                     MusicScene::Battle,
                     include_bytes!("../assets/audio/score-battle.ogg"),
+                ),
+                (
+                    MusicScene::Victory,
+                    include_bytes!("../assets/audio/score-victory.ogg"),
                 ),
             ];
             for (scene, bytes) in scores {
@@ -281,25 +285,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn narrative_resumed_from_menu_establishes_gameplay_music() {
+        let mut state = MusicState::new();
+        state.update(0.05, true, false, MusicScene::Continue);
+        assert_eq!(state.scene, MusicScene::Wild);
+        state.update(30., true, false, MusicScene::Continue);
+        assert_eq!(state.scene, MusicScene::Wild);
+    }
+
+    #[test]
     fn battle_phrase_survives_alert_gaps_and_pause() {
         let mut state = MusicState::new();
         state.update(0.05, true, false, MusicScene::Battle);
         state.update(2., true, false, MusicScene::Wild);
         assert_eq!(state.scene, MusicScene::Battle);
-        state.update(30., true, true, MusicScene::Camp);
+        state.update(30., true, true, MusicScene::Wild);
         assert_eq!(state.scene, MusicScene::Battle);
         state.update(2.01, true, false, MusicScene::Wild);
         assert_eq!(state.scene, MusicScene::Wild);
     }
 
     #[test]
-    fn narrative_and_mute_clear_combat_hold() {
+    fn narrative_preserves_current_music_and_combat_hold() {
+        let mut state = MusicState::new();
+        state.update(0.05, true, false, MusicScene::Wild);
+        state.update(30., true, false, MusicScene::Continue);
+        assert_eq!(state.scene, MusicScene::Wild);
+        state.update(0.05, true, false, MusicScene::Battle);
+        state.update(30., true, false, MusicScene::Continue);
+        assert_eq!(state.scene, MusicScene::Battle);
+        assert_eq!(state.battle_hold, 4.);
+        state.update(2., true, false, MusicScene::Wild);
+        assert_eq!(state.scene, MusicScene::Battle);
+        state.update(2.01, true, false, MusicScene::Wild);
+        assert_eq!(state.scene, MusicScene::Wild);
+    }
+
+    #[test]
+    fn menu_victory_and_mute_clear_combat_hold() {
         let mut state = MusicState::new();
         state.update(0.05, true, false, MusicScene::Battle);
-        state.update(0.05, true, false, MusicScene::Story);
-        assert_eq!(state.scene, MusicScene::Story);
-        state.update(0.05, true, false, MusicScene::Camp);
-        assert_eq!(state.scene, MusicScene::Camp);
+        state.update(0.05, true, false, MusicScene::Victory);
+        assert_eq!(state.scene, MusicScene::Victory);
+        state.update(0.05, true, false, MusicScene::Battle);
+        state.update(0.05, true, false, MusicScene::Menu);
+        assert_eq!(state.scene, MusicScene::Menu);
         state.update(0.05, true, false, MusicScene::Battle);
         state.update(0.05, false, false, MusicScene::Wild);
         state.update(0.05, true, false, MusicScene::Wild);
@@ -311,8 +341,8 @@ mod tests {
         let scores: [&[u8]; 4] = [
             include_bytes!("../assets/audio/score-wild.ogg"),
             include_bytes!("../assets/audio/score-camp.ogg"),
-            include_bytes!("../assets/audio/score-story.ogg"),
             include_bytes!("../assets/audio/score-battle.ogg"),
+            include_bytes!("../assets/audio/score-victory.ogg"),
         ];
         for bytes in scores {
             unsafe {

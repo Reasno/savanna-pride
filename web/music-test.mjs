@@ -22,7 +22,10 @@ export async function testMusic(browser, url) {
             const samples = event.outputBuffer.getChannelData(0);
             let energy = 0;
             for (const sample of samples) energy += sample * sample;
-            globalThis.musicPCM = {rms:Math.sqrt(energy / samples.length)};
+            const rms = Math.sqrt(energy / samples.length);
+            globalThis.musicPCM = {rms};
+            globalThis.musicPCMFrames = (globalThis.musicPCMFrames || 0) + 1;
+            globalThis.musicPCMPeak = Math.max(globalThis.musicPCMPeak || 0, rms);
           });
         },
       });
@@ -55,16 +58,21 @@ export async function testMusic(browser, url) {
       throw error;
     });
   }
-  async function load(game, music=true) {
+  async function load(game, music=true, expectedPage=1) {
     // Capture pages do not checkpoint on departure, so they can stage a save.
     await page.goto(`${url}/?scene=pride&playtest=1`);
     await ready();
     await page.evaluate(({game,music}) => gizletInput.storage.setItem("savanna.journey",
       JSON.stringify({schema:2,game,settings:{music,sound:false}})), {game,music});
     await page.goto(`${url}/?playtest=1`);
-    await ready(); await page.locator("canvas").click(); await tap("Enter");
+    await ready(); await page.locator("canvas").click();
+    if (music) {
+      await settled("Menu");
+      check("main menu plays its cue even with a saved chapter", (await inspect()).music.scene === "Menu");
+    }
+    await tap("Enter");
     const restored = await inspect();
-    check("saved scene enters play", restored.page === 1);
+    check("saved scene enters the expected page", restored.page === expectedPage);
     check("saved music fixture is restored", restored.chapter === game.chapter
       && restored.game.pride.stores === game.pride.stores
       && Math.hypot(restored.x-game.player.pos.x, restored.z-game.player.pos.z) < 0.5);
@@ -72,7 +80,8 @@ export async function testMusic(browser, url) {
   try {
     await page.goto(`${url}/?scene=pride&playtest=1`);
     await ready(); await page.locator("canvas").click();
-    check("all four Ogg streams load in the browser", (await inspect()).music.tracks.length === 4);
+    check("all four Ogg streams load without a story track", (await inspect()).music.tracks.length === 4
+      && !(await inspect()).music.tracks.some(t => t.scene === "Story"));
     const seed = structuredClone((await inspect()).game);
     seed.chapter = 0; seed.story.chapter = 0; seed.campaign.scenes_seen = 32767;
     seed.campaign.steps = 0; seed.campaign.meals = 0;
@@ -82,19 +91,23 @@ export async function testMusic(browser, url) {
     seed.pride.cub = true; seed.pride.cub_fed = 18; seed.pride.stores = 0;
     seed.narrative = {learned:0,crisis_started:false,crisis_resolved:false};
     await load(seed);
-    await settled("Camp");
-    check("camp plays the warm home cue", (await inspect()).music.scene === "Camp");
-    await page.waitForFunction(() => globalThis.musicPCM?.rms > 0.002, null, {timeout:10000});
-    check("music produces nonzero PCM at the Web Audio output", await page.evaluate(() => musicPCM.rms > 0.002));
+    await settled("Wild");
+    check("camp gameplay plays the exploration cue", (await inspect()).music.scene === "Wild");
+    await page.waitForFunction(() => (globalThis.musicPCMFrames || 0) >= 12
+      && (globalThis.musicPCMPeak || 0) > 0.002, null, {timeout:10000});
+    check("music produces nonzero PCM at the Web Audio output",
+      await page.evaluate(() => musicPCMFrames >= 12 && musicPCMPeak > 0.002));
     await tap("KeyP");
     await page.waitForFunction(() => savannaInspection.music.tracks.find(t => t.playing)?.volume < 0.16);
-    check("pause lowers music and preserves its scene", (await inspect()).music.scene === "Camp");
-    await tap("KeyP"); await settled("Camp");
+    check("pause lowers music and preserves its scene", (await inspect()).music.scene === "Wild");
+    await tap("KeyP"); await settled("Wild");
     await tap("KeyI");
     check("camp conversation opens", (await inspect()).page === 9);
-    await settled("Story");
-    check("dialogue crossfades to the sparse story cue", (await inspect()).music.scene === "Story");
-    await tap("KeyJ"); await settled("Camp");
+    await frames(80);
+    await settled("Wild");
+    check("ordinary dialogue keeps music audible", (await inspect()).music.scene === "Wild"
+      && (await inspect()).music.tracks.find(t => t.scene === "Wild").volume > 0.28);
+    await tap("KeyJ"); await settled("Wild");
     seed.player.pos = {x:-28,z:8};
     await load(seed); await settled("Wild");
     check("leaving camp plays the exploration cue", (await inspect()).music.scene === "Wild");
@@ -105,6 +118,82 @@ export async function testMusic(browser, url) {
     await page.waitForFunction(() => savannaInspection.music.tracks.every(t => !t.playing && t.volume === 0));
     check("loss of focus stops every music stream", (await inspect()).music.tracks.every(t => !t.playing));
     await page.evaluate(() => { gizletInput.active = musicOriginalActive; });
+    const story = structuredClone(seed);
+    story.chapter = 2; story.story.chapter = 2; story.campaign.screenplay = 2;
+    await load(story); await settled("Wild");
+    await tap("KeyO"); await tap("ArrowRight"); await tap("Enter");
+    check("journal opens an ordinary story", (await inspect()).page === 7);
+    await frames(80); await settled("Wild");
+    check("ordinary story keeps the exploration cue audible",
+      (await inspect()).music.tracks.find(t => t.scene === "Wild").volume > 0.28);
+    await tap("KeyJ"); await tap("KeyO"); await settled("Wild");
+    const hungry = structuredClone(seed);
+    hungry.player.hunger = 1.5;
+    await load(hungry); await settled("Wild");
+    await page.waitForFunction(() => savannaState.page === 8, null, {timeout:20000});
+    for (let i = 0; i < 6; i++) {
+      const during = await inspect();
+      check(`retreat keeps music playing at sample ${i + 1}`, during.page === 8
+        && during.music.scene === "Wild"
+        && during.music.tracks.find(t => t.scene === "Wild")?.volume > 0.28);
+      await frames(8);
+    }
+    await page.waitForFunction(() => savannaState.page === 1);
+    await settled("Wild");
+    check("returning to camp keeps the exploration cue", (await inspect()).music.scene === "Wild");
+    const finale = structuredClone(seed);
+    finale.chapter = 22;
+    finale.story.chapter = 22;
+    finale.boss_dead = true;
+    finale.territories = [true, true, true];
+    Object.assign(finale.campaign, {
+      screenplay: 2,
+      scenes_seen: 65535 & ~(1 << 14),
+      site: 3,
+      flagged: true,
+      instinct: "Restraint",
+      pact: "Shared",
+      nara_joined: true,
+      sisters_joined: true,
+      guide: {x: 0, z: 8},
+      food_missions_done: 7,
+      instinct_camp_seen: 7,
+      return_talks: 0,
+    });
+    Object.assign(finale.player, {pos: {x: 0, z: 8}, health: 100, hunger: 100});
+    Object.assign(finale.pride, {recruited: true, stores: 0});
+    finale.pride.pos = {x: -2, z: 8};
+    finale.pride.companions.forEach((companion, i) => { companion.pos = {x: 1 + i, z: 8}; });
+    await load(finale);
+    await settled("Victory");
+    check("first finale chapter plays the exclusive victory cue",
+      (await inspect()).chapter === 22
+      && (await inspect()).music.tracks.find(t => t.scene === "Victory").volume > 0.28);
+    await page.goto(`${url}/?scene=camp-summit&playtest=1`);
+    await ready(); await page.locator("canvas").click();
+    await settled("Victory");
+    check("summit finale scene keeps the victory cue",
+      (await inspect()).chapter === 23 && (await inspect()).page === 1);
+    const ending = structuredClone(finale);
+    ending.chapter = 24; ending.story.chapter = 24;
+    ending.campaign.scenes_seen = 131071 & ~(1 << 14);
+    await load(ending, true, 7); await settled("Victory");
+    check("resuming the unread ending plays victory music",
+      (await inspect()).story[0] === 12 && (await inspect()).music.scene === "Victory");
+    await tap("KeyJ"); await settled("Wild");
+    check("completed-story exploration returns to wild music", (await inspect()).page === 1);
+    await tap("KeyO"); await tap("ArrowRight");
+    for (let i = 0; i < 14; i++) await tap("ArrowDown");
+    await tap("Enter"); await settled("Victory");
+    check("journal replay selects victory music for the ending",
+      (await inspect()).page === 7 && (await inspect()).story[0] === 12);
+    const openingStory = structuredClone(seed);
+    openingStory.chapter = 1; openingStory.story.chapter = 1;
+    openingStory.campaign.screenplay = 2;
+    openingStory.campaign.scenes_seen = 131071 & ~1;
+    await load(openingStory, true, 7); await settled("Wild");
+    check("ordinary unread story resumed from the menu plays gameplay music",
+      (await inspect()).music.scene === "Wild");
     // The showcase is the same boss encounter used by the combat regression.
     await page.goto(`${url}/?scene=combat-charge&playtest=1`);
     await ready(); await page.locator("canvas").click();

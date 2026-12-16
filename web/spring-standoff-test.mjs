@@ -173,12 +173,12 @@ try {
   await wait(() => savannaState.page === 7);
   s = await inspect();
   check("Y answers the king and opens the four-page illustration before the raid",
-    s.story[0] === 16 && s.story[1] === 0 && !s.game.campaign.raid_started &&
+    s.story[0] === 14 && s.story[1] === 0 && !s.game.campaign.raid_started &&
     s.story_text.next === "返回营地", s.story);
   await shot("spring-standoff-illustration");
   await load(s.game, -2.81);
   s = await inspect();
-  check("reload before reading returns to the illustration", s.page === 7 && s.story[0] === 16, s.story);
+  check("reload before reading returns to the illustration", s.page === 7 && s.story[0] === 14, s.story);
   for (let i = 0; i < 2; i++) await tap(1);
   await shot("spring-return-motive");
   await tap(1);

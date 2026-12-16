@@ -20,6 +20,72 @@ use savanna_pride::{
     world::{Body, height},
 };
 
+fn music_scene(
+    page: Page,
+    chapter: usize,
+    story_chapter: Option<usize>,
+    fighting: bool,
+) -> audio::MusicScene {
+    if page == Page::Title {
+        audio::MusicScene::Menu
+    } else if matches!(chapter, 22 | 23) || page == Page::Story && story_chapter == Some(23) {
+        audio::MusicScene::Victory
+    } else if matches!(page, Page::Story | Page::Dialogue | Page::Retreat) {
+        audio::MusicScene::Continue
+    } else if fighting {
+        audio::MusicScene::Battle
+    } else {
+        audio::MusicScene::Wild
+    }
+}
+
+#[cfg(test)]
+mod music_tests {
+    use super::*;
+    use audio::MusicScene;
+
+    #[test]
+    fn ending_restore_and_replay_select_victory() {
+        assert_eq!(
+            music_scene(Page::Story, 24, Some(23), false),
+            MusicScene::Victory
+        );
+        assert_eq!(
+            music_scene(Page::Story, 24, Some(23), true),
+            MusicScene::Victory
+        );
+    }
+
+    #[test]
+    fn menu_and_completed_exploration_keep_their_own_music() {
+        assert_eq!(
+            music_scene(Page::Title, 24, Some(23), true),
+            MusicScene::Menu
+        );
+        assert_eq!(
+            music_scene(Page::Play, 24, Some(23), false),
+            MusicScene::Wild
+        );
+        assert_eq!(
+            music_scene(Page::Play, 24, Some(23), true),
+            MusicScene::Battle
+        );
+    }
+
+    #[test]
+    fn ordinary_narrative_keeps_the_current_track() {
+        for page in [Page::Story, Page::Dialogue, Page::Retreat] {
+            assert_eq!(music_scene(page, 3, Some(2), true), MusicScene::Continue);
+        }
+        for chapter in [22, 23] {
+            assert_eq!(
+                music_scene(Page::Play, chapter, None, true),
+                MusicScene::Victory
+            );
+        }
+    }
+}
+
 struct Runtime {
     app: App,
     scene: scene::Scene,
@@ -94,15 +160,12 @@ impl Runtime {
                 && a.species.dangerous()
                 && a.pos.dist(self.app.game.player.pos) < 12.
         });
-        let music_scene = if matches!(self.app.page, Page::Story | Page::Dialogue | Page::Retreat) {
-            audio::MusicScene::Story
-        } else if fighting {
-            audio::MusicScene::Battle
-        } else if self.app.page == Page::Title || self.app.game.at_den() {
-            audio::MusicScene::Camp
-        } else {
-            audio::MusicScene::Wild
-        };
+        let music_scene = music_scene(
+            self.app.page,
+            self.app.game.chapter,
+            STORY_SCENES.get(self.app.story_scene).map(|s| s.chapter),
+            fighting,
+        );
         self.audio.update(
             dt,
             active && self.app.settings.music,

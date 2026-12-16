@@ -15,7 +15,7 @@
     "crossfade_seconds": 3.064
   },
   {
-    "scene": "camp",
+    "scene": "menu",
     "title": "金合欢树下",
     "file": "score-camp.ogg",
     "duration_seconds": 85.164853,
@@ -28,21 +28,6 @@
     "method": "AI instrumental generated with Haimian Music Agent (SeedMusic 1.0); loop mastered with equal-power bar crossfade, loudness matched to -17 LUFS, OGG Vorbis",
     "source_candidate": "camp-a.wav",
     "crossfade_seconds": 3.624
-  },
-  {
-    "scene": "story",
-    "title": "水与记忆",
-    "file": "score-story.ogg",
-    "duration_seconds": 90.818413,
-    "sample_rate": 44100,
-    "channels": 2,
-    "peak": 0.813421,
-    "rms": 0.097598,
-    "lufs": -17.1,
-    "true_peak_dbtp": -1.2,
-    "method": "AI instrumental generated with Haimian Music Agent (SeedMusic 1.0); loop mastered with equal-power bar crossfade, loudness matched to -17 LUFS, OGG Vorbis",
-    "source_candidate": "story-a.wav",
-    "crossfade_seconds": 3.992
   },
   {
     "scene": "battle",
@@ -58,5 +43,20 @@
     "method": "AI instrumental generated with Haimian Music Agent (SeedMusic 1.0); loop mastered with equal-power bar crossfade, loudness matched to -17 LUFS, OGG Vorbis",
     "source_candidate": "battle-a.wav",
     "crossfade_seconds": 2.224
+  },
+  {
+    "scene": "victory",
+    "title": "征服旷野",
+    "file": "score-victory.ogg",
+    "duration_seconds": 98.0,
+    "sample_rate": 44100,
+    "channels": 2,
+    "peak": 0.796936,
+    "rms": 0.097857,
+    "lufs": -17.1,
+    "true_peak_dbtp": -1.5,
+    "method": "AI instrumental generated with Haimian Music Agent (SeedMusic 1.0); outro and opening mastered with an equal-power 2-second loop crossfade, loudness matched to -17 LUFS, OGG Vorbis",
+    "source_candidate": "victory-a.wav",
+    "crossfade_seconds": 2.0
   }
 ]

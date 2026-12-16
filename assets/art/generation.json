@@ -43,61 +43,6 @@
       ],
       "design_brief": "Stylized adult African male lion with a muscular long body, articulated legs, rounded ears, amber eyes, projecting pale muzzle and a continuous layered russet mane around the head, neck and front shoulders. Three-quarter, side and rear views guide the original procedural model.",
       "sha256": "d3a56a29acb0ae2be95618d89a8defb7e0b0d2de999ceaaeb75f5ce07ccb01cf"
-    },
-    {
-      "file": "cg-dry-river.jpg",
-      "purpose": "Opening: fresh tracks in the dried riverbed",
-      "generated_on": "2026-12-13",
-      "generator": "TRAE GenerateImage",
-      "sha256": "14458ea49344ecd78a750ab7c064eb271e02ef9ae34b24817b59818490de42e2",
-      "size": [
-        2560,
-        1440
-      ]
-    },
-    {
-      "file": "cg-two-tracks.jpg",
-      "purpose": "First territory: Sena points toward the reed bank",
-      "generated_on": "2026-12-13",
-      "generator": "TRAE GenerateImage",
-      "sha256": "b30dbece9e1c6400c07c57be5dee397231d40acfea94315f07a3e5ae3e77be08",
-      "size": [
-        2560,
-        1440
-      ]
-    },
-    {
-      "file": "cg-spring-cubs.jpg",
-      "purpose": "The guarded spring and the cubs behind it",
-      "generated_on": "2026-12-13",
-      "generator": "TRAE GenerateImage",
-      "sha256": "3a0b90425a6ca6ca5116c13c29f17ef99c2cf5cf289f30fc72bd0ce40a7f2f8b",
-      "size": [
-        2560,
-        1440
-      ]
-    },
-    {
-      "file": "cg-homeward.jpg",
-      "purpose": "Finale: the young lion leads the way home",
-      "generated_on": "2026-12-13",
-      "generator": "TRAE GenerateImage",
-      "sha256": "cf2f5b7a687c4e2b3edd3d796724fc743e0eb9a54eb4b4dc50ba996b5b6ba914",
-      "size": [
-        2560,
-        1440
-      ]
-    },
-    {
-      "file": "cg-story-quartet.jpg",
-      "purpose": "Four storyboard illustrations: meeting Sena, rescuing the cub, Nara's return and the ridge king",
-      "generated_on": "2026-12-13",
-      "generator": "TRAE GenerateImage",
-      "sha256": "95d81803347f6c8352e46e1023ee65caa74b4acda0cf32da1d9e77645006502d",
-      "size": [
-        2560,
-        1440
-      ]
     }
   ]
 }

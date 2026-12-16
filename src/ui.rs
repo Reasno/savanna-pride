@@ -952,7 +952,6 @@ impl Ui {
             5 => include_bytes!("../assets/screenplay/5.png"),
             6 => include_bytes!("../assets/screenplay/6.png"),
             7 => include_bytes!("../assets/screenplay/7.png"),
-            9 => include_bytes!("../assets/screenplay/9.png"),
             10 => include_bytes!("../assets/screenplay/10.png"),
             11 => include_bytes!("../assets/screenplay/11.png"),
             12 => include_bytes!("../assets/screenplay/12.png"),

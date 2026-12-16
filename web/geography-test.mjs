@@ -94,21 +94,26 @@ try {
     const restored = await load(s.game);
     check(`${name}: claim survives reload`, restored.game.wild.secured[index]);
   }
-  const ford = stage(10);
+  const ford = stage(14);
   ford.territories[1] = false;
-  ford.player.pos = {x:57,z:26};
+  ford.player.pos = {x:-34,z:-43};
   ford.wild.dens_seen = [false,false,false];
   ford.wild.safe_for = [0,0,0];
   let crossing = await load(ford);
   check("ford story guards stay at the crossing",
     crossing.game.animals.filter(a => a.id >= 160 && a.id <= 162).length === 3
       && crossing.game.animals.filter(a => a.id >= 160 && a.id <= 162)
-        .every(a => Math.hypot(a.home.x-57,a.home.z-26) < 8),
+        .every(a => Math.hypot(a.home.x+34,a.home.z+43) < 8),
     crossing.game.animals.filter(a => a.id >= 160 && a.id <= 162).map(a => a.home));
   check("Reed guards do not occupy the ford",
     crossing.game.animals.filter(a => a.id >= 210 && a.id < 220)
       .every(a => a.home.z > 60));
-  check("ford objective stays on the mainline route", crossing.objective.z < 40, crossing.objective);
+  await page.waitForFunction(() => [160,161,162].every(id =>
+    savannaInspection.game.animals.some(a => a.id === id && a.arrival == null)),
+    null, {timeout:120000});
+  crossing = await inspect();
+  check("crossing objective stays at the painted stones",
+    Math.hypot(crossing.objective.x+34,crossing.objective.z+43) < 8, crossing.objective);
   const clearedFord = structuredClone(crossing.game);
   clearedFord.animals.forEach(a => {
     if (a.id >= 160 && a.id <= 162) {a.health = 0; a.corpse = 0;}
@@ -116,8 +121,8 @@ try {
   await load(clearedFord);
   await tap(2);
   crossing = await inspect();
-  check("ford can be claimed while southern Reed guards remain",
-    crossing.game.territories[1] && !crossing.game.wild.secured[1]
+  check("cleared crossing advances while southern Reed guards remain",
+    crossing.chapter === 15 && !crossing.game.wild.secured[1]
       && crossing.game.animals.filter(a => a.id >= 210 && a.id < 220 && a.health > 0).length === 3);
   const atlas = stage(24);
   atlas.wild.dens_seen = [false,false,false];
@@ -188,7 +193,8 @@ try {
     known.campaign.instinct = "Restraint";
     const s = await load(known, zh);
     check(`known spring context survives reload (${zh})`,
-      s.chapter_context.includes(zh ? "位置已经知道" : "Splitrock is known"), s.chapter_context);
+      zh ? s.chapter_context.includes("位置已经知道")
+        : /Splitrock.*known/.test(s.chapter_context), s.chapter_context);
     await page.locator("canvas").screenshot({path:resolve(output, `known-spring-${zh ? "zh" : "en"}.png`)});
   }
   const reserve = stage(16);

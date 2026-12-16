@@ -53,7 +53,7 @@ try {
       let game = structuredClone(seed);
       game.chapter = 12; game.story.chapter = 12;
       Object.assign(game.campaign, { active: true, screenplay: 2, steps: 0, scenes_seen: 65535,
-        instinct, nara_joined: true, sisters_joined: false, food_missions_done: 7, food_mission: null });
+        instinct, nara_joined: true, sisters_joined: true, food_missions_done: 7, food_mission: null });
       Object.assign(game.player, { pos: { x: -22, z: -60 }, health: 100, hunger: 100 });
       game.pride.recruited = true; game.pride.stores = 20; game.pride.cub = instinct === "Restraint";
       game.animals = []; game.wild.next_event = 600; game.wild.raid_checked = true;
@@ -77,30 +77,44 @@ try {
         s.page === 1 && (zh ? s.chapter_context.includes("北路") && s.chapter_context.includes("干涸")
           : s.chapter_context.includes("northern route") && s.chapter_context.includes("dry")), s.chapter_context);
       await tap(3); s = await inspect();
-      check(`${label}: clue names sisters without recruiting`,
-        s.game.campaign.flagged && !s.game.campaign.sisters_joined
-          && (zh ? s.chapter_context.includes("伊玛妮") && s.chapter_context.includes("观察处")
-            : s.chapter_context.includes("Imani") && s.chapter_context.includes("lookout")), s.chapter_context);
-      check(`${label}: clue explains the sisters followed the same herd`,
-        zh ? s.chapter_context.includes("同一群兽") : s.chapter_context.includes("same herd"),
+      check(`${label}: clue identifies the water route and keeps joined sisters`,
+        s.game.campaign.flagged && s.game.campaign.sisters_joined
+          && (zh ? s.chapter_context.includes("裂石泉") && s.chapter_context.includes("观察处")
+            : s.chapter_context.includes("Splitrock") && s.chapter_context.includes("lookout")), s.chapter_context);
+      check(`${label}: clue follows the herd past the painted stones`,
+        zh ? s.chapter_context.includes("兽群") && s.chapter_context.includes("彩绘岩")
+          : s.chapter_context.includes("herd") && s.chapter_context.includes("painted stones"),
         s.chapter_context);
       check(`${label}: track prompt clears for following Nara`,
         !s.field_prompt.startsWith("X"), s.field_prompt);
       await shot(`ridge-sisters-clue-${label}`);
       await load(s.game, zh); s = await inspect();
       check(`${label}: reload retains clue and new briefing`, s.chapter === 13 && s.game.campaign.flagged
-        && (zh ? s.chapter_context.includes("伊玛妮") : s.chapter_context.includes("Imani")));
+        && s.game.campaign.sisters_joined
+        && (zh ? s.chapter_context.includes("裂石泉") : s.chapter_context.includes("Splitrock")));
       game = structuredClone(s.game);
       game.campaign.site = 1; game.campaign.guide = { x: -31, z: -72 };
       game.pride.companions[0].pos = { x: -31, z: -72 };
       game.player.pos = { x: -30, z: -71 };
       await load(game, zh); s = await inspect();
-      check(`${label}: reaching lookout starts sister reunion`, s.chapter === 14 && !s.game.campaign.sisters_joined, s.chapter);
-      check(`${label}: reunion motive explains the encounter on the hoofprint trail`,
-        zh ? s.chapter_context.includes("蹄印") && s.chapter_context.includes("侧翼")
-          : s.chapter_context.includes("hoofprints") && s.chapter_context.includes("flanks"), s.chapter_context);
+      check(`${label}: reaching lookout advances to the guarded crossing`, s.chapter === 14 && s.game.campaign.sisters_joined, s.chapter);
+      check(`${label}: crossing motive identifies the Thorn guards`,
+        zh ? s.chapter_context.includes("荆棘") && s.chapter_context.includes("三")
+          : s.chapter_context.includes("Thorn") && /three/i.test(s.chapter_context), s.chapter_context);
       await shot(`ridge-reunion-motive-${label}`);
-      game = structuredClone(s.game);
+      game = structuredClone(seed);
+      game.chapter = game.story.chapter = 10;
+      Object.assign(game.campaign, { screenplay: 2, outline: 1, geography: 3,
+        scenes_seen: 131071, instinct, nara_joined: true, sisters_joined: false,
+        food_missions_done: 7, food_mission: null, hunt_target: "Elephant" });
+      game.pride.recruited = true; game.pride.stores = 20;
+      game.player.pos = { x: 42, z: 20 }; game.player.hunger = 100;
+      game.animals = []; game.wild.next_event = 600; game.wild.raid_checked = true;
+      await load(game, zh);
+      await page.waitForFunction(() => [154,155].every(id =>
+        savannaInspection.game.animals.some(a => a.id === id && a.arrival == null)),
+        null, { timeout: 120000 });
+      game = structuredClone((await inspect()).game);
       const sisters = game.animals.filter(a => [154, 155].includes(a.id));
       check(`${label}: both sisters are waiting along the trail`, sisters.length === 2);
       const [imani, kora] = sisters;
@@ -110,7 +124,7 @@ try {
       game.pride.companions[0].pos = { x: kora.pos.x + 3, z: kora.pos.z };
       await load(game, zh);
       await tap(3); s = await inspect();
-      check(`${label}: interaction alone does not recruit the sisters`, s.chapter === 14 && !s.game.campaign.sisters_joined);
+      check(`${label}: interaction alone does not recruit the sisters`, s.chapter === 10 && !s.game.campaign.sisters_joined);
       await shot(`ridge-painted-stones-fight-${label}`);
       const hunts = s.game.stats.hunts;
       await page.evaluate(() => testPad = [2]);
@@ -118,12 +132,22 @@ try {
       await page.evaluate(() => testPad = []);
       s = await inspect();
       check(`${label}: recognition plays on the field before the illustration`,
-        s.chapter === 14 && s.mainline_scene_caption &&
+        s.chapter === 10 && s.mainline_scene_caption &&
           !s.game.animals.some(a => [154, 155].includes(a.id)), s.mainline_scene_caption);
-      await page.waitForFunction(() => savannaState.chapter === 15);
+      await page.waitForFunction(() => savannaState.page === 7);
+      s = await inspect();
+      check(`${label}: recognition opens the reunion illustration`,
+        s.chapter === 10 && s.story[0] === 7, s.story);
+      for(let i=0;i<4;i++) await tap(1);
+      s = await inspect();
+      game = structuredClone(s.game);
+      game.player.pos = {x:42,z:20};
+      await load(game, zh);
+      await tap(3);
+      await page.waitForFunction(() => savannaState.chapter === 11);
       s = await inspect();
       check(`${label}: the fight ends in reunion without a kill`,
-        s.chapter === 15 && s.game.stats.hunts === hunts
+        s.chapter === 11 && s.game.stats.hunts === hunts
           && !s.game.animals.some(a => [154, 155].includes(a.id)), s.chapter);
       await shot(`ridge-painted-stones-reunion-${label}`);
       await load(s.game, zh);

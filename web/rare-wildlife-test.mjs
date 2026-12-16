@@ -54,6 +54,8 @@ try {
       // have an active story destination even when assigned to hunt.
       game.chapter=game.story.chapter=24;
       game.boss_dead=true;
+      game.campaign.screenplay=2;
+      game.campaign.outline=1;
       game.campaign.scenes_seen=(1<<17)-1;
       game.wild.safe_for=[600,600,600];
       game.player.yaw=0;
@@ -63,6 +65,7 @@ try {
       game.animals[0].health--;
       game.animals[0].alert=6;
       game.pride.command=group?"Hunt":"Idle";
+      game.pride.recruited=group;
       game.pride.home_duties=group?["Hunt","Hunt","Hunt"]:["Idle","Idle","Idle"];
       // A lioness who has not joined keeps her old duty, so the group case
       // must field the hunters it assigns.

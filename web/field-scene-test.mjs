@@ -28,23 +28,29 @@ export async function testFieldScenes(browser,url,output){
     });
     await page.waitForFunction(() => document.querySelector("canvas").width === 640
       && document.querySelector("canvas").height === 480);
-    check("staged chapter enters gameplay",(await inspect()).page===1);
+    const loaded=await inspect();
+    check(`staged chapter ${game.chapter+1} enters gameplay (page ${loaded.page})`,loaded.page===1);
   }
   try{
     await page.goto(`${url}/?playtest=1`);await ready();
     const seed=structuredClone((await inspect()).game);
-    for(const chapter of [0,1,2,3,5,6,13,14]){
+    for(const chapter of [0,1,2,3,5,6,10,11,13,14]){
       const game=structuredClone(seed);
       game.chapter=chapter;game.story.chapter=999;
       game.campaign.screenplay=2;game.campaign.scenes_seen=65535;
+      game.campaign.hunt_target=chapter>=11 ? "Elephant" : "Undecided";
+      game.campaign.sisters_joined=chapter>=11;
       game.player.pos={x:42,z:20};game.player.hunger=100;game.pride.stores=10;
       game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
       let s=await inspect();
       check(`chapter ${chapter+1}: no separate water family`,!s.field_actors.some(a=>a.role==="Keeper"));
-      for(const [role,first] of [["Sena",2],["Nara",6],["Imani",14],["Kora",14]]){
+      for(const [role,first] of [["Sena",2],["Nara",6]]){
         check(`chapter ${chapter+1}: ${role} respects story entry`,s.field_actors.some(a=>a.role===role)===(chapter>=first));
       }
+      check(`chapter ${chapter+1}: sisters respect recruitment without duplicate field actors`,
+        s.game.campaign.sisters_joined===(chapter>=11) &&
+        s.field_actors.every(a=>a.role!=="Imani" && a.role!=="Kora"));
       check(`chapter ${chapter+1}: cubs respect both rescue chapters`,
         s.field_actors.filter(a=>a.role==="Cub").length===(chapter<6 ? 0 : 1));
       if(chapter===0 || chapter===14){
@@ -53,11 +59,12 @@ export async function testFieldScenes(browser,url,output){
       await page.reload();await ready();
       await page.locator("canvas").click();await tap("Enter");
       s=await inspect();
-      check(`chapter ${chapter+1}: reload keeps entry restrictions`,
-        s.field_actors.every(a=>a.role!=="Imani" && a.role!=="Kora" || chapter>=14));
+      check(`chapter ${chapter+1}: reload keeps recruitment and staging`,
+        s.game.campaign.sisters_joined===(chapter>=11) &&
+        s.field_actors.every(a=>a.role!=="Imani" && a.role!=="Kora"));
     }
     const sites=[[2,{x:30,z:-12},"Sena",0],[3,{x:-24,z:-5},"Sena",0],[6,{x:55,z:-26},"Nara",1],
-      [7,{x:65,z:-26},"Nara",1],[14,{x:42,z:20},"Imani",1]];
+      [7,{x:65,z:-26},"Nara",1],[15,{x:-52,z:-32},"Imani",1]];
     for(const [chapter,pos,role,cubs] of sites){
       const game=structuredClone(seed);
       game.chapter=chapter;game.story.chapter=999;
@@ -65,10 +72,15 @@ export async function testFieldScenes(browser,url,output){
       game.player.pos=pos;game.player.hunger=100;game.pride.stores=5;
       game.pride.recruited=chapter>3;game.pride.cub=chapter>=6;
       game.campaign.nara_joined=chapter>=8;
+      game.campaign.sisters_joined=chapter>=11;
       game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
       const s=await inspect();
       check(`chapter ${chapter+1}: ${role} exists`,s.field_actors.some(a=>a.role===role));
+      if(chapter===15){
+        check("joined sisters are both staged at the spring",
+          ["Imani","Kora"].every(role=>s.field_actors.some(a=>a.role===role)));
+      }
       check(`chapter ${chapter+1}: cub count`,s.field_actors.filter(a=>a.role==="Cub").length===(chapter<6 ? 0 : 1));
       check("performers are separate from damageable animals",
         s.field_actors.every(a=>!s.game.animals.some(b=>b.pos.x===a.pos.x && b.pos.z===a.pos.z)));
@@ -97,8 +109,10 @@ export async function testFieldScenes(browser,url,output){
     }
     for(const pact of ["Shared","Separate"]){
       const game=structuredClone(seed);
-      game.chapter=22;game.story.chapter=999;
+      game.chapter=13;game.story.chapter=13;
       game.campaign.screenplay=2;game.campaign.scenes_seen=32767;game.campaign.pact=pact;
+      game.campaign.flagged=true;game.campaign.guide={x:-24,z:-62};
+      game.pride.companions[0].pos={x:-24,z:-62};
       game.pride.recruited=true;game.pride.cub=true;game.campaign.nara_joined=true;
       game.pride.stores=12;game.player.hunger=100;game.player.pos={x:0,z:8};
       game.wild.next_event=600;game.wild.raid_checked=true;
@@ -107,8 +121,7 @@ export async function testFieldScenes(browser,url,output){
       await frames(40);s=await inspect();
       check(`${pact}: Nara waits for distant player`,
         Math.hypot(initial.x-s.game.campaign.guide.x,initial.z-s.game.campaign.guide.z)<0.001);
-      game.player.pos={x:-38,z:-67};
-      game.pride.companions[0].pos={x:-41,z:-67};
+      game.player.pos={x:-24,z:-64};
       await load(game);
       s=await inspect();initial=s.field_actors.find(a=>a.role==="Nara").pos;
       await frames(50);s=await inspect();

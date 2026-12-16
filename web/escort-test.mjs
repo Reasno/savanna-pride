@@ -43,7 +43,7 @@ try {
   function stage(chapter) {
     const g = structuredClone(seed);
     g.chapter = chapter; g.story.chapter = chapter;
-    Object.assign(g.campaign, { screenplay: 2, geography: 1, scenes_seen: 131071, site: 0,
+    Object.assign(g.campaign, { screenplay: 2, geography: 3, scenes_seen: 131071, site: 0,
       steps: 0, flagged: true, instinct: "Restraint", pact: "Shared",
       nara_joined: true, sisters_joined: true, food_missions_done: 7, food_mission: null });
     Object.assign(g.wild, { next_event: 600, raid_checked: true, encounter: null, safe_for: [600,600,600] });
@@ -53,11 +53,8 @@ try {
     return g;
   }
   for (const [chapter, pos, target, guide = pos] of [
-    [22, {x:-48,z:-38}, {x:-50.5,z:-34}, {x:-42.6,z:-50.5}],
     [7, {x:44,z:-23}, {x:35,z:-24}],
     [13, {x:-25,z:-64}, {x:-31,z:-72}],
-    [22, {x:-47,z:-41}, {x:-50.5,z:-34}],
-    [23, {x:-21,z:-29}, {x:-24,z:-5}],
   ]) {
     const g = stage(chapter);
     g.player.pos = pos; g.pride.companions[0].pos = guide; g.campaign.guide = guide;
@@ -82,6 +79,30 @@ try {
     });
     await page.waitForFunction(() => document.querySelector("canvas").width === 640);
     await page.locator("canvas").screenshot({ path: resolve(output, `escort-chapter-${chapter + 1}.png`) });
+  }
+  for(const [chapter,targets] of [
+    [22,[{x:0,z:4},{x:-19,z:-39},{x:-50.5,z:-34},{x:-42,z:-49}]],
+    [23,[{x:-8,z:4},{x:-3,z:4},{x:2,z:4},{x:7,z:4}]],
+  ]){
+    const g=stage(chapter);
+    g.player.pos={x:0,z:-25};g.pride.pos={x:0,z:-20};
+    g.pride.companions.forEach((c,i)=>{c.pos={x:2+i*2,z:-20};});
+    await load(g);
+    const before=(await inspect()).game;
+    await frames(240);
+    const after=(await inspect()).game;
+    check(`chapter ${chapter+1}: return stays in its chapter without interaction`,after.chapter===chapter);
+    for(let i=0;i<4;i++){
+      const a=i?before.pride.companions[i-1].pos:before.pride.pos;
+      const b=i?after.pride.companions[i-1].pos:after.pride.pos;
+      check(`chapter ${chapter+1}: hunter ${i} walks toward its waiting site`,
+        gap(b,targets[i])<gap(a,targets[i])-1,{a,b,target:targets[i]});
+    }
+    await load(after);
+    check(`chapter ${chapter+1}: reload preserves greetings and chapter`,
+      (await inspect()).chapter===chapter &&
+      (await inspect()).game.campaign.return_talks===after.campaign.return_talks);
+    await page.locator("canvas").screenshot({path:resolve(output,`return-chapter-${chapter+1}.png`)});
   }
   const empty = stage(24);
   empty.pride.stores = 0;

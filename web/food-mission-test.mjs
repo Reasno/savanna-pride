@@ -34,7 +34,7 @@ export async function testFoodMissions(browser, url, output) {
     await page.evaluate(b => testPad.buttons = [b], button); await frames();
     await page.evaluate(() => testPad.buttons = []); await frames();
   }
-  async function load(game, zh, readHuntStory = false) {
+  async function load(game, zh, readReunionStory = false) {
     await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
     await page.evaluate(({ game, zh }) => gizletInput.storage.setItem("savanna.journey",
       JSON.stringify({ schema: 2, game, settings: { zh }, view: { yaw: 0, pitch: 0.35 } })), { game, zh });
@@ -60,15 +60,16 @@ export async function testFoodMissions(browser, url, output) {
     });
     await page.waitForFunction(() => document.querySelector("canvas").width === 640
       && document.querySelector("canvas").height === 480);
-    if (readHuntStory) {
+    if (readReunionStory) {
       await page.waitForFunction(() => savannaState.page === 7);
       const story = await inspect();
-      assert.deepEqual(story.story, [11, 0], "the spring hunt illustration opens before the reserve goal");
+      assert.deepEqual(story.story, [7, 0], "the reunion illustration opens before the reserve goal");
       assert.equal(story.game.campaign.food_mission, 2);
-      assert.equal(story.story_text.next, zh ? "为全群准备食物" : "Food for the whole pride");
+      assert.equal(story.story_text.next, story.objective_hint);
+      assert.match(story.story_text.next, zh ? /收集食物/ : /Collect food/);
       for (let i = 0; i < 4; i++) await tap(1);
-      assert.ok((await inspect()).game.campaign.scenes_seen & (1 << 11));
-      checks.push(`spring hunt illustration hands off to the reserve goal (${zh ? "zh" : "en"})`);
+      assert.ok((await inspect()).game.campaign.scenes_seen & (1 << 7));
+      checks.push(`reunion illustration hands off to the reserve goal (${zh ? "zh" : "en"})`);
     } else if ((await inspect()).page === 7) await tap(0);
     assert.equal((await inspect()).page, 1);
   }
@@ -76,13 +77,13 @@ export async function testFoodMissions(browser, url, output) {
     await page.goto(`${url}/?playtest=1`); await ready();
     const seed = structuredClone((await inspect()).game);
     for (const zh of [true, false]) {
-      for (const [id, chapter, target] of [[0, 5, 5], [1, 9, 10], [2, 19, 20]]) {
+      for (const [id, chapter, target] of [[0, 5, 5], [1, 9, 10], [2, 10, 20]]) {
         for (const stock of [target - 1, target, target + 2]) {
           const game = structuredClone(seed);
-          game.chapter = chapter - 1;
+          game.chapter = id === 2 ? chapter : chapter - 1;
           game.story.chapter = chapter - 1;
           Object.assign(game.campaign, {
-            screenplay: 2, scenes_seen: 32767, steps: 15,
+            screenplay: 2, outline: 1, scenes_seen: 32767, steps: 15,
             group_drink_clock: id === 2 ? 3 : 0,
             nara_joined: id > 0, sisters_joined: id > 1, food_mission: null,
             food_missions_done: 0, instinct: "Restraint", pact: "Undecided",
@@ -101,9 +102,9 @@ export async function testFoodMissions(browser, url, output) {
           Object.assign(catchAnimal, { id: 2, health: 0, food: 1, corpse: 600,
             respawn: 600, pos: { x: 4, z: id === 2 ? -24 : -36 }, home: { x: 4, z: id === 2 ? -24 : -36 } });
           game.animals = [catchAnimal];
-          const readHuntStory = id === 2 && stock < target;
-          if (readHuntStory) game.campaign.scenes_seen &= ~(1 << 11);
-          await load(game, zh, readHuntStory);
+          const readReunionStory = id === 2 && stock < target;
+          if (readReunionStory) game.campaign.scenes_seen &= ~(1 << 7);
+          await load(game, zh, readReunionStory);
           let s = await inspect();
           assert.equal(s.chapter, chapter, "completed chapter activates the food task");
           assert.equal(s.game.pride.stores, stock, "activation does not spend food");

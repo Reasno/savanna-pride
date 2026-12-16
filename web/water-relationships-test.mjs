@@ -158,8 +158,10 @@ export async function testWaterRelationships(browser,url,output) {
           if(zh && i===2) await page.locator("canvas").screenshot({path:resolve(output,"drought-pride-story.png")});
           await tap(1);
         }
+        const story=words.join("");
         check(`drought story expresses group survival (${alive},${zh})`,
-          words.join("").includes(zh?"全群":"whole pride") && !/纳拉|Nara/i.test(words.join("")));
+          [zh?"全群":"whole pride",zh?"四头雌狮":"Four lionesses",
+            zh?"裂石泉":"Splitrock",zh?"下一餐":"next meal"].every(text=>story.includes(text)));
       }
     }
     check("no browser errors",errors.length===0);

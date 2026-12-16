@@ -308,7 +308,7 @@ pub fn terrain_height(p: V2) -> f32 {
 }
 
 /// The same triangles support paws, shadows, movement and the camp rock mesh.
-pub const CAMP_ROCK_FACES: [[usize; 3]; 35] = [
+pub const CAMP_ROCK_FACES: [[usize; 3]; 44] = [
     [8, 0, 1],
     [8, 1, 2],
     [8, 2, 3],
@@ -344,13 +344,23 @@ pub const CAMP_ROCK_FACES: [[usize; 3]; 35] = [
     [23, 24, 15],
     [23, 15, 16],
     [24, 4, 15],
+    [0, 25, 26],
+    [0, 26, 1],
+    [1, 26, 27],
+    [1, 27, 2],
+    [2, 27, 28],
+    [2, 28, 3],
+    [3, 28, 29],
+    [3, 29, 4],
+    [4, 29, 24],
 ];
-pub const CAMP_ROCK_OUTLINE: [usize; 14] = [0, 1, 2, 3, 4, 24, 23, 22, 20, 18, 17, 19, 21, 7];
+pub const CAMP_ROCK_OUTLINE: [usize; 15] =
+    [0, 25, 26, 27, 28, 29, 24, 23, 22, 20, 18, 17, 19, 21, 7];
 pub const CAMP_SUMMIT: V2 = V2::new(CAMP.x, CAMP.z + 10.5);
 pub const CAMP_ASCENT_BASE: V2 = V2::new(CAMP.x + 5.2, CAMP.z - 2.5);
 pub const CAMP_ASCENT_CREST: V2 = V2::new(CAMP.x + 5.2, CAMP.z + 10.5);
-pub fn camp_rock_vertices() -> &'static [[f32; 3]; 25] {
-    static VERTICES: std::sync::OnceLock<[[f32; 3]; 25]> = std::sync::OnceLock::new();
+pub fn camp_rock_vertices() -> &'static [[f32; 3]; 30] {
+    static VERTICES: std::sync::OnceLock<[[f32; 3]; 30]> = std::sync::OnceLock::new();
     VERTICES.get_or_init(|| {
         let base = terrain_height(CAMP);
         [
@@ -374,11 +384,16 @@ pub fn camp_rock_vertices() -> &'static [[f32; 3]; 25] {
             (2., -2., 0.),
             (8.3, -1.5, 0.),
             (1.5, 3.5, 0.),
-            (10., 4.5, 0.),
+            (14.5, 4.5, 0.),
             (2.3, 6., 0.),
-            (10., 7.5, 0.),
-            (9.8, 11.5, 0.),
-            (8.5, 14.8, 0.),
+            (15., 7.5, 0.),
+            (15., 11.5, 0.),
+            (14.5, 18.5, 0.),
+            (-10., 4.8, 0.),
+            (-12.5, 9., 0.),
+            (-12., 16.5, 0.),
+            (-1.3, 22., 0.),
+            (5.5, 22., 0.),
         ]
         .map(|(x, z, rise)| {
             let p = CAMP + V2::new(x, z);
@@ -396,11 +411,11 @@ pub fn camp_rock_vertices() -> &'static [[f32; 3]; 25] {
 }
 fn near_camp_rock(p: V2) -> bool {
     let d = p - CAMP;
-    (-7.5..=10.5).contains(&d.x) && (-3.5..=16.5).contains(&d.z)
+    (-15.5..=18.).contains(&d.x) && (-5.0..=25.).contains(&d.z)
 }
 pub fn camp_rock_height(p: V2) -> Option<f32> {
     let d = p - CAMP;
-    if !(-6.5..=10.).contains(&d.x) || !(-1.0..=15.).contains(&d.z) {
+    if !(-12.5..=15.).contains(&d.x) || !(-2.0..=22.).contains(&d.z) {
         return None;
     }
     let vertices = camp_rock_vertices();
@@ -1729,6 +1744,52 @@ mod tests {
                 }
             }
             assert!((height(p) - terrain_height(p)).abs() < 0.001);
+        }
+    }
+    #[test]
+    fn small_animals_cross_camp_flanks_without_stalling() {
+        let world = World::new();
+        for body in [
+            Body::LION.scaled(0.45),
+            crate::game::Species::Hyena.body(),
+            crate::game::Species::Gazelle.body(),
+            Body::LION.scaled(0.86),
+        ] {
+            for (start, target) in [
+                (V2::new(16.5, 6.5), V2::new(5.2, 7.5)),
+                (V2::new(-14., 10.), V2::new(-1., 10.)),
+                (V2::new(1., 24.), V2::new(0., 10.5)),
+            ]
+            .into_iter()
+            .flat_map(|(start, target)| [(start, target), (target, start)])
+            {
+                let mut p = CAMP + start;
+                let target = CAMP + target;
+                let mut yaw = (target - p).angle();
+                let mut nav = Navigation::default();
+                for _ in 0..800 {
+                    if p.dist(target) < 0.4 {
+                        break;
+                    }
+                    world.begin_navigation_frame();
+                    let before = p;
+                    (p, yaw) = world.navigate(
+                        crate::campaign::Access::FULL,
+                        &mut nav,
+                        p,
+                        yaw,
+                        target,
+                        0.15,
+                        body,
+                        0.05,
+                        |_| true,
+                    );
+                    assert!(p.dist(before) <= 0.17);
+                    assert!(world.body_clear(p, yaw, body));
+                    assert!((height(p) - height(before)).abs() < 0.17);
+                }
+                assert!(p.dist(target) < 0.4, "{body:?}: {start:?} stopped at {p:?}");
+            }
         }
     }
     #[test]

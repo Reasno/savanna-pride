@@ -254,7 +254,7 @@ mod tests {
                 std::array::from_fn(|i| &mesh.vertices[triangle[i] as usize]);
             for vertex in vertices {
                 let [x, y, z] = vertex.position;
-                assert!(x.abs() <= 10.2 && z.abs() <= 15. && y.is_finite());
+                assert!(x.abs() <= 15.3 && z.abs() <= 22.3 && y.is_finite());
                 assert!(
                     !(x.abs() < 1.5 && z < 1.5 && (0.4..3.5).contains(&y)),
                     "the meeting ground must have no overhead rock"

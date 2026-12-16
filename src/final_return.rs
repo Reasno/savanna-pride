@@ -23,7 +23,7 @@ impl Game {
             2 if self.campaign.pact == crate::campaign::WaterPact::Shared => V2::new(-57.5, -24.),
             2 => V2::new(-20., -9.),
             1 => V2::new(-6., -25.),
-            _ => V2::new(13.5, 10.),
+            _ => V2::new(13.5, 3.),
         }
     }
 

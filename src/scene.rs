@@ -675,7 +675,7 @@ impl Scene {
         }
         let mut g = Geometry::default();
         den(&mut g);
-        chunks.push(Chunk::new(&g, CAMP, 17., false));
+        chunks.push(Chunk::new(&g, CAMP, 26., false));
         for (i, den) in RIVAL_DENS.iter().enumerate() {
             g.clear();
             crate::model_render::prop(&mut g, &format!("rival_den_ground_{i}"), [1.; 3]);

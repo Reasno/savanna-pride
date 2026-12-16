@@ -1,0 +1,21 @@
+{
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.1.5-aarch64-unknown-linux-gnu-lite.gzl",
+      "files": 100,
+      "sha256": "7d3cd14856b73f1ff53ea52f629f6704acf0f824a6644d36d0babd2d355fdaf4"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.1.5-wasm32-unknown-emscripten-full.gzl",
+      "files": 104,
+      "sha256": "2cf2e8e2e9e2994f1850e8089b6c6e744f17aad64f1d701a85d4e019a3b1c435"
+    }
+  ],
+  "checks": [
+    "file manifest",
+    "internal checksums",
+    "ARM64 ELF / WASM",
+    "current assets",
+    "credentials and local paths"
+  ]
+}

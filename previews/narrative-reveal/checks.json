@@ -1,0 +1,201 @@
+{
+  "checks": [
+    "search stage survives load (0,true)",
+    "search hides future king and branch outcomes (0,true)",
+    "first search hides later sites and prey (true)",
+    "search stage survives load (1,true)",
+    "search hides future king and branch outcomes (1,true)",
+    "second search hides spring prey (true)",
+    "search stage survives load (2,true)",
+    "search hides future king and branch outcomes (2,true)",
+    "spring search hides unseen gazelle (true)",
+    "search stage survives load (3,true)",
+    "search hides future king and branch outcomes (3,true)",
+    "fleeing gazelle is now named (true)",
+    "spring inspection hides unidentified pride (true)",
+    "actual inspection reveals old wounds (true)",
+    "battle hides branch configuration (Shared,true)",
+    "battle hides branch configuration (Separate,true)",
+    "return narration hides greeting checklist (true)",
+    "search stage survives load (0,false)",
+    "search hides future king and branch outcomes (0,false)",
+    "first search hides later sites and prey (false)",
+    "search stage survives load (1,false)",
+    "search hides future king and branch outcomes (1,false)",
+    "second search hides spring prey (false)",
+    "search stage survives load (2,false)",
+    "search hides future king and branch outcomes (2,false)",
+    "spring search hides unseen gazelle (false)",
+    "search stage survives load (3,false)",
+    "search hides future king and branch outcomes (3,false)",
+    "fleeing gazelle is now named (false)",
+    "spring inspection hides unidentified pride (false)",
+    "actual inspection reveals old wounds (false)",
+    "battle hides branch configuration (Shared,false)",
+    "battle hides branch configuration (Separate,false)",
+    "return narration hides greeting checklist (false)"
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "chapter": 20,
+      "zh": true,
+      "steps": 0,
+      "searches": 0,
+      "goal": "在日辉草原寻找猎物",
+      "context": "营地储食已经被偷空。日辉草原那片熟悉的猎场就在前面。",
+      "hint": "在日辉草原寻找猎物",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": true,
+      "steps": 0,
+      "searches": 1,
+      "goal": "在东岸领地寻找猎物",
+      "context": "日辉草原没有新的脚步靠近。兽道转向东岸领地。",
+      "hint": "在东岸领地寻找猎物",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": true,
+      "steps": 0,
+      "searches": 2,
+      "goal": "在泉边猎场寻找猎物",
+      "context": "东岸只留下干硬的旧印。转过前面的坡，就是泉边的草丛。",
+      "hint": "在泉边猎场寻找猎物",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": true,
+      "steps": 0,
+      "searches": 3,
+      "goal": "追随逃走的瞪羚",
+      "context": "瞪羚沿岩石间的兽道疾奔，前面的蹄声带起尘土。",
+      "hint": "追随逃走的瞪羚",
+      "subtitle": null
+    },
+    {
+      "chapter": 16,
+      "zh": true,
+      "steps": 0,
+      "searches": 0,
+      "goal": "查明猎物不饮水的原因",
+      "context": "泉水还在，蹄印却在近岸折回。石缝间混着陌生的狮味。",
+      "hint": "X 查看浅洼",
+      "subtitle": null
+    },
+    {
+      "chapter": 21,
+      "zh": true,
+      "steps": 0,
+      "searches": 0,
+      "goal": "战胜赤岩之王",
+      "context": "瞪羚倒在岩壁前。赤岩之王转过身，挡住窄谷，目光落在你身上。",
+      "hint": "战胜赤岩之王",
+      "subtitle": null
+    },
+    {
+      "chapter": 21,
+      "zh": true,
+      "steps": 0,
+      "searches": 0,
+      "goal": "战胜赤岩之王",
+      "context": "瞪羚倒在岩壁前。赤岩之王转过身，挡住窄谷，目光落在你身上。",
+      "hint": "战胜赤岩之王 · 荆棘狮群与他并肩作战",
+      "subtitle": null
+    },
+    {
+      "chapter": 22,
+      "zh": true,
+      "steps": 0,
+      "searches": 0,
+      "goal": "沿来路返回",
+      "context": "战场安静下来，你的前腿仍在发抖。来路的风里，有熟悉的草味。",
+      "hint": "X  与科拉蹭颊",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": false,
+      "steps": 0,
+      "searches": 0,
+      "goal": "Search Sungrass for prey",
+      "context": "The food at camp is gone. The familiar Sungrass hunting ground lies ahead.",
+      "hint": "Search Sungrass for prey",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": false,
+      "steps": 0,
+      "searches": 1,
+      "goal": "Search the eastern territory for prey",
+      "context": "No fresh steps came to Sungrass. The trail bends toward the eastern territory.",
+      "hint": "Search the eastern territory for prey",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": false,
+      "steps": 0,
+      "searches": 2,
+      "goal": "Search the spring hunting ground",
+      "context": "Only old tracks remain in the east. The spring's grass lies beyond the next bend.",
+      "hint": "Search the spring hunting ground",
+      "subtitle": null
+    },
+    {
+      "chapter": 20,
+      "zh": false,
+      "steps": 0,
+      "searches": 3,
+      "goal": "Follow the fleeing gazelle",
+      "context": "The gazelle flees along the rocks. Its hooves scatter dust on the trail ahead.",
+      "hint": "Follow the fleeing gazelle",
+      "subtitle": null
+    },
+    {
+      "chapter": 16,
+      "zh": false,
+      "steps": 0,
+      "searches": 0,
+      "goal": "Investigate the spring",
+      "context": "The spring still holds water, but hoofprints turn back at the bank. An unfamiliar lion scent lingers between the stones.",
+      "hint": "X · Observe the shallows",
+      "subtitle": null
+    },
+    {
+      "chapter": 21,
+      "zh": false,
+      "steps": 0,
+      "searches": 0,
+      "goal": "Defeat the Ridge King",
+      "context": "The gazelle lies beneath the rock wall. The Ridge King turns, blocking the narrow valley, his eyes fixed on you.",
+      "hint": "Defeat the Ridge King",
+      "subtitle": null
+    },
+    {
+      "chapter": 21,
+      "zh": false,
+      "steps": 0,
+      "searches": 0,
+      "goal": "Defeat the Ridge King",
+      "context": "The gazelle lies beneath the rock wall. The Ridge King turns, blocking the narrow valley, his eyes fixed on you.",
+      "hint": "Defeat the Ridge King · Thorn pride fights beside him",
+      "subtitle": null
+    },
+    {
+      "chapter": 22,
+      "zh": false,
+      "steps": 0,
+      "searches": 0,
+      "goal": "Return along the trail",
+      "context": "The battlefield is quiet. Your forelegs tremble. Familiar grass scents reach you from the trail.",
+      "hint": "X  Greet Kora · Head rub",
+      "subtitle": null
+    }
+  ]
+}

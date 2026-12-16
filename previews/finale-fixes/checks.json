@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "pact": "Shared",
+      "member": 3,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Shared",
+      "member": 2,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Shared",
+      "member": 1,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Shared",
+      "member": 0,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Separate",
+      "member": 3,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Separate",
+      "member": 2,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Separate",
+      "member": 1,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "pact": "Separate",
+      "member": 0,
+      "contact": true,
+      "body_clear": true,
+      "completed": true
+    },
+    {
+      "retreat": true,
+      "distinct_exits": true,
+      "visible_motion": true
+    }
+  ],
+  "errors": []
+}

@@ -5097,7 +5097,7 @@ mod tests {
     }
 
     #[test]
-    fn camp_ledge_jump_falls_continuously_and_restores_midair_saves() {
+    fn camp_ledge_jump_descends_onto_flanks_and_restores_midair_saves() {
         let world = World::with_solids(vec![]);
         for hz in [20, 30, 60] {
             for direction in [V2::new(-1., 0.), V2::new(0., 1.)] {
@@ -5125,7 +5125,7 @@ mod tests {
                     &world,
                 );
                 let mut previous_y = height(g.player.pos) + g.player.jump;
-                let mut off_rock = false;
+                let mut descended = false;
                 let mut saved = false;
                 for _ in 0..hz * 3 {
                     if !g.player.ledge_jump {
@@ -5138,8 +5138,8 @@ mod tests {
                         "discontinuous altitude at {hz}Hz: {previous_y} -> {y}"
                     );
                     previous_y = y;
-                    if camp_rock_height(g.player.pos).is_none() && g.player.jump > 0. {
-                        off_rock = true;
+                    descended |= y < start_y - 0.5;
+                    if g.player.jump_elapsed > 0.2 && g.player.jump > 0. {
                         if !saved {
                             let velocity = g.player.jump_v;
                             let altitude = g.player.jump;
@@ -5156,7 +5156,7 @@ mod tests {
                         }
                     }
                 }
-                assert!(off_rock && saved, "{hz}Hz {direction:?}: {:?}", g.player);
+                assert!(descended && saved, "{hz}Hz {direction:?}: {:?}", g.player);
                 assert!(!g.player.ledge_jump && g.player.jump == 0.);
                 assert_eq!(g.player.landing, JUMP_LAND_TIME);
                 assert!(height(g.player.pos) < start_y - 3.);
@@ -5196,17 +5196,17 @@ mod tests {
         };
         let next = world.move_body_air(from, 0., V2::new(60., 0.), 20., access);
         assert!(access.body_clear(next, 0., Body::LION));
-        let start = CAMP + V2::new(-9., 10.5);
+        let start = CAMP + V2::new(0., 2.);
         let next = world.move_body_air(
             start,
-            std::f32::consts::FRAC_PI_2,
+            0.,
             CAMP + V2::new(0., 10.5),
             height(start) + 0.2,
             Access::FULL,
         );
         assert!(
             camp_rock_height(next).is_none()
-                && body_floor(next, std::f32::consts::FRAC_PI_2, Body::LION) < height(start) + 0.3,
+                && body_floor(next, 0., Body::LION) < height(start) + 0.3,
             "low leap crossed the granite wall: {start:?} -> {next:?}"
         );
     }

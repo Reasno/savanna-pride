@@ -30,6 +30,7 @@ export async function testFieldScenes(browser,url,output){
       && document.querySelector("canvas").height === 480);
     const loaded=await inspect();
     check(`staged chapter ${game.chapter+1} enters gameplay (page ${loaded.page})`,loaded.page===1);
+    check(`staged chapter ${game.chapter+1} restores the requested save`,loaded.chapter===game.chapter);
   }
   try{
     await page.goto(`${url}/?playtest=1`);await ready();
@@ -75,7 +76,24 @@ export async function testFieldScenes(browser,url,output){
       game.campaign.sisters_joined=chapter>=11;
       game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
-      const s=await inspect();
+      let s=await inspect();
+      if(chapter===15){
+        check("spring guards remain active during the battle",
+          s.game.animals.some(a=>[140,141].includes(a.id)&&a.health>0));
+        check("joined sisters remain available for the spring battle",
+          s.game.campaign.sisters_joined &&
+          s.game.pride.companions.slice(1,3).every(c=>c.health>0));
+        check("spring battle does not stage drinking actors",
+          ["Sena","Nara","Imani","Kora"].every(role=>!s.field_actors.some(a=>a.role===role)));
+        const cleared=structuredClone(s.game);
+        for(const a of cleared.animals.filter(a=>[140,141].includes(a.id))){
+          a.health=0;a.corpse=1;a.arrival=null;a.departure=null;
+        }
+        await load(cleared);
+        s=await inspect();
+        check("spring cleared state survives reload",
+          s.game.animals.filter(a=>[140,141].includes(a.id)).every(a=>a.health===0));
+      }
       check(`chapter ${chapter+1}: ${role} exists`,s.field_actors.some(a=>a.role===role));
       if(chapter===15){
         check("joined sisters are both staged at the spring",

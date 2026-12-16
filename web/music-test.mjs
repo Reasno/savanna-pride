@@ -73,7 +73,10 @@ export async function testMusic(browser, url) {
     await tap("Enter");
     const restored = await inspect();
     check("saved scene enters the expected page", restored.page === expectedPage);
-    check("saved music fixture is restored", restored.chapter === game.chapter
+    check(`saved music fixture is restored (${JSON.stringify({
+      expected:{chapter:game.chapter,stores:game.pride.stores,pos:game.player.pos},
+      actual:{chapter:restored.chapter,stores:restored.game.pride.stores,pos:{x:restored.x,z:restored.z}},
+    })})`, restored.chapter === game.chapter
       && restored.game.pride.stores === game.pride.stores
       && Math.hypot(restored.x-game.player.pos.x, restored.z-game.player.pos.z) < 0.5);
   }
@@ -162,8 +165,8 @@ export async function testMusic(browser, url) {
     });
     Object.assign(finale.player, {pos: {x: 0, z: 8}, health: 100, hunger: 100});
     Object.assign(finale.pride, {recruited: true, stores: 0});
-    finale.pride.pos = {x: -2, z: 8};
-    finale.pride.companions.forEach((companion, i) => { companion.pos = {x: 1 + i, z: 8}; });
+    finale.pride.pos = {x: -4, z: 8};
+    finale.pride.companions.forEach((companion, i) => { companion.pos = {x: 4 + 3 * i, z: 8}; });
     await load(finale);
     await settled("Victory");
     check("first finale chapter plays the exclusive victory cue",

@@ -333,28 +333,15 @@ impl App {
                 );
             }
             if self.game.final_kill_scene() {
-                self.camera
-                    .story_distance
-                    .get_or_insert(self.camera.distance);
                 let prey = self.game.final_chase_target();
-                let center = self
+                let king = self
                     .game
                     .animals
                     .iter()
                     .find(|a| a.id == 40)
-                    .map_or(prey, |king| (prey + king.pos) * 0.5);
-                let direction = (center - self.game.player.pos).angle();
-                self.camera.yaw =
-                    savanna_pride::math::angle_lerp(self.camera.yaw, direction, (dt * 5.).min(1.));
-                self.camera.distance += (13.5 - self.camera.distance) * (dt * 6.).min(1.);
-                self.camera.pitch += (0.36 - self.camera.pitch) * (dt * 6.).min(1.);
-                self.camera.update_at_height(
-                    center,
-                    savanna_pride::world::height(center),
-                    0.,
-                    0.,
-                    dt,
-                );
+                    .map_or(prey, |king| king.pos);
+                self.camera
+                    .final_kill(prey, king, &self.world, self.game.access());
             } else if let Some(distance) = self.camera.story_distance {
                 self.camera.distance += (distance - self.camera.distance) * (dt * 6.).min(1.);
                 if (self.camera.distance - distance).abs() < 0.01 {
@@ -1048,7 +1035,7 @@ mod tests {
         );
     }
     #[test]
-    fn chapter_three_illustration_follows_marking_and_retreating_without_a_menu_requirement() {
+    fn chapter_three_illustration_follows_senas_drink_without_a_menu_requirement() {
         let dir =
             std::env::temp_dir().join(format!("savanna-chapter-three-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -1083,6 +1070,15 @@ mod tests {
             app.game.player.pos = savanna_pride::content::WATER + V2::new(-18., 0.);
             controls.pressed = 0;
             app.update(0.016, &mut controls);
+            assert_eq!(app.game.chapter, 2);
+            app.game.pride.pos = savanna_pride::content::WATER + V2::new(-8., -5.);
+            app.game.pride.speed = 0.;
+            for _ in 0..200 {
+                app.update(0.016, &mut controls);
+                if app.game.chapter == 3 {
+                    break;
+                }
+            }
             assert_eq!(app.game.chapter, 3);
             assert_eq!(
                 (app.page, app.story_scene, app.story_line),

@@ -81,7 +81,7 @@ try {
     await page.locator("canvas").screenshot({ path: resolve(output, `escort-chapter-${chapter + 1}.png`) });
   }
   for(const [chapter,targets] of [
-    [22,[{x:0,z:4},{x:-19,z:-39},{x:-50.5,z:-34},{x:-42,z:-49}]],
+    [22,[{x:13.5,z:10},{x:-6,z:-25},{x:-57.5,z:-24},{x:-56,z:-50}]],
     [23,[{x:-8,z:4},{x:-3,z:4},{x:2,z:4},{x:7,z:4}]],
   ]){
     const g=stage(chapter);

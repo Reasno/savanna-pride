@@ -1148,10 +1148,9 @@ impl Ui {
                 || a.species.large()
             {
                 let label = match (sister, a.species) {
-                    _ if a.id == 120 => Text("Thorn pride guard", "荆棘狮群守卫"),
+                    _ if THORN_GUARDS.contains(&a.id) => Text("Thorn pride", "荆棘狮群"),
                     _ if (170..=172).contains(&a.id) => Text("Thorn pride", "荆棘狮群"),
-                    (Some(0), _) => Text("Imani", "伊玛妮"),
-                    (Some(1), _) => Text("Kora", "科拉"),
+                    (Some(_), _) => Text("Unknown lioness", "陌生雌狮"),
                     (_, Species::Giraffe) => Text("Giraffe · Group hunt", "长颈鹿 · 群猎"),
                     (_, Species::Elephant) => Text("Elephant · Group hunt", "大象 · 群猎"),
                     _ => a.species.name(),
@@ -2217,6 +2216,11 @@ impl Ui {
             for (i, name) in HUNTERS.into_iter().enumerate() {
                 let role = g.duty(i);
                 let available = g.hunter_available(i);
+                let name = if i >= 2 && !available {
+                    Text("Unknown hunter", "尚未结识的猎手")
+                } else {
+                    name
+                };
                 let value = if paused && available && matches!(role, Duty::Forage | Duty::Guard) {
                     format!(
                         "{} · {}",
@@ -2233,7 +2237,7 @@ impl Ui {
                             "Help Nara feel safe by the painted stones",
                             "在彩绘岩旁安抚后加入",
                         ),
-                        _ => Text("Reunite at the painted stones", "在彩绘岩相认后加入"),
+                        _ => Text("Meet on your journey", "在旅途中结识"),
                     }
                     .get(self.zh)
                     .to_owned()

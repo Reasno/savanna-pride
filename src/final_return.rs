@@ -19,11 +19,11 @@ impl Game {
 
     pub(crate) fn return_hunter_site(&self, member: usize) -> V2 {
         match member {
-            3 => crate::campaign::SPRING_NORTH_APPROACH,
-            2 if self.campaign.pact == crate::campaign::WaterPact::Shared => SPRING_BANK,
-            2 => crate::campaign::EAST_WATER_TRAIL[1],
-            1 => crate::campaign::CUB_PATH[0],
-            _ => crate::campaign::CAMP_APPROACH,
+            3 => V2::new(-56., -50.),
+            2 if self.campaign.pact == crate::campaign::WaterPact::Shared => V2::new(-57.5, -24.),
+            2 => V2::new(-20., -9.),
+            1 => V2::new(-6., -25.),
+            _ => V2::new(13.5, 10.),
         }
     }
 
@@ -344,6 +344,36 @@ mod tests {
         pride::Duty,
         world::World,
     };
+
+    #[test]
+    fn return_stations_have_level_ground_for_both_bodies_and_every_contact_direction() {
+        let world = World::new();
+        let mut g = party(22, Instinct::Restraint);
+        for (pact, member) in [
+            (WaterPact::Shared, 3),
+            (WaterPact::Shared, 2),
+            (WaterPact::Separate, 2),
+            (WaterPact::Shared, 1),
+            (WaterPact::Shared, 0),
+        ] {
+            g.campaign.pact = pact;
+            let p = g.return_hunter_site(member);
+            let mut lo = crate::world::height(p);
+            let mut hi = lo;
+            for angle in 0..16 {
+                let yaw = angle as f32 * std::f32::consts::TAU / 16.;
+                let point = p + V2::from_angle(yaw) * 3.8;
+                assert!(world.body_clear(p, yaw, crate::world::Body::LION));
+                assert!(world.body_clear(point, yaw, crate::world::Body::LION));
+                for radius in [1., 2., 3., 4., 5.] {
+                    let h = crate::world::height(p + V2::from_angle(yaw) * radius);
+                    lo = lo.min(h);
+                    hi = hi.max(h);
+                }
+            }
+            assert!(hi - lo < 0.8, "{pact:?}/{member}: {}", hi - lo);
+        }
+    }
 
     fn party(chapter: usize, instinct: Instinct) -> Game {
         let mut g = Game::new(1);
@@ -692,6 +722,14 @@ mod tests {
         g.campaign.return_talks = 14;
         g.pride.pos = V2::new(-0.415, 4.684);
         g.player.pos = V2::new(-1.969, 7.250);
+        g.start_return_talk(0);
+        assert_eq!(g.campaign.return_speaker, None);
+        for _ in 0..400 {
+            g.update_pride(0.05, &world);
+        }
+        let site = g.return_hunter_site(0);
+        assert!(g.pride.pos.dist(site) < 0.6);
+        g.player.pos = site + V2::new(3.5, 0.);
         g.start_return_talk(0);
         assert_eq!(g.campaign.return_speaker, Some(0));
         for _ in 0..15 {

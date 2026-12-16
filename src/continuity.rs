@@ -26,7 +26,15 @@ pub(crate) fn unseen_relocation(
 
 /// New animals enter beyond the largest scene draw radius.
 pub(crate) fn wildlife_entry(world: &World, observer: V2, home: V2, yaw: f32, body: Body) -> V2 {
-    wildlife_entry_where(world, observer, home, yaw, body, |_| true)
+    wildlife_entry_where(
+        world,
+        observer,
+        home,
+        yaw,
+        body,
+        VISIBLE_WILDLIFE_RADIUS,
+        |_| true,
+    )
 }
 
 pub(crate) fn animal_entry(
@@ -42,6 +50,7 @@ pub(crate) fn animal_entry(
         species.camp_target(home),
         yaw,
         species.body(),
+        VISIBLE_WILDLIFE_RADIUS,
         |p| species.predator() || p.dist(crate::content::CAMP) >= species.camp_clearance(),
     )
 }
@@ -52,20 +61,18 @@ fn wildlife_entry_where(
     home: V2,
     yaw: f32,
     body: Body,
+    radius: f32,
     allowed: impl Fn(V2) -> bool,
 ) -> V2 {
     let home = world.resolve_body(home, yaw, body);
-    if home.dist(observer) > VISIBLE_WILDLIFE_RADIUS && allowed(home) {
+    if home.dist(observer) > radius && allowed(home) {
         return home;
     }
     (-7..=7)
         .flat_map(|x| (-7..=7).map(move |z| V2::new(x as f32 * 10., z as f32 * 10.)))
         .filter_map(|p| {
             let p = world.resolve_body(p, yaw, body);
-            (p.dist(observer) > VISIBLE_WILDLIFE_RADIUS
-                && world.body_clear(p, yaw, body)
-                && allowed(p))
-            .then_some(p)
+            (p.dist(observer) > radius && world.body_clear(p, yaw, body) && allowed(p)).then_some(p)
         })
         .min_by(|a, b| a.dist(home).total_cmp(&b.dist(home)))
         .unwrap_or(home)
@@ -75,6 +82,56 @@ fn wildlife_entry_where(
 mod tests {
     use super::*;
     use crate::{campaign::*, content::*, save::SaveData};
+
+    #[test]
+    fn a_saved_scout_walks_out_of_view_after_the_raid_and_nara_recruitment() {
+        let world = World::new();
+        for chapter in [6, 7, 8, 9] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.sync_story();
+            g.player.pos = CAMP + V2::new(-8., -35.);
+            let pos = CAMP + V2::new(0., -35.);
+            let mut scout = Animal::new(152, Species::Hyena, pos, 0.);
+            scout.begin_departure(pos);
+            g.animals = vec![scout];
+            let saved = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            let scout = &g.animals[0];
+            assert_eq!(scout.pos, pos);
+            assert!(!scout.active());
+            assert!(scout.departure.unwrap().dist(g.player.pos) > VISIBLE_WILDLIFE_RADIUS);
+            for _ in 0..120 {
+                let before = g.animals[0].pos;
+                g.update_animals(1. / 60., &world);
+                assert!(g.animals[0].pos.dist(before) < 0.2);
+            }
+            assert!(
+                g.animals[0].pos.dist(pos) > 2.,
+                "chapter {chapter}: scout remains frozen"
+            );
+            for _ in 0..2400 {
+                g.update_animals(0.05, &world);
+                if !g.animals.iter().any(|a| a.id == 152) {
+                    break;
+                }
+            }
+            assert!(
+                !g.animals.iter().any(|a| a.id == 152),
+                "chapter {chapter}: scout never finishes leaving: {:?}",
+                g.animals
+                    .iter()
+                    .map(|a| (a.pos, a.departure, a.speed, a.pos.dist(g.player.pos)))
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
 
     #[test]
     fn direct_repositioning_requires_both_ends_outside_the_visible_area() {
@@ -311,9 +368,25 @@ impl Game {
         let Some(a) = self.animals.iter_mut().find(|a| a.id == id) else {
             return;
         };
-        if a.alive() && a.departure.is_none() {
+        if a.alive()
+            && a.departure
+                .is_none_or(|to| to.dist(self.player.pos) <= VISIBLE_WILDLIFE_RADIUS + 1.)
+        {
             let world = World::new();
-            let to = animal_entry(&world, self.player.pos, a.pos, a.yaw, a.species);
+            // Leave room for navigation's stopping tolerance beyond every
+            // draw radius, so an exiting animal can be removed out of view.
+            let to = wildlife_entry_where(
+                &world,
+                self.player.pos,
+                a.pos,
+                a.yaw,
+                a.species.body(),
+                VISIBLE_WILDLIFE_RADIUS + 2.,
+                |p| {
+                    a.species.predator()
+                        || p.dist(crate::content::CAMP) >= a.species.camp_clearance()
+                },
+            );
             a.arrival = None;
             a.begin_departure(to);
         }

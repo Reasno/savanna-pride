@@ -155,7 +155,7 @@ impl Game {
             return false;
         }
         self.hunter_available(i)
-            && (matches!(self.chapter, 11 | 18 | 20..=23) || self.spring_escort())
+            && (matches!(self.chapter, 11 | 14 | 15 | 18 | 20..=23) || self.spring_escort())
             || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
@@ -252,7 +252,7 @@ mod tests {
             assert!(
                 g.dialogue_words(s.dialogue, s.line)
                     .1
-                    .contains("食物储备为零")
+                    .contains("营地已经没有剩肉")
             );
             let bytes = serde_json::to_vec(&SaveData {
                 game: Some(g),

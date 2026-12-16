@@ -26,12 +26,14 @@ try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const seed = (await inspect()).game;
   for (const zh of [true, false]) {
+    await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
     const game = structuredClone(seed);
     game.chapter = 1; game.story.chapter = 1;
     game.player.pos = { x: 39, z: -12 };
     game.player.health = game.player.hunger = 100;
     game.player.stamina = 100;
     game.player.roar = 0;
+    game.player.invulnerable = 600;
     game.animals = [];
     game.campaign.steps = 5;
     game.campaign.scenes_seen = 1;
@@ -41,7 +43,7 @@ try {
     game.notices = [];
     Object.assign(game.wild, { next_event: 600, raid_checked: true, encounter: null, safe_for: [600,600,600] });
     await page.evaluate(({game,zh}) => gizletInput.storage.setItem("savanna.journey",
-      JSON.stringify({schema:2,game,settings:{zh},view:{yaw:0,pitch:0.4}})), {game,zh});
+      JSON.stringify({schema:2,game,settings:{zh},view:{yaw:Math.PI,pitch:0.4}})), {game,zh});
     await page.goto(`${url}/?playtest=1`); await ready();
     await page.evaluate(() => { document.documentElement.classList.add("hosted"); window.dispatchEvent(new Event("resize")); });
     await page.locator("canvas").click(); await tap("Enter");
@@ -54,6 +56,13 @@ try {
     const roarKey = await page.evaluate(() => gizletInput.keysFor("y")[0]);
     assert.ok(roarKey);
     await tap(roarKey);
+    await page.waitForFunction(() => savannaInspection.game.campaign.sena_drink_clock > 0.25);
+    state = await inspect();
+    assert.equal(state.chapter, 2);
+    assert.ok(state.mainline_scene_caption?.[1].includes(zh ? "喝水" : "drinks"));
+    await page.locator("canvas").screenshot({path:resolve(output,`sena-drinking-${zh ? "zh" : "en"}.png`)});
+    const partial = structuredClone(state.game);
+    assert.ok(partial.campaign.sena_drink_clock < 3);
     await page.waitForFunction(() => savannaState.chapter === 3);
     state = await inspect();
     assert.equal(state.game.territories[0], true);
@@ -61,7 +70,15 @@ try {
     assert.equal(state.page, 7);
     assert.equal(state.story[0], 1);
     await page.locator("canvas").screenshot({path:resolve(output,`river-mark-complete-${zh ? "zh" : "en"}.png`)});
-    checks.push({zh, noExtraDodge:true, marked:true, noRetreat:true, storyShown:true});
+    await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
+    await page.evaluate(({game,zh}) => gizletInput.storage.setItem("savanna.journey",
+      JSON.stringify({schema:2,game,settings:{zh},view:{yaw:0,pitch:0.4}})), {game:partial,zh});
+    await page.goto(`${url}/?playtest=1`); await ready();
+    await page.locator("canvas").click(); await tap("Enter");
+    await page.waitForFunction(() => savannaState.chapter === 3);
+    assert.equal((await inspect()).page, 7);
+    checks.push({zh, noExtraDodge:true, marked:true, noRetreat:true, drinkingPerformance:true,
+      partialDrinkReload:true, storyShown:true});
   }
   assert.deepEqual(errors, []);
   await writeFile(resolve(output, "river-mark-checks.json"), JSON.stringify({checks,errors},null,2));

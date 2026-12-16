@@ -84,6 +84,49 @@ impl Camera {
     pub fn recenter(&mut self, yaw: f32) {
         self.recenter = Some(yaw);
     }
+    pub fn final_kill(&mut self, prey: V2, king: V2, world: &World, access: Access) {
+        let entering = self.story_distance.is_none();
+        self.story_distance.get_or_insert(self.distance);
+        self.focus = (prey + king) * 0.5;
+        self.y = height(prey).max(height(king)) + 1.1;
+        self.distance = 13.5;
+        self.recenter = None;
+        self.lift = 0.;
+        let clear_view = |camera: &Self| {
+            let eye = camera.raylib().position;
+            [prey, king].into_iter().all(|subject| {
+                (1..=96).all(|step| {
+                    let t = step as f32 / 96.;
+                    let pos = subject + (V2::new(eye.x, eye.z) - subject) * t;
+                    access.camera_clear(
+                        world,
+                        pos,
+                        height(subject) + 0.9 + (eye.y - height(subject) - 0.9) * t,
+                    )
+                })
+            })
+        };
+        self.clearance = self.distance;
+        if entering || !clear_view(self) {
+            let side = (prey - king).angle() + PI * 0.5;
+            let mut best = (self.yaw, 0.95, 0.);
+            for pitch in [0.42, 0.62, 0.82, 1.02] {
+                for offset in 0..32 {
+                    self.yaw = side + offset as f32 * TAU / 32.;
+                    self.pitch = pitch;
+                    let clear = self.clear_distance(world, access, pitch, self.distance);
+                    self.clearance = clear;
+                    let score = clear - pitch * 0.8;
+                    if clear >= 9.5 && clear_view(self) && score > best.2 {
+                        best = (self.yaw, pitch, score);
+                    }
+                }
+            }
+            self.yaw = best.0;
+            self.pitch = best.1;
+            self.clearance = self.clear_distance(world, access, self.pitch, self.distance);
+        }
+    }
     pub fn raylib(&self) -> r::Camera3D {
         let distance = self.distance.min(self.clearance);
         let (sin_pitch, cos_pitch) = self.view_pitch().sin_cos();
@@ -305,6 +348,58 @@ impl View {
 #[cfg(test)]
 mod camera_tests {
     use super::*;
+    #[test]
+    fn final_kill_view_sees_both_animals_from_every_player_approach() {
+        let world = World::new();
+        let access = Access::for_chapter(20);
+        let prey = world.resolve_body(
+            BOSS + (STONES[2] - BOSS).unit() * 7.,
+            0.,
+            Species::Gazelle.body(),
+        );
+        for approach in 0..16 {
+            let observer = world.resolve_body(
+                prey + V2::from_angle(approach as f32 * TAU / 16.) * 14.,
+                0.,
+                Body::LION,
+            );
+            let mut camera = Camera::new(observer);
+            camera.yaw = (prey - observer).angle();
+            for advance in 0..31 {
+                let king = prey + (BOSS - prey).unit() * (7. - advance as f32 * 0.17);
+                camera.final_kill(prey, king, &world, access);
+                camera.avoid_obstacles(&world, access, 1. / 30.);
+                let eye = camera.raylib().position;
+                assert!(
+                    camera.clearance >= 9.5,
+                    "{approach}/{advance}: {}",
+                    camera.clearance
+                );
+                for subject in [prey, king] {
+                    let (screen, depth) =
+                        camera.project([subject.x, height(subject) + 0.9, subject.z], 640.);
+                    assert!(
+                        depth > 0.
+                            && (40.0..600.).contains(&screen.x)
+                            && (40.0..440.).contains(&screen.z),
+                        "{approach}/{advance}: {screen:?}"
+                    );
+                    for step in 1..=96 {
+                        let t = step as f32 / 96.;
+                        let pos = subject + (V2::new(eye.x, eye.z) - subject) * t;
+                        assert!(
+                            access.camera_clear(
+                                &world,
+                                pos,
+                                height(subject) + 0.9 + (eye.y - height(subject) - 0.9) * t
+                            ),
+                            "{approach}/{advance}: view hits rock"
+                        );
+                    }
+                }
+            }
+        }
+    }
     #[test]
     fn hud_projection_uses_camera_depth_and_screen_right() {
         let mut camera = Camera::new(V2::new(0., 0.));
@@ -1236,7 +1331,7 @@ impl Scene {
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
-            if (game.chapter == 2 && actor.role == FieldRole::Sena && game.campaign.steps & 1 != 0
+            if (game.sena_drinking() && actor.role == FieldRole::Sena
                 || game.chapter == 15
                     && matches!(
                         actor.role,

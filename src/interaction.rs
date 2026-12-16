@@ -1,5 +1,5 @@
 use crate::{
-    campaign::{CUB_RESCUE_REACH, CubRescue, WaterPact},
+    campaign::{CUB_RESCUE_REACH, CubRescue, THORN_GUARDS, WaterPact},
     content::*,
     food::FoodOut,
     game::{Event, Game},
@@ -70,9 +70,9 @@ impl Game {
             if self.player.pos.dist(target) < 6. {
                 return FieldAction::Hint(
                     if self.campaign.pact == WaterPact::Separate
-                        && !self.mainline_enemies_clear(&[120])
+                        && !self.mainline_enemies_clear(&THORN_GUARDS)
                     {
-                        Text("Drive off the Thorn pride guard", "先击退荆棘狮群守卫")
+                        Text("Drive off all three Thorn lionesses", "先击退荆棘三狮")
                     } else {
                         Text("Y Confirm border", "Y 确认边界")
                     },
@@ -205,7 +205,7 @@ impl Game {
             return FieldAction::Hint(if self.final_kill_scene() {
                 Text("Watch the Ridge King strike", "观看赤岩之王扑杀瞪羚")
             } else if self.campaign.final_chase == 0 {
-                Text("Approach the last gazelle", "靠近最后一只瞪羚")
+                Text("Approach the gazelle", "靠近瞪羚")
             } else {
                 Text("Follow the gazelle's gold marker", "沿金色感叹号追随瞪羚")
             });

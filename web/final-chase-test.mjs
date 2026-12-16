@@ -47,8 +47,8 @@ try {
     Object.assign(game, { chapter: 20, territories: [true, true, true], boss_dead: false });
     game.story.chapter = 20;
     Object.assign(game.campaign, {
-      active: true, screenplay: 2, geography: 1, pact, instinct,
-      nara_joined: true, sisters_joined: true, scenes_seen: 32767, steps: 0,
+      active: true, screenplay: 2, outline: 1, geography: 3, pact, instinct,
+      nara_joined: true, sisters_joined: true, scenes_seen: 131071, steps: 0,
       food_mission: null, food_missions_done: 7, food_stolen: true, stolen_food: 24,
       absent_prey: [], searches: 2, search_clock: 0, final_chase: 0, final_kill_clock: 0,
     });
@@ -95,6 +95,9 @@ try {
     await page.keyboard.up("Space");
     await page.waitForFunction(() => savannaInspection.game.campaign.final_kill_clock >= .4);
     s = await state();
+    assert.ok(s.camera_clear, "the kill camera stays outside rocks");
+    assert.ok(Math.hypot(...s.camera.position.map((v,i)=>v-s.camera.target[i])) >= 9.5,
+      "the kill camera keeps enough room to frame both animals");
     assert.equal(s.game.animals.find(a => a.id === 950).health, 0);
     assert.ok(s.mainline_scene_caption[1].includes("瞪羚"));
     await shot(`${tag}-kill`);

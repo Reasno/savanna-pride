@@ -1657,7 +1657,9 @@ impl Game {
         let killed = !a.alive();
         let assisted = a.sena_hit;
         let mission_hit = self.chapter == 1 && a.id == 105 && damage > 0.;
-        let slope_defeated = self.chapter == 17 && a.id == 120 && killed;
+        let slope_defeated = (self.chapter == 17 && killed)
+            .then(|| THORN_GUARDS.iter().position(|&id| id == a.id))
+            .flatten();
         if killed {
             a.roar_exposure = 0.;
             a.food = species.food();
@@ -1715,7 +1717,8 @@ impl Game {
         if mission_hit {
             self.mark_mainline(4);
         }
-        if slope_defeated {
+        if let Some(member) = slope_defeated {
+            self.mark_mainline(1 << (10 + member));
             self.mainline_guard_victory();
         }
         self.emit(Event::Hit, pos);
@@ -1916,6 +1919,7 @@ impl Game {
             self.player.jump_elapsed = 0.;
             self.player.ledge_jump = false;
             self.player.evade = 0.;
+            self.update_animals(dt, world);
             self.perform_return_greeting(dt, world);
             self.advance_story();
             return;
@@ -2407,7 +2411,7 @@ impl Game {
                 200..=229 => Some(((a.id - 200) / 10) as usize),
                 150 | 151 | 154 | 155 => Some(3),
                 300..=309 => Some(4),
-                160..=162 => Some(5),
+                120..=122 | 160..=162 => Some(5),
                 170..=172 => Some(6),
                 _ => None,
             };
@@ -2573,7 +2577,15 @@ impl Game {
                 if a.id == 104 && self.chapter < 3 {
                     continue;
                 }
-                a.corpse = (a.corpse - dt).max(0.);
+                let pending_hunt = matches!(self.chapter, 4 | 18)
+                    && a.id == AMBUSH_ID
+                    && self.campaign.steps & 8 == 0
+                    && a.food > 0;
+                if pending_hunt {
+                    a.corpse = a.corpse.max(1.);
+                } else {
+                    a.corpse = (a.corpse - dt).max(0.);
+                }
                 a.respawn = (a.respawn - dt).max(0.);
                 if a.respawn == 0.
                     && a.corpse == 0.
@@ -2851,12 +2863,14 @@ impl Game {
                     .0;
                 a.pos = a.species.camp_position(a.pos, next);
                 a.speed = 0.;
-                let settled =
-                    if (200..230).contains(&a.id) || crate::campaign::FORD_GUARDS.contains(&a.id) {
-                        PACK_SETTLE_SECONDS
-                    } else {
-                        BITE_LANDED - BITE_CONTACT
-                    };
+                let settled = if (200..230).contains(&a.id)
+                    || crate::campaign::FORD_GUARDS.contains(&a.id)
+                    || THORN_GUARDS.contains(&a.id)
+                {
+                    PACK_SETTLE_SECONDS
+                } else {
+                    BITE_LANDED - BITE_CONTACT
+                };
                 if elapsed >= settled {
                     a.strike_path = None;
                 }
@@ -2881,7 +2895,7 @@ impl Game {
                         200..=229 => Some(((a.id - 200) / 10) as usize),
                         150 | 151 | 154 | 155 => Some(3),
                         300..=309 => Some(4),
-                        160..=162 => Some(5),
+                        120..=122 | 160..=162 => Some(5),
                         170..=172 => Some(6),
                         _ => None,
                     };
@@ -3260,13 +3274,12 @@ impl Game {
             if self.chapter == 10 && !self.hunter_available(member) {
                 continue;
             }
-            if self.chapter == 15 {
-                let role = [
-                    crate::narrative::FieldRole::Nara,
-                    crate::narrative::FieldRole::Imani,
-                    crate::narrative::FieldRole::Kora,
-                ][member - 1];
-                let site = self.water_actor_site(role).unwrap();
+            let role = [
+                crate::narrative::FieldRole::Nara,
+                crate::narrative::FieldRole::Imani,
+                crate::narrative::FieldRole::Kora,
+            ][member - 1];
+            if let Some(site) = self.water_actor_site(role) {
                 let c = &mut self.pride.companions[member - 1];
                 let before = c.pos;
                 (c.pos, c.yaw) = world.navigate(
@@ -3287,11 +3300,6 @@ impl Game {
             if member == 1 && self.story_guide().is_some() {
                 continue;
             }
-            let role = [
-                crate::narrative::FieldRole::Nara,
-                crate::narrative::FieldRole::Imani,
-                crate::narrative::FieldRole::Kora,
-            ][member - 1];
             let staging = self.field_destination(role);
             let duty = self.active_duty(member);
             let mut companion = self.pride.companions[member - 1].clone();
@@ -3598,6 +3606,7 @@ impl Game {
             self.stage_reunion(dt, world);
         } else if return_staging {
             self.stage_return_hunters(dt, world);
+            self.update_animals(dt, world);
         }
         self.player.speed = 0.;
         if self.chapter != 10 && !return_staging {
@@ -5581,6 +5590,138 @@ mod tests {
         }
     }
     #[test]
+    fn spring_party_fights_before_gathering_to_drink() {
+        use crate::{narrative::FieldRole, pride::Duty, save::SaveData};
+        for stores in [0, 5] {
+            let world = World::with_solids(vec![]);
+            let mut g = Game::default();
+            g.chapter = 15;
+            g.pride.recruited = true;
+            g.campaign.nara_joined = true;
+            g.campaign.sisters_joined = true;
+            g.pride.stores = stores;
+            g.player.pos = SPRING_BANK;
+            g.pride.command = Duty::Idle;
+            g.pride.home_duties = [Duty::Guard, Duty::Forage, Duty::Idle];
+            g.pride.pos = SPRING_BANK + V2::new(-3., -2.);
+            for (i, c) in g.pride.companions.iter_mut().enumerate() {
+                c.pos = SPRING_BANK + V2::new(i as f32 * 2. - 2., -3.);
+            }
+            g.sync_story();
+            let mut hyena = Animal::new(140, Species::Hyena, SPRING_BANK + V2::new(0., -1.), 0.);
+            hyena.health = 10000.;
+            hyena.max_health = 10000.;
+            hyena.alert = 5.;
+            g.animals = vec![hyena];
+            let saved = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            let duties = g.pride.home_duties;
+            assert!(g.water_actor_site(FieldRole::Sena).is_none());
+            let before = g.animals.iter().find(|a| a.id == 140).unwrap().health;
+            for _ in 0..180 {
+                world.begin_navigation_frame();
+                g.update_pride(1. / 60., &world);
+            }
+            assert!(g.animals.iter().find(|a| a.id == 140).unwrap().health < before);
+            assert!(g.pride.health < 120., "Sena must take part");
+            for (i, c) in g.pride.companions.iter().enumerate() {
+                assert!(c.cooldown > 0., "member {} must take part", i + 1);
+            }
+            assert_eq!(g.campaign.group_drink_clock, 0.);
+            for a in g.animals.iter_mut().filter(|a| matches!(a.id, 140 | 141)) {
+                a.health = 0.;
+            }
+            for role in [
+                FieldRole::Sena,
+                FieldRole::Nara,
+                FieldRole::Imani,
+                FieldRole::Kora,
+            ] {
+                assert!(g.water_actor_site(role).is_some());
+            }
+            for _ in 0..180 {
+                world.begin_navigation_frame();
+                g.update_pride(1. / 60., &world);
+            }
+            assert!(
+                g.pride
+                    .pos
+                    .dist(g.water_actor_site(FieldRole::Sena).unwrap())
+                    < 0.8
+            );
+            for (i, role) in [FieldRole::Nara, FieldRole::Imani, FieldRole::Kora]
+                .into_iter()
+                .enumerate()
+            {
+                assert!(
+                    g.pride.companions[i]
+                        .pos
+                        .dist(g.water_actor_site(role).unwrap())
+                        < 0.8
+                );
+            }
+            assert_eq!(g.pride.home_duties, duties);
+        }
+    }
+    #[test]
+    fn thorn_battle_keeps_all_recruited_companions_following_after_reload() {
+        use crate::{pride::Duty, save::SaveData};
+        let world = World::with_solids(vec![]);
+        let mut g = Game::default();
+        g.chapter = 14;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.player.pos = PAINTED_STONES;
+        g.pride.command = Duty::Idle;
+        g.pride.home_duties = [Duty::Guard, Duty::Forage, Duty::Idle];
+        g.pride.pos = PAINTED_STONES + V2::new(-15., 0.);
+        for (i, c) in g.pride.companions.iter_mut().enumerate() {
+            c.pos = PAINTED_STONES + V2::new(15., i as f32 * 3.);
+        }
+        g.sync_story();
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        let duties = g.pride.home_duties;
+        let before = g.pride.companions.clone().map(|c| c.pos.dist(g.player.pos));
+        for member in 0..4 {
+            assert!(g.hunter_available(member));
+            assert!(
+                g.mission_hunt(member),
+                "member {member} must remain visible and follow"
+            );
+        }
+        for _ in 0..120 {
+            world.begin_navigation_frame();
+            g.update_pride(1. / 60., &world);
+        }
+        for (i, c) in g.pride.companions.iter().enumerate() {
+            assert!(
+                c.pos.dist(g.player.pos) < before[i] - 5.,
+                "member {} did not follow",
+                i + 1
+            );
+        }
+        assert_eq!(g.pride.home_duties, duties);
+        g.chapter = 15;
+        assert!((0..4).all(|member| g.hunter_on_mission(member)));
+        g.chapter = 24;
+        assert!((0..4).all(|member| !g.mission_hunt(member)));
+        assert_eq!(g.pride.home_duties, duties);
+    }
+    #[test]
     fn ford_roar_scatters_near_wounded_guards_but_leaves_the_claim_contested() {
         let mut g = Game::default();
         g.chapter = 14;
@@ -6520,7 +6661,7 @@ mod tests {
     }
 
     #[test]
-    fn first_ambush_can_be_retried_when_the_zebra_is_killed_solo() {
+    fn a_solo_ambush_catch_waits_for_collection_instead_of_respawning() {
         let world = World::new();
         let mut g = Game::default();
         g.chapter = 4;
@@ -6533,9 +6674,12 @@ mod tests {
             g.update(1. / 60., Control::default(), &world);
         }
         let (_, zebra) = g.ambush_zebra().unwrap();
-        assert!(zebra.alive() && !zebra.sena_hit);
-        assert!(zebra.pos.dist(AMBUSH_ZEBRA) < 4., "{:?}", zebra.pos);
-        assert_eq!(g.chapter, 4);
+        assert!(!zebra.alive() && !zebra.sena_hit);
+        assert!(zebra.corpse > 0. && zebra.food > 0);
+        g.player.pos = zebra.pos;
+        g.interact();
+        g.update(1. / 60., Control::default(), &world);
+        assert_eq!(g.chapter, 5);
         assert_eq!(g.stats.cooperative_hunts, 0);
     }
 }

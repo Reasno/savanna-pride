@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "water trip hides identity (true)",
+    "water trip gives drinking goal (true): 10/去浅滩饮水",
+    "arrival still precedes recognition (true)",
+    "arrival offers response (true)",
+    "response recognizes sisters (true)",
+    "recognition preserves five members (true)",
+    "water trip hides identity (false)",
+    "water trip gives drinking goal (false): 10/Go to the shallows for water",
+    "arrival still precedes recognition (false)",
+    "arrival offers response (false)",
+    "response recognizes sisters (false)",
+    "recognition preserves five members (false)",
+    "battle 15: Sena attacks",
+    "battle 15: all companions attack",
+    "battle 15: enemy takes allied damage",
+    "battle 15: assignments preserved",
+    "battle 15: saved fight continues",
+    "battle 16: Sena attacks",
+    "battle 16: all companions attack",
+    "battle 16: enemy takes allied damage",
+    "battle 16: assignments preserved",
+    "battle 16: saved fight continues",
+    "saved scout walks after chapter 7",
+    "saved scout walks after chapter 10",
+    "collected old hunt 9 advances without another zebra",
+    "collected old hunt 11 advances without another zebra",
+    "collected old hunt 13 advances without another zebra",
+    "collecting early catch finishes hunt without stalking or roar"
+  ],
+  "errors": []
+}

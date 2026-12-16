@@ -26,6 +26,7 @@ pub const HERD_ID: u32 = 118;
 pub const REUNION_SISTERS: [u32; 2] = [154, 155];
 pub(crate) const REUNION_RETREAT_HEALTH: f32 = 32.;
 const THORN_GUARD: u32 = 120;
+pub const THORN_GUARDS: [u32; 3] = [120, 121, 122];
 pub(crate) const FORD_GUARDS: [u32; 3] = [160, 161, 162];
 pub(crate) const SPRING_ZEBRA: V2 = V2::new(SPRING.x + 8., SPRING.z + 13.);
 const SPRING_GUARDS: [(u32, V2); 2] = [
@@ -129,6 +130,7 @@ pub struct Campaign {
     pub outline: u8,
     pub geography: u8,
     pub steps: u32,
+    pub sena_drink_clock: f32,
     pub group_drink_clock: f32,
     pub spring_standoff_clock: f32,
     pub mainline_hold: f32,
@@ -429,6 +431,7 @@ impl Campaign {
             && self.food_missions_done < 8
             && self.scenes_seen < STORY_SCENES.last().map_or(1, |scene| scene.bit() << 1)
             && self.steps < 1 << 16
+            && (0.0..=3.).contains(&self.sena_drink_clock)
             && (0.0..=3.1).contains(&self.group_drink_clock)
             && (0.0..=3.).contains(&self.spring_standoff_clock)
             && (0.0..=crate::mainline::VICTORY_HOLD).contains(&self.mainline_hold)
@@ -464,6 +467,31 @@ impl Campaign {
 }
 
 impl Game {
+    pub(crate) fn sync_thorn_guards(&mut self) {
+        if self.chapter != 17 || self.campaign.pact != WaterPact::Separate {
+            return;
+        }
+        if self.campaign.steps & 256 != 0 {
+            self.mainline_guard_victory();
+            return;
+        }
+        for (i, id) in THORN_GUARDS.into_iter().enumerate() {
+            let defeated = 1 << (10 + i);
+            if self.animals.iter().any(|a| a.id == id && !a.active()) {
+                self.mark_mainline(defeated);
+            }
+            if self.campaign.steps & defeated == 0 && !self.animals.iter().any(|a| a.id == id) {
+                let offset = [V2::new(5., 3.), V2::new(-4., 4.), V2::new(1., -5.)][i];
+                self.summon_animal(id, Species::Nomad, STONES[2] + offset, i as f32 * 2.4);
+                if let Some(a) = self.animals.iter_mut().find(|a| a.id == id) {
+                    a.cooldown = i as f32 * 0.65;
+                }
+                self.save_due = true;
+            }
+        }
+        self.mainline_guard_victory();
+    }
+
     pub(crate) fn relocate_saved_landmark_animals(&mut self) {
         // Preserve wounds and settled rewards while aligning checkpoint actors
         // with their current landmarks.
@@ -528,6 +556,10 @@ impl Game {
     }
 
     fn restore_mainline_catch(&mut self) {
+        if matches!(self.chapter, 4 | 18) && self.campaign.steps & 8 != 0 {
+            self.mark_mainline(2 | 4);
+            return;
+        }
         let (id, species, pos, remains) = match self.chapter {
             3 if self.pending_mainline_catch(104) => {
                 (104, Species::Gazelle, LOOKOUT + V2::new(2., 0.), true)
@@ -990,11 +1022,14 @@ impl Game {
                 AMBUSH_ID => matches!(self.chapter, 4 | 18),
                 SUNGRASS_GUARD => self.chapter == 1,
                 HERD_ID => self.chapter == 11,
-                THORN_GUARD => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
+                120..=122 => self.chapter == 17 && self.campaign.pact == WaterPact::Separate,
                 160..=162 => self.chapter == 14,
                 130 => false,
                 140 | 141 => self.chapter == 15,
-                150 | 151 => matches!(self.chapter, 5 | 19),
+                150 | 151 => matches!(self.chapter, 5 | 19) && !self.campaign.raid_done,
+                152 => {
+                    self.chapter == 5 && self.campaign.steps & 16 == 0 && !self.campaign.raid_done
+                }
                 _ => true,
             })
             .map(|a| a.id)
@@ -1106,15 +1141,7 @@ impl Game {
         if self.story.chapter == self.chapter {
             self.arrange_story_hunters();
             self.restore_mainline_catch();
-            if self.chapter == 17
-                && (self.campaign.steps & 256 != 0
-                    || self
-                        .animals
-                        .iter()
-                        .any(|a| a.id == THORN_GUARD && !a.active()))
-            {
-                self.mainline_guard_victory();
-            }
+            self.sync_thorn_guards();
             if self.chapter == 1 {
                 if self.campaign.steps & 4 != 0
                     && self
@@ -1145,13 +1172,6 @@ impl Game {
                     self.save_due = true;
                 }
             }
-            if self.chapter == 17
-                && self.campaign.pact == WaterPact::Separate
-                && self.campaign.steps & 256 == 0
-                && !self.animals.iter().any(|a| a.id == THORN_GUARD)
-            {
-                self.summon_animal(THORN_GUARD, Species::Nomad, STONES[2] + V2::new(5., 3.), 2.);
-            }
             return;
         }
         self.story = StoryState {
@@ -1162,6 +1182,7 @@ impl Game {
         self.campaign.flagged = self.chapter == 23;
         self.campaign.site = 0;
         self.campaign.steps = 0;
+        self.campaign.sena_drink_clock = 0.;
         self.campaign.group_drink_clock = 0.;
         self.campaign.spring_standoff_clock = 0.;
         self.campaign.mainline_hold = 0.;
@@ -1212,6 +1233,7 @@ impl Game {
             }
             _ => {}
         }
+        self.sync_thorn_guards();
         // A guide waits at the chapter's meeting point. She is only moved
         // there while she is beyond the draw distance, so a visible lioness
         // is never relocated.
@@ -1587,6 +1609,14 @@ impl Game {
                     && self.player.pos.dist(SPRING_SIGN) > 8.
                     && self.player.pos.dist(SPRING) > 10.,
             ),
+            17 if self.campaign.pact == WaterPact::Separate => (
+                if steps & 256 != 0 {
+                    3
+                } else {
+                    (steps & (7 << 10)).count_ones()
+                } + u32::from(steps & 4 != 0),
+                4,
+            ),
             17 => flag(self.campaign.pact != WaterPact::Undecided && steps & 4 != 0),
             19 => flag(steps & 1 != 0 && self.campaign.raid_done),
             15 => flag(steps & 7 == 7 && self.player.pos.dist(SPRING_BANK) > 14.),
@@ -1645,7 +1675,7 @@ impl Game {
         match stone {
             0 => a.id == SUNGRASS_GUARD,
             1 => !self.campaign.sisters_joined && REUNION_SISTERS.contains(&a.id),
-            2 => self.campaign.pact == WaterPact::Separate && a.id == THORN_GUARD,
+            2 => self.campaign.pact == WaterPact::Separate && THORN_GUARDS.contains(&a.id),
             _ => false,
         }
     }

@@ -98,7 +98,13 @@ export async function testWaterRelationships(browser,url,output) {
         && !s.field_actors.some(a=>a.role==="Cub" || a.role==="Keeper"));
       check(`chapter three: not recruited (${zh})`,!s.game.pride.recruited);
       check(`chapter three: current goal names Sena (${zh})`,s.chapter_context.includes(zh?"塞娜":"Sena"));
-      await tap(2);s=await inspect();
+      await tap(2);
+      await page.waitForFunction(()=>savannaInspection.game.campaign.sena_drink_clock>0.25);
+      s=await inspect();
+      check(`chapter three: scent precedes the drinking performance (${zh})`,
+        s.game.territories[0] && s.game.chapter===2 && s.mainline_scene_caption!==null);
+      await page.waitForFunction(()=>savannaState.chapter===3);
+      s=await inspect();
       check(`chapter three: Y leaves scent and opens the meeting (${zh})`,
         s.game.territories[0] && s.game.chapter===3 && s.page===7);
       if(zh) await page.locator("canvas").screenshot({path:resolve(output,"sena-water-field.png")});
@@ -138,8 +144,15 @@ export async function testWaterRelationships(browser,url,output) {
           alive?"drought-pride-cub.png":"drought-pride-adults.png")});
         await page.waitForFunction(()=>!!(savannaInspection.game.campaign.steps&4));
         s=await inspect();
+        const drinkSites = {
+          Sena:{x:-53.5,z:-34}, Nara:{x:-50.5,z:-33},
+          Imani:{x:-55.5,z:-32}, Kora:{x:-47.5,z:-32},
+        };
         check(`drought: all arrive before completion (${alive},${zh})`,
-          s.field_actors.filter(a=>["Sena","Nara","Imani","Kora"].includes(a.role)).every(a=>a.speed<0.15));
+          Object.entries(drinkSites).every(([role,site])=>{
+            const actor=s.field_actors.find(a=>a.role===role);
+            return actor && Math.hypot(actor.pos.x-site.x,actor.pos.z-site.z)<0.8;
+          }));
         check(`drought: drinking alone does not advance (${alive},${zh})`,s.game.chapter===15);
         if(alive) {
           const cub=s.field_actors.find(a=>a.role==="Cub"),mother=s.field_actors.find(a=>a.role==="Nara");

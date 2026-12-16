@@ -1,5 +1,5 @@
 use crate::{
-    campaign::{OPEN_SLOPE, WaterPact},
+    campaign::{OPEN_SLOPE, THORN_GUARDS, WaterPact},
     content::*,
     food::FoodOut,
     game::*,
@@ -244,7 +244,9 @@ impl Game {
     }
 
     pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
-        ((200..230).contains(&a.id) || crate::campaign::FORD_GUARDS.contains(&a.id))
+        ((200..230).contains(&a.id)
+            || crate::campaign::FORD_GUARDS.contains(&a.id)
+            || THORN_GUARDS.contains(&a.id))
             && a.active()
             && a.health <= GUARD_MORALE
             && a.pos.dist(player) < 16.
@@ -339,10 +341,15 @@ impl Game {
             return Some(DenState::Ally);
         }
         if index == 0 && self.chapter == 17 && self.campaign.pact == WaterPact::Separate {
-            return Some(if self.mainline_enemies_clear(&[120]) {
+            let remaining = self
+                .animals
+                .iter()
+                .filter(|a| THORN_GUARDS.contains(&a.id) && a.active())
+                .count();
+            return Some(if remaining == 0 {
                 DenState::Clear
             } else {
-                DenState::Guarded(1)
+                DenState::Guarded(remaining)
             });
         }
         if !self.wild.dens_seen[index] {

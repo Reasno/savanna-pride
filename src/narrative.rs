@@ -18,6 +18,21 @@ pub struct Line {
 mod tests {
     use super::*;
     #[test]
+    fn field_narration_omits_repeated_tutorials_and_unseen_finale_outcomes() {
+        let mut g = Game::new(1);
+        g.chapter = 20;
+        g.campaign.searches = 0;
+        assert_eq!(g.next_dialogue_line(20, 0), None);
+        g.chapter = 22;
+        assert_eq!(g.next_dialogue_line(22, 0), None);
+        g.chapter = 0;
+        g.campaign.steps = 3;
+        assert_eq!(g.next_dialogue_line(0, 3), Some(7));
+        assert!(!CHAPTERS[20].description.1.contains("瞪羚"));
+        assert!(!CHAPTERS[20].description.1.contains("赤岩"));
+    }
+
+    #[test]
     fn ford_victory_dialogue_does_not_wait_for_southern_reed_guards() {
         let mut g = Game::new(1);
         g.chapter = 14;
@@ -33,12 +48,172 @@ mod tests {
         assert!(g.dialogue_action_ready(14, 4));
     }
     #[test]
+    fn hunting_briefs_and_subtitles_reveal_each_site_only_after_searching() {
+        let mut g = Game::new(1);
+        g.chapter = 20;
+        g.campaign.food_stolen = true;
+        for stage in 0..4 {
+            g.campaign.searches = stage;
+            let brief = g.chapter_brief().1;
+            for zh in [true, false] {
+                let words = brief.get(zh);
+                for spoiler in [
+                    "赤岩之王",
+                    "Ridge King",
+                    "幼狮",
+                    "cub",
+                    "最后一只",
+                    "last gazelle",
+                ] {
+                    assert!(!words.contains(spoiler), "{stage}: {words}");
+                }
+                if stage == 0 {
+                    for spoiler in [
+                        "东岸",
+                        "泉边",
+                        "瞪羚",
+                        "east",
+                        "spring",
+                        "gazelle",
+                        "没有新的",
+                        "No fresh",
+                    ] {
+                        assert!(!words.contains(spoiler), "{words}");
+                    }
+                }
+            }
+            assert_eq!(g.dialogue_action_ready(20, 0), stage >= 1);
+            assert_eq!(g.dialogue_action_ready(20, 1), stage >= 2);
+            assert_eq!(g.dialogue_action_ready(20, 2), stage >= 3);
+        }
+        let save = crate::save::SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let loaded = crate::save::SaveData::decode(&serde_json::to_vec(&save).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(loaded.campaign.searches, 3);
+        assert!(loaded.chapter_brief().1.1.contains("瞪羚"));
+    }
+
+    #[test]
+    fn spring_tracks_do_not_identify_the_thorn_pride_before_inspection() {
+        let mut g = Game::new(1);
+        g.chapter = 16;
+        for zh in [true, false] {
+            let words = g.chapter_brief().1.get(zh);
+            assert!(
+                !words.contains("荆棘") && !words.contains("Thorn"),
+                "{words}"
+            );
+        }
+        assert!(!g.dialogue_action_ready(16, 1));
+        assert!(!g.dialogue_action_ready(16, 2));
+        g.campaign.steps |= 2;
+        assert!(g.dialogue_action_ready(16, 1));
+        assert!(g.dialogue_action_ready(16, 2));
+        assert!(g.dialogue_words(16, 1).1.contains("荆棘"));
+    }
+
+    #[test]
+    fn battle_brief_does_not_explain_unseen_branch_reinforcements() {
+        for pact in [WaterPact::Shared, WaterPact::Separate] {
+            for instinct in [Instinct::Restraint, Instinct::Threat] {
+                let mut g = Game::new(1);
+                g.chapter = 21;
+                g.campaign.pact = pact;
+                g.campaign.instinct = instinct;
+                for zh in [true, false] {
+                    let words = g.chapter_brief().1.get(zh);
+                    for spoiler in [
+                        "幼狮", "cub", "荆棘", "Thorn", "共饮", "shared", "独占", "claimed",
+                    ] {
+                        assert!(!words.contains(spoiler), "{words}");
+                    }
+                }
+                assert!(!g.dialogue_words(21, 0).1.contains("荆棘"));
+                let mut guard =
+                    crate::game::Animal::new(170, crate::game::Species::Nomad, g.player.pos, 0.);
+                guard.arrival = Some(g.player.pos);
+                g.animals.push(guard);
+                assert!(!g.dialogue_words(21, 0).1.contains("荆棘"));
+                g.animals.last_mut().unwrap().arrival = None;
+                assert!(g.dialogue_words(21, 0).1.contains("荆棘"));
+            }
+        }
+    }
+
+    #[test]
+    fn opening_briefs_describe_the_current_scene_without_a_future_checklist() {
+        for chapter in 0..24 {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            let words = g.chapter_brief().1;
+            for zh in [true, false] {
+                let words = words.get(zh);
+                for outline in [
+                    "固定位置",
+                    "按加入时间",
+                    "幼狮存活时",
+                    "幼狮死亡时",
+                    "先与科拉，再",
+                    "Your journey ends",
+                    "fixed waiting",
+                    "If the cub lives",
+                    "If the cub died",
+                    "reverse joining",
+                    "then claim the second",
+                ] {
+                    assert!(!words.contains(outline), "{chapter}: {words}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_shallows_trip_reveals_the_sisters_only_after_recognition() {
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.sync_story();
+        g.player.pos = crate::content::WEST_BOUNDARY;
+        for zh in [false, true] {
+            let (title, brief) = g.chapter_brief();
+            let hint = g.objective_hint();
+            for text in [title, brief, hint] {
+                let words = text.get(zh);
+                for spoiler in [
+                    "Imani",
+                    "Kora",
+                    "sisters",
+                    "recogniz",
+                    "伊玛妮",
+                    "科拉",
+                    "姐妹",
+                    "相认",
+                ] {
+                    assert!(!words.contains(spoiler), "{words}");
+                }
+            }
+        }
+        g.player.pos = crate::content::NACRE_FORD;
+        assert!(g.dialogue_in_range(10, 0));
+        assert!(!g.dialogue_action_ready(10, 2));
+        g.campaign.sisters_joined = true;
+        assert!(g.dialogue_action_ready(10, 2));
+        assert!(g.dialogue_words(10, 2).1.contains("伊玛妮"));
+    }
+    #[test]
     fn field_animals_appear_in_their_chapters_and_keep_saved_positions() {
         for chapter in 0..=24 {
             let mut g = Game::new(1);
             g.chapter = chapter;
             g.campaign.outline = 1;
             g.campaign.sisters_joined = chapter >= 11;
+            g.sync_story();
             let wildlife = serde_json::to_vec(&g.animals).unwrap();
             let actors = g.field_actors();
             for (role, first_chapter) in [
@@ -174,7 +349,8 @@ mod tests {
             g.animals.clear();
             assert_eq!(g.next_dialogue_line(15, 4), None);
             g.campaign.steps = 2;
-            assert_eq!(g.next_dialogue_line(15, 4), Some(4));
+            assert!(g.dialogue_action_ready(15, 4));
+            assert_eq!(g.next_dialogue_line(15, 4), None);
             assert!(g.dialogue_words(15, 5).1.contains("狮群"));
         }
     }
@@ -258,13 +434,16 @@ mod tests {
         let mut g = Game::new(1);
         assert_eq!(g.next_dialogue_line(0, 5), None);
         g.campaign.steps = 1;
-        assert_eq!(g.next_dialogue_line(0, 5), Some(5));
+        assert_eq!(g.next_dialogue_line(0, 5), None);
         assert_eq!(g.next_dialogue_line(0, 7), None);
+        g.campaign.steps = 3;
+        assert_eq!(g.next_dialogue_line(0, 5), Some(7));
         g.chapter = 1;
         g.campaign.steps = 5;
         assert_eq!(g.next_dialogue_line(1, 6), None);
         g.campaign.steps = 7;
-        assert_eq!(g.next_dialogue_line(1, 6), Some(6));
+        assert!(g.dialogue_action_ready(1, 6));
+        assert_eq!(g.next_dialogue_line(1, 6), None);
         g.chapter = 6;
         g.campaign.steps = 1;
         assert_eq!(g.next_dialogue_line(6, 4), None);
@@ -274,9 +453,10 @@ mod tests {
         g.chapter = 17;
         g.campaign.steps = 0;
         g.campaign.pact = WaterPact::Shared;
-        assert_eq!(g.next_dialogue_line(17, 9), None);
+        assert_eq!(g.next_dialogue_line(17, 3), None);
         g.campaign.steps = 4;
-        assert_eq!(g.next_dialogue_line(17, 9), Some(9));
+        assert_eq!(g.next_dialogue_line(17, 3), Some(3));
+        assert_eq!(g.next_dialogue_line(17, 9), None);
         assert_eq!(g.next_dialogue_line(17, 10), None);
     }
     #[test]
@@ -375,7 +555,7 @@ mod tests {
             g.tick_narrative(0.05, &world);
             if chapter == 22 {
                 assert!(g.finding_own_way());
-                assert_eq!(g.narrative.subtitle.as_ref().unwrap().line, 0);
+                assert!(g.narrative.subtitle.is_none());
                 continue;
             }
             if matches!(chapter, 4 | 18) {
@@ -533,10 +713,18 @@ impl Narrative {
 }
 impl Game {
     pub fn dialogue_words(&self, id: usize, line: usize) -> Text {
-        if id == 21 && line == 0 && self.campaign.pact == crate::campaign::WaterPact::Separate {
+        if id == 21
+            && line == 0
+            && self.animals.iter().any(|a| {
+                crate::final_hunt::THORN_REINFORCEMENTS.contains(&a.id)
+                    && a.active()
+                    && a.arrival.is_none()
+                    && a.pos.dist(self.player.pos) < 18.
+            })
+        {
             return Text(
-                "The Thorn pride stands beside the Ridge King. Denied the spring, they now fight for his hunting ground.",
-                "荆棘狮群站在赤岩之王身侧。被你拒绝共饮之后，它们投靠了他，如今一起守住这片猎场。",
+                "Thorn lionesses emerge beside the rocks, growling toward you.",
+                "荆棘雌狮从岩石旁走出，向你发出低吼。",
             );
         }
         if id == 11 && self.hunt_species() == crate::game::Species::Giraffe {
@@ -578,14 +766,14 @@ impl Game {
             match id {
                 4 => {
                     return Text(
-                        "Sena is assigned to hunt. Food is empty: hunt together and collect with X.",
-                        "塞娜已安排为打猎。食物储备为零：一起狩猎，按 X 收集食物。",
+                        "Sena crouches beside the trail. There is no meat left at camp.",
+                        "塞娜伏在兽道旁。营地已经没有剩肉。",
                     );
                 }
                 18 => {
                     return Text(
-                        "Imani follows you to hunt. Food is empty: hunt together and collect with X.",
-                        "伊玛妮已安排为打猎。食物储备为零：一起狩猎，按 X 收集食物。",
+                        "Imani follows you into the grass. There is no meat left at camp.",
+                        "伊玛妮跟你走进草丛。营地已经没有剩肉。",
                     );
                 }
                 _ => {}
@@ -613,6 +801,11 @@ impl Game {
     }
     pub fn next_dialogue_line(&self, id: usize, from: usize) -> Option<usize> {
         for (i, line) in DIALOGUES.get(id)?.lines.iter().enumerate().skip(from) {
+            // Field speech complements the objective and scene captions.
+            // Keep dialogue indices stable for saved reading progress.
+            if id == self.chapter && Self::redundant_field_narration(id, i, line) {
+                continue;
+            }
             if !self.dialogue_line_allowed(line) {
                 let pending = match line.gate {
                     1 | 2 => self.campaign.instinct == Instinct::Undecided,
@@ -629,6 +822,35 @@ impl Game {
             return self.dialogue_action_ready(id, i).then_some(i);
         }
         None
+    }
+    fn redundant_field_narration(chapter: usize, index: usize, line: &Line) -> bool {
+        line.speaker.1 == "旁白"
+            && matches!(
+                (chapter, index),
+                (0, 3..=6)
+                    | (1, 4..=6)
+                    | (2, _)
+                    | (3, 5..=8)
+                    | (4, 3..=4 | 7..=9)
+                    | (5, 2..=7)
+                    | (7, 1 | 9..)
+                    | (8, 5..=7)
+                    | (9, 0 | 5)
+                    | (10, 4..=6)
+                    | (11, 2..=6 | 8..)
+                    | (12, 2 | 5)
+                    | (13, 2 | 4..)
+                    | (14, 1..=2 | 6..)
+                    | (15, 2 | 4..)
+                    | (16, 1..=2 | 4..)
+                    | (17, 0..=2 | 4..=9 | 12..)
+                    | (18, 1 | 4..)
+                    | (19, 2..)
+                    | (20, _)
+                    | (21, 1..)
+                    | (22, _)
+                    | (23, 0 | 5..)
+            )
     }
     pub fn complete_dialogue_line(&mut self, id: usize, line: usize) {
         if id == self.chapter && self.narrative.spoken_chapter == self.chapter {
@@ -717,6 +939,11 @@ impl Game {
     pub fn subtitle_visible(&self) -> bool {
         self.narrative.subtitle.as_ref().is_some_and(|s| {
             self.dialogue_in_range(s.dialogue, s.line)
+                && !Self::redundant_field_narration(
+                    s.dialogue,
+                    s.line,
+                    &DIALOGUES[s.dialogue].lines[s.line],
+                )
                 && self.dialogue_line_allowed(&DIALOGUES[s.dialogue].lines[s.line])
         })
     }
@@ -754,15 +981,15 @@ impl Game {
             (8, 4..) => steps & 6 == 6,
             (9, 1..=3) => steps & 1 != 0,
             (9, 4..) => steps & 2 != 0,
-            (10, 3..=4) => self.campaign.sisters_joined,
+            (10, 2..=4) => self.campaign.sisters_joined,
             (10, 5..) => self.campaign.sisters_joined && self.campaign.food_missions_done & 4 != 0,
             (11, 7..) => steps & 1 != 0,
             (12, 1..=2) => steps & 2 != 0,
             (12, 3..) => steps & 1 != 0,
             (13, 1..) => self.campaign.flagged,
             (14, 3..) => self.mainline_enemies_clear(&crate::campaign::FORD_GUARDS),
-            (16, 3..) => steps & 2 != 0,
-            (17, 9 | 16) => steps & 4 != 0,
+            (16, 1..) => steps & 2 != 0,
+            (17, 3 | 9 | 16) => steps & 4 != 0,
             (17, _) => true,
             (18, 7..) => steps & 4 != 0,
             (19, 1..=4) => false, // The standoff and decision are part of the illustrated scene.
@@ -770,8 +997,9 @@ impl Game {
             (19, 5..) => steps & 1 != 0 && self.campaign.raid_started,
             (15, 4..=5) => steps & 2 != 0 && self.mainline_enemies_clear(&[140, 141]),
             (15, 6..) => steps & 4 != 0,
-            (20, 1) => self.campaign.searches >= 1,
-            (20, 2) => self.campaign.searches >= 2,
+            (20, 0) => self.campaign.searches >= 1,
+            (20, 1) => self.campaign.searches >= 2,
+            (20, 2) => self.campaign.searches >= 3,
             (20, 3..=6) => self.campaign.searches >= 3,
             (20, 7..) => self.campaign.final_chase == 3,
             (23, 2..) => self.campaign.flagged,
@@ -862,8 +1090,11 @@ impl Game {
         self.narrative.actors = self.nara_cub_actor().into_iter().collect();
     }
     pub(crate) fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
+        if self.chapter == 15 && !self.mainline_enemies_clear(&[140, 141]) {
+            return None;
+        }
         match (self.chapter, role) {
-            (2, FieldRole::Sena) => Some(WATER + V2::new(-8., -3.)),
+            (2, FieldRole::Sena) => Some(WATER + V2::new(-8., -5.)),
             (15, FieldRole::Sena) => Some(SPRING_BANK + V2::new(-3., 0.)),
             (15, FieldRole::Nara) => Some(SPRING_BANK + V2::new(0., 1.)),
             (15, FieldRole::Imani) => Some(SPRING_BANK + V2::new(-5., 2.)),
@@ -1183,7 +1414,7 @@ impl Game {
                 || DIALOGUES
                     .get(s.dialogue)
                     .and_then(|d| d.lines.get(s.line))
-                    .is_none()
+                    .is_none_or(|line| Self::redundant_field_narration(s.dialogue, s.line, line))
                 || !s.remaining.is_finite()
             {
                 self.narrative.subtitle = None;

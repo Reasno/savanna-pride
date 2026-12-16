@@ -12,20 +12,20 @@ impl Game {
                 "你已经找到裂石泉。先查看北岭的新气味，确认哪些通路能让全群安全往返。",
             ),
             13 if self.campaign.flagged => Text(
-                "Nara has inspected fresh hoofprints. Follow her to the lookout to check the trail past the painted stones to the spring you found.",
-                "纳拉已经辨认新鲜蹄印。跟她到观察处，确认这条经过彩绘岩、通向已知泉水的路。",
+                "Nara has inspected fresh hoofprints. She pauses above the painted stones, facing the spring you found.",
+                "纳拉已经辨认新鲜蹄印。她在彩绘岩上方停住，面向你发现的泉水。",
             ),
             13 => Text(
                 "Splitrock's location is known. Follow Nara along the hoofprints to check a safe route for the whole pride.",
                 "裂石泉的位置已经知道。跟纳拉辨认蹄印，确认能让全群安全前往泉岸的兽道。",
             ),
             14 if self.campaign.sisters_joined => Text(
-                "The Thorn pride blocks the painted stones. Drive off its three lionesses, then lead your companions to the spring you found.",
-                "荆棘狮群挡住彩绘岩。击退三头雌狮，再带同伴前往你发现的裂石泉。",
+                "Three Thorn lionesses block the painted stones, on the trail toward the spring you found.",
+                "荆棘三狮挡在彩绘岩旁，拦住通往你发现的泉水的兽道。",
             ),
             15 if self.campaign.steps & 2 == 0 => Text(
-                "Bring everyone to the spring you found. Drive off the hyenas blocking its bank, drink together, then leave the shallows.",
-                "带全群到你发现的裂石泉，赶走堵岸的鬣狗，一起饮水后离开浅洼。",
+                "The spring you found lies below the slope. Everyone follows the damp scent on the wind.",
+                "你发现的裂石泉就在坡下。全群沿风里的湿气前行。",
             ),
             _ => return None,
         })

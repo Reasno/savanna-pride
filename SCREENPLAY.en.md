@@ -15,7 +15,7 @@ the amount and gold exclamation marks guide hunting and collection.
 ### Chapter 1: Wind over the Dry River
 
 Goal: Find your first meal
-Context: Driven from your birth pride, you reach the dry river alone. Hunt, eat one portion, then return to camp.
+Context: Only your own footsteps sound in the dry river. Your belly is empty, and the wind carries the scent of prey.
 Hint: L2 stalk · A pounce · X collect and eat · Return to camp
 [Dialogue]
 Narrator: The males of your birth pride drove you to the dry river.
@@ -38,7 +38,7 @@ With warmth in your belly, you left a faint scent at the camp's edge. It was har
 
 ### Chapter 2: Scattered Hooves
 Goal: Keep a way out
-Context: Your next meal lies near the water, but a hyena blocks the way. Practise one dodge with B, then strike back to clear the path to the bank.
+Context: Hoofbeats scatter by the water. A hyena stands over scraps of meat, blocking your path.
 Hint: Approach the water · Side stick + B to practise a dodge · A counter
 [Dialogue]
 Narrator: You rush toward the water. Hooves thunder.
@@ -51,7 +51,7 @@ Narrator: The way is clear. Go to the bank and leave your scent.
 
 ### Chapter 3: Ripples in Still Water
 Goal: Give Sena room to drink
-Context: The hyena has retreated. Sena drinks alone by the water. Leave your scent on your side of the bank, giving her room to drink.
+Context: The hyena has backed away. The lioness by the water still watches you from a distance.
 Hint: Y leave your scent at the bank
 [Dialogue]
 Narrator: Press Y to leave your scent here.
@@ -70,8 +70,8 @@ Page 4:
 While you stayed on your side, Sena lowered her head at last. Wind carried her scent toward the old acacia. You remembered that scent, and the distance across the water.
 
 ### Chapter 4: Cheek to Cheek at Dusk
-Goal: Befriend Sena
-Context: Alone, you still lack a steady meal. Sena waits beneath the tree. Let her eat first, collect a catch, then go home together.
+Goal: Give Sena room to eat
+Context: Sena has stopped beneath the tree where the meat scent gathers. Her eyes rest on your forepaws.
 Hint: X make room · Collect the catch · Return to camp with Sena
 [Dialogue]
 Narrator: A lioness stops at the scent of meat.
@@ -95,7 +95,7 @@ As dusk fell, you walked toward the dry river. Sena followed, then paused to sce
 
 ### Chapter 5: Sena's Ambush
 Goal: Hunt with Sena
-Context: Sena is now your companion. She circles to the zebra's other side; follow the marker and drive it toward her so you can take it together.
+Context: Sena crouches beside the grass, watching the zebra's far side. An open gap lies between you.
 Hint: L2 approach the marker · Y drive toward Sena · A pounce · X collect
 [Dialogue]
 Narrator: Sena is assigned to hunt alongside you.
@@ -111,25 +111,25 @@ Narrator: Those two portions came from your different positions.
 
 ### Chapter 6: A Roar for Eight Kilometers
 Goal: Protect the food
-Context: Your shared hunt has drawn hyenas to the meat. Roar the wounded scout away with Sena first, then hold the camp against the pack.
+Context: Hyena calls rise outside camp. Sena stands by the meat, her muzzle turned toward the dark.
 Hint: Return to camp · Y roar the wounded scout away · B dodge · A counter · Y drive off wounded hyenas
 [Dialogue]
 Narrator: At night, hyenas scent the meat. One scout comes first.
 Sena: It is already hurt. Learn how I send one like this back.
 Narrator: Close in and press Y.
 Narrator: The low roar crosses the dry river. In open country it can carry eight kilometers.
-Narrator: It backs off. The rest only come together now.
+Narrator: It backs off. More footsteps sound in the grass.
 Narrator: They attack in turns. Wait for recovery.
 Narrator: Wound one, then press Y to roar it away.
-Narrator: Camp is checked for a raid only once this day.
+Narrator: Footsteps thin out beside the meat.
 Narrator: The hyenas retreat. No food was lost.
 Narrator: Sena stays beside the meat instead of chasing.
 Narrator: They slip through and carry off meat.
 Narrator: This raid costs at most two portions.
 
 ### Chapter 7: Cries in the Ravine
-Goal: Rescue Nara and her cub
-Context: A cub cries in the ravine. Sena recognizes Nara, a former pride mate. Follow the pawprints past the hyenas to reach them.
+Goal: Follow the cub's pawprints
+Context: A faint cry comes from the ravine. Small pawprints follow the water while hyenas prowl on the other side.
 Hint: Follow pawprints with L2 · X approach Nara · Choose your instinct
 [Dialogue]
 Narrator: Follow the pawprints. Hold L2.
@@ -162,7 +162,7 @@ Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but stil
 
 ### Chapter 8: Reunion beneath the Rocks
 Goal: Escort the family
-Context: Nara still fears for her cub. Escort them to the painted stones, drive off pursuers and share food to earn her trust.
+Context: Nara walks close to Sena. The hyenas behind you still scent blood. Rock walls ahead shelter one side of the trail.
 Hint: Reach the painted stones · Drive off pursuers · X share the prey
 [Dialogue]
 Narrator: The trailing hyenas still smell blood.
@@ -190,8 +190,8 @@ Page 4:
 Nara and her cub rested beneath the rocks. The pursuers' calls faded. Sena stayed beside her while you watched the outside. She was safe, but still needed time to share a home with you.
 
 ### Chapter 9: Wind and Tracks
-Goal: Help Nara feel safe staying
-Context: Nara has escaped the pursuers but still fears sharing a home with you. Crouch beneath the acacia beside the painted stones, call softly and give her room to eat. Once she feels safe staying, she will join the pride.
+Goal: Respond to Nara's caution
+Context: Nara stops beneath the acacia and still keeps you at a distance. Sena stays between you.
 Hint: L2 lower your posture · Y call to Nara · X make room to eat
 [Dialogue]
 Narrator: Nara still watches you. Sena stays on your flank.
@@ -201,11 +201,11 @@ Nara: Leave a path for me. I still need to return to my cub.
 Narrator: You crouch and call softly. Nara turns and answers with a low sound.
 Narrator: Press X to give her room to eat.
 Narrator: Nara feels safe approaching the food. She chooses to stay and joins the pride.
-Narrator: Next, secure the west slope for mother and cub.
+Narrator: The western wind carries an unfamiliar lion scent.
 
 ### Chapter 10: The West Slope Stone
 Goal: Secure the west slope
-Context: The west slope guards the camp's western border. An unfamiliar male's scent drifts down through the windward gap along its crest. Mark the stone and inspect its border to close that flank.
+Context: The wind over the west slope carries an unfamiliar male's scent. Its crest lies close to camp's flank.
 Hint: Y mark the slope · X inspect the border
 [Dialogue]
 Narrator: Press Y to leave your scent.
@@ -224,13 +224,13 @@ Ember Ridge sent a heavier male scent on the wind. It stopped beyond your mark. 
 Page 4:
 You withdrew from the stone and crouched in shade. Sena stayed beside the path while Nara scented the north wind. When you closed your eyes, neither went far. Your body needed recovery, and the hunting ground needed quiet without a charge.
 
-### Chapter 11: Battle for the Shallows
-Goal: Reunite with the sisters and store 20 food portions
-Context: Imani and Kora mistake you for a pursuer at Pearl Shallows. Sena and Nara recognize them. After they join, complete the 20-portion reserve before inspecting the dry shallows.
-Hint: B / Y reunite · Store 20 food · X inspect shallows
+### Chapter 11: Water at the Shallows
+Goal: Go to Pearl Shallows for water
+Context: Your scent marks the west slope. Follow the water traces to Pearl Shallows and bring Sena and Nara to the bank.
+Hint: Go to Pearl Shallows for water
 [Dialogue]
 Narrator: Two lionesses at the shallows fix their eyes on your mane and lunge.
-Narrator: Press B to dodge or Y to call. Let your companions recognize each other.
+Narrator: Press B to dodge or Y to call. Hold your claws.
 Sena: Imani, Kora. It's us.
 Narrator: The sisters relax their shoulders and join Sena and Nara.
 Narrator: The pride is together. Store 20 food portions before inspecting the shallows.
@@ -248,8 +248,8 @@ Reunion cannot fill their bellies. Prepare twenty portions for the whole pride, 
 
 
 ### Chapter 12: Hunt on the Plains
-Goal: Hunt an elephant or giraffe, then claim the second territory
-Context: Your stores are ready, but the dry shallows cannot keep the herd here. Hunt an elephant or giraffe with Sena and Nara, then claim the second territory before continuing toward water.
+Goal: Find the herd leaving the shallows
+Context: The riverbed has hardened. Heavy tracks follow the trail, and distant footsteps still shake the ground.
 Hint: Choose prey · B evade · A flank · X collect · Y claim second territory
 [Dialogue]
 Narrator: Hoofbeats fade as prey leave the grassland.
@@ -270,12 +270,12 @@ The elephant provides eight portions. Its heavy stomp throws up dust. Move to it
 Page 3:
 A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target.
 Page 4:
-Choose the elephant or giraffe, collect the catch, then leave your scent at the territory stone. Only after defeating the large prey can you claim the second territory and continue toward water.
+Sena watches the elephant while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach.
 
 
 ### Chapter 13: Ember Shadows
 Goal: Identify the threat
-Context: The shallows are dry and herds have left along old trails, but a male roars from the ridge. Inspect his territory scent to learn whether this route to water is safe.
+Context: A male roars from the northern ridge. Fresh scent covers the old tracks, and the way ahead remains unclear.
 Hint: Reach the north ridge · X inspect scent · Y answer the growl
 [Dialogue]
 Narrator: This urine mark is fresh.
@@ -296,7 +296,7 @@ The Ridge King held the northern route. You remembered his scent and withdrew. T
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water
-Context: The pride is together, but the Ridge King holds the northern route and the shallows are dry. Follow Nara along fresh hoofprints past the painted stones toward Splitrock.
+Context: The northern trail still smells strongly of a male. Nara lowers her muzzle to another set of hoofprints winding around the ridge.
 Hint: Follow Nara · X inspect hoofprints · Reach the lookout
 [Dialogue]
 Narrator: Hoofprints avoid the male's urine marks. Nara stops among the stones.
@@ -308,7 +308,7 @@ Narrator: Follow the hoofprints past the painted stones to find water for the wh
 
 ### Chapter 15: Attack at the Painted Stones
 Goal: Drive off the three Thorn lionesses
-Context: Three Thorn lionesses block the trail to Splitrock. Defeat them and lead your companions toward water.
+Context: Three lionesses block the trail beside the painted stones. They watch your mane as your companions stop behind you.
 Hint: B dodge · A counter · Y drive off wounded opponents
 [Dialogue]
 Narrator: Three Thorn lionesses block the painted stones.
@@ -322,7 +322,7 @@ Narrator: The whole pride follows the tracks toward Splitrock.
 
 ### Chapter 16: The Drought Arrives
 Goal: Bring the pride to Splitrock to drink
-Context: The sisters are reunited, but drought has dried the river shallows and meadow. Bring everyone to Splitrock, drive the hyenas off the bank and drink from the remaining water.
+Context: Hot wind passes over cracked mud. Tracks lead down the slope, and a trace of moisture remains in the air.
 Hint: Reach Splitrock together · Drive off hyenas · X drink together · Leave the bank
 [Dialogue]
 Narrator: Hot wind passes over the cracked mud of the shallows.
@@ -346,7 +346,7 @@ You withdrew together, leaving the bank open for the herd. Yet hoofprints turned
 
 ### Chapter 17: A Drying Spring
 Goal: Investigate the spring
-Context: Splitrock still has water, yet the herd turns back. After their defeat at the painted stones, the Thorn pride followed the herd trail here too. Inspect the shallows and recognize their tracks.
+Context: The spring still holds water, but hoofprints turn back at the bank. An unfamiliar lion scent lingers between the stones.
 Hint: X inspect the shallows · Avoid guards · Withdraw from the bank
 [Dialogue]
 Narrator: Only a shallow pool remains in the rocks.
@@ -361,7 +361,7 @@ Narrator: Guarding water can leave a hunting ground empty.
 
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
-Context: The defeated Thorn pride followed the herd trail from the shallows to Splitrock. Now they are starving and gaunt. Sharing gives both prides room to drink and hunt; claiming the ground means driving them off again.
+Context: Thorn lionesses crouch across the bank, old wounds unhealed and ribs showing. A stretch of open shore lies between the two prides.
 Hint: Choose sharing or claiming the ground · Follow Nara · Y confirm
 [Dialogue]
 Narrator: Your old opponents are now skin and bones.
@@ -376,7 +376,7 @@ Narrator: Nara scents the bank and walks ahead.
 Narrator: Each pride holds one side. The Thorn pride can stay and hunt.
 Narrator: You follow Nara south along the herd trail.
 Nara: The guard is beside the boundary stone.
-Narrator: Drive off the Thorn guard again before leaving claw marks.
+Narrator: Drive off all three Thorn lionesses again before leaving claw marks.
 Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
 Narrator: Nara waits ahead on the trail.
@@ -394,7 +394,7 @@ The wounded lioness watches, waiting for space at the bank or for your pride to 
 
 ### Chapter 19: The Springbank Ambush
 Goal: Hunt beside the spring
-Context: The border is settled and Imani follows you to hunt. Keep the bank clear, drive prey toward your companions and test this hunting ground.
+Context: Both sides have left their scent along the bank. You retreat into the grass as the water grows quiet.
 Hint: L2 approach · Y drive prey · A pounce · X collect
 [Dialogue]
 Narrator: Imani is assigned to hunt. You withdraw from the water, leaving the bank empty.
@@ -420,8 +420,8 @@ Splitrock was more than a pool now. It brought prey close and gave four lionesse
 ### Chapter 20: An Overstretched Border
 
 The two gazelles can return to drink as the Ridge King approaches. His first roar drives off any still at the spring.
-Goal: Hold the bank, then return to camp
-Context: The spring hunt has just ended when a growl comes from the northern trail. Watch Splitrock from a distance with your companions. After the Ridge King roars, go to the near bank and answer him across the water.
+Goal: Observe the spring
+Context: The spring hunt has just ended when a growl comes from the northern trail. Stay back with your companions and watch the far bank and the trail.
 Hint: Watch from a distance · Y to answer from the near bank
 [Dialogue]
 Narrator: The hunting ground has barely gone quiet when a growl rolls down the northern trail.
@@ -446,9 +446,9 @@ Not today. Hunting time is over. The cub at camp could be in danger.
 
 
 ### Chapter 21: The Way into the Valley
-Goal: Search the hunting grounds and follow the last gazelle to Ember Ridge
-Context: Hyenas stole all the food. Sungrass and the east are empty, but one gazelle remains by the spring. As you approach, it flees toward the Ridge King's territory. If the cub lives, all four lionesses follow; otherwise they guard camp.
-Hint: Search Sungrass · Search the east · Find the gazelle by the spring · Follow it to Ember Ridge
+Goal: Follow fresh tracks to find prey
+Context: Hyenas stole all the food. Start by searching for fresh tracks in the Sungrass hunting ground.
+Hint: Search the Sungrass hunting ground for fresh tracks
 [Dialogue]
 Narrator: Sungrass held only dry grass and scattered hoofprints, all pointing outward. You crouch in the wind and wait, but no fresh steps approach.
 Narrator: The eastern mud holds only hardened old tracks; its hunting ground is empty too. Search the spring hunting ground next, the last hope.
@@ -457,11 +457,11 @@ Sena: Follow it! The camp is still waiting for food.
 Nara: It is heading into the valley. That familiar scent is there.
 Imani: It is too fast. I will follow on the flank.
 Kora: I will watch behind. Stay together.
-Narrator: The Ridge King springs from the rock wall. The gazelle falls beneath his claws. The last catch lies at his feet, and he turns toward you.
+Narrator: A male springs from the rock wall, and the gazelle falls beneath his claws. He lifts his head and meets your eyes.
 
 ### Chapter 22: The Ridge King
 Goal: Defeat the Ridge King
-Context: The Ridge King has killed the last gazelle and turns to block the valley. If the cub lives, fight with Sena, Nara, Imani and Kora. If the cub died, fight alone. If you claimed the spring, three Thorn lionesses join the king; if you shared it, they remain allies. Evade his charge and counter.
+Context: The gazelle lies beneath the rock wall. The Ridge King turns, blocking the narrow valley, his eyes fixed on you.
 Separate opening: The Ridge King blocks the valley. Beside him, three lean lionesses lift their heads. You recognize the Thorn pride by their old wounds and scent. You denied them the spring; now they defend his hunting ground. They advance together.
 Hint: B evade the charge · A counter · Keep room to dodge
 [Dialogue]
@@ -483,14 +483,14 @@ The gazelle lay at the Ridge King's feet, its blood mingling with the scent of w
 Page 2:
 Sena closed from one flank, with Imani behind her. Nara and Kora held the other. Four lionesses growled in turn, pulling at his turns. He had to twist back again and again to watch every side.
 Page 3:
-You smelled his anger and saw his shoulders tighten before the charge. The old male guarded shrinking water behind him with no lioness at his side; his isolated stance mirrored the lion you had been on the west slope, pressing your scent alone. You did not meet him in a straight line. Let the weight pass, then wait for his forepaws to settle.
+You smelled his anger and saw his shoulders tighten before the charge. Dust rose beneath his paws, his heavy body blocking the valley mouth. You lowered your weight and watched his forepaws, keeping room to turn at your side.
 Page 4:
 Sena held your familiar flank, Nara the other; Imani and Kora stayed close. They drew his turns while you held the opening ahead. Your scents gathered in one pounce again, and this time you were no longer the male guarding water alone.
 
 ### Chapter 23: Words on the Way Home
-Goal: Greet all four lionesses
-Context: The Ridge King has fallen. The lionesses run to fixed waiting points along the return trail. Greet Kora, Imani, Nara, then Sena in reverse joining order. After Sena's response at camp, climb the great rock.
-Hint: X greet Kora → Imani → Nara → Sena · Climb the camp rock
+Goal: Return along the trail
+Context: The battlefield is quiet. Your forelegs still tremble, and wind from the trail carries a familiar scent of grass.
+Hint: Follow the return marker · X greet the companion nearby
 [Dialogue]
 Narrator: After the fight, you can barely lift your forelegs.
 Narrator: Rain clouds gather beyond the ridge. The turning wind clears some dust.
@@ -506,7 +506,7 @@ Kora: She rubs your neck, then turns to guard the trail behind. You lead everyon
 
 ### Chapter 24: Home
 Goal: Climb the great rock and roar
-Context: You have finished the last greeting with Sena at camp. Walk up the rock's side slope, stand on the summit and press Y to roar. Your journey ends after the roar.
+Context: Your companions are home. The great rock stands beside camp, and wind sweeps over your resting places from its summit.
 Hint: Climb the side slope · Y roar on the summit
 [Dialogue]
 Narrator: The grass scent is here. Camp is just ahead.

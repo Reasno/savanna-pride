@@ -2,7 +2,7 @@
 #[cfg(test)]
 use crate::game::Animal;
 use crate::{
-    campaign::{AMBUSH_ID, FORD_GUARDS, Instinct, WaterPact},
+    campaign::{AMBUSH_ID, FORD_GUARDS, Instinct, THORN_GUARDS, WaterPact},
     content::*,
     food::{FoodIn, FoodOut},
     game::{Game, Species},
@@ -12,10 +12,19 @@ use crate::{
 
 pub(crate) const REUNION_HOLD: f32 = 3.2;
 pub(crate) const VICTORY_HOLD: f32 = 3.5;
+const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
 
 impl Game {
+    pub fn sena_drinking(&self) -> bool {
+        self.chapter == 2
+            && self.campaign.steps & 1 != 0
+            && self.pride.speed < 0.1
+            && self
+                .water_actor_site(crate::narrative::FieldRole::Sena)
+                .is_some_and(|site| self.pride.pos.dist(site) < 0.8)
+    }
     pub(crate) fn spring_return_words(&self) -> Text {
         if self.cub_killed() {
             Text(
@@ -57,8 +66,8 @@ impl Game {
                 None,
                 if self.campaign.final_kill_clock < 0.35 {
                     Text(
-                        "The Ridge King springs toward the last gazelle.",
-                        "赤岩之王扑向最后一只瞪羚。",
+                        "The Ridge King springs toward the gazelle.",
+                        "赤岩之王扑向瞪羚。",
                     )
                 } else {
                     Text(
@@ -72,6 +81,10 @@ impl Game {
             return Some(caption);
         }
         match self.chapter {
+            2 if self.sena_drinking() => Some((
+                None,
+                Text("Sena lowers her head and drinks.", "塞娜低下头，安心喝水。"),
+            )),
             10 if self.campaign.mainline_hold > 1.65 => Some((
                 None,
                 Text(
@@ -302,8 +315,8 @@ impl Game {
             return (
                 Text("Learn the roar first", "先学会吼退"),
                 Text(
-                    "A wounded scout waits by the meat. Walk up and press Y: one low roar sends a badly hurt hyena back before the pack commits.",
-                    "一只带伤的鬣狗守在肉边。走近按 Y 低吼，先吼退这只重伤鬣狗；学会这一下，剩下的鬣狗才会一起扑上来。",
+                    "A wounded hyena stands by the meat. Sena lowers her muzzle and growls at it.",
+                    "一只带伤的鬣狗守在肉边。塞娜压低鼻端，向它发出低吼。",
                 ),
             );
         }
@@ -318,8 +331,17 @@ impl Game {
                     Text("Stand on the camp rock summit", "登上营地石块顶端")
                 },
                 Text(
-                    "Your companions are home. Walk up the great rock's side slope, stand on its summit and press Y to roar over your shared home.",
-                    "同伴们已经归家。沿巨岩侧坡登顶，站稳后按 Y 狮吼，让吼声越过共同守住的家。",
+                    "Your companions are home. Wind sweeps over the great rock and the resting places beneath it.",
+                    "同伴们已经归家。风掠过巨岩，也掠过岩下的卧处。",
+                ),
+            );
+        }
+        if self.chapter == 22 {
+            return (
+                Text("Return along the trail", "沿来路返回"),
+                Text(
+                    "The battlefield is quiet. Your forelegs tremble. Familiar grass scents reach you from the trail.",
+                    "战场安静下来，你的前腿仍在发抖。来路的风里，有熟悉的草味。",
                 ),
             );
         }
@@ -332,15 +354,26 @@ impl Game {
                         "在东岸领地寻找猎物",
                     ),
                     2 => Text("Search the spring hunting ground", "在泉边猎场寻找猎物"),
+                    _ => Text("Follow the fleeing gazelle", "追随逃走的瞪羚"),
+                },
+                match self.campaign.searches {
+                    0 => Text(
+                        "The food at camp is gone. The familiar Sungrass hunting ground lies ahead.",
+                        "营地储食已经被偷空。日辉草原那片熟悉的猎场就在前面。",
+                    ),
+                    1 => Text(
+                        "No fresh steps came to Sungrass. The trail bends toward the eastern territory.",
+                        "日辉草原没有新的脚步靠近。兽道转向东岸领地。",
+                    ),
+                    2 => Text(
+                        "Only old tracks remain in the east. The spring's grass lies beyond the next bend.",
+                        "东岸只留下干硬的旧印。转过前面的坡，就是泉边的草丛。",
+                    ),
                     _ => Text(
-                        "Follow the last gazelle to Ember Ridge",
-                        "追随最后一只瞪羚前往赤岩",
+                        "The gazelle flees along the rocks. Its hooves scatter dust on the trail ahead.",
+                        "瞪羚沿岩石间的兽道疾奔，前面的蹄声带起尘土。",
                     ),
                 },
-                Text(
-                    "The first two hunting grounds are empty. Find the last gazelle by the spring and follow it toward Ember Ridge. If the cub lives, all four lionesses follow; otherwise they guard camp.",
-                    "前两处猎场已空。到泉边寻找最后一只瞪羚，跟着它前往赤岩。幼狮存活时四头雌狮随行，否则留守营地。",
-                ),
             );
         }
         if let Some(brief) = self.instinct_brief() {
@@ -354,13 +387,13 @@ impl Game {
             13 if self.campaign.flagged => (
                 Text("Trace the water trail", "辨认通往水源的兽迹"),
                 Text(
-                    "Nara reads the herd's route toward water. Follow her to the lookout and trace the hoofprints past the painted stones toward Splitrock.",
-                    "纳拉辨认兽群通往水源的路线。跟她到观察处，沿蹄印确认经过彩绘岩、通向裂石泉的兽道。",
+                    "Nara follows the fresh hoofprints. Above the painted stones, she pauses and scents the wind.",
+                    "纳拉沿新鲜蹄印前行，在彩绘岩上方停住，抬头辨认风里的气味。",
                 ),
             ),
             11 if steps & 1 != 0 && !self.territories[1] => (
                 Text("Claim the second territory", "宣示第二块领地"),
-                Text("The hunt is complete. Go to the territory stone and press Y, then continue toward water.", "合猎已经完成。前往领地石按 Y 宣示，再继续寻找水源。"),
+                Text("The hunt is complete. Old claw marks cover the nearby territory stone.", "合猎已经完成。旁边的领地石上，旧爪痕层层叠叠。"),
             ),
             11 if self.campaign.hunt_target != crate::campaign::HuntTarget::Undecided => (
                 if self.hunt_species() == Species::Giraffe {
@@ -369,9 +402,9 @@ impl Game {
                     Text("Hunt the elephant together", "与同伴猎杀大象")
                 },
                 if self.hunt_species() == Species::Giraffe {
-                    Text("Sena and Nara help you surround the giraffe. Avoid its kicks, attack its flank and collect six portions before seeking water.", "塞娜和纳拉协助围住长颈鹿。避开踢击、攻击侧身，收下六份食物后继续找水。")
+                    Text("The giraffe turns between Sena and Nara. Its hind legs lift dust from the ground.", "长颈鹿在塞娜与纳拉之间转身，后腿带起尘土。")
                 } else {
-                    Text("Sena and Nara help you surround the elephant. Avoid heavy stomps, attack its flank and collect eight portions before seeking water.", "塞娜和纳拉协助围住大象。避开重踏、攻击侧身，收下八份食物后继续找水。")
+                    Text("The elephant turns between Sena and Nara. Its heavy steps shake the ground.", "大象在塞娜与纳拉之间转身，沉重的脚步震着地面。")
                 },
             ),
             2 if steps & 1 != 0 => (
@@ -384,50 +417,61 @@ impl Game {
             3 if self.pride.recruited => (
                 Text("Bring food home together", "与塞娜带食物回营"),
                 Text(
-                    "Sena accepts you beside her. Collect the catch and return to camp together to begin sharing a home.",
-                    "塞娜接受了你在身旁。收下猎获，一起回干河营地；这处卧地将成为你们共同的家。",
+                    "Sena brushes your cheek and stays beside you. The catch lies at your feet.",
+                    "塞娜蹭过你的脸颊，留在你身侧。猎获还在脚边。",
                 ),
             ),
             6 if steps & 1 != 0 => (
                 Text("Let Nara protect her cub", "回应纳拉的戒备"),
                 Text(
-                    "Nara is safe from the hyenas but still shields her cub from you. Choose how to respond; Sena stands between you.",
-                    "母子已脱离鬣狗，却仍怕你伤害幼崽。选择如何回应纳拉的戒备，塞娜会留在你们之间。",
+                    "Nara shields her cub and watches your paws. Sena stands between you.",
+                    "纳拉挡着幼崽，盯住你的前爪。塞娜站在你们之间。",
                 ),
             ),
             10 if self.campaign.sisters_joined => (
                 Text("Check the shallows for water", "查看浅滩是否有水"),
                 Text(
-                    "The sisters have joined. Build a reserve of 20 food portions, then inspect the dry shallows.",
-                    "两姐妹已经入群。先备好20份食物，再查看干涸浅滩。",
+                    "The sisters have joined. The five of you stand beside the riverbed, where the stones feel dry.",
+                    "两姐妹已经入群。你们五头成年狮站在河床旁，石子间摸不到湿气。",
+                ),
+            ),
+            10 => (
+                Text("Go to the shallows for water", "去浅滩饮水"),
+                Text(
+                    "The water traces lead from the west slope to Pearl Shallows. Bring Sena and Nara to the bank.",
+                    "水痕从西坡通向珍珠浅滩。带塞娜和纳拉到水边饮水。",
                 ),
             ),
             14 => (
                 Text("Drive off the Thorn pride", "击退荆棘三狮"),
                 Text(
-                    "Three Thorn lionesses block the painted stones. Evade and counter their attacks, then continue to Splitrock.",
-                    "荆棘狮群的三头雌狮挡住彩绘岩。闪避后反击，击退她们再沿兽迹前往裂石泉。",
+                    "Three Thorn lionesses block the painted stones. Their growls hold your companions behind you.",
+                    "荆棘狮群的三头雌狮挡住彩绘岩。低吼声里，同伴停在你身后。",
                 ),
             ),
             16 if steps & 2 != 0 => (
                 Text("Leave the bank clear", "给猎物留出泉岸"),
                 Text(
-                    "The starving Thorn pride followed the trail here too. Both prides' scents keep prey away. Leave the bank clear before choosing who can stay.",
-                    "荆棘狮群也循迹来到这里，已经饥饿瘦弱。两群的狮味让猎物折返。先退离近岸，再决定给旧对手留出位置，还是独占猎场。",
+                    "Old wounds mark the Thorn lionesses. Beyond the scent-heavy bank, the herd lifts its heads and turns away.",
+                    "荆棘雌狮身上还留着旧伤。岸边狮味很浓，远处的兽群抬头折返。",
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Shared => (
                 Text("Confirm the shared border", "确认共饮边界"),
                 Text(
-                    "You chose to share with the Thorn pride. Follow Nara and mark the agreed border, leaving the bank open for prey.",
-                    "你选择与荆棘狮群共饮。跟纳拉走到边界，留下确认的气味，各守一侧，让出猎物饮水的空岸。",
+                    "You chose to share with the Thorn pride. Nara walks along the open bank toward the border.",
+                    "你选择与荆棘狮群共饮。纳拉沿空岸走向边界。",
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Separate => (
-                Text("Secure the Thorn hunting ground", "守住荆棘猎场"),
+                if steps & 256 != 0 {
+                    Text("Mark the hunting ground", "宣示猎场")
+                } else {
+                    Text("Secure the Thorn hunting ground", "守住荆棘猎场")
+                },
                 Text(
-                    "You chose to claim the hunting ground. Follow Nara south along the bank to the Thorn hunting ground, defeat the Thorn pride guard and mark your border.",
-                    "你选择独占猎场。跟纳拉沿泉岸向南走到荆棘猎场，击退荆棘狮群守卫，再宣示猎场。",
+                    "You chose to claim the hunting ground. The Thorn scent lingers beside the southern territory stone.",
+                    "你选择独占猎场。南侧领地石旁，还留着荆棘狮群的气味。",
                 ),
             ),
             19 if steps & 1 != 0 && !self.campaign.raid_done && self.campaign.raid_started => (
@@ -444,19 +488,19 @@ impl Game {
             19 if self.campaign.raid_done => (
                 Text("The food is gone", "食物被偷空了"),
                 Text(
-                    "The hyenas stole all the food while you were away. Search Sungrass, then the eastern territory.",
-                    "你离开时，鬣狗偷走了全部食物。先到日辉草原，再去东岸领地寻找猎物。",
+                    "The storage place is bare. Drag marks run outward toward the hyena tracks.",
+                    "储食的地方空了，拖拽的痕迹一直伸向外侧的鬣狗脚印。",
                 ),
             ),
             15 if steps & 2 != 0 && steps & 4 == 0 => (
                 Text("Drink with the pride", "与狮群一起饮水"),
-                Text("Wait at the shallows while everyone arrives and drinks.", "留在浅洼边，等同伴到齐，一起喝完水。"),
+                Text("Your companions approach the shallows. Ripples gather around their lowered muzzles.", "同伴向浅洼走来，低下的鼻端旁漾开细纹。"),
             ),
             15 if steps & 4 != 0 => (
                 Text("Leave the shallows together", "一起离开浅洼"),
                 Text(
-                    "The pride has drunk. Leave the bank together and inspect the tracks around the spring.",
-                    "狮群已经饮过水。一起离开近岸，再查看泉边折回的蹄印。",
+                    "The pride has drunk. Beyond the ripples, hoofprints turn back from the water.",
+                    "全群已经饮过水。水纹外侧，蹄印在近岸折回。",
                 ),
             ),
             _ => CHAPTERS.get(self.chapter).map_or(
@@ -554,13 +598,16 @@ impl Game {
         }
     }
     pub(crate) fn mark_mainline(&mut self, bit: u32) {
-        if self.campaign.steps & bit == 0 {
+        if self.campaign.steps & bit != bit {
             self.campaign.steps |= bit;
             self.save_due = true;
         }
     }
     pub(crate) fn mainline_guard_victory(&mut self) {
-        if self.chapter != 17 || self.campaign.pact != WaterPact::Separate {
+        if self.chapter != 17
+            || self.campaign.pact != WaterPact::Separate
+            || self.campaign.steps & 256 == 0 && self.campaign.steps & (7 << 10) != 7 << 10
+        {
             return;
         }
         self.mark_mainline(256);
@@ -615,7 +662,9 @@ impl Game {
         match self.chapter {
             0 => self.mark_mainline(1),
             3 => self.mark_mainline(4),
-            4 | 18 if id == AMBUSH_ID => self.mark_mainline(8),
+            // Collecting the actual hunt target completes the hunt even if
+            // the player caught it before the stalking or roar lesson.
+            4 | 18 if id == AMBUSH_ID => self.mark_mainline(2 | 4 | 8),
             11 if id == crate::campaign::HERD_ID => self.mark_mainline(1),
             _ => {}
         }
@@ -660,7 +709,7 @@ impl Game {
                 if p.dist(target) < 6.
                     && self.campaign.guide.dist(target) < 7.
                     && (self.campaign.pact == WaterPact::Shared
-                        || self.mainline_enemies_clear(&[120]))
+                        || self.mainline_enemies_clear(&THORN_GUARDS))
                 {
                     self.territories[2] = true;
                     if self.campaign.pact == WaterPact::Separate {
@@ -679,11 +728,7 @@ impl Game {
                         .iter()
                         .any(|a| a.id == 152 && a.active() && a.pos.dist(p) < 16.) =>
             {
-                for a in &mut self.animals {
-                    if a.id == 152 {
-                        a.begin_departure(CAMP + V2::new(0., -35.));
-                    }
-                }
+                self.dismiss_animal(152);
                 self.begin_raid_wave();
             }
             _ => {}
@@ -721,6 +766,7 @@ impl Game {
         if self.food_mission().is_some() {
             return;
         }
+        self.sync_thorn_guards();
         let p = self.player.pos;
         if self.chapter == 0 {
             if self.campaign.meals > 0 {
@@ -757,8 +803,12 @@ impl Game {
                 self.mark_mainline(4);
             }
         }
-        if self.chapter == 2 && self.campaign.steps & 1 != 0 {
-            self.mark_mainline(2);
+        if self.sena_drinking() && self.player.pos.dist(self.pride.pos) < 18. {
+            self.campaign.sena_drink_clock =
+                (self.campaign.sena_drink_clock + dt).min(SENA_DRINK_DURATION);
+            if self.campaign.sena_drink_clock >= SENA_DRINK_DURATION {
+                self.mark_mainline(2);
+            }
         }
         if matches!(self.chapter, 4 | 18) {
             if self.animals.iter().any(|a| {
@@ -993,7 +1043,10 @@ impl Game {
             1 => fight(&[105], WATER + V2::new(-18., 8.))
                 .map(|(pos, _)| (pos, Text("A · Strike the hyena", "A 反击，击伤鬣狗"))),
             2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · Y", "Y 留下气味")),
-            2 => None,
+            2 => at(
+                self.player.pos,
+                Text("Wait for Sena to drink", "等待塞娜饮水"),
+            ),
             3 if !self.pride.recruited => {
                 at(LOOKOUT, Text("Make room · X", "X 退开，让塞娜靠近残肉"))
             }
@@ -1084,10 +1137,12 @@ impl Game {
             ),
             10 => at(
                 NACRE_FORD,
-                if !self.campaign.sisters_joined {
+                if !self.campaign.sisters_joined && p.dist(NACRE_FORD) >= 12. {
+                    Text("Go to the shallows for water", "去浅滩饮水")
+                } else if !self.campaign.sisters_joined {
                     Text(
-                        "B dodge or Y call · Recognize the sisters",
-                        "B 闪开或 Y 低吼 · 与两姐妹相认",
+                        "Lionesses block the bank · B dodge or Y call",
+                        "雌狮挡住岸边 · B 闪开或 Y 低吼",
                     )
                 } else {
                     Text("X · Inspect the dry shallows", "X 查看干涸浅滩")
@@ -1181,17 +1236,18 @@ impl Game {
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Separate
-                && !self.mainline_enemies_clear(&[120]) =>
+                && !self.mainline_enemies_clear(&THORN_GUARDS) =>
             {
-                if self
-                    .animals
-                    .iter()
-                    .any(|a| a.id == 120 && a.arrival.is_some() && a.pos.dist(a.home) > 8.)
-                {
+                if self.animals.iter().any(|a| {
+                    THORN_GUARDS.contains(&a.id)
+                        && a.active()
+                        && a.arrival.is_some()
+                        && a.pos.dist(a.home) > 8.
+                }) {
                     self.mainline_escort()
                         .or(at(STONES[2], Text("Follow Nara", "跟随纳拉")))
                 } else {
-                    fight(&[120], STONES[2])
+                    fight(&THORN_GUARDS, STONES[2])
                 }
             }
             17 => self.mainline_escort().or(at(
@@ -1282,10 +1338,7 @@ impl Game {
                         "在东岸领地寻找猎物",
                     ),
                     2 => Text("Search the spring hunting ground", "在泉边猎场寻找猎物"),
-                    _ => Text(
-                        "Follow the last gazelle to Ember Ridge",
-                        "追随最后一只瞪羚前往赤岩",
-                    ),
+                    _ => Text("Follow the fleeing gazelle", "追随逃走的瞪羚"),
                 },
             ),
             21 => fight(&[40], self.boss_clue())
@@ -1577,7 +1630,7 @@ mod tests {
         }
     }
     #[test]
-    fn an_early_zebra_kill_leaves_a_target_for_the_unfinished_approach_and_roar() {
+    fn collecting_an_early_zebra_kill_finishes_without_a_second_zebra() {
         for chapter in [4, 18] {
             let mut g = Game::new(1);
             g.chapter = chapter;
@@ -1588,25 +1641,61 @@ mod tests {
             g.player.pos = g.animals[i].pos;
             g.hurt_animal(i, 1000.);
             g.interact();
-            assert_eq!(g.campaign.steps & 15, 9);
+            assert_eq!(g.campaign.steps & 15, 15);
+            g.update(1. / 60., Control::default(), &World::with_solids(vec![]));
+            assert_eq!(g.chapter, chapter + 1);
+            assert!(!g.animals.iter().any(|a| a.id == AMBUSH_ID && a.alive()));
+        }
+    }
+    #[test]
+    fn an_uncollected_hunt_survives_a_slow_return_and_reload() {
+        for chapter in [4, 18] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.pride.recruited = true;
             g.sync_story();
-            for _ in 0..3600 {
-                if g.ambush_zebra()
-                    .is_some_and(|(_, a)| a.active() && a.arrival.is_none())
-                {
-                    break;
-                }
-                g.update(
-                    1. / 60.,
-                    Control::default(),
-                    &crate::world::World::with_solids(vec![]),
-                );
+            g.campaign.steps = 7;
+            let i = g.animals.iter().position(|a| a.id == AMBUSH_ID).unwrap();
+            g.player.pos = g.animals[i].pos;
+            let pos = g.animals[i].pos;
+            g.hurt_animal(i, 1000.);
+            g.player.pos = CAMP;
+            let world = World::with_solids(vec![]);
+            for _ in 0..1500 {
+                g.update_animals(0.1, &world);
             }
-            assert!(
-                g.ambush_zebra().is_some_and(|(_, a)| a.active()),
-                "chapter {} cannot perform its approach and roar",
-                chapter + 1
-            );
+            checkpoint(&mut g, chapter);
+            let catch = g.animals.iter().find(|a| a.id == AMBUSH_ID).unwrap();
+            assert!(!catch.alive());
+            assert!(catch.corpse > 0. && catch.food > 0);
+            assert_eq!(catch.pos, pos);
+            g.player.pos = pos;
+            g.interact();
+            assert_eq!(g.campaign.steps & 15, 15);
+        }
+    }
+    #[test]
+    fn collected_hunt_saves_finish_and_other_prey_cannot_complete_them() {
+        for chapter in [4, 18] {
+            for steps in [9, 11, 13] {
+                let mut g = Game::new(1);
+                g.chapter = chapter;
+                g.sync_story();
+                g.campaign.steps = steps;
+                g.animals.retain(|a| a.id != AMBUSH_ID);
+                checkpoint(&mut g, chapter);
+                assert_eq!(g.campaign.steps & 15, 15);
+                assert!(!g.animals.iter().any(|a| a.id == AMBUSH_ID));
+                g.update(0.01, Control::default(), &World::with_solids(vec![]));
+                assert_eq!(g.chapter, chapter + 1);
+            }
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.sync_story();
+            g.campaign.steps = 1;
+            g.mainline_collect(AMBUSH_ID, 0);
+            g.mainline_collect(2, 1);
+            assert_eq!(g.campaign.steps, 1);
         }
     }
     #[test]
@@ -1658,7 +1747,7 @@ mod tests {
         }
     }
     #[test]
-    fn early_hunt_can_finish_the_remaining_approach_and_roar_without_more_food() {
+    fn a_collected_early_hunt_finishes_after_reload_without_adding_more_food() {
         let world = World::with_solids(vec![]);
         for chapter in [4, 18] {
             let mut g = Game::new(1);
@@ -1673,30 +1762,8 @@ mod tests {
             checkpoint(&mut g, chapter);
             let stock = g.pride.stores;
             let hunted = g.food_today().hunted;
-            g.player.invulnerable = 90.;
-            for _ in 0..3600 {
-                if g.ambush_zebra()
-                    .is_some_and(|(_, a)| a.active() && a.arrival.is_none())
-                {
-                    break;
-                }
-                g.update(1. / 60., Control::default(), &world);
-            }
-            let target = g.ambush_zebra().unwrap().1.pos;
-            g.player.pos = target + V2::new(0., -6.);
-            g.player.stalking = true;
-            g.track_mainline(0.);
-            let p = g.player.pos;
-            act(&mut g, &world, p, false, true);
-            assert!(
-                g.chapter > chapter,
-                "roar at {p:?}; retreat={:?}, stamina={}, hunger={}, zebra={:?}",
-                g.retreat.as_ref().map(|r| r.cause),
-                g.player.stamina,
-                g.player.hunger,
-                g.ambush_zebra()
-                    .map(|(_, a)| (a.pos, a.arrival, a.departure, a.health)),
-            );
+            g.update(1. / 60., Control::default(), &world);
+            assert_eq!(g.chapter, chapter + 1);
             checkpoint(&mut g, chapter + 1);
             assert_eq!(g.food_today().hunted, hunted);
             assert_eq!(g.food_today().closing(), g.pride.stores);
@@ -1783,6 +1850,132 @@ mod tests {
         assert_eq!(g.objective_pos(), PAINTED_STONES);
     }
     #[test]
+    fn separate_route_keeps_three_guards_and_rewards_only_the_full_victory() {
+        use crate::{save::SaveData, wild::DenState};
+        let mut g = Game::new(1);
+        g.chapter = 17;
+        g.campaign.pact = WaterPact::Separate;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.pride.stores = 0;
+        g.sync_story();
+        assert_eq!(
+            g.animals
+                .iter()
+                .filter(|a| THORN_GUARDS.contains(&a.id) && a.active())
+                .count(),
+            3
+        );
+        assert_eq!(g.den_state(0), Some(DenState::Guarded(3)));
+        assert_eq!(g.progress(), (0, 4));
+        for (i, id) in THORN_GUARDS.into_iter().enumerate() {
+            defeat(&mut g, &[id]);
+            assert_eq!(g.pride.stores, if i == 2 { 8 } else { 0 });
+            g.animals.retain(|a| a.id != id);
+            let save = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            g = SaveData::decode(&serde_json::to_vec(&save).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert!(!g.animals.iter().any(|a| a.id == id));
+            assert_eq!(
+                g.animals
+                    .iter()
+                    .filter(|a| THORN_GUARDS.contains(&a.id) && a.active())
+                    .count(),
+                2 - i
+            );
+            assert_eq!(g.pride.stores, if i == 2 { 8 } else { 0 });
+        }
+        assert_eq!(g.progress(), (3, 4));
+        assert_eq!(g.den_state(0), Some(DenState::Clear));
+        g.mainline_guard_victory();
+        assert_eq!(g.pride.stores, 8);
+    }
+    #[test]
+    fn roaring_the_three_wounded_guards_away_settles_victory_during_play() {
+        let mut g = Game::new(1);
+        g.chapter = 17;
+        g.campaign.pact = WaterPact::Separate;
+        g.sync_story();
+        g.player.pos = STONES[2];
+        g.pride.stores = 0;
+        for (i, a) in g
+            .animals
+            .iter_mut()
+            .filter(|a| THORN_GUARDS.contains(&a.id))
+            .enumerate()
+        {
+            a.pos = STONES[2] + V2::new(i as f32 * 2. - 2., 4.);
+            a.health = 1.;
+            a.arrival = None;
+        }
+        g.scatter_wounded_guards();
+        g.track_mainline(0.016);
+        assert_eq!(g.pride.stores, 8);
+        assert_ne!(g.campaign.steps & 256, 0);
+    }
+    #[test]
+    fn saved_single_guard_preserves_wounds_and_settled_victories() {
+        use crate::save::SaveData;
+        for settled in [false, true] {
+            let mut g = Game::new(1);
+            g.chapter = 17;
+            g.story.chapter = 17;
+            g.player.pos = STONES[2];
+            g.campaign.pact = WaterPact::Separate;
+            g.campaign.steps = if settled { 768 } else { 0 };
+            let mut guard = Animal::new(120, Species::Nomad, STONES[2] + V2::new(5., 3.), 0.);
+            guard.health = 61.;
+            let pos = guard.pos;
+            g.animals = if settled { vec![] } else { vec![guard] };
+            let save = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            let g = SaveData::decode(&serde_json::to_vec(&save).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(
+                g.animals
+                    .iter()
+                    .filter(|a| THORN_GUARDS.contains(&a.id))
+                    .count(),
+                if settled { 0 } else { 3 }
+            );
+            if !settled {
+                let guard = g.animals.iter().find(|a| a.id == 120).unwrap();
+                assert_eq!(guard.health, 61.);
+                assert_eq!(guard.pos, pos);
+                assert!(
+                    g.animals
+                        .iter()
+                        .filter(|a| matches!(a.id, 121 | 122))
+                        .all(|a| a.arrival.is_some())
+                );
+            }
+            assert_eq!(g.pride.stores, 0);
+        }
+    }
+    #[test]
+    fn spring_observation_brief_does_not_name_the_approaching_king() {
+        let mut g = Game::new(1);
+        g.chapter = 19;
+        g.campaign.steps = 0;
+        g.player.pos = SPRING_WATCH;
+        for zh in [false, true] {
+            let (title, brief) = g.chapter_brief();
+            for text in [title.get(zh), brief.get(zh), g.objective_hint().get(zh)] {
+                assert!(!text.contains("Ridge King") && !text.contains("赤岩之王"));
+            }
+        }
+    }
+    #[test]
     fn guard_victory_adds_eight_food_once_and_alliance_adds_none() {
         for stores in [0, 5, 20, 41, 42, 43, 44, 45, 46, 47, 48] {
             for pact in [WaterPact::Shared, WaterPact::Separate] {
@@ -1799,7 +1992,7 @@ mod tests {
                 g.sync_food_log();
                 let hunted = g.food_today().hunted;
                 if pact == WaterPact::Separate {
-                    defeat(&mut g, &[120]);
+                    defeat(&mut g, &THORN_GUARDS);
                 } else {
                     g.campaign.guide = SPRING + V2::new(-8., 4.);
                     g.player.pos = g.campaign.guide;
@@ -1825,7 +2018,7 @@ mod tests {
                 assert_eq!(g.pride.stores, stores + reward);
                 assert_eq!(g.food_today().hunted, hunted + reward);
                 if pact == WaterPact::Separate {
-                    g.animals.retain(|a| a.id != 120);
+                    g.animals.retain(|a| !THORN_GUARDS.contains(&a.id));
                     g.sync_story();
                     assert_eq!(g.pride.stores, stores + reward);
                     g.player.pos = STONES[2];
@@ -1845,8 +2038,8 @@ mod tests {
         g.sync_story();
         g.campaign.pact = WaterPact::Separate;
         g.sync_story();
-        defeat(&mut g, &[120]);
-        g.animals.retain(|a| a.id != 120);
+        defeat(&mut g, &THORN_GUARDS);
+        g.animals.retain(|a| !THORN_GUARDS.contains(&a.id));
         checkpoint(&mut g, 17);
         assert!(g.mainline_enemies_clear(&[120]));
         assert_ne!(g.campaign.steps & 256, 0);
@@ -2000,7 +2193,16 @@ mod tests {
                 .is_none_or(|a| a.departure.is_some())
         );
         act(&mut g, &world, WATER + V2::new(-9., 0.), false, true);
-        assert_eq!(g.chapter, 3, "Y completes marking without leaving the bank");
+        assert_eq!(g.chapter, 2, "marking must leave time for Sena to drink");
+        g.player.invulnerable = 600.;
+        g.wild.next_event = 600.;
+        for _ in 0..600 {
+            g.update(0.05, Control::default(), &world);
+            if g.chapter == 3 {
+                break;
+            }
+        }
+        assert_eq!(g.chapter, 3);
         assert!(g.territories[0]);
         assert!(g.player.pos.dist(WATER) < 12.);
         checkpoint(&mut g, 3);
@@ -2017,6 +2219,19 @@ mod tests {
         checkpoint(&mut g, 2);
         let position = g.player.pos;
         g.update(0.01, Control::default(), &world);
+        assert_eq!(g.chapter, 2);
+        assert_eq!(g.campaign.sena_drink_clock, 0.);
+        g.pride.pos = g
+            .water_actor_site(crate::narrative::FieldRole::Sena)
+            .unwrap();
+        g.pride.speed = 0.;
+        g.update(1., Control::default(), &world);
+        assert_eq!(g.chapter, 2);
+        assert!(g.campaign.sena_drink_clock > 0.);
+        checkpoint(&mut g, 2);
+        for _ in 0..61 {
+            g.update(0.05, Control::default(), &world);
+        }
         assert_eq!(g.chapter, 3);
         assert!(g.player.pos.dist(position) < 0.1);
     }
@@ -2096,6 +2311,15 @@ mod tests {
         defeat(g, &[150, 151]);
     }
     fn checkpoint(g: &mut Game, expected: usize) {
+        if expected == 3 && g.chapter == 2 && g.campaign.steps & 1 != 0 {
+            let world = World::with_solids(vec![]);
+            for _ in 0..600 {
+                g.update(0.05, Control::default(), &world);
+                if g.chapter == expected {
+                    break;
+                }
+            }
+        }
         if g.campaign.instinct_performance > 0. || g.campaign.mainline_hold > 0. {
             let world = World::with_solids(vec![]);
             for _ in 0..180 {
@@ -2438,7 +2662,7 @@ mod tests {
                     assert_eq!(g.chapter, 17, "selecting a route cannot finish it");
                     g.update(0.01, Control::default(), &world);
                     if pact == WaterPact::Separate {
-                        defeat(&mut g, &[120]);
+                        defeat(&mut g, &THORN_GUARDS);
                     }
                     let gifts = g.food_today().gifts;
                     follow(&mut g, &world);
@@ -2888,7 +3112,7 @@ mod tests {
         g.track_mainline(0.);
         assert!(g.campaign.raid_started);
         assert_eq!(g.campaign.raid_time, 180.);
-        assert_eq!(g.next_dialogue_line(19, 5), Some(5));
+        assert_eq!(g.next_dialogue_line(19, 5), None);
         for _ in 0..1000 {
             let before: Vec<_> = g
                 .animals

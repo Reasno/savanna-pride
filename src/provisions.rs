@@ -36,8 +36,8 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "Imani and Kora have joined. Build a reserve of 20 portions before inspecting the dry shallows. Hunt and press X to collect. Existing stores count and are kept.",
-            "伊玛妮与科拉已经入群。先为全群备好20份食物，再查看干涸浅滩。狩猎后按 X 收集，现有储备也算，食物不会被扣除。",
+            "Imani and Kora have joined. Five adults now share the food. Build a reserve of 20 portions. Existing stores count and are kept.",
+            "伊玛妮与科拉已经入群，五头成年狮一起分食。为全群备好20份食物，现有储备也算，食物不会被扣除。",
         ),
     },
 ];

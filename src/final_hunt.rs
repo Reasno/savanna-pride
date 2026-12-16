@@ -241,8 +241,8 @@ impl Game {
                 self.campaign.searches = 3;
                 self.campaign.final_chase = 1;
                 self.notice(Text(
-                    "The last gazelle is fleeing toward Ember Ridge. Follow it.",
-                    "最后一只瞪羚逃向赤岩。跟上它。",
+                    "The gazelle flees along the rocks. Follow it.",
+                    "瞪羚沿岩石间的兽道逃走。跟上它。",
                 ));
                 self.save_due = true;
             } else if self.campaign.final_chase == 1
@@ -389,7 +389,7 @@ impl Game {
     pub(crate) fn sync_thorn_reinforcements(&mut self) {
         for (i, id) in THORN_REINFORCEMENTS.into_iter().enumerate() {
             if !self.thorn_final_battle() {
-                self.dismiss_animal(id);
+                self.disperse_thorn_lioness(id, i);
                 continue;
             }
             if self.animals.iter().any(|a| a.id == id && !a.alive()) {
@@ -399,6 +399,37 @@ impl Game {
                 let home = self.boss_clue() + V2::from_angle(i as f32 * 2.1) * 7.;
                 self.summon_animal(id, crate::game::Species::Nomad, home, 3.);
             }
+        }
+    }
+
+    fn disperse_thorn_lioness(&mut self, id: u32, member: usize) {
+        let Some(a) = self.animals.iter().find(|a| a.id == id) else {
+            return;
+        };
+        if !a.alive() || a.final_departure {
+            return;
+        }
+        let world = World::new();
+        let player = self.player.pos;
+        let origin = a.pos;
+        let exits = [V2::new(-68., -10.), V2::new(60., -80.), V2::new(12., 55.)];
+        let preferred = exits[member];
+        let destination = exits
+            .into_iter()
+            .chain([V2::new(-65., 55.), V2::new(65., 55.)])
+            .map(|p| world.resolve_body(p, a.yaw, a.species.body()))
+            .filter(|p| p.dist(player) > crate::continuity::VISIBLE_WILDLIFE_RADIUS + 2.)
+            .min_by(|p, q| p.dist(preferred).total_cmp(&q.dist(preferred)));
+        if let Some(destination) = destination {
+            let a = self.animals.iter_mut().find(|a| a.id == id).unwrap();
+            a.arrival = None;
+            a.final_departure = true;
+            a.begin_departure(destination);
+            a.navigation = Navigation::default();
+            debug_assert_eq!(a.pos, origin);
+            self.save_due = true;
+        } else {
+            self.dismiss_animal(id);
         }
     }
 
@@ -521,6 +552,67 @@ mod tests {
         g.pride.stores = 24;
         g.territories = [true; 3];
         g
+    }
+
+    #[test]
+    fn surviving_thorn_lionesses_disperse_continuously_through_victory_and_reload() {
+        let world = World::new();
+        let mut g = setup();
+        g.chapter = 21;
+        g.campaign.pact = crate::campaign::WaterPact::Separate;
+        g.player.pos = BOSS;
+        g.player.hunger = 100.;
+        g.animals = THORN_REINFORCEMENTS
+            .into_iter()
+            .enumerate()
+            .map(|(i, id)| {
+                Animal::new(
+                    id,
+                    crate::game::Species::Nomad,
+                    world.resolve_body(
+                        BOSS + V2::new(3. + i as f32 * 3., 6.),
+                        0.,
+                        crate::world::Body::LION,
+                    ),
+                    0.,
+                )
+            })
+            .collect();
+        g.boss_dead = true;
+        g.campaign.mainline_hold = crate::mainline::VICTORY_HOLD;
+        let initial = g.animals.iter().map(|a| (a.id, a.pos)).collect::<Vec<_>>();
+        g.update(0.05, Default::default(), &world);
+        let exits = g
+            .animals
+            .iter()
+            .map(|a| a.departure.unwrap())
+            .collect::<Vec<_>>();
+        assert!(exits[0].dist(exits[1]) > 20.);
+        assert!(exits[1].dist(exits[2]) > 20.);
+        assert!(initial.iter().all(|(id, p)| {
+            let a = g.animals.iter().find(|a| a.id == *id).unwrap();
+            a.pos.dist(*p) > 0.01 && a.pos.dist(*p) < 0.5
+        }));
+        g = load(g);
+        for _ in 0..1800 {
+            let before = g.animals.iter().map(|a| (a.id, a.pos)).collect::<Vec<_>>();
+            g.update(0.05, Default::default(), &world);
+            for (id, p) in before {
+                if let Some(a) = g.animals.iter().find(|a| a.id == id) {
+                    assert!(a.pos.dist(p) < 0.5, "visible relocation: {id}");
+                } else {
+                    assert!(p.dist(g.player.pos) > 65.5, "visible removal: {id}");
+                }
+            }
+            if !g
+                .animals
+                .iter()
+                .any(|a| THORN_REINFORCEMENTS.contains(&a.id))
+            {
+                return;
+            }
+        }
+        panic!("retreat did not finish: {:?}", g.animals);
     }
 
     #[test]

@@ -71,22 +71,22 @@ impl Game {
             6 => (
                 Text("Silence in the ravine", "沟谷里的沉默"),
                 Text(
-                    "The cub is dead. Nara will leave with Sena, keeping her distance from you.",
-                    "幼崽死了。纳拉将随塞娜离开，与你保持距离。",
+                    "The cub is dead. Nara keeps her muzzle against it. Sena stands between you.",
+                    "幼崽死了。纳拉的鼻端贴着它，塞娜站在你们之间。",
                 ),
             ),
             7 => (
                 Text("Escort Nara to safety", "护送纳拉到安全处"),
                 Text(
-                    "Hyenas still follow. Nara only trusts Sena. Reach the painted stones, drive off pursuers and leave room for her to eat.",
-                    "鬣狗仍在尾随。纳拉只肯跟着塞娜；护送她到彩绘岩，赶走追兵，再让出进食的位置。",
+                    "Hyenas still follow. Nara walks close to Sena, beneath the shelter of the rocks.",
+                    "鬣狗仍在尾随。纳拉贴着塞娜，沿岩壁的阴影行走。",
                 ),
             ),
             8 => (
                 Text("Keep your distance from Nara", "与纳拉保持距离"),
                 Text(
-                    "Nara has reached safety but still keeps her distance. Crouch beneath the acacia beside the painted stones, call softly, then leave room beside the food. She will stay with Sena before joining the pride.",
-                    "纳拉已到安全处，却仍与你保持距离。到彩绘岩旁的金合欢树下收低身体、轻吼，再让出食物旁的位置；让她能安心留在塞娜身旁，再加入狮群。",
+                    "Nara rests beneath the acacia but still keeps her distance. Sena stays beside her.",
+                    "纳拉在金合欢树下暂歇，却仍与你保持距离。塞娜留在她身旁。",
                 ),
             ),
             9 if self.campaign.steps & 3 != 3 => (
@@ -99,8 +99,8 @@ impl Game {
             13 if self.campaign.flagged => (
                 Text("Trace the water trail", "辨认通往水源的兽迹"),
                 Text(
-                    "Nara reads the herd's trail. Follow her to the lookout above the painted stones, toward Splitrock.",
-                    "纳拉辨认兽群的路线。跟她到观察处，确认经过彩绘岩、通向裂石泉的蹄印。",
+                    "Nara reads the fresh hoofprints. Above the painted stones she raises her muzzle to the wind.",
+                    "纳拉辨认新鲜蹄印，在彩绘岩上方抬头闻风。",
                 ),
             ),
             13 => (
@@ -108,20 +108,6 @@ impl Game {
                 Text(
                     "The northern route is blocked and the shallows are dry. Follow Nara and the herd's trail toward water.",
                     "北路被堵住，浅滩已经干涸。跟纳拉沿兽群的蹄印查看通往水源的路。",
-                ),
-            ),
-            17 => (
-                Text("Secure water for the sisters", "为姊妹守住水源"),
-                Text(
-                    "Nara leads for her sisters' survival and stays beside Sena. Confirm the shared border, or defeat the Thorn guard and mark the hunting ground, according to your choice.",
-                    "纳拉为姊妹的生存辨路，仍留在塞娜身旁。按已选路线确认共饮边界，或击退荆棘守卫后宣示猎场。",
-                ),
-            ),
-            20 => (
-                Text("Face the Ridge King alone", "独自迎战赤岩之王"),
-                Text(
-                    "The cub is dead. Four lionesses guard camp. Search Sungrass, the east and the spring hunting ground, then seek food at Ember Ridge alone.",
-                    "幼狮已经死亡。四头雌狮留守营地；分别搜寻日辉草原、东岸和泉边猎场，三处都无猎物再到赤岩。",
                 ),
             ),
             21 => (
@@ -137,8 +123,8 @@ impl Game {
                     "辨认来路，离开战场",
                 ),
                 Text(
-                    "The Ridge King has fallen. Greet Kora, Imani, Nara, then Sena at their fixed waiting points. After Sena's response at camp, climb the great rock.",
-                    "赤岩之王已经倒下。科拉、伊玛妮、纳拉、塞娜沿归途依次等候。按此顺序蹭颊，最后与塞娜蹭颊后登上巨岩。",
+                    "The Ridge King has fallen. Familiar scents return on the wind from the trail.",
+                    "赤岩之王已经倒下。来路的风里，重新有了熟悉的气味。",
                 ),
             ),
             23 => (
@@ -153,11 +139,17 @@ impl Game {
     }
 
     pub fn instinct_story(&self, chapter: usize, page: usize) -> Option<Text> {
-        if (chapter, page) == (21, 0) && self.campaign.pact == crate::campaign::WaterPact::Separate
+        if (chapter, page) == (21, 0)
+            && self.animals.iter().any(|a| {
+                crate::final_hunt::THORN_REINFORCEMENTS.contains(&a.id)
+                    && a.active()
+                    && a.arrival.is_none()
+                    && a.pos.dist(self.player.pos) < 18.
+            })
         {
             return Some(Text(
-                "The Ridge King blocks the valley. Beside him, three lean lionesses lift their heads. You recognize the Thorn pride by their old wounds and scent. You denied them the spring; now they defend his hunting ground. They advance together.",
-                "赤岩之王堵在谷口。三头瘦削的雌狮在他身侧抬起头，肩上的旧伤与气味让你认出了荆棘狮群。你曾拒绝它们共饮，如今它们投靠了他，替他守住猎场。它们和他一起逼近。",
+                "The Ridge King blocks the valley. Lean lionesses emerge beside the rocks. Their old wounds and scent belong to the Thorn pride. They lift their heads and growl toward you.",
+                "赤岩之王堵在谷口。瘦削的雌狮从岩石旁走出，旧伤与气味让你认出了荆棘狮群。她们抬起头，向你发出低吼。",
             ));
         }
         if (chapter, page) == (19, 3) {
@@ -314,8 +306,8 @@ pub const BEREAVED_FOOD_MISSIONS: [FoodMission; 2] = [
         target: 20,
         title: Text("Food for the whole pride", "为全群准备食物"),
         context: Text(
-            "The sisters have joined. Build a reserve of 20 portions before inspecting the dry shallows. Existing stores count and are kept.",
-            "两姐妹已经入群。先备好20份食物，再查看干涸浅滩。现有储备也算，食物不会被扣除。",
+            "The sisters have joined. Five adults now share the food. Build a reserve of 20 portions; existing stores count and are kept.",
+            "两姐妹已经入群，五头成年狮一起分食。为全群备好20份食物，现有储备也算，食物不会被扣除。",
         ),
     },
 ];

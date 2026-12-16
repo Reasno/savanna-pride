@@ -1,0 +1,23 @@
+{
+  "checks": [
+    {
+      "zh": true,
+      "noExtraDodge": true,
+      "marked": true,
+      "noRetreat": true,
+      "drinkingPerformance": true,
+      "partialDrinkReload": true,
+      "storyShown": true
+    },
+    {
+      "zh": false,
+      "noExtraDodge": true,
+      "marked": true,
+      "noRetreat": true,
+      "drinkingPerformance": true,
+      "partialDrinkReload": true,
+      "storyShown": true
+    }
+  ],
+  "errors": []
+}

@@ -1363,9 +1363,9 @@ impl Scene {
                         };
                         animals::shadow(shadows, &p, p.pos.dist(camera.focus));
                         if game.hunter_resting(i) {
-                            animals::resting_lion(g, &p, i == 3, i as u32);
+                            animals::resting_lion(g, &p, false, i as u32);
                         } else {
-                            animals::lion(g, &p, i == 3, i as u32);
+                            animals::lion(g, &p, false, i as u32);
                         }
                     }
                 }

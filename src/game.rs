@@ -3381,7 +3381,7 @@ impl Game {
             companion.speed = companion.pos.dist(before) / dt;
             crate::gait::advance(
                 &mut companion.stride_phase,
-                if member == 3 { "lion" } else { "lioness" },
+                "lioness",
                 companion.speed,
                 dt,
                 Companion::scale(member),

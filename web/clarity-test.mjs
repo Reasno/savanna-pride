@@ -43,7 +43,7 @@ export async function testClarity(browser, url, output) {
         game.campaign.hunt_target = "Elephant";
         game.campaign.instinct = "Restraint";
         game.campaign.pact = chapter >= 17 ? "Shared" : "Undecided";
-        game.campaign.steps = chapter === 2 ? 1 : 0;
+        game.campaign.steps = 0;
         game.pride.recruited = chapter >= 4;
         game.pride.cub = chapter >= 7;
         game.campaign.nara_joined = chapter >= 8;

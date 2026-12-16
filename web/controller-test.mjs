@@ -65,6 +65,7 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
     try {
       await tap(1);
       check("fresh game begins with the playable hunt",(await inspect()).page===1);
+      await frame.waitForFunction(() => savannaInspection.opening_elapsed === null);
       for(const [name,axes,direction] of [
         ["right",[1,0,0,0],[1,0]],["left",[-1,0,0,0],[-1,0]],
         ["forward",[0,-1,0,0],[0,1]],["back",[0,1,0,0],[0,-1]],

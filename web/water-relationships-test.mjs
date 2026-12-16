@@ -99,10 +99,10 @@ export async function testWaterRelationships(browser,url,output) {
       check(`chapter three: not recruited (${zh})`,!s.game.pride.recruited);
       check(`chapter three: current goal names Sena (${zh})`,s.chapter_context.includes(zh?"塞娜":"Sena"));
       await tap(2);s=await inspect();
-      check(`chapter three: Y leaves scent (${zh})`,!!(s.game.campaign.steps&1));
+      check(`chapter three: Y leaves scent and opens the meeting (${zh})`,
+        s.game.territories[0] && s.game.chapter===3 && s.page===7);
       if(zh) await page.locator("canvas").screenshot({path:resolve(output,"sena-water-field.png")});
-      await input([1,0,0,0]);await frames(95);await input();s=await inspect();
-      check(`chapter three: retreat completes chapter (${zh})`,s.game.chapter===3 && !s.game.pride.recruited);
+      check(`chapter three: no retreat is needed (${zh})`,!s.game.pride.recruited);
       game=stage(2,true);game.chapter=3;game.story.chapter=3;
       game.campaign.scenes_seen=65535&~2;
       await load(game,zh);s=await inspect();

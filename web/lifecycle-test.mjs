@@ -73,6 +73,7 @@ export async function testLifecycle(browser, url) {
       });
       await tap("Enter");
       assert.equal((await observe()).page, 1);
+      await frame.waitForFunction(() => savannaInspection.opening_elapsed === null);
       await page.keyboard.down("KeyE");
       await page.keyboard.down("KeyR");
       await count(12);

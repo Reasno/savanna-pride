@@ -2311,6 +2311,7 @@ impl Game {
             let human = player;
             let ally_target = ((a.species.dangerous() && a.alert > 0.
                 || a.id < 100 && a.species.food() > 0)
+                && !(king_facing_pride && crate::drinking::SPRING_GAZELLES.contains(&a.id))
                 && !(300..310).contains(&a.id))
             .then(|| {
                 allies
@@ -5736,6 +5737,29 @@ mod tests {
         let gazelle = g.animals.iter().find(|a| a.id == 96).unwrap();
         assert!(!gazelle.alive() && gazelle.food == 1);
         assert!(g.chapter >= 17);
+    }
+
+    #[test]
+    fn standoff_gazelles_watch_the_player_without_fearing_the_escort() {
+        let world = World::with_solids(vec![]);
+        let mut g = Game::new(1);
+        g.chapter = 19;
+        g.animals.clear();
+        g.ensure_spring_herd();
+        let bank = g.animals[0].pos;
+        g.player.pos = bank + V2::new(0., 22.);
+        g.pride.recruited = true;
+        g.pride.pos = bank + V2::new(0., 1.);
+        g.update_animals(0.05, &world);
+        assert_eq!(g.animals[0].alert, 0.);
+        g.chapter = 20;
+        g.update_animals(0.05, &world);
+        assert!(g.animals[0].alert > 0.);
+        g.chapter = 19;
+        g.animals[0].alert = 0.;
+        g.player.pos = g.animals[0].pos + V2::new(0., 1.);
+        g.update_animals(0.05, &world);
+        assert!(g.animals[0].alert > 0.);
     }
 
     #[test]

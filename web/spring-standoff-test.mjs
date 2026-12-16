@@ -59,12 +59,13 @@ async function tap(button) {
   await wait(n => savannaState.frame >= n, start + 8);
 }
 async function walkTo(destination, radius) {
+  await page.evaluate(() => testPad = [6]);
   for (let step = 0; step < 45; step++) {
     const s = await inspect();
     const {pos} = s.game.player;
     const distance = gap(pos, destination);
     if (distance < radius) {
-      await page.evaluate(() => testAxes = [0, 0, 0, 0]);
+      await page.evaluate(() => { testAxes = [0, 0, 0, 0]; testPad = []; });
       return;
     }
     const dx = (destination.x - pos.x) / distance;
@@ -109,9 +110,10 @@ try {
     food_missions_done: 7, food_mission: null, pact: "Shared", nara_joined: true,
     sisters_joined: true, raid_started: false });
   Object.assign(game.player, { pos: bank, health: 100, hunger: 100 });
-  Object.assign(game.pride, { recruited: true, cub: true, stores: 10, pos: { x: -53, z: -32 } });
+  Object.assign(game.pride, { recruited: true, cub: true, stores: 10,
+    command: "Guard", home_duties: ["Guard", "Guard", "Guard"], pos: { x: -8, z: 4 } });
   game.campaign.instinct = "Restraint";
-  game.pride.companions.forEach((c, i) => c.pos = { x: -49 + i * 2, z: -32 });
+  game.pride.companions.forEach((c, i) => c.pos = { x: -3 + i * 5, z: 4 });
   Object.assign(game.wild, { next_event: 600, raid_checked: true, encounter: null });
   await load(game, -2.81);
   let s = await inspect();

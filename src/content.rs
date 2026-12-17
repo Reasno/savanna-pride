@@ -90,6 +90,7 @@ pub const SPRING_WATCH: V2 = V2::new(SPRING_BANK.x, SPRING_BANK.z + 9.);
 pub const SPRING_SIGN: V2 = V2::new(SPRING.x + 12., SPRING.z + 18.);
 pub const SPRING_STANDOFF: V2 = V2::new(SPRING.x - 3., SPRING.z - 7.);
 pub const NACRE_FORD: V2 = V2::new(42., 20.);
+pub const DRY_POOL_BANK: V2 = V2::new(WATER.x - 9., WATER.z + 4.);
 pub const NARA: V2 = V2::new(63., 3.);
 pub const CUB_TRACK: V2 = V2::new(55., -21.);
 pub const OVERLOOK: V2 = V2::new(-7., -39.);
@@ -102,9 +103,11 @@ pub const CUB: V2 = V2::new(65., -30.);
 pub const BOSS: V2 = V2::new(-62., -91.);
 pub const WEST_BOUNDARY: V2 = V2::new(-28., 6.);
 pub const THORN_HUNT_GROUND: V2 = V2::new(-64., -8.);
+pub const THORN_DEN: V2 = V2::new(-68., 44.);
 pub const REED_DEN: V2 = V2::new(60., 70.);
 pub const ASH_DEN: V2 = V2::new(-36., 68.);
 pub const STONES: [V2; 3] = [V2::new(-18., 28.), V2::new(57., 26.), THORN_HUNT_GROUND];
+pub const BOUNDARY_STONES: [V2; 3] = [WEST_BOUNDARY, STONES[1], STONES[2]];
 pub const DISCOVERIES: [(V2, Text); 6] = [
     (LOOKOUT, Text("Old acacia", "古金合欢树")),
     (WATER, Text("Pearl Shallows", "珍珠浅滩")),

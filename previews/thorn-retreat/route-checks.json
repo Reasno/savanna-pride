@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "separate route creates three lionesses (true)",
+    "all three driven off alive by actual roar (true)",
+    "full victory pays eight once (true)",
+    "completed save retains victory without guard respawn (true)",
+    "observation narration keeps approaching identity hidden (true)",
+    "separate route creates three lionesses (false)",
+    "all three driven off alive by actual roar (false)",
+    "full victory pays eight once (false)",
+    "completed save retains victory without guard respawn (false)",
+    "observation narration keeps approaching identity hidden (false)"
+  ],
+  "errors": []
+}

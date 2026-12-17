@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "third-act Thorn retreat",
+      "checks": [
+        "three guards staged (chapter 15, zh)",
+        "actual final blow causes living retreat (chapter 15, zh)",
+        "defeat does not count as a hunt (chapter 15, zh)",
+        "defeated lioness runs away (chapter 15, zh)",
+        "retreat survives reload (chapter 15, zh)",
+        "roar sends all three fleeing alive (chapter 15, zh)",
+        "victory records all three defeats (chapter 15, zh)",
+        "reload preserves victory and reward (chapter 15, zh)",
+        "three guards staged (chapter 18, zh)",
+        "actual final blow causes living retreat (chapter 18, zh)",
+        "defeat does not count as a hunt (chapter 18, zh)",
+        "defeated lioness runs away (chapter 18, zh)",
+        "retreat survives reload (chapter 18, zh)",
+        "roar sends all three fleeing alive (chapter 18, zh)",
+        "victory records all three defeats (chapter 18, zh)",
+        "eight portions paid once (chapter 18, zh)",
+        "reload preserves victory and reward (chapter 18, zh)",
+        "three guards staged (chapter 15, en)",
+        "actual final blow causes living retreat (chapter 15, en)",
+        "defeat does not count as a hunt (chapter 15, en)",
+        "defeated lioness runs away (chapter 15, en)",
+        "retreat survives reload (chapter 15, en)",
+        "roar sends all three fleeing alive (chapter 15, en)",
+        "victory records all three defeats (chapter 15, en)",
+        "reload preserves victory and reward (chapter 15, en)",
+        "three guards staged (chapter 18, en)",
+        "actual final blow causes living retreat (chapter 18, en)",
+        "defeat does not count as a hunt (chapter 18, en)",
+        "defeated lioness runs away (chapter 18, en)",
+        "retreat survives reload (chapter 18, en)",
+        "roar sends all three fleeing alive (chapter 18, en)",
+        "victory records all three defeats (chapter 18, en)",
+        "eight portions paid once (chapter 18, en)",
+        "reload preserves victory and reward (chapter 18, en)"
+      ]
+    }
+  ]
+}

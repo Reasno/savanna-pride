@@ -805,6 +805,7 @@ impl World {
             if !near_camp_rock(pos)
                 && pos.dist(WEST_BOUNDARY) >= 5.
                 && pos.dist(THORN_HUNT_GROUND) >= 10.
+                && pos.dist(THORN_DEN) >= 10.
                 && pos.dist(REED_DEN) >= 10.
                 && pos.dist(ASH_DEN) >= 10.
             {
@@ -918,7 +919,7 @@ impl World {
             });
         }
         let mut solids = den_solids();
-        solids.extend(STONES.iter().chain([&WEST_BOUNDARY]).map(|&pos| Solid {
+        solids.extend(BOUNDARY_STONES.iter().map(|&pos| Solid {
             pos,
             radius: 1.75,
             top: 3.3,
@@ -1625,11 +1626,13 @@ mod tests {
                 assert!(world.body_clear(p, yaw, Body::LION));
             }
         }
-        for stone in STONES {
+        for stone in BOUNDARY_STONES {
             let p = world.resolve_body(stone, 0., Body::LION);
             assert!(p.dist(stone) > 2.4);
             assert!(world.body_clear(p, 0., Body::LION));
         }
+        assert!(world.body_clear(STONES[0], 0., Body::LION));
+        assert!(!world.camera_blocked(STONES[0], height(STONES[0]) + 1.));
     }
     #[test]
     fn capsule_contact_detects_crossed_and_parallel_animals() {

@@ -310,6 +310,8 @@ Narrator: Follow the hoofprints past the painted stones to find water for the wh
 Goal: Drive off the three Thorn lionesses
 Context: Three lionesses block the trail beside the painted stones. They watch your mane as your companions stop behind you.
 Hint: B dodge · A counter · Y drive off wounded opponents
+[Staging]
+Each defeated Thorn lioness stays upright and runs away along the terrain, leaving the scene outside the player's view. Defeat by the player, a companion or a close-range roar uses the same retreat. Progress records each defeat, and a saved retreat resumes along its route.
 [Dialogue]
 Narrator: Three Thorn lionesses block the painted stones.
 Narrator: One recovers before the next attacks.
@@ -363,6 +365,8 @@ Narrator: Guarding water can leave a hunting ground empty.
 Goal: Secure a hunting ground
 Context: Thorn lionesses crouch across the bank, old wounds unhealed and ribs showing. A stretch of open shore lies between the two prides.
 Hint: Choose sharing or claiming the ground · Follow Nara · Y confirm
+[Staging]
+All three Thorn lionesses flee alive when defeated on the claim route. Each runs out of view along the terrain. The hunting-ground reward is paid once after all three are driven off; saving during their retreat preserves their routes.
 [Dialogue]
 Narrator: Your old opponents are now skin and bones.
 Narrator: You stop and hold your forepaws.
@@ -381,6 +385,7 @@ Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
 Narrator: Nara waits ahead on the trail.
 Narrator: The guard retreats. Food from its hunting ground is yours to collect.
+
 [Pages]
 Page 1:
 The three lionesses beside the southern trail were your opponents at the painted stones. Their shoulder wounds had not closed; ribs stood out one by one, and their forelegs trembled faintly in the wind. They had followed the same herd to Splitrock and stopped at the same shrinking pool, never finding a full meal.

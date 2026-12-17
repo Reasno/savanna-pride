@@ -485,15 +485,6 @@ impl Animal {
     pub(crate) fn active(&self) -> bool {
         self.alive() && self.departure.is_none()
     }
-    pub(crate) fn begin_departure(&mut self, to: V2) {
-        self.stop_drinking();
-        self.departure = Some(to);
-        self.alert = 0.;
-        self.windup = 0.;
-        self.charge = 0.;
-        self.stun = 0.;
-        self.strike_path = None;
-    }
     pub fn picked_clean(&self) -> bool {
         !self.alive() && self.species.food() > 0 && self.food == 0
     }
@@ -1582,7 +1573,7 @@ impl Game {
                 "动物受惊：受伤害×2，持续6秒。",
             ));
         }
-        for (i, pos) in STONES.iter().enumerate() {
+        for (i, pos) in STONES.iter().enumerate().skip(1) {
             if self.chapter != [2, 11, 17][i] || self.territories[i] || p.dist(*pos) > 6. {
                 continue;
             }
@@ -1637,6 +1628,9 @@ impl Game {
             self.finish_reunion(self.animals[index].id);
             return;
         }
+        let thorn_retreat = self
+            .thorn_guard_defeat_bit(self.animals[index].id)
+            .is_some();
         let a = &mut self.animals[index];
         a.stop_drinking();
         let mut damage = if a.species == Species::Rival && a.cooldown < RIVAL_COUNTER_UNTIL {
@@ -1654,12 +1648,16 @@ impl Game {
         a.alert = 8.;
         let pos = a.pos;
         let species = a.species;
+        if thorn_retreat && !a.alive() {
+            let id = a.id;
+            self.retreat_thorn_guard(id);
+            self.emit(Event::Hit, pos);
+            self.gain_xp(species.xp());
+            return;
+        }
         let killed = !a.alive();
         let assisted = a.sena_hit;
         let mission_hit = self.chapter == 1 && a.id == 105 && damage > 0.;
-        let slope_defeated = (self.chapter == 17 && killed)
-            .then(|| THORN_GUARDS.iter().position(|&id| id == a.id))
-            .flatten();
         if killed {
             a.roar_exposure = 0.;
             a.food = species.food();
@@ -1716,10 +1714,6 @@ impl Game {
         }
         if mission_hit {
             self.mark_mainline(4);
-        }
-        if let Some(member) = slope_defeated {
-            self.mark_mainline(1 << (10 + member));
-            self.mainline_guard_victory();
         }
         self.emit(Event::Hit, pos);
         if killed {
@@ -2392,11 +2386,7 @@ impl Game {
         let mut pack_turn = [false; 7];
         // 动物走到远处后离场，倒下的动物留到倒计时结束。
         self.animals.retain(|a| {
-            (a.id == crate::final_hunt::FINAL_GAZELLE
-                || a.story_fleeing
-                || a.story_returning
-                || a.departure.is_none()
-                || a.pos.dist(player) < 66.)
+            (a.id == crate::final_hunt::FINAL_GAZELLE || !a.departure_finished(player))
                 && (!(100..200).contains(&a.id)
                     || a.alive()
                     || a.corpse > 0.
@@ -2437,8 +2427,10 @@ impl Game {
                 a.windup = 0.;
                 a.charge = 0.;
                 a.strike_path = None;
-                a.speed = 0.;
-                continue;
+                if a.arrival.is_none() && a.departure.is_none() {
+                    a.speed = 0.;
+                    continue;
+                }
             }
             let human = player;
             let ally_target = ((a.species.dangerous() && a.alert > 0.
@@ -2753,6 +2745,13 @@ impl Game {
                         || spring_herd_released && crate::drinking::SPRING_GAZELLES.contains(&a.id),
                 );
                 if a.update_drinking(dt, world, access, water_levels) {
+                    if king_facing_pride
+                        && self.campaign.spring_standoff_clock == 0.
+                        && crate::drinking::SPRING_GAZELLES.contains(&a.id)
+                        && a.drinking.phase == crate::drinking::DrinkPhase::Drinking
+                    {
+                        a.drinking.elapsed = a.drinking.elapsed.min(2.5);
+                    }
                     continue;
                 }
             } else {
@@ -5530,7 +5529,7 @@ mod tests {
         assert_eq!(g.motion_phase, 0.);
     }
     #[test]
-    fn roar_claim_requires_no_predator() {
+    fn first_claim_uses_the_water_bank_only() {
         let mut g = Game::default();
         g.chapter = 2;
         g.sync_story();
@@ -5542,6 +5541,11 @@ mod tests {
         g.roar();
         assert!(!g.territories[0]);
         g.animals[i].health = 0.;
+        g.player.roar = 0.;
+        g.player.stamina = 100.;
+        g.roar();
+        assert!(!g.territories[0]);
+        g.player.pos = WATER;
         g.player.roar = 0.;
         g.player.stamina = 100.;
         g.roar();

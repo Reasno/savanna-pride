@@ -50,16 +50,28 @@ impl crate::game::Game {
         if self.chapter == 19
             && self.campaign.steps & 1 == 0
             && self.campaign.spring_standoff_clock == 0.
-            && !self.narrative.spring_standoff_herd_staged
-            && self
-                .animals
-                .iter()
-                .any(|a| a.id == 40 && a.active() && a.pos.dist(SPRING) < 30.)
         {
             self.send_spring_herd_to_water(world);
-            self.narrative.spring_standoff_herd_staged = true;
-            self.save_due = true;
+            if !self.narrative.spring_standoff_herd_staged && self.spring_herd_ready_for_roar() {
+                self.narrative.spring_standoff_herd_staged = true;
+                self.save_due = true;
+            }
         }
+    }
+
+    pub(crate) fn spring_herd_ready_for_roar(&self) -> bool {
+        let mut living = self
+            .animals
+            .iter()
+            .filter(|a| SPRING_GAZELLES.contains(&a.id) && a.active())
+            .peekable();
+        living.peek().is_none()
+            || living.any(|a| {
+                a.alert > 0.
+                    || a.arrival.is_none()
+                        && a.drinking.phase == DrinkPhase::Drinking
+                        && a.drinking.elapsed >= 2.
+            })
     }
 
     fn send_spring_herd_to_water(&mut self, world: &World) {
@@ -70,7 +82,7 @@ impl crate::game::Game {
                 || !a.active()
                 || a.arrival.is_some()
                 || a.alert > 0.
-                || a.drinking.phase == DrinkPhase::Drinking
+                || matches!(a.drinking.phase, DrinkPhase::Going | DrinkPhase::Drinking)
             {
                 continue;
             }
@@ -106,6 +118,84 @@ impl crate::game::Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn observation_shows_drinking_before_roaring_and_keeps_it_through_reload() {
+        use crate::{
+            content::SPRING_WATCH,
+            game::{Control, Game},
+            save::SaveData,
+        };
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 19;
+        g.story.chapter = 19;
+        g.campaign.food_missions_done = 7;
+        g.player.pos = SPRING_WATCH;
+        g.player.hunger = 100.;
+        g.animals.clear();
+        g.wild.next_event = 600.;
+        g.wild.raid_timer = 600.;
+        // A previously staged save must still finish the actual water approach.
+        g.narrative.spring_standoff_herd_staged = true;
+        g.sync_story();
+        let mut drank = false;
+        let mut reloaded = false;
+        for _ in 0..2400 {
+            let before: Vec<_> = g.animals.iter().map(|a| (a.id, a.pos)).collect();
+            g.update(1. / 30., Control::default(), &world);
+            for (id, pos) in before {
+                if let Some(a) = g.animals.iter().find(|a| a.id == id) {
+                    assert!(a.pos.dist(pos) < 0.7, "{id} moved discontinuously");
+                }
+            }
+            drank |= g.animals.iter().any(|a| {
+                SPRING_GAZELLES.contains(&a.id)
+                    && a.drinking.phase == DrinkPhase::Drinking
+                    && a.drinking.elapsed >= 1.5
+            });
+            if drank && !reloaded && g.campaign.spring_standoff_clock == 0. {
+                let positions: Vec<_> = g.animals.iter().map(|a| (a.id, a.pos)).collect();
+                let bytes = serde_json::to_vec(&SaveData {
+                    game: Some(g),
+                    ..Default::default()
+                })
+                .unwrap();
+                g = SaveData::decode(&bytes).unwrap().game.unwrap();
+                for (id, pos) in positions {
+                    assert_eq!(g.animals.iter().find(|a| a.id == id).unwrap().pos, pos);
+                }
+                reloaded = true;
+            }
+            if g.campaign.spring_standoff_clock > 0. {
+                assert!(drank && reloaded, "drank={drank}, reloaded={reloaded}");
+                assert!(g.animals.iter().any(|a| SPRING_GAZELLES.contains(&a.id)
+                    && a.alert > 0.
+                    && a.arrival.is_some()));
+                return;
+            }
+        }
+        panic!(
+            "observation did not reach the roar: {:?}",
+            g.animals
+                .iter()
+                .filter(|a| SPRING_GAZELLES.contains(&a.id) || a.id == 40)
+                .map(|a| (a.id, a.pos, a.arrival, a.drinking.clone(), a.alert))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn hunted_spring_gazelles_do_not_block_the_king() {
+        let mut g = crate::game::Game::new(1);
+        g.animals.clear();
+        assert!(g.spring_herd_ready_for_roar());
+        let mut deer = Animal::new(96, Species::Gazelle, SPRING, 0.);
+        deer.health = 0.;
+        deer.corpse = 30.;
+        g.animals.push(deer);
+        assert!(g.spring_herd_ready_for_roar());
+    }
 
     #[test]
     fn spring_herd_turns_back_then_drinks_after_the_bank_is_open() {

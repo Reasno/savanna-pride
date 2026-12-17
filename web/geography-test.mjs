@@ -66,10 +66,12 @@ try {
     return game;
   }
   for (const [index, pos, name] of [
+    [0, {x:-68,z:44}, "Thorn"],
     [1, {x:60,z:70}, "Reed"],
     [2, {x:-36,z:68}, "Ash"],
   ]) {
     const game = stage(24);
+    game.campaign.pact = "Undecided";
     game.player.pos = pos;
     game.wild.dens_seen = [false,false,false];
     game.wild.safe_for = [0,0,0];
@@ -77,7 +79,7 @@ try {
     const base = 200 + index * 10;
     const guards = s.game.animals.filter(a => a.id >= base && a.id < base + 10 && a.health > 0);
     check(`${name}: all guards belong to the southern den`,
-      guards.length === 3 && guards.every(a => Math.hypot(a.home.x-pos.x,a.home.z-pos.z) < 8),
+      guards.length === (index === 0 ? 2 : 3) && guards.every(a => Math.hypot(a.home.x-pos.x,a.home.z-pos.z) < 8),
       guards.map(a => a.home));
     check(`${name}: guarded den cannot be claimed`, !s.game.wild.secured[index]);
     await page.locator("canvas").screenshot({path:resolve(output, `southern-${name.toLowerCase()}.png`)});
@@ -94,6 +96,16 @@ try {
     const restored = await load(s.game);
     check(`${name}: claim survives reload`, restored.game.wild.secured[index]);
   }
+  const emptyStone = stage(9);
+  emptyStone.player.pos = {x:-18,z:28};
+  const emptySite = await load(emptyStone);
+  check("removed camp-side stone leaves no body collider",
+    Math.hypot(emptySite.game.player.pos.x+18,emptySite.game.player.pos.z-28)<0.2,
+    emptySite.game.player.pos);
+  check("chapter ten still points to the western boundary stone",
+    Math.hypot(emptySite.objective.x+28,emptySite.objective.z-6)<0.2,
+    emptySite.objective);
+  await page.locator("canvas").screenshot({path:resolve(output,"camp-cleared-stone.png")});
   const ford = stage(14);
   ford.territories[1] = false;
   ford.player.pos = {x:-34,z:-43};

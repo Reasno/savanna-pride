@@ -467,6 +467,32 @@ impl Campaign {
 }
 
 impl Game {
+    pub(crate) fn thorn_guard_defeat_bit(&self, id: u32) -> Option<u32> {
+        match self.chapter {
+            14 => FORD_GUARDS
+                .iter()
+                .position(|&guard| guard == id)
+                .map(|i| 16 << i),
+            17 if self.campaign.pact == WaterPact::Separate => THORN_GUARDS
+                .iter()
+                .position(|&guard| guard == id)
+                .map(|i| 1 << (10 + i)),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn retreat_thorn_guard(&mut self, id: u32) {
+        let Some(bit) = self.thorn_guard_defeat_bit(id) else {
+            return;
+        };
+        let Some(a) = self.animals.iter_mut().find(|a| a.id == id) else {
+            return;
+        };
+        a.flee_defeated(&World::new(), self.player.pos);
+        self.mark_mainline(bit);
+        self.mainline_guard_victory();
+    }
+
     pub(crate) fn sync_thorn_guards(&mut self) {
         if self.chapter != 17 || self.campaign.pact != WaterPact::Separate {
             return;
@@ -497,6 +523,9 @@ impl Game {
         // with their current landmarks.
         for animal in self.animals.iter_mut().filter(|a| a.alive()) {
             let home = match (self.chapter, animal.id) {
+                (10, id) if REUNION_SISTERS.contains(&id) && animal.home.dist(NACRE_FORD) < 9. => {
+                    DRY_POOL_BANK + V2::new(if id == REUNION_SISTERS[0] { -3. } else { 3. }, 3.)
+                }
                 (17, THORN_GUARD)
                     if animal.home.dist(V2::new(-21., -45.)) < 6.
                         || animal.home.dist(WEST_BOUNDARY + V2::new(5., 3.)) < 6.
@@ -851,6 +880,41 @@ impl Game {
             self.campaign.geography = 3;
             self.save_due = true;
         }
+        if self.campaign.geography < 4 {
+            let world = World::new();
+            for animal in &mut self.animals {
+                if !(200..210).contains(&animal.id) {
+                    continue;
+                }
+                let target = world.resolve_body(
+                    THORN_DEN + V2::from_angle((animal.id - 200) as f32 * 2.4) * 5.,
+                    animal.yaw,
+                    animal.species.body(),
+                );
+                animal.home = target;
+                if animal.alive() && animal.departure.is_none() {
+                    animal.arrival = Some(target);
+                    if let Some(pos) = crate::continuity::unseen_relocation(
+                        &world,
+                        self.player.pos,
+                        animal.pos,
+                        target,
+                        animal.yaw,
+                        animal.species.body(),
+                    ) {
+                        animal.pos = pos;
+                        animal.arrival = None;
+                    }
+                    animal.alert = 0.;
+                    animal.windup = 0.;
+                    animal.charge = 0.;
+                    animal.strike_path = None;
+                    animal.navigation = Navigation::default();
+                }
+            }
+            self.campaign.geography = 4;
+            self.save_due = true;
+        }
         self.migrate_drought();
         if self.campaign.outline == 0 {
             if self.chapter > 10 {
@@ -983,7 +1047,7 @@ impl Game {
             for (i, id) in REUNION_SISTERS.into_iter().enumerate() {
                 if !self.animals.iter().any(|a| a.id == id) {
                     let facing = 0.;
-                    let site = NACRE_FORD + V2::new(if i == 0 { -3. } else { 3. }, 3.);
+                    let site = DRY_POOL_BANK + V2::new(if i == 0 { -3. } else { 3. }, 3.);
                     let site = World::new().resolve_body(site, facing, Species::Nomad.body());
                     self.summon_animal(id, Species::Nomad, site, facing);
                     if let Some(sister) = self.animals.iter_mut().find(|a| a.id == id) {
@@ -1336,7 +1400,7 @@ impl Game {
             10 => {
                 self.campaign.sisters_joined
                     && self.campaign.food_missions_done & 4 != 0
-                    && p.dist(NACRE_FORD) < 7.
+                    && p.dist(DRY_POOL_BANK) < 7.
             }
             12 => self.campaign.steps & 2 == 0 && p.dist(HERD_TRACKS[0]) < 6.,
             13 => {
@@ -1745,6 +1809,128 @@ mod tests {
         assert!(g.animals[0].arrival.is_none());
     }
     use super::*;
+
+    #[test]
+    fn reunion_and_dry_water_inspection_share_the_pool_bank_after_reload() {
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        g.story.chapter = 10;
+        g.sync_story();
+        for a in g
+            .animals
+            .iter_mut()
+            .filter(|a| REUNION_SISTERS.contains(&a.id))
+        {
+            assert!(a.home.dist(DRY_POOL_BANK) < 6.);
+            a.home = NACRE_FORD + V2::new(3., 3.);
+            a.pos = a.home;
+            a.health = 47.;
+            a.arrival = None;
+        }
+        g.player.pos = NACRE_FORD;
+        let saved = crate::save::SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = crate::save::SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        for a in g.animals.iter().filter(|a| REUNION_SISTERS.contains(&a.id)) {
+            assert_eq!(a.pos, NACRE_FORD + V2::new(3., 3.));
+            assert_eq!(a.health, 47.);
+            assert!(a.home.dist(DRY_POOL_BANK) < 6.);
+            assert_eq!(a.arrival, Some(a.home));
+        }
+        g.campaign.sisters_joined = true;
+        g.campaign.food_missions_done |= 4;
+        assert!(!g.story_interaction_ready());
+        g.player.pos = DRY_POOL_BANK;
+        assert!(g.story_interaction_ready());
+        assert!(g.player.pos.dist(WATER) < 10.);
+    }
+
+    #[test]
+    fn third_act_thorn_defeats_flee_continuously_and_survive_reload() {
+        use crate::save::SaveData;
+        let world = World::new();
+        for (chapter, ids, site) in [
+            (14, FORD_GUARDS, PAINTED_STONES),
+            (17, THORN_GUARDS, STONES[2]),
+        ] {
+            for hunter in [false, true] {
+                for id in ids {
+                    let mut g = Game::new(1);
+                    g.chapter = chapter;
+                    g.story.chapter = chapter;
+                    g.campaign.pact = WaterPact::Separate;
+                    g.sync_story();
+                    g.player.pos = site;
+                    g.animals.retain(|a| ids.contains(&a.id));
+                    for a in &mut g.animals {
+                        a.pos = world.resolve_body(a.home, a.yaw, a.species.body());
+                        a.arrival = None;
+                    }
+                    let index = g.animals.iter().position(|a| a.id == id).unwrap();
+                    let origin = g.animals[index].pos;
+                    let health = g.animals[index].health;
+                    let hunts = g.stats.hunts;
+                    let experience = g.player.xp;
+                    g.hurt_animal_from(index, health - 1., site, hunter);
+                    assert!(g.animals[index].active());
+                    g.hurt_animal_from(index, 1., site, hunter);
+                    let a = &g.animals[index];
+                    assert!(a.alive() && !a.active());
+                    assert_eq!(a.pos, origin);
+                    assert_eq!((a.corpse, a.food), (0., 0));
+                    assert!(a.departure.unwrap().dist(site) > 66.);
+                    assert_eq!(g.stats.hunts, hunts);
+                    assert_eq!(g.player.xp, experience + Species::Nomad.xp());
+                    let bit = g.thorn_guard_defeat_bit(id).unwrap();
+                    assert_ne!(g.campaign.steps & bit, 0);
+                    let after_xp = g.player.xp;
+                    g.hurt_animal_from(index, 2000., site, hunter);
+                    assert_eq!(g.player.xp, after_xp);
+                    let saved = SaveData {
+                        game: Some(g),
+                        ..Default::default()
+                    };
+                    let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                        .unwrap()
+                        .game
+                        .unwrap();
+                    let a = g.animals.iter().find(|a| a.id == id).unwrap();
+                    assert_eq!(a.pos, origin);
+                    assert!(a.alive() && !a.active());
+                    let mut travelled = 0.;
+                    for _ in 0..3600 {
+                        let Some(before) = g.animals.iter().find(|a| a.id == id).map(|a| a.pos)
+                        else {
+                            break;
+                        };
+                        g.update_animals(0.05, &world);
+                        if let Some(a) = g.animals.iter().find(|a| a.id == id) {
+                            let distance = a.pos.dist(before);
+                            assert!(distance <= Species::Nomad.speed() * 0.05 + 0.02);
+                            assert!(a.alive() && a.corpse == 0.);
+                            travelled += distance;
+                        } else {
+                            assert!(before.dist(site) >= 66.);
+                        }
+                    }
+                    assert!(travelled > 30.);
+                    assert!(
+                        !g.animals.iter().any(|a| a.id == id),
+                        "chapter {chapter}, hunter {hunter}, id {id}: {:?}",
+                        g.animals
+                    );
+                    g.sync_story();
+                    assert!(!g.animals.iter().any(|a| a.id == id));
+                    assert_ne!(g.campaign.steps & bit, 0);
+                }
+            }
+        }
+    }
 
     #[test]
     fn nara_joins_only_after_safety_and_reassurance_in_both_branches() {

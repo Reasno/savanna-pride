@@ -4,6 +4,130 @@ use crate::{game::*, math::V2, world::*};
 // Covers every animal draw radius plus camera lag and the largest body.
 pub(crate) const VISIBLE_WILDLIFE_RADIUS: f32 = 66.;
 
+/// Departure intent; quest completion, rewards and population archives belong
+/// to the caller. The existing serialized travel fields store the chosen route.
+#[derive(Clone, Copy)]
+pub(crate) enum Departure {
+    Walk,
+    Flee,
+    Disperse(V2),
+    Migrate,
+}
+
+impl Animal {
+    fn needs_departure(&self, observer: V2, intent: Departure) -> bool {
+        self.alive()
+            && (self
+                .departure
+                .is_none_or(|to| to.dist(observer) <= VISIBLE_WILDLIFE_RADIUS + 1.)
+                || !matches!(intent, Departure::Walk) && !self.final_departure)
+    }
+
+    /// Starts a route without moving the body or changing health and rewards.
+    pub(crate) fn begin_departure(&mut self, to: V2) {
+        self.stop_drinking();
+        self.arrival = None;
+        self.departure = Some(to);
+        self.alert = 0.;
+        self.windup = 0.;
+        self.charge = 0.;
+        self.stun = 0.;
+        self.knock = V2::default();
+        self.roar_exposure = 0.;
+        self.strike_path = None;
+        self.story_fleeing = false;
+        self.story_returning = false;
+        self.navigation = Navigation::default();
+    }
+
+    /// Selects a destination beyond all draw radii. Repeated synchronization
+    /// preserves a valid route and its navigation progress.
+    pub(crate) fn depart(&mut self, world: &World, observer: V2, intent: Departure) {
+        if !self.needs_departure(observer, intent) {
+            return;
+        }
+        let running = !matches!(intent, Departure::Walk);
+        let (exits, preferred, farthest): (&[V2], V2, bool) = match intent {
+            Departure::Walk => (&[], self.pos, false),
+            Departure::Flee => (
+                &[
+                    V2::new(-65., -80.),
+                    V2::new(60., -80.),
+                    V2::new(-65., 55.),
+                    V2::new(65., 55.),
+                ],
+                self.pos,
+                false,
+            ),
+            Departure::Disperse(toward) => (
+                &[
+                    V2::new(-68., -10.),
+                    V2::new(60., -80.),
+                    V2::new(12., 55.),
+                    V2::new(-65., 55.),
+                    V2::new(65., 55.),
+                ],
+                toward,
+                false,
+            ),
+            Departure::Migrate => (
+                &[
+                    V2::new(-70., 60.),
+                    V2::new(75., 60.),
+                    V2::new(-70., -105.),
+                    V2::new(75., -105.),
+                ],
+                observer,
+                true,
+            ),
+        };
+        let allowed = |p: V2| {
+            self.species.predator() || p.dist(crate::content::CAMP) >= self.species.camp_clearance()
+        };
+        let to = exits
+            .iter()
+            .map(|&p| world.resolve_body(p, self.yaw, self.species.body()))
+            .filter(|&p| {
+                p.dist(observer) > VISIBLE_WILDLIFE_RADIUS + 2.
+                    && world.body_clear(p, self.yaw, self.species.body())
+                    && allowed(p)
+            })
+            .min_by(|a, b| {
+                let order = a.dist(preferred).total_cmp(&b.dist(preferred));
+                if farthest { order.reverse() } else { order }
+            })
+            .unwrap_or_else(|| {
+                wildlife_entry_where(
+                    world,
+                    observer,
+                    self.pos,
+                    self.yaw,
+                    self.species.body(),
+                    VISIBLE_WILDLIFE_RADIUS + 2.,
+                    allowed,
+                )
+            });
+        self.begin_departure(to);
+        self.final_departure |= running;
+    }
+
+    /// Defeat presentation only; the encounter owns progression and rewards.
+    pub(crate) fn flee_defeated(&mut self, world: &World, observer: V2) {
+        self.health = self.health.max(1.);
+        self.corpse = 0.;
+        self.food = 0;
+        self.respawn = 0.;
+        self.depart(world, observer, Departure::Flee);
+    }
+
+    pub(crate) fn departure_finished(&self, observer: V2) -> bool {
+        self.departure.is_some()
+            && !self.story_fleeing
+            && !self.story_returning
+            && self.pos.dist(observer) > VISIBLE_WILDLIFE_RADIUS
+    }
+}
+
 pub(crate) fn unseen_relocation(
     world: &World,
     observer: V2,
@@ -82,6 +206,118 @@ fn wildlife_entry_where(
 mod tests {
     use super::*;
     use crate::{campaign::*, content::*, save::SaveData};
+
+    #[test]
+    fn departure_cancels_combat_and_arrival_without_changing_identity_or_rewards() {
+        let world = World::new();
+        let observer = V2::new(-32., 9.);
+        for intent in [
+            Departure::Walk,
+            Departure::Flee,
+            Departure::Disperse(V2::new(60., -80.)),
+            Departure::Migrate,
+        ] {
+            let mut a = Animal::new(900, Species::Nomad, observer, 0.7);
+            a.health = 12.;
+            a.arrival = Some(WATER);
+            a.alert = 3.;
+            a.windup = 1.;
+            a.charge = 1.;
+            a.stun = 1.;
+            a.knock = V2::new(4., 2.);
+            a.strike_path = Some((a.pos, a.pos + V2::new(1., 0.)));
+            a.roar_exposure = 5.;
+            a.story_returning = true;
+            let identity = (a.id, a.pos, a.yaw, a.home, a.health, a.food);
+            a.depart(&world, observer, intent);
+            assert_eq!((a.id, a.pos, a.yaw, a.home, a.health, a.food), identity);
+            assert!(!a.active());
+            assert!(a.arrival.is_none() && a.strike_path.is_none());
+            assert_eq!(
+                (a.alert, a.windup, a.charge, a.stun, a.roar_exposure),
+                (0., 0., 0., 0., 0.)
+            );
+            assert_eq!(a.knock, V2::default());
+            assert!(!a.story_returning);
+            let to = a.departure.unwrap();
+            assert!(to.dist(observer) > VISIBLE_WILDLIFE_RADIUS + 2.);
+            assert!(world.body_clear(to, a.yaw, a.species.body()));
+            let saved = serde_json::to_vec(&a).unwrap();
+            a.depart(&world, observer, intent);
+            assert_eq!(serde_json::to_vec(&a).unwrap(), saved);
+            let restored: Animal = serde_json::from_slice(&saved).unwrap();
+            assert_eq!(restored.departure, Some(to));
+            assert_eq!(restored.final_departure, a.final_departure);
+            assert_eq!(restored.pos, identity.1);
+        }
+    }
+
+    #[test]
+    fn departures_move_continuously_and_finish_out_of_view_for_every_species() {
+        let world = World::new();
+        for species in [
+            Species::Gazelle,
+            Species::Zebra,
+            Species::Warthog,
+            Species::Buffalo,
+            Species::Giraffe,
+            Species::Elephant,
+            Species::Hyena,
+            Species::Rival,
+            Species::Nomad,
+        ] {
+            for intent in [Departure::Walk, Departure::Flee, Departure::Migrate] {
+                let mut g = Game::new(1);
+                // Keep ambient chapter spawns out of this isolated lifecycle.
+                g.chapter = 0;
+                g.player.pos = V2::new(-32., 9.);
+                let mut a = Animal::new(900, species, g.player.pos, 0.);
+                a.depart(&world, g.player.pos, intent);
+                g.animals = vec![a];
+                let mut last = g.player.pos;
+                for _ in 0..3600 {
+                    g.update_animals(0.05, &world);
+                    let Some(a) = g.animals.first() else {
+                        assert!(last.dist(g.player.pos) > VISIBLE_WILDLIFE_RADIUS);
+                        break;
+                    };
+                    assert!(
+                        a.pos.dist(last) <= species.speed().max(5.4) * 0.05 + 0.02,
+                        "{species:?} jumped from {last:?} to {:?}",
+                        a.pos
+                    );
+                    assert!(!a.active());
+                    last = a.pos;
+                }
+                assert!(g.animals.is_empty(), "{species:?} stalled: {:?}", g.animals);
+            }
+        }
+    }
+
+    #[test]
+    fn departure_handles_defeat_retargeting_and_visible_boundary() {
+        let world = World::new();
+        let observer = V2::new(-32., 9.);
+        let mut a = Animal::new(900, Species::Nomad, observer, 0.);
+        a.health = 0.;
+        a.corpse = 30.;
+        a.respawn = 120.;
+        a.depart(&world, observer, Departure::Walk);
+        assert!(a.departure.is_none(), "dismissal cannot revive a corpse");
+        a.flee_defeated(&world, observer);
+        assert_eq!((a.health, a.corpse, a.respawn, a.food), (1., 0., 0., 0));
+        assert!(a.final_departure);
+        let to = a.departure.unwrap();
+        a.depart(&world, to, Departure::Flee);
+        assert!(a.departure.unwrap().dist(to) > VISIBLE_WILDLIFE_RADIUS + 2.);
+        assert_eq!(a.pos, observer);
+        a.pos = observer + V2::new(VISIBLE_WILDLIFE_RADIUS, 0.);
+        assert!(!a.departure_finished(observer));
+        a.pos.x += 0.01;
+        assert!(a.departure_finished(observer));
+        a.story_returning = true;
+        assert!(!a.departure_finished(observer));
+    }
 
     #[test]
     fn a_saved_scout_walks_out_of_view_after_the_raid_and_nara_recruitment() {
@@ -325,6 +561,7 @@ impl Game {
                 if a.home.dist(home) > 0.1 || a.departure.is_some() {
                     a.home = home;
                     a.departure = None;
+                    a.final_departure = false;
                     a.arrival = Some(home);
                     if !(self.chapter == 19 && matches!(id, 150 | 151))
                         && let Some(pos) = unseen_relocation(
@@ -368,27 +605,8 @@ impl Game {
         let Some(a) = self.animals.iter_mut().find(|a| a.id == id) else {
             return;
         };
-        if a.alive()
-            && a.departure
-                .is_none_or(|to| to.dist(self.player.pos) <= VISIBLE_WILDLIFE_RADIUS + 1.)
-        {
-            let world = World::new();
-            // Leave room for navigation's stopping tolerance beyond every
-            // draw radius, so an exiting animal can be removed out of view.
-            let to = wildlife_entry_where(
-                &world,
-                self.player.pos,
-                a.pos,
-                a.yaw,
-                a.species.body(),
-                VISIBLE_WILDLIFE_RADIUS + 2.,
-                |p| {
-                    a.species.predator()
-                        || p.dist(crate::content::CAMP) >= a.species.camp_clearance()
-                },
-            );
-            a.arrival = None;
-            a.begin_departure(to);
+        if a.needs_departure(self.player.pos, Departure::Walk) {
+            a.depart(&World::new(), self.player.pos, Departure::Walk);
         }
     }
 }

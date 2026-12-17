@@ -1559,7 +1559,8 @@ impl Ui {
             let Some(state) = g.den_state(i) else {
                 continue;
             };
-            let (dx, dy) = (x + d.pos.x * s, y + d.pos.z * s);
+            let pos = g.den_pos(i);
+            let (dx, dy) = (x + pos.x * s, y + pos.z * s);
             let (label, color) = match state {
                 DenState::Guarded(_) => (d.name, 0xed9175),
                 DenState::Clear => (Text("Y · Secure outpost", "Y · 宣示据点"), EVENT_LILAC),

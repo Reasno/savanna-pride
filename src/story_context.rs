@@ -134,7 +134,7 @@ mod tests {
             g.campaign.nara_joined = true;
             g.pride.command = Duty::Hunt;
             g.animals.retain(|a| [154, 155].contains(&a.id));
-            g.player.pos = NACRE_FORD;
+            g.player.pos = DRY_POOL_BANK;
             g.sync_story();
             let world = World::with_solids(vec![]);
             assert!(

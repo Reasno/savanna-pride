@@ -111,7 +111,7 @@ try {
         scenes_seen: 131071, instinct, nara_joined: true, sisters_joined: false,
         food_missions_done: 7, food_mission: null, hunt_target: "Elephant" });
       game.pride.recruited = true; game.pride.stores = 20;
-      game.player.pos = { x: 42, z: 20 }; game.player.hunger = 100;
+      game.player.pos = { x: 39, z: -8 }; game.player.hunger = 100;
       game.animals = []; game.wild.next_event = 600; game.wild.raid_checked = true;
       await load(game, zh);
       await page.waitForFunction(() => [154,155].every(id =>
@@ -144,7 +144,7 @@ try {
       for(let i=0;i<4;i++) await tap(1);
       s = await inspect();
       game = structuredClone(s.game);
-      game.player.pos = {x:42,z:20};
+      game.player.pos = {x:39,z:-8};
       await load(game, zh);
       await tap(3);
       await page.waitForFunction(() => savannaState.chapter === 11);

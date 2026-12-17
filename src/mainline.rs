@@ -826,7 +826,9 @@ impl Game {
         if self.spring_standoff_active()
             && (self.campaign.steps & SPRING_ROAR_REPLY != 0
                 || self.campaign.spring_standoff_clock > 0.
-                || self.watching_spring_standoff() && self.spring_king_in_place())
+                || self.watching_spring_standoff()
+                    && self.spring_king_in_place()
+                    && self.spring_herd_ready_for_roar())
         {
             if self.campaign.spring_standoff_clock == 0.
                 && dt > 0.
@@ -916,10 +918,8 @@ impl Game {
                         } else if !self.mainline_enemies_clear(&[150, 151]) {
                             self.campaign.raid_loss = self.spend_food(FoodOut::Loss, 2);
                         }
-                        for a in &mut self.animals {
-                            if matches!(a.id, 150 | 151) {
-                                a.begin_departure(CAMP + V2::new(0., -35.));
-                            }
+                        for id in [150, 151] {
+                            self.dismiss_animal(id);
                         }
                         self.campaign.raid_done = true;
                         self.narrative.crisis_resolved = true;
@@ -1136,8 +1136,8 @@ impl Game {
                 },
             ),
             10 => at(
-                NACRE_FORD,
-                if !self.campaign.sisters_joined && p.dist(NACRE_FORD) >= 12. {
+                DRY_POOL_BANK,
+                if !self.campaign.sisters_joined && p.dist(DRY_POOL_BANK) >= 12. {
                     Text("Go to the shallows for water", "去浅滩饮水")
                 } else if !self.campaign.sisters_joined {
                     Text(
@@ -2265,13 +2265,13 @@ mod tests {
         g.pride.recruited = true;
         g.campaign.nara_joined = true;
         g.sync_story();
-        g.player.pos = NACRE_FORD;
-        g.pride.pos = NACRE_FORD + V2::new(-3., 1.);
-        g.pride.companions[0].pos = NACRE_FORD + V2::new(3., 1.);
+        g.player.pos = DRY_POOL_BANK;
+        g.pride.pos = DRY_POOL_BANK + V2::new(-3., 1.);
+        g.pride.companions[0].pos = DRY_POOL_BANK + V2::new(3., 1.);
         assert!(!g.story_interaction_ready());
         for a in &mut g.animals {
             if let Some(i) = REUNION_SISTERS.iter().position(|&id| a.id == id) {
-                a.pos = NACRE_FORD + V2::new(if i == 0 { -3. } else { 3. }, 4.);
+                a.pos = DRY_POOL_BANK + V2::new(if i == 0 { -3. } else { 3. }, 4.);
                 a.arrival = None;
                 a.alert = 5.;
             }
@@ -2294,12 +2294,12 @@ mod tests {
         assert!(g.animals.iter().all(|a| !REUNION_SISTERS.contains(&a.id)));
         assert_eq!(g.stats.hunts, hunts);
         assert!(g.campaign.mainline_hold > 0.);
-        act(&mut g, &world, NACRE_FORD, false, false);
+        act(&mut g, &world, DRY_POOL_BANK, false, false);
         checkpoint(&mut g, 10);
         assert_eq!(g.members(), 5);
         g.pride.stores = 20;
-        act(&mut g, &world, NACRE_FORD, false, false);
-        act(&mut g, &world, NACRE_FORD, true, false);
+        act(&mut g, &world, DRY_POOL_BANK, false, false);
+        act(&mut g, &world, DRY_POOL_BANK, true, false);
         checkpoint(&mut g, 11);
     }
     /// Chapter five: roar the wounded scout away, then clear the pack.
@@ -2607,12 +2607,12 @@ mod tests {
                         .iter()
                         .position(|a| a.id == crate::campaign::REUNION_SISTERS[0])
                         .unwrap();
-                    g.player.pos = NACRE_FORD;
+                    g.player.pos = DRY_POOL_BANK;
                     g.hurt_animal(sister, 1000.);
                     checkpoint(&mut g, 10);
                     g.pride.stores = 20;
-                    act(&mut g, &world, NACRE_FORD, false, false);
-                    act(&mut g, &world, NACRE_FORD, true, false);
+                    act(&mut g, &world, DRY_POOL_BANK, false, false);
+                    act(&mut g, &world, DRY_POOL_BANK, true, false);
                     checkpoint(&mut g, 11);
                     assert!(g.choose_story_route(11, hunt));
                     let buffalo = g

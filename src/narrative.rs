@@ -199,7 +199,7 @@ mod tests {
                 }
             }
         }
-        g.player.pos = crate::content::NACRE_FORD;
+        g.player.pos = crate::content::DRY_POOL_BANK;
         assert!(g.dialogue_in_range(10, 0));
         assert!(!g.dialogue_action_ready(10, 2));
         g.campaign.sisters_joined = true;
@@ -876,7 +876,7 @@ impl Game {
             7 => PAINTED_STONES,
             8 => NARA_SHADE,
             9 => WEST_BOUNDARY,
-            10 => NACRE_FORD,
+            10 => DRY_POOL_BANK,
             11 => animal(crate::campaign::HERD_ID)?,
             12 => HERD_TRACKS[0],
             13 => self.campaign.guide,
@@ -1255,13 +1255,13 @@ impl Game {
         if self.chapter == 10 && self.campaign.sisters_joined {
             add(
                 FieldRole::Imani,
-                NACRE_FORD + V2::new(-2., 1.),
+                DRY_POOL_BANK + V2::new(-2., 1.),
                 self.player.pos,
                 0.,
             );
             add(
                 FieldRole::Kora,
-                NACRE_FORD + V2::new(2., 1.),
+                DRY_POOL_BANK + V2::new(2., 1.),
                 self.player.pos,
                 0.,
             );
@@ -1269,7 +1269,7 @@ impl Game {
         let gathering = match self.chapter {
             8 => Some(NARA_SHADE),
             9 => Some(WEST_BOUNDARY),
-            10 => Some(NACRE_FORD),
+            10 => Some(DRY_POOL_BANK),
             12 => Some(HERD_TRACKS[0]),
             16 => Some(SPRING_SIGN),
             _ => None,

@@ -1,5 +1,6 @@
 use crate::{
     content::*,
+    continuity::Departure,
     food::{FoodIn, FoodOut},
     game::{Animal, Game},
     math::V2,
@@ -313,22 +314,7 @@ impl Game {
                     continue;
                 }
                 if a.alive() && !a.final_departure {
-                    let destination = [
-                        V2::new(-70., 60.),
-                        V2::new(75., 60.),
-                        V2::new(-70., -105.),
-                        V2::new(75., -105.),
-                    ]
-                    .into_iter()
-                    .map(|p| world.resolve_body(p, a.yaw, a.species.body()))
-                    .max_by(|a, b| a.dist(player).total_cmp(&b.dist(player)))
-                    .unwrap();
-                    a.arrival = None;
-                    a.final_departure = true;
-                    a.story_fleeing = false;
-                    a.story_returning = false;
-                    a.begin_departure(destination);
-                    a.navigation = Navigation::default();
+                    a.depart(world, player, Departure::Migrate);
                 }
             }
             self.animals.retain(|a| {
@@ -403,34 +389,19 @@ impl Game {
     }
 
     fn disperse_thorn_lioness(&mut self, id: u32, member: usize) {
-        let Some(a) = self.animals.iter().find(|a| a.id == id) else {
+        let Some(a) = self.animals.iter_mut().find(|a| a.id == id) else {
             return;
         };
         if !a.alive() || a.final_departure {
             return;
         }
-        let world = World::new();
-        let player = self.player.pos;
-        let origin = a.pos;
         let exits = [V2::new(-68., -10.), V2::new(60., -80.), V2::new(12., 55.)];
-        let preferred = exits[member];
-        let destination = exits
-            .into_iter()
-            .chain([V2::new(-65., 55.), V2::new(65., 55.)])
-            .map(|p| world.resolve_body(p, a.yaw, a.species.body()))
-            .filter(|p| p.dist(player) > crate::continuity::VISIBLE_WILDLIFE_RADIUS + 2.)
-            .min_by(|p, q| p.dist(preferred).total_cmp(&q.dist(preferred)));
-        if let Some(destination) = destination {
-            let a = self.animals.iter_mut().find(|a| a.id == id).unwrap();
-            a.arrival = None;
-            a.final_departure = true;
-            a.begin_departure(destination);
-            a.navigation = Navigation::default();
-            debug_assert_eq!(a.pos, origin);
-            self.save_due = true;
-        } else {
-            self.dismiss_animal(id);
-        }
+        a.depart(
+            &World::new(),
+            self.player.pos,
+            Departure::Disperse(exits[member]),
+        );
+        self.save_due = true;
     }
 
     /// Scarcity is a chapter state. The elephant hunt temporarily clears
@@ -457,22 +428,7 @@ impl Game {
                     self.save_due = true;
                 }
                 if a.alive() && !a.final_departure {
-                    let destination = [
-                        V2::new(-70., 60.),
-                        V2::new(75., 60.),
-                        V2::new(-70., -105.),
-                        V2::new(75., -105.),
-                    ]
-                    .into_iter()
-                    .map(|p| world.resolve_body(p, a.yaw, a.species.body()))
-                    .max_by(|p, q| p.dist(player).total_cmp(&q.dist(player)))
-                    .unwrap();
-                    a.final_departure = true;
-                    a.arrival = None;
-                    a.story_fleeing = false;
-                    a.story_returning = false;
-                    a.begin_departure(destination);
-                    a.navigation = Navigation::default();
+                    a.depart(world, player, Departure::Migrate);
                 }
             }
         }

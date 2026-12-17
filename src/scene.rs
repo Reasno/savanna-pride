@@ -681,9 +681,13 @@ impl Scene {
             crate::model_render::prop(&mut g, &format!("rival_den_ground_{i}"), [1.; 3]);
             chunks.push(Chunk::new(&g, den.pos, 7., false));
         }
-        for (i, p) in STONES.iter().chain([&WEST_BOUNDARY]).enumerate() {
+        for (i, p) in BOUNDARY_STONES.iter().enumerate() {
             g.clear();
-            g.transform = Transform::new([p.x, height(*p), p.z], i.min(2) as f32, 1.);
+            g.transform = Transform::new(
+                [p.x, height(*p), p.z],
+                if i == 0 { 2. } else { i as f32 },
+                1.,
+            );
             crate::model_render::prop(&mut g, "territory_stone", [1.; 3]);
             chunks.push(Chunk::new(&g, *p, 4., false));
         }
@@ -1097,8 +1101,8 @@ impl Scene {
                 herd_arrows(g, zebra, bend);
             }
         }
-        for (i, p) in STONES.iter().chain([&WEST_BOUNDARY]).enumerate() {
-            let claimed = if i == 3 {
+        for (i, p) in BOUNDARY_STONES.iter().enumerate() {
+            let claimed = if i == 0 {
                 game.chapter > 9 || game.chapter == 9 && game.campaign.steps & 1 != 0
             } else {
                 game.territories[i]
@@ -1113,8 +1117,9 @@ impl Scene {
                 );
             }
         }
-        for (i, den) in RIVAL_DENS.iter().enumerate() {
-            if den.pos.dist(camera.focus) > 32. {
+        for i in 0..RIVAL_DENS.len() {
+            let pos = game.den_pos(i);
+            if pos.dist(camera.focus) > 32. {
                 continue;
             }
             if let Some(state) = game.den_state(i) {
@@ -1123,7 +1128,7 @@ impl Scene {
                     DenState::Clear => 0xd9b5ff,
                     DenState::Secured | DenState::Ally => 0xaee4b5,
                 };
-                g.ground_ring(den.pos, 2.1, 0.16, color);
+                g.ground_ring(pos, 2.1, 0.16, color);
             }
         }
         if game.chapter >= savanna_pride::campaign::BOSS_CHAPTER && !game.boss_dead {

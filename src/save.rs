@@ -369,7 +369,7 @@ mod tests {
                 .unwrap()
             };
             let loaded = decode(g);
-            assert_eq!(loaded.campaign.geography, 3);
+            assert_eq!(loaded.campaign.geography, 4);
             assert_eq!(loaded.pride.stores, 12);
             assert!(loaded.wild.secured[2]);
             let reed = loaded

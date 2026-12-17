@@ -41,7 +41,7 @@ export async function testFieldScenes(browser,url,output){
       game.campaign.screenplay=2;game.campaign.scenes_seen=65535;
       game.campaign.hunt_target=chapter>=11 ? "Elephant" : "Undecided";
       game.campaign.sisters_joined=chapter>=11;
-      game.player.pos={x:42,z:20};game.player.hunger=100;game.pride.stores=10;
+      game.player.pos={x:39,z:-8};game.player.hunger=100;game.pride.stores=10;
       game.wild.next_event=600;game.wild.raid_checked=true;
       await load(game);
       let s=await inspect();

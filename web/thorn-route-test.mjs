@@ -50,7 +50,7 @@ try {
     await page.keyboard.down(key);await frames(2);await page.keyboard.up(key);await frames(12);
     s=await inspect();
     guards=s.game.animals.filter(a=>[120,121,122].includes(a.id));
-    check(`all three driven off by actual roar (${zh})`,guards.length===3 && guards.every(a=>a.departure!==null || a.health===0));
+    check(`all three driven off alive by actual roar (${zh})`,guards.length===3 && guards.every(a=>a.departure!==null && a.health>0 && a.corpse===0));
     check(`full victory pays eight once (${zh})`,s.game.pride.stores===8 && !!(s.game.campaign.steps&256));
     const saved=structuredClone(s.game);
     saved.animals=saved.animals.filter(a=>![120,121,122].includes(a.id));

@@ -19,7 +19,7 @@ await page.addInitScript(() => {
       pressed: testPad.includes(i), touched: false, value: +testPad.includes(i),
     })),
   }] });
-  window.standoffTrace = { approach: false, beforeRoar: null, afterRoar: null };
+  window.standoffTrace = { approach: false, drinking: false, beforeRoar: null, afterRoar: null };
   const sample = () => {
     const game = globalThis.savannaInspection?.game;
     if (game?.chapter === 19) {
@@ -31,6 +31,8 @@ await page.addInitScript(() => {
       const snapshot = () => structuredClone({ ...savannaState, ...savannaInspection });
       if (clock === 0 && deer.every(Boolean))
         standoffTrace.beforeRoar = snapshot();
+      if (clock === 0 && deer.some(a => a?.drinking.phase === "Drinking" && a.drinking.elapsed >= 1.5))
+        standoffTrace.drinking = true;
       if (!standoffTrace.afterRoar && clock > .25 && !king?.arrival &&
           deer.every(a => a?.alert > 0 && a.arrival && a.speed > 3 &&
             a.drinking.phase !== "Drinking"))
@@ -143,11 +145,15 @@ try {
   check("reload resumes the king's approach", actor(s, 40).arrival &&
     gap(actor(s, 40).pos, savedPosition) < 2, actor(s, 40));
   await walkTo(watch, 1.5);
+  await page.waitForFunction(() => standoffTrace.drinking, null, { timeout: 120000 });
+  await shot("spring-gazelles-drinking");
   await page.waitForFunction(() =>
     standoffTrace.approach && standoffTrace.beforeRoar && standoffTrace.afterRoar,
     null, { timeout: 120000 });
   const trace = await page.evaluate(() => standoffTrace);
   const beforeRoar = trace.beforeRoar;
+  check("gazelles visibly drink before the king's first roar", trace.drinking &&
+    [96,97].some(id => actor(beforeRoar,id)?.drinking.phase === "Drinking"));
   s = trace.afterRoar;
   check("the king roars while the player is still outside reply range",
     gap(s.game.player.pos, bank) >= 6 && s.objective.label === "在远处观察泉边",

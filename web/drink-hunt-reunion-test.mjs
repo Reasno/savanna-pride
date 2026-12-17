@@ -64,9 +64,9 @@ try {
     check(`water trip gives drinking goal (${zh}): ${s.chapter}/${s.objective_hint}`, /饮水|water/.test(s.objective_hint));
     await page.locator("canvas").screenshot({ path: resolve(output, `water-trip-${zh}.png`) });
     const near = structuredClone(s.game);
-    near.player.pos = { x: 42, z: 20 };
+    near.player.pos = { x: 39, z: -8 };
     for (const [i, a] of near.animals.filter(a => [154,155].includes(a.id)).entries()) {
-      a.pos = { x: 42 + (i ? 3 : -3), z: 24 }; a.arrival = null; a.alert = 5;
+      a.pos = { x: 39 + (i ? 3 : -3), z: -4 }; a.arrival = null; a.alert = 5;
     }
     await load(near, zh); s = await inspect();
     check(`arrival still precedes recognition (${zh})`, !s.game.campaign.sisters_joined);

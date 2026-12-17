@@ -5,9 +5,12 @@
   "face_pigment_source": "assets/art/lion-anatomy-reference.jpg",
   "face_pigment_sha256": "d3a56a29acb0ae2be95618d89a8defb7e0b0d2de999ceaaeb75f5ce07ccb01cf",
   "texture": "assets/models/materials.png",
-  "texture_sha256": "408ece63ec0009b6f5e008c58236d0f0a9d54a80c2cd2054d8e112caa7b55414",
+  "texture_sha256": "086ade3360e5683a85d96f1d53940304d7758df53b3baa27a7478c5fc81d3416",
+  "camp_rock_source": "assets/models/camp-rock-generated.jpg",
+  "camp_rock_production": "GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
+  "camp_rock_source_sha256": "7e079a83310851610fca4e54a088f4990a99b5894ff095962467a76313e37df5",
   "size": [
-    1024,
+    2048,
     1024
   ]
 }

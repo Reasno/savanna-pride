@@ -283,7 +283,7 @@ def rebuild(Builder, uv_material, root, world):
             else:
                 u,v=(x+5.5)/15.,(y+.2)/6.
             u,v=max(0,min(1,u)),max(0,min(1,v))
-            uv.data[li].uv=((12+u*232)/1024,1-(2+(12+(1-v)*232)/256)/4)
+            uv.data[li].uv=((1024+24+u*976)/2048,(24+v*976)/1024)
     obj["description"]="Weathered granite kopje, continuous flank, acacia shade and open resting ground"
     bpy.context.preferences.filepaths.save_version=0
     bpy.context.scene.render.filepath="//render/"

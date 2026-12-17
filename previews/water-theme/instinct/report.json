@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checks": [
+    "Shared: return marker guides the first greeting with Kora",
+    "Separate: return marker guides the first greeting with Kora",
+    "Ending: both pools rise, six prey slots appear, plains turn green"
+  ]
+}

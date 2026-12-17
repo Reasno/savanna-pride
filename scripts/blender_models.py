@@ -235,6 +235,19 @@ def uv_material(obj):
                     u,v=max(0,min(1,u)),max(0,min(1,v))
                 uv.data[li].uv = ((choice%4+(12+u*232)/256)/4,
                                  1-(choice//4+(12+(1-v)*232)/256)/4)
+    if not name.startswith(("terrain_", "water_", "lakebed_")):
+        for loop in uv.data:
+            loop.uv.x *= .5
+        if name == "den":
+            for face in mesh.polygons:
+                if not all(0 <= uv.data[li].uv.x < .125 and .25 < uv.data[li].uv.y < .5
+                           for li in face.loop_indices):
+                    continue
+                for li in face.loop_indices:
+                    p = uv.data[li].uv
+                    u, v = (p.x*2048-12)/232, (p.y*1024-268)/232
+                    p.x, p.y = (1048+u*976)/2048, (24+v*976)/1024
+        obj["wide_atlas"] = True
     image = bpy.data.images.get("materials.png")
     if image is None:
         image = bpy.data.images.load(str(ROOT/"assets/models/materials.png"))

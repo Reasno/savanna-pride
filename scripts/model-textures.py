@@ -87,6 +87,16 @@ for index in range(16):
 # to share this texture and draw pass without sampling a surface swatch.
 atlas.paste((255,255,255),(0,0,10,10))
 out = root/"assets/models/materials.png"
+camp_source = root/"assets/models/camp-rock-generated.jpg"
+camp = Image.open(camp_source).convert("RGB").resize((976,976),Image.Resampling.LANCZOS)
+# Vertex colors supply the rock's warm pigment; retain broad mineral variation.
+camp = camp.convert("L").filter(ImageFilter.GaussianBlur(.8))
+mean = ImageStat.Stat(camp).mean[0]
+camp = camp.point(lambda v:max(115,min(255,int(220+(v-mean)*.7)))).convert("RGB")
+wide = Image.new("RGB",(2048,1024),"white")
+wide.paste(atlas,(0,0))
+wide.paste(Image.fromarray(np.pad(np.asarray(camp),((24,24),(24,24),(0,0)),mode="edge")),(1024,0))
+atlas = wide
 atlas.save(out,optimize=True)
 record = {
     "source":"assets/art/blender-material-atlas.jpg",
@@ -96,7 +106,10 @@ record = {
     "face_pigment_sha256":hashlib.sha256(pigment_source.read_bytes()).hexdigest(),
     "texture":"assets/models/materials.png",
     "texture_sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
-    "size":[1024,1024],
+    "camp_rock_source":str(camp_source.relative_to(root)),
+    "camp_rock_production":"GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
+    "camp_rock_source_sha256":hashlib.sha256(camp_source.read_bytes()).hexdigest(),
+    "size":[2048,1024],
 }
 (root/"assets/models/textures.json").write_text(json.dumps(record,indent=2)+"\n")
 print(out)

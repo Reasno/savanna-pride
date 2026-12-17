@@ -1,0 +1,6 @@
+{
+  "checks": [
+    "SCREENPLAY.zh.md: chapter order, objectives, actions, branch labels, speakers and page counts unchanged",
+    "SCREENPLAY.en.md: chapter order, objectives, actions, branch labels, speakers and page counts unchanged"
+  ]
+}

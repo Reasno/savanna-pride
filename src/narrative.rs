@@ -611,8 +611,8 @@ pub const LANDMARK_LORE: [Text; 6] = [
         "树下的旧卧处，离开的脚印伸向干河。阴影能留住体力，留不住空腹。",
     ),
     Text(
-        "This river bend offers water and a crossing, until drought exposes its bed.",
-        "同一段河湾，北侧积水，南侧是兽群过河的浅滩。旱季水退，河床露出。",
+        "Water gathers north of this crossing. Hooves approach when the bank is quiet; a lion standing over the water keeps them away.",
+        "同一段河湾，北侧积水，南侧是兽群过河的浅滩。守在水边，蹄声便远；退回草丛，兽群才肯靠近。",
     ),
     Text(
         "The Thorn pride followed the herd trail from the painted stones to Splitrock. Now starving, they guard the southern approach to water.",

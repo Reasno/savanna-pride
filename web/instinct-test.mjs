@@ -144,10 +144,12 @@ try {
     game.boss_dead = true;
     await load(game);
     const state = await inspect();
-    assert.ok(state.objective.label.includes("自行返回"));
+    assert.equal(state.objective.label, "X  与科拉蹭颊");
+    assert.equal(state.objective.x, -56);
+    assert.equal(state.objective.z, -50);
     assert.equal(state.game.campaign.instinct, "Threat");
     await shot(`own-way-${pact.toLowerCase()}`);
-    checks.push(`${pact}: return marker gives an independent route`);
+    checks.push(`${pact}: return marker guides the first greeting with Kora`);
   }
   const seasons = [];
   for (const chapter of [23, 24]) {

@@ -180,24 +180,24 @@ impl Game {
                 "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
             ),
             (17, 1) => Text(
-                "Nara stood beside her sisters and answered Sena's low call. You held back. Protecting this water could keep them alive together; it did not bring her closer to you.",
-                "纳拉站在姊妹身旁，回应塞娜的低吼。你留在后面。守住这处水能让她们共同活下去，却没有让她走近你。",
+                "You remembered the hooves at Pearl Shallows drawing closer only when you stepped back. Nara stood beside her sisters, still apart from you. Across the bank, the Thorn lionesses had the same hollow flanks. You could leave them room; Nara's distance would remain.",
+                "你记起珍珠浅滩：退开之后，蹄声才近。纳拉站在姊妹身旁，仍与你隔着距离。对岸的荆棘雌狮，肋侧也一样空瘪。你可以给她们留出位置；纳拉与你之间的距离，却还会留着。",
             ),
             (21, 0) => Text(
-                "The four lionesses remained at camp. You entered the valley alone. The Ridge King's scent filled the space between the walls.",
-                "四头雌狮留在营地。你独自进入窄谷，赤岩之王的气味充满两侧岩壁之间的空地。",
+                "The four lionesses remained at camp. You entered the valley alone. The Ridge King stood over the gazelle, ribs showing beneath his scarred flank. His scent filled the valley, but his belly was hollow.",
+                "四头雌狮留在营地。你独自进入窄谷，赤岩之王站在瞪羚旁，伤疤下的肋骨根根凸起。他的气味占满窄谷，腹中却仍空着。",
             ),
             (21, 1) => Text(
                 "No familiar shape covered your flank. You kept an open strip of ground at your side and watched his shoulders tighten.",
                 "侧面没有熟悉的身影替你牵制。你留出身旁的空地，盯着他逐渐绷紧的肩背。",
             ),
             (21, 2) => Text(
-                "You did not meet the charge head-on. Let his weight pass, then strike before his forepaws settle.",
-                "你不正面迎上冲锋。让开扑来的重量，在他的前爪收稳之前反击。",
+                "You had drawn back at the spring. Here he still turned from the catch to drive you off the trail. Behind you lay empty hunting grounds. You left room for his charge to pass, then readied your counter.",
+                "你曾在泉边退开。他在这里仍从猎获旁转身，要把你赶出兽道。身后只剩空猎场。你让开扑来的重量，等他的前爪收稳之前反击。",
             ),
             (21, 3) => Text(
-                "You lowered your shoulders. The spring trail lay behind him. This fight was yours alone.",
-                "你压低肩背。通往泉岸的兽道就在他身后。这一战，只能由你自己完成。",
+                "The water trail lay behind him; the resting ground waited beyond it. You lowered your shoulders. To pass him and return, you would have to face this fight alone.",
+                "通往泉岸的兽道就在他身后，更远处是等食的卧地。你压低肩背。要从他身前走过，再沿来路返回，这一战只能由你自己完成。",
             ),
             _ => return None,
         })

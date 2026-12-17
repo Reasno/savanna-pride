@@ -486,7 +486,10 @@ impl Animal {
         self.alive() && self.departure.is_none()
     }
     pub fn picked_clean(&self) -> bool {
-        !self.alive() && self.species.food() > 0 && self.food == 0
+        !self.alive()
+            && self.species.food() > 0
+            && self.food == 0
+            && self.id != crate::west_threat::INTRUDER_KILL_ID
     }
     /// Scaled prey and the final rival carry their own health ceiling.
     pub fn health_cap(&self) -> f32 {
@@ -2573,7 +2576,9 @@ impl Game {
                     && a.id == AMBUSH_ID
                     && self.campaign.steps & 8 == 0
                     && a.food > 0;
-                if pending_hunt {
+                if a.id == crate::west_threat::INTRUDER_KILL_ID && matches!(self.chapter, 12 | 13) {
+                    a.corpse = a.corpse.max(180.);
+                } else if pending_hunt {
                     a.corpse = a.corpse.max(1.);
                 } else {
                     a.corpse = (a.corpse - dt).max(0.);
@@ -3692,7 +3697,7 @@ impl Game {
             CUB,
             PAINTED_STONES,
             WEST_BOUNDARY,
-            HERD_TRACKS[0],
+            crate::west_threat::WEST_THREAT,
             PAINTED_STONES,
             SPRING,
             SPRING,

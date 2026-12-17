@@ -275,24 +275,24 @@ Sena watches the elephant while Nara holds the giraffe's far side. Their scents 
 
 ### Chapter 13: Ember Shadows
 Goal: Identify the threat
-Context: A male roars from the northern ridge. Fresh scent covers the old tracks, and the way ahead remains unclear.
-Hint: Reach the north ridge · X inspect scent · Y answer the growl
+Context: Blood and a strange male's scent drift across the west slope, beyond your boundary marks.
+Hint: Follow blood and male scent on the west slope · X inspect the kill · Y leave your scent
 [Dialogue]
-Narrator: This urine mark is fresh.
-Nara: That is the scent.
-Narrator: Press Y to answer the ridge's growl.
-Ridge King: Back away. My scent is here.
-Sena: Come back this way. We still need water.
-Narrator: You remember the ridge scent and follow Nara to the tracks that avoid it.
+Narrator: A strange male's scent mingles with the blood, beyond your boundary marks.
+Nara: A giraffe. The male's scent is on its wounds, too.
+Narrator: Press Y to leave your scent beside the kill.
+Narrator: Only one male's pawprints cross the grass, sunk deep in the earth where the giant struggled.
+Sena: He crossed our marks. Camp is just beyond the slope.
+Narrator: Follow Nara along fresh hoofprints around the kill. First find water for the pride.
 [Pages]
 Page 1:
-The catch's blood scent reached the north ridge. The Ridge King's roar pressed down the narrow valley, closer than it had sounded on the west slope.
+Blood rides the wind across the west slope. Beneath it is the heavy scent of a strange male. You follow it past your own boundary marks; the grass ahead has been crushed flat.
 Page 2:
-His urine covered older marks. Hoofprints scattered before it, and lioness pawprints turned aside too. The Ridge King held the northern route; both herds and displaced mothers were avoiding him.
+A giraffe lies in the flattened grass, its long neck still. You remember the elephant you brought down with your companions. This is another kill. Deep claw marks score the earth beside it.
 Page 3:
-Nara crouched lower when she smelled the north. Sena stayed beside you as you growled toward the valley and heard a closer answer. This was no safe route to lead your companions to water.
+Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. Sena looks back toward camp. Someone has crossed into your hunting ground and brought down a giant here. You have not seen him, but the weight of his kill keeps you still.
 Page 4:
-The Ridge King held the northern route. You remembered his scent and withdrew. The shallows were dry. Nara turned toward fresh hoofprints around his marks. First find water for the pride; then return to secure the route.
+You leave your scent beside the kill. The wind carries no reply. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them. First find water for the pride. The intruder's scent will not leave your memory.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water

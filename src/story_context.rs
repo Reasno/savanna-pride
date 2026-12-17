@@ -8,8 +8,8 @@ impl Game {
         }
         Some(match self.chapter {
             12 => Text(
-                "You know Splitrock has water. Inspect the northern scent marks to learn which routes are safe for the whole pride.",
-                "你已经找到裂石泉。先查看北岭的新气味，确认哪些通路能让全群安全往返。",
+                "Splitrock has water, but blood and a strange male's scent drift across your west slope. Follow them and inspect the kill.",
+                "裂石泉有水，西坡却飘来血腥与陌生雄狮的气味。循气味查看猎场里的尸体。",
             ),
             13 if self.campaign.flagged => Text(
                 "Nara has inspected fresh hoofprints. She pauses above the painted stones, facing the spring you found.",
@@ -37,12 +37,12 @@ impl Game {
         }
         Some(match (chapter, line) {
             (12, 4) => Text(
-                "Back here. We still need a safe route to Splitrock.",
-                "先退回这边。还得守住去裂石泉的通路。",
+                "He crossed our marks. Camp is just beyond the slope.",
+                "他越过了我们的界痕。坡后就是营地。",
             ),
             (12, 5) => Text(
-                "You know the spring. Follow Nara to check the trail around the male's scent.",
-                "泉水你已经见过。跟纳拉查看绕开雄狮气味的兽道。",
+                "You know the spring. Follow Nara along the hoofprints around the kill.",
+                "泉水你已经见过。跟纳拉查看绕开尸体的蹄印。",
             ),
             (13, 4) => Text(
                 "The tracks lead toward the spring you found. The herd still uses that route.",
@@ -58,8 +58,8 @@ impl Game {
         }
         Some(match (chapter, page) {
             (12, 3) => Text(
-                "The Ridge King would not yield. You withdrew with his scent fixed in memory. Splitrock held water; now the pride needed a safe way to reach it. Nara turned toward hoofprints skirting his marks. The whole pride followed her.",
-                "赤岩之王没有退让。你记住他的气味，和同伴退回山脊前。你见过裂石泉的水，现在要让全群能安全走到那里。纳拉转向绕开他尿迹的蹄印，全群跟上她。",
+                "You leave your scent beside the kill. There is no reply. You have seen Splitrock's water; now find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
+                "你在尸体旁留下自己的气味，没有听见回应。你已经见过裂石泉的水，现在要找到让全群安全往返的路。纳拉沿绕开染血草地的蹄印向北走去。",
             ),
             _ => return None,
         })

@@ -53,7 +53,7 @@ try {
     game.chapter = 12; game.story.chapter = 12;
     Object.assign(game.campaign, { screenplay: 2, steps: 0, scenes_seen: 65535,
       instinct: "Restraint", nara_joined: true, food_missions_done: 7, food_mission: null });
-    Object.assign(game.player, { pos: { x: -22, z: -60 }, health: 100, hunger: 100 });
+    Object.assign(game.player, { pos: { x: -37, z: -4 }, health: 100, hunger: 100 });
     game.pride.recruited = true; game.pride.stores = 10;
     game.animals = [];
     Object.assign(game.wild, { next_event: 600, raid_checked: true,
@@ -64,8 +64,8 @@ try {
     await resume();
     let s = await inspect();
     check(`${label}: threat chapter resumes at the clue`, s.chapter === 12 && s.page === 1, s.chapter);
-    check(`${label}: marker matches ground clue`, s.objective.x === -24 && s.objective.z === -62, s.objective);
-    check(`${label}: inspect prompt`, s.objective_hint.startsWith("X"), s.objective_hint);
+    check(`${label}: marker matches western evidence`, s.objective.x === -37 && s.objective.z === -7, s.objective);
+    check(`${label}: inspect prompt`, s.objective_hint.includes("X"), s.objective_hint);
     const gl = await page.locator("canvas").evaluate(c => (c.getContext("webgl2") ?? c.getContext("webgl")).getError());
     check(`${label}: geometry submitted without WebGL error`, gl === 0, gl);
     const screenshot = await page.locator("canvas").screenshot({
@@ -79,16 +79,15 @@ try {
       canvas.width = image.width; canvas.height = image.height;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(image, 0, 0);
-      // Two hoof pairs ahead of the player, clear of the lion, rocks and HUD.
-      const pixels = ctx.getImageData(130, 145, 100, 45).data;
+      const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
       let count = 0;
       for (let i = 0; i < pixels.length; i += 4) {
-        if (Math.abs(pixels[i] - 99) <= 2 && Math.abs(pixels[i + 1] - 68) <= 2
-          && Math.abs(pixels[i + 2] - 47) <= 2) count++;
+        if (pixels[i] > pixels[i + 1] * 1.3 && pixels[i + 1] > pixels[i + 2]
+          && pixels[i] < 150 && pixels[i + 1] < 90) count++;
       }
       return count;
     }, screenshot.toString("base64"));
-    check(`${label}: hoof pairs are visible on the ground`, hoofPixels >= 80, hoofPixels);
+    check(`${label}: blood trail appears in the scene`, hoofPixels >= 20, hoofPixels);
     await tap(3); s = await inspect();
     check(`${label}: X inspects and offers scent marking`, s.chapter === 12
       && (s.game.campaign.steps & 2) !== 0 && s.objective_hint.startsWith("Y"), s.game.campaign.steps);

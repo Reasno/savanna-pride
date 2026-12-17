@@ -90,24 +90,6 @@
     "source_sha256": "8086a59673d24de0cd4089a5cef4bab0d3bc76c6c3377c4ca73017ab836d36bc"
   },
   {
-    "scene": 6,
-    "chapter": 13,
-    "name": "赤岩阴影",
-    "source": "generated/06-ridge-shadow.jpg",
-    "runtime": "6.png",
-    "method": "GenerateImage",
-    "source_dimensions": [
-      2560,
-      1440
-    ],
-    "runtime_dimensions": [
-      1280,
-      720
-    ],
-    "sha256": "e4c1b5020265ce5a1bca2285bdaaf954f0f24326fb7846dae260b746b008e649",
-    "source_sha256": "5a39893d721ef33c5a4d77f75d22f49ed56bfe7867edf0574ec72f5f1878f3ae"
-  },
-  {
     "scene": 7,
     "chapter": 11,
     "name": "浅滩姊妹相认",
@@ -274,5 +256,41 @@
     ],
     "source_sha256": "19aca2c54a3d5a623474437b3d85392f5afb3dbf3856085cc1359eafc9a6b475",
     "sha256": "dead025a0108ad2fbd6808a89a4d2214a24566668922b78b8b2a4a021c22b213"
+  },
+  {
+    "scene": 6,
+    "chapter": 13,
+    "name": "西坡入侵证据 · giraffe",
+    "source": "generated/west-slope-giraffe.jpg",
+    "runtime": "6.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "004375b51775583502c7ca39b2582a930b50e7c657f997d9251e2b1e1bc2034b",
+    "source_sha256": "4970e38289cbf2e8b255743e2fff50af0efff843b7b4a22e79c21f0d514c0d7e"
+  },
+  {
+    "scene": 6,
+    "chapter": 13,
+    "name": "西坡入侵证据 · elephant",
+    "source": "generated/west-slope-elephant.jpg",
+    "runtime": "west-slope-elephant.png",
+    "method": "GenerateImage",
+    "source_dimensions": [
+      2560,
+      1440
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "sha256": "591620104fc0fe9c6085dde62dfe0d23867846d94098ffaf8d9a18d0af0b4d40",
+    "source_sha256": "2641228def0567527cf337eeaeb3c0dc6594b1a497477d88a1002310fb840ad0"
   }
 ]

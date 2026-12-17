@@ -1009,6 +1009,7 @@ impl Game {
         }
     }
     pub(crate) fn sync_story(&mut self) {
+        self.restore_intruder_kill();
         if self.chapter == 22 {
             let mut completed = 0;
             for member in crate::final_return::RETURN_ORDER {
@@ -1402,7 +1403,7 @@ impl Game {
                     && self.campaign.food_missions_done & 4 != 0
                     && p.dist(DRY_POOL_BANK) < 7.
             }
-            12 => self.campaign.steps & 2 == 0 && p.dist(HERD_TRACKS[0]) < 6.,
+            12 => self.campaign.steps & 2 == 0 && p.dist(crate::west_threat::WEST_THREAT) < 6.,
             13 => {
                 self.campaign.steps & 2 == 0
                     && self.campaign.site == 0

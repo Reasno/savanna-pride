@@ -936,7 +936,13 @@ impl Ui {
     fn story(&mut self, a: &App) {
         let w = self.width;
         let scene = &STORY_SCENES[a.story_scene];
-        let idx = if a.game.cub_killed() && scene.chapter == 7 {
+        let idx = if scene.chapter == 12 {
+            if a.game.intruder_kill_species() == Species::Elephant {
+                21
+            } else {
+                6
+            }
+        } else if a.game.cub_killed() && scene.chapter == 7 {
             15
         } else if a.game.cub_killed() && scene.chapter == 23 {
             17
@@ -960,6 +966,7 @@ impl Ui {
             18 => include_bytes!("../assets/screenplay/splitrock-standoff.png"),
             19 => include_bytes!("../assets/screenplay/west-boundary.png"),
             20 => include_bytes!("../assets/screenplay/thorn-boundary.png"),
+            21 => include_bytes!("../assets/screenplay/west-slope-elephant.png"),
             _ => include_bytes!("../assets/screenplay/14.png"),
         };
         if self.story.is_none_or(|c| c.0 != idx) {

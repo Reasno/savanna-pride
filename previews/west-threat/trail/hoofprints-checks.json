@@ -1,0 +1,96 @@
+{
+  "checks": [
+    {
+      "name": "zh: threat chapter resumes at the clue",
+      "pass": true,
+      "detail": 12
+    },
+    {
+      "name": "zh: marker matches western evidence",
+      "pass": true,
+      "detail": {
+        "label": "循血腥与雄狮气味 · X 查看尸体",
+        "x": -37,
+        "z": -7
+      }
+    },
+    {
+      "name": "zh: inspect prompt",
+      "pass": true,
+      "detail": "循血腥与雄狮气味 · X 查看尸体"
+    },
+    {
+      "name": "zh: geometry submitted without WebGL error",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "zh: blood trail appears in the scene",
+      "pass": true,
+      "detail": 2465
+    },
+    {
+      "name": "zh: X inspects and offers scent marking",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "zh: reload retains inspected clue",
+      "pass": true
+    },
+    {
+      "name": "zh: marking progresses to follow the tracks",
+      "pass": true,
+      "detail": 13
+    },
+    {
+      "name": "en: threat chapter resumes at the clue",
+      "pass": true,
+      "detail": 12
+    },
+    {
+      "name": "en: marker matches western evidence",
+      "pass": true,
+      "detail": {
+        "label": "Follow blood and male scent · X Inspect",
+        "x": -37,
+        "z": -7
+      }
+    },
+    {
+      "name": "en: inspect prompt",
+      "pass": true,
+      "detail": "Follow blood and male scent · X Inspect"
+    },
+    {
+      "name": "en: geometry submitted without WebGL error",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "en: blood trail appears in the scene",
+      "pass": true,
+      "detail": 2521
+    },
+    {
+      "name": "en: X inspects and offers scent marking",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "en: reload retains inspected clue",
+      "pass": true
+    },
+    {
+      "name": "en: marking progresses to follow the tracks",
+      "pass": true,
+      "detail": 13
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

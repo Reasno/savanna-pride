@@ -49,26 +49,45 @@ try {
   const seed = structuredClone((await inspect()).game);
   for (const zh of [true, false]) {
     for (const instinct of ["Restraint", "Threat"]) {
-      const label = `${zh ? "zh" : "en"}-${instinct}`;
+      for (const hunt of ["Elephant", "Giraffe"]) {
+      const label = `${zh ? "zh" : "en"}-${instinct}-${hunt}`;
       let game = structuredClone(seed);
       game.chapter = 12; game.story.chapter = 12;
       Object.assign(game.campaign, { active: true, screenplay: 2, steps: 0, scenes_seen: 65535,
-        instinct, nara_joined: true, sisters_joined: true, food_missions_done: 7, food_mission: null });
-      Object.assign(game.player, { pos: { x: -22, z: -60 }, health: 100, hunger: 100 });
+        instinct, hunt_target: hunt, nara_joined: true, sisters_joined: true, food_missions_done: 7, food_mission: null });
+      Object.assign(game.player, { pos: { x: -37, z: -4 }, health: 100, hunger: 100 });
       game.pride.recruited = true; game.pride.stores = 20; game.pride.cub = instinct === "Restraint";
       game.animals = []; game.wild.next_event = 600; game.wild.raid_checked = true;
-      await load(game, zh); await tap(3);
+      await load(game, zh);
+      let s = await inspect();
+      const species = hunt === "Elephant" ? "Giraffe" : "Elephant";
+      let body = s.game.animals.find(a => a.id === 163);
+      check(`${label}: opposite species is a stationary evidence corpse`,
+        body?.species === species && body.health === 0 && body.food === 0 && body.corpse > 0, body);
+      check(`${label}: task points to the west slope`, s.objective.x === -37 && s.objective.z === -7, s.objective);
+      await shot(`west-kill-field-${label}`);
+      await tap(3);
       check(`${label}: inspection preserves threat chapter`, (await inspect()).chapter === 12);
       let prompt = (await inspect()).field_prompt;
       check(`${label}: scent prompt clears for the roar`, !prompt.startsWith("X"), prompt);
-      await tap(2);
-      let s = await inspect();
-      check(`${label}: response opens threat illustration`, s.chapter === 13 && s.page === 7, s.story);
-      for (let i = 0; i < 3; i++) await tap(1);
       s = await inspect();
-      check(`${label}: conclusion gives withdrawal and water motive`,
-        zh ? s.story_text.words.includes("退回") && s.story_text.words.includes("先找出")
-          : s.story_text.words.includes("withdrew") && s.story_text.words.includes("First find"),
+      await load(s.game, zh);
+      body = (await inspect()).game.animals.find(a => a.id === 163);
+      check(`${label}: inspected corpse survives reload`, body?.species === species && body.health === 0 && body.food === 0, body);
+      await tap(2);
+      s = await inspect();
+      check(`${label}: response opens threat illustration`, s.chapter === 13 && s.page === 7, s.story);
+      check(`${label}: opening does not reveal the king`,
+        !/赤岩之王|Ridge King/.test(s.story_text.words), s.story_text);
+      await tap(1); s = await inspect();
+      const corpseName = zh ? (species === "Elephant" ? "大象" : "长颈鹿") : species.toLowerCase();
+      check(`${label}: second page identifies the matching corpse`, s.story_text.words.includes(corpseName), s.story_text);
+      await shot(`west-kill-illustration-${label}`);
+      for (let i = 0; i < 2; i++) await tap(1);
+      s = await inspect();
+      check(`${label}: conclusion records marking and water motive`,
+        zh ? s.story_text.words.includes("留下") && s.story_text.words.includes("水")
+          : s.story_text.words.includes("leave your scent") && /water/.test(s.story_text.words),
         s.story_text);
       await shot(`ridge-withdrawal-${label}`);
       await tap(1);
@@ -78,6 +97,9 @@ try {
           : instinct === "Threat"
             ? s.chapter_context.includes("northern route") && s.chapter_context.includes("herd's trail")
             : s.chapter_context.includes("northern trail") && s.chapter_context.includes("hoofprints")), s.chapter_context);
+      game = structuredClone(s.game);
+      game.player.pos = { x: -24, z: -60 };
+      await load(game, zh);
       await tap(3); s = await inspect();
       check(`${label}: clue records Nara's inspection and keeps joined sisters`,
         s.game.campaign.flagged && s.game.campaign.sisters_joined
@@ -105,6 +127,7 @@ try {
         zh ? s.chapter_context.includes("荆棘") && s.chapter_context.includes("三")
           : s.chapter_context.includes("Thorn") && /three/i.test(s.chapter_context), s.chapter_context);
       await shot(`ridge-reunion-motive-${label}`);
+      if (hunt === "Elephant" || process.argv.includes("--west-threat")) continue;
       game = structuredClone(seed);
       game.chapter = game.story.chapter = 10;
       Object.assign(game.campaign, { screenplay: 2, outline: 1, geography: 3,
@@ -155,6 +178,7 @@ try {
       await shot(`ridge-painted-stones-reunion-${label}`);
       await load(s.game, zh);
       check(`${label}: recruited save retains joining`, (await inspect()).game.campaign.sisters_joined);
+      }
     }
   }
   assert.deepEqual(errors, []);

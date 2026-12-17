@@ -1063,7 +1063,35 @@ impl Scene {
         {
             cub_tracks(g);
         }
-        if matches!(game.chapter, 12 | 13 | 19 | 20) && camera.focus.dist(HERD_TRACKS[0]) < 37. {
+        if game.chapter == 12 {
+            g.transform = Transform::default();
+            let ground = |p: V2| [p.x, height(p) + 0.04, p.z];
+            for segment in savanna_pride::west_threat::WEST_SCENT_TRAIL.windows(2) {
+                let delta = segment[1] - segment[0];
+                for i in 0..8 {
+                    let p = segment[0] + delta * (i as f32 / 8.);
+                    if camera.focus.dist(p) > 37. {
+                        continue;
+                    }
+                    let side = V2::new(0.18, 0.08);
+                    g.tri(
+                        ground(p - side),
+                        ground(p + side),
+                        ground(p + V2::new(0., 0.5)),
+                        0x743e31,
+                    );
+                }
+            }
+            let site = savanna_pride::west_threat::WEST_THREAT + V2::new(1., -2.);
+            for i in 0..3 {
+                let p = site + V2::new(i as f32 * 0.6 - 0.6, 0.);
+                let q = p + V2::new(-0.15, 1.4);
+                let side = V2::new(0.07, 0.);
+                g.tri(ground(p), ground(q), ground(q + side), 0x6d3830);
+                g.tri(ground(p), ground(q + side), ground(p + side), 0x6d3830);
+            }
+        }
+        if matches!(game.chapter, 13 | 19 | 20) && camera.focus.dist(HERD_TRACKS[0]) < 37. {
             ridge_hoofprints(g);
             if game.chapter == 20 {
                 // Fresh scrapes cross the established route to the spring.

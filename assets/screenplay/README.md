@@ -6,6 +6,8 @@
 
 第12章的 `5.png` 展示大象与长颈鹿，分别为八份与六份食物的狩猎选项；第18章的 `thorn-boundary.png` 展示主角与三头饥饿雌狮在浅泉边保持距离。这两张图由 `GenerateImage` 生成，分别对应 `generated/hunt-choice.jpg` 与 `generated/water-choice.jpg`。
 
+第13章在西坡调查入侵者的猎获。此前猎下大象时，使用 `6.png` 呈现长颈鹿尸体；此前猎下长颈鹿时，使用 `west-slope-elephant.png` 呈现大象尸体。两图只呈现主角、同伴与巨兽尸体，赤岩之王不在画面中。原图为 `generated/west-slope-giraffe.jpg` 与 `generated/west-slope-elephant.jpg`，由 `GenerateImage` 生成。
+
 第22章的 `12.png` 从 `generated/12-ridge-king.jpg` 裁取双雄对峙主体。两种幼狮分支都使用此画面，友方阵容、荆棘援军与独战由正文和现场角色表达。
 
 第24章的 `14.png` 展示主角站在营地巨岩上，配合通关后关于同伴安歇、家园与雨季的正文。幼狮死亡时的 `bereaved-home.png` 使用同一结局构图；第8章的死亡分支使用 `bereaved-reunion.png`。

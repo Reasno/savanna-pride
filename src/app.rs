@@ -799,7 +799,11 @@ impl App {
     }
     pub fn story_words(&self) -> Text {
         self.game
-            .instinct_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            .west_threat_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            .or_else(|| {
+                self.game
+                    .instinct_story(STORY_SCENES[self.story_scene].chapter, self.story_line)
+            })
             .or_else(|| {
                 self.game
                     .exploration_story(STORY_SCENES[self.story_scene].chapter, self.story_line)

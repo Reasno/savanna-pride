@@ -713,6 +713,19 @@ impl Narrative {
 }
 impl Game {
     pub fn dialogue_words(&self, id: usize, line: usize) -> Text {
+        if id == 12 && line == 1 {
+            return if self.intruder_kill_species() == crate::game::Species::Elephant {
+                Text(
+                    "An elephant. The male's scent is on its wounds, too.",
+                    "大象。伤口上也有那头雄狮的气味。",
+                )
+            } else {
+                Text(
+                    "A giraffe. The male's scent is on its wounds, too.",
+                    "长颈鹿。伤口上也有那头雄狮的气味。",
+                )
+            };
+        }
         if id == 21
             && line == 0
             && self.animals.iter().any(|a| {
@@ -878,7 +891,7 @@ impl Game {
             9 => WEST_BOUNDARY,
             10 => DRY_POOL_BANK,
             11 => animal(crate::campaign::HERD_ID)?,
-            12 => HERD_TRACKS[0],
+            12 => crate::west_threat::WEST_THREAT,
             13 => self.campaign.guide,
             14 => PAINTED_STONES,
             16 => SPRING_SIGN,
@@ -918,7 +931,6 @@ impl Game {
             "纳拉" => FieldRole::Nara,
             "伊玛妮" => FieldRole::Imani,
             "科拉" => FieldRole::Kora,
-            "赤岩之王" if self.chapter == 12 => return true,
             "赤岩之王" => {
                 return self.animals.iter().any(|a| {
                     a.id == 40 && self.ridge_king_visible() && a.pos.dist(self.player.pos) <= 18.
@@ -1270,7 +1282,7 @@ impl Game {
             8 => Some(NARA_SHADE),
             9 => Some(WEST_BOUNDARY),
             10 => Some(DRY_POOL_BANK),
-            12 => Some(HERD_TRACKS[0]),
+            12 => Some(crate::west_threat::WEST_THREAT),
             16 => Some(SPRING_SIGN),
             _ => None,
         };

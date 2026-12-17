@@ -22,5 +22,6 @@ pub mod provisions;
 pub mod save;
 mod solo_hunting;
 mod story_context;
+pub mod west_threat;
 pub mod wild;
 pub mod world;

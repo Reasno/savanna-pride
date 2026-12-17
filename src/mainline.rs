@@ -697,7 +697,7 @@ impl Game {
             }
             8 if p.dist(NARA_SHADE) < 20. && self.campaign.steps & 2 != 0 => self.mark_mainline(4),
             9 if p.dist(WEST_BOUNDARY) < 6. => self.mark_mainline(1),
-            12 if p.dist(HERD_TRACKS[0]) < 8. && self.campaign.steps & 2 != 0 => {
+            12 if p.dist(crate::west_threat::WEST_THREAT) < 8. && self.campaign.steps & 2 != 0 => {
                 self.mark_mainline(1)
             }
             17 if self.campaign.pact != WaterPact::Undecided => {
@@ -1171,11 +1171,14 @@ impl Game {
                 )
             }),
             12 => at(
-                HERD_TRACKS[0],
+                crate::west_threat::WEST_THREAT,
                 if steps & 2 == 0 {
-                    Text("X · Inspect the tracks", "X 查看蹄印")
+                    Text(
+                        "Follow blood and male scent · X Inspect",
+                        "循血腥与雄狮气味 · X 查看尸体",
+                    )
                 } else {
-                    Text("Y · Mark the tracks", "Y 在蹄印旁留下气味")
+                    Text("Y · Mark your hunting ground", "Y 留下气味，守住猎场")
                 },
             ),
             23 if self.campaign.flagged => {
@@ -1804,9 +1807,14 @@ mod tests {
             g.pride.recruited = true;
             g.campaign.nara_joined = true;
             g.sync_story();
-            g.player.pos = HERD_TRACKS[0];
+            let site = if chapter == 12 {
+                crate::west_threat::WEST_THREAT
+            } else {
+                HERD_TRACKS[0]
+            };
+            g.player.pos = site;
             assert!(g.story_interaction_ready(), "chapter {}", chapter + 1);
-            act(&mut g, &world, HERD_TRACKS[0], true, false);
+            act(&mut g, &world, site, true, false);
             assert_eq!(g.campaign.steps & 2, 2, "chapter {}", chapter + 1);
             assert!(
                 !g.story_interaction_ready(),
@@ -2626,8 +2634,8 @@ mod tests {
                     assert_eq!(g.chapter, 11);
                     act(&mut g, &world, STONES[1], false, true);
                     checkpoint(&mut g, 12);
-                    act(&mut g, &world, HERD_TRACKS[0], true, false);
-                    act(&mut g, &world, HERD_TRACKS[0], false, true);
+                    act(&mut g, &world, crate::west_threat::WEST_THREAT, true, false);
+                    act(&mut g, &world, crate::west_threat::WEST_THREAT, false, true);
                     checkpoint(&mut g, 13);
                     act(&mut g, &world, HERD_TRACKS[0], true, false);
                     follow(&mut g, &world);

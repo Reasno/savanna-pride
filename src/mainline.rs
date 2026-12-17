@@ -1380,7 +1380,7 @@ impl Game {
         }
         let (from, to) = self.story_guide()?;
         if self.chapter == 13 && !self.campaign.flagged {
-            return Some((from, Text("Inspect · X", "X 查看新鲜蹄印")));
+            return Some((HERD_TRACKS[0], Text("Inspect · X", "X 查看新鲜蹄印")));
         }
         if self.chapter == 23 && from.dist(CAMP) < 9. {
             return Some((CAMP, Text("Reunite · X", "X 在营地相聚")));
@@ -1414,6 +1414,78 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{campaign::CUB_PURSUERS, game::Control, pride::Duty, save::SaveData, world::World};
+    #[test]
+    fn ridge_inspection_marker_matches_the_interaction_after_reload() {
+        let mut g = Game::new(1);
+        g.chapter = 13;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.sync_story();
+        g.player.pos = crate::west_threat::WEST_THREAT;
+        g.pride.companions[0].pos = g.player.pos;
+        g.campaign.guide = g.player.pos;
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut loaded = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(loaded.objective_pos(), HERD_TRACKS[0]);
+        assert!(!loaded.story_interaction_ready());
+        loaded.player.pos = loaded.objective_pos();
+        assert!(loaded.story_interaction_ready());
+        loaded.interact();
+        assert!(loaded.campaign.flagged);
+        assert_eq!(loaded.campaign.steps & 2, 2);
+    }
+
+    #[test]
+    fn nara_leads_to_uninspected_tracks_and_the_saved_escort_finishes() {
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 13;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.sync_story();
+        g.pride.companions[0].pos = crate::west_threat::WEST_THREAT;
+        g.campaign.guide = g.pride.companions[0].pos;
+        for _ in 0..6000 {
+            let (from, to) = g.story_guide().unwrap();
+            g.player.pos = from + (to - from).unit() * 2.;
+            let before = from;
+            g.track_story(0.05, &world);
+            assert!(g.campaign.guide.dist(before) <= 7.5 * 0.05 + 0.01);
+            assert_eq!(g.campaign.site, 0);
+            if g.campaign.guide.dist(HERD_TRACKS[0]) < 3. {
+                break;
+            }
+        }
+        assert!(g.campaign.guide.dist(HERD_TRACKS[0]) < 3.);
+        g.player.pos = g.objective_pos();
+        g.interact();
+        assert!(g.campaign.flagged);
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        for _ in 0..6000 {
+            let (from, to) = g.story_guide().unwrap();
+            g.player.pos = from + (to - from).unit() * 2.;
+            g.track_story(0.05, &world);
+            if g.progress() == (1, 1) {
+                break;
+            }
+        }
+        assert_eq!(g.progress(), (1, 1));
+        assert!(g.campaign.guide.dist(HERD_TRACKS[1]) < 7.);
+    }
+
     #[test]
     fn escort_routes_never_revisit_passed_markers_after_loading() {
         let world = World::new();

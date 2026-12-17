@@ -143,6 +143,7 @@ jobs:
       - run: node web/rare-wildlife-test.mjs
       - run: node web/geography-test.mjs
       - run: node web/ridge-story-test.mjs
+      - run: node web/hoofprints-test.mjs
       - run: node web/escort-test.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

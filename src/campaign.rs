@@ -1519,8 +1519,7 @@ impl Game {
     pub fn guide_walking(&self) -> bool {
         self.story_guide().is_some_and(|(_, to)| {
             let from = self.pride.companions[0].pos;
-            (self.chapter != 13 || self.campaign.flagged)
-                && from.dist(to) > 2.
+            from.dist(to) > 2.
                 && (from.dist(self.player.pos) < GUIDE_RANGE || self.guide_catching_up())
         })
     }

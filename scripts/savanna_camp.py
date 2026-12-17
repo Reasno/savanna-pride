@@ -3,7 +3,6 @@ import math
 import random
 import bpy
 import bmesh
-from mathutils import Vector
 from quadrupeds import mix, sweep
 from savanna_flora import crown, blade
 
@@ -88,38 +87,6 @@ def rebuild(Builder, uv_material, root, world):
     deck_first=len(b.faces)
     for face in rock["faces"]:
         b.face(*(deck_ids[i] for i in face))
-    outline=[rock_points[i] for i in rock["outline"]]
-    winding=sum(a[0]*c[2]-c[0]*a[2] for a,c in zip(outline,outline[1:]+outline[:1]))
-    edges=[(a,c,1.5,8.) for a,c in zip(outline,outline[1:]+outline[:1])]
-    wall_faces=[]
-    for i,(a,c,center_x,center_z) in enumerate(edges):
-        if math.hypot(a[0]-c[0],a[2]-c[2])<.001: continue
-        # Bulging weathered flanks, with unequal rounded shoulders.
-        length=math.hypot(a[0]-c[0],a[2]-c[2])
-        direction=1 if winding>0 else -1
-        outside=Vector((direction*(c[2]-a[2]),direction*(c[0]-a[0]),0))
-        sections=max(2,math.ceil(length/1.4))
-        for part in range(sections):
-            tops=[tuple(x+(y-x)*q/sections for x,y in zip(a,c)) for q in (part,part+1)]
-            rows=[]
-            for t in (0.,.16,.43,.77,1.):
-                col=mix(0x696c60,0xc0b59a,.22+.6*t+.09*math.sin(i*1.7+part))
-                row=[]
-                for j,top in enumerate(tops):
-                    phase=top[0]*.73+top[2]*.49
-                    offset=.12*(1-t)+(.13+.05*math.sin(phase))*math.sin(math.pi*t)
-                    radial=math.hypot(top[0]-center_x,top[2]-center_z)
-                    dx,dz=(top[0]-center_x)/radial,(top[2]-center_z)/radial
-                    bottom=ground(top[0],top[2])-.1
-                    weather=min(1,max(0,top[1]-bottom))
-                    row.append(b.vertex((top[0]+dx*offset,
-                        bottom+(top[1]-bottom)*t+.11*weather*math.sin(phase)*math.sin(math.pi*t),
-                        top[2]+dz*offset),col))
-                rows.append(row)
-            for low,high in zip(rows,rows[1:]):
-                wall_faces.append((len(b.faces),outside))
-                b.face(low[0],low[1],high[1],high[0])
-
     detail_first=len(b.faces)
     def surface(x,z):
         heights=[]
@@ -171,7 +138,7 @@ def rebuild(Builder, uv_material, root, world):
                              (q[0]+nx*width,q[1]+nz*width),
                              (p[0]+nx*width,p[1]+nz*width)],
                             mix(0x777568,0x979481,rng.random()*.8))
-    for i in range(320):
+    for i in range(96):
         x,z=rng.uniform(-3.8,7.8),rng.uniform(1.,13.5)
         y=surface(x,z)
         if y is None or y-ground(x,z)<.5:
@@ -245,11 +212,6 @@ def rebuild(Builder, uv_material, root, world):
         if (face.index>=detail_first or deck_first<=face.index<deck_first+len(rock["faces"])) and face.normal.z<0:
             face.flip()
     obj.data.update()
-    for index,outside in wall_faces:
-        face=obj.data.polygons[index]
-        if face.normal.dot(outside)<0:
-            face.flip()
-    obj.data.update()
     # Shared vertices give the weathered shoulders continuous rounded normals.
     bm=bmesh.new()
     bm.from_mesh(obj.data)
@@ -277,11 +239,11 @@ def rebuild(Builder, uv_material, root, world):
             x,neg_z,y=obj.data.vertices[obj.data.loops[li].vertex_index].co
             z=-neg_z
             if abs(n.z)>.65:
-                u,v=(x+5.5)/15.,(z+1.)/16.
+                u,v=(x+16.5)/33.,(z+3.)/28.
             elif abs(n.x)>abs(n.y):
-                u,v=(z+1.)/16.,(y+.2)/6.
+                u,v=(z+3.)/28.,(y+10.)/28.
             else:
-                u,v=(x+5.5)/15.,(y+.2)/6.
+                u,v=(x+16.5)/33.,(y+10.)/33.
             u,v=max(0,min(1,u)),max(0,min(1,v))
             uv.data[li].uv=((1024+24+u*976)/2048,(24+v*976)/1024)
     obj["description"]="Weathered granite kopje, continuous flank, acacia shade and open resting ground"

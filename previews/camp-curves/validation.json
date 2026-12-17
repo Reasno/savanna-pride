@@ -1,0 +1,33 @@
+{
+  "logic_tests": 313,
+  "native_tests": 33,
+  "packaged_browser_checks": {
+    "slope": 10,
+    "full_regression": 540,
+    "status": "passed"
+  },
+  "animal_routes": {
+    "completed": 60,
+    "bodies": ["cub", "hyena", "gazelle", "lioness", "lion"],
+    "checks": ["arrival", "whole_body_collision", "continuous_movement", "continuous_height"]
+  },
+  "visual_review": {
+    "resolution": [640, 480],
+    "detail_resolution": [1024, 768],
+    "views": ["camp-side", "camp-overview", "camp-slope", "camp-summit", "camp-far"],
+    "browser_errors": []
+  },
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.1.6-aarch64-unknown-linux-gnu-lite.gzl",
+      "audited_files": 100,
+      "sha256": "39168458b84334bf4608c41e889b77581f8e8c077722dd8ca2c84bf0dd2428ed"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.1.6-wasm32-unknown-emscripten-full.gzl",
+      "audited_files": 104,
+      "sha256": "404713b6036258109a1951105d78a11392e5f91ec5da1c0f81a86efc8cd1ffa1"
+    }
+  ],
+  "handheld_validation": "pending"
+}

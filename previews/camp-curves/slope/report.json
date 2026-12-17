@@ -1,0 +1,104 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "scene": "continuous camp slope",
+      "checks": [
+        {
+          "name": "continues the seeded camp journey",
+          "pass": true
+        },
+        {
+          "name": "renders at 640x480",
+          "pass": true
+        },
+        {
+          "name": "walks continuously up the flank without jumping",
+          "pass": true,
+          "detail": {
+            "height": 4.798347473144531,
+            "position": [
+              5.187349319458008,
+              18.686363220214844
+            ]
+          }
+        },
+        {
+          "name": "stands on the summit",
+          "pass": true,
+          "detail": {
+            "base": 0.7282891273498535,
+            "height": 5.220396041870117,
+            "body": true,
+            "camera": true
+          }
+        },
+        {
+          "name": "looking around preserves support",
+          "pass": true
+        },
+        {
+          "name": "B performs one summit jump",
+          "pass": true,
+          "detail": {
+            "before": 0,
+            "after": 1
+          }
+        },
+        {
+          "name": "lands on the summit",
+          "pass": true,
+          "detail": {
+            "takeoff": 5.220396041870117,
+            "height": 4.79832649230957,
+            "body": true,
+            "player": {
+              "attack": 0,
+              "coat": 0,
+              "evade": 0,
+              "health": 100,
+              "hunger": 98.77920532226562,
+              "invulnerable": 0,
+              "jump": 0,
+              "jump_elapsed": 0,
+              "jump_v": 0,
+              "ledge_jump": false,
+              "level": 6,
+              "phase": 4.30772066116333,
+              "points": 5,
+              "pos": {
+                "x": 5.185344219207764,
+                "z": 18.686328887939453
+              },
+              "roar": 0,
+              "skills": [
+                0,
+                0,
+                0
+              ],
+              "speed": 7.500022888183594,
+              "stalking": false,
+              "stamina": 100,
+              "xp": 0,
+              "yaw": -1.606714129447937
+            }
+          }
+        },
+        {
+          "name": "walks back down to ground",
+          "pass": true
+        },
+        {
+          "name": "the trip preserves health",
+          "pass": true
+        },
+        {
+          "name": "no browser errors",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "scenes": [
+    "camp-side",
+    "camp-overview",
+    "camp-slope",
+    "camp-summit",
+    "camp-far"
+  ],
+  "errors": []
+}

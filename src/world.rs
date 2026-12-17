@@ -308,7 +308,7 @@ pub fn terrain_height(p: V2) -> f32 {
 }
 
 /// The same triangles support paws, shadows, movement and the camp rock mesh.
-pub const CAMP_ROCK_FACES: [[usize; 3]; 44] = [
+const CAMP_ROCK_BASE_FACES: [[usize; 3]; 44] = [
     [8, 0, 1],
     [8, 1, 2],
     [8, 2, 3],
@@ -354,16 +354,31 @@ pub const CAMP_ROCK_FACES: [[usize; 3]; 44] = [
     [3, 29, 4],
     [4, 29, 24],
 ];
-pub const CAMP_ROCK_OUTLINE: [usize; 15] =
+const CAMP_ROCK_BASE_OUTLINE: [usize; 15] =
     [0, 25, 26, 27, 28, 29, 24, 23, 22, 20, 18, 17, 19, 21, 7];
 pub const CAMP_SUMMIT: V2 = V2::new(CAMP.x, CAMP.z + 10.5);
 pub const CAMP_ASCENT_BASE: V2 = V2::new(CAMP.x + 5.2, CAMP.z - 2.5);
 pub const CAMP_ASCENT_CREST: V2 = V2::new(CAMP.x + 5.2, CAMP.z + 10.5);
-pub fn camp_rock_vertices() -> &'static [[f32; 3]; 30] {
-    static VERTICES: std::sync::OnceLock<[[f32; 3]; 30]> = std::sync::OnceLock::new();
-    VERTICES.get_or_init(|| {
+struct CampRock {
+    vertices: Vec<[f32; 3]>,
+    faces: Vec<[usize; 3]>,
+    outline: Vec<usize>,
+    cells: Vec<Vec<usize>>,
+}
+const CAMP_ROCK_COLUMNS: usize = 18;
+const CAMP_ROCK_ROWS: usize = 16;
+fn camp_rock_cell(p: V2) -> (usize, usize) {
+    let d = p - CAMP;
+    (
+        ((d.x + 18.) * 0.5).floor().clamp(0., 17.) as usize,
+        ((d.z + 4.) * 0.5).floor().clamp(0., 15.) as usize,
+    )
+}
+fn camp_rock() -> &'static CampRock {
+    static ROCK: std::sync::OnceLock<CampRock> = std::sync::OnceLock::new();
+    ROCK.get_or_init(|| {
         let base = terrain_height(CAMP);
-        [
+        let anchors = [
             (-2.8, 6.5, 3.7),
             (-4.6, 9., 4.),
             (-3.8, 12.9, 4.7),
@@ -384,43 +399,209 @@ pub fn camp_rock_vertices() -> &'static [[f32; 3]; 30] {
             (2., -2., 0.),
             (8.3, -1.5, 0.),
             (1.5, 3.5, 0.),
-            (14.5, 4.5, 0.),
+            (12.8, 3.3, 0.),
             (2.3, 6., 0.),
-            (15., 7.5, 0.),
-            (15., 11.5, 0.),
-            (14.5, 18.5, 0.),
-            (-10., 4.8, 0.),
-            (-12.5, 9., 0.),
-            (-12., 16.5, 0.),
-            (-1.3, 22., 0.),
+            (14.8, 7.8, 0.),
+            (13.7, 13.2, 0.),
+            (10.8, 19., 0.),
+            (-12.3, 4.8, 0.),
+            (-14.5, 9.8, 0.),
+            (-12.8, 17.5, 0.),
+            (-1.3, 23., 0.),
             (5.5, 22., 0.),
-        ]
-        .map(|(x, z, rise)| {
+        ];
+        let point = |(x, z, rise): (f32, f32, f32)| {
+            // Wide bends run through the entire flank, including its support mesh.
+            let x = x + 0.75 * (z * 0.48).sin() * ease(z / 4.) * (x / 5.).clamp(-1., 1.);
             let p = CAMP + V2::new(x, z);
             [
                 p.x,
                 if rise == 0. {
-                    terrain_height(p)
+                    terrain_height(p) + 0.04
                 } else {
-                    base + rise
+                    (base + rise).max(terrain_height(p) + 0.04)
                 },
                 p.z,
             ]
-        })
+        };
+        let mut vertices: Vec<_> = anchors.into_iter().map(point).collect();
+        let mut edges = Vec::<(usize, usize, usize)>::new();
+        let mut midpoint = |a: usize, b: usize| {
+            let (a, b) = (a.min(b), a.max(b));
+            if let Some(&(_, _, index)) = edges.iter().find(|&&(u, v, _)| u == a && v == b) {
+                return index;
+            }
+            let (ax, az, ah) = anchors[a];
+            let (bx, bz, bh) = anchors[b];
+            let mut x = (ax + bx) * 0.5;
+            let mut z = (az + bz) * 0.5;
+            // Rounded soil contacts have no teeth or separate blocking boulders.
+            let n = CAMP_ROCK_BASE_OUTLINE.len();
+            for i in 0..n {
+                let u = CAMP_ROCK_BASE_OUTLINE[i];
+                let v = CAMP_ROCK_BASE_OUTLINE[(i + 1) % n];
+                if (u.min(v), u.max(v)) == (a, b) && ah == 0. && bh == 0. {
+                    let (px, pz, _) = anchors[CAMP_ROCK_BASE_OUTLINE[(i + n - 1) % n]];
+                    let (qx, qz, _) = anchors[CAMP_ROCK_BASE_OUTLINE[(i + 2) % n]];
+                    x += ((ax + bx - px - qx) / 16.).clamp(-0.8, 0.8);
+                    z += ((az + bz - pz - qz) / 16.).clamp(-0.8, 0.8);
+                }
+            }
+            let index = vertices.len();
+            vertices.push(point((x, z, (ah + bh) * 0.5)));
+            edges.push((a, b, index));
+            index
+        };
+        let mut faces = Vec::new();
+        for [a, b, c] in CAMP_ROCK_BASE_FACES {
+            let ab = midpoint(a, b);
+            let bc = midpoint(b, c);
+            let ca = midpoint(c, a);
+            faces.extend([[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]);
+        }
+        let mut outline = Vec::new();
+        for i in 0..CAMP_ROCK_BASE_OUTLINE.len() {
+            let a = CAMP_ROCK_BASE_OUTLINE[i];
+            let b = CAMP_ROCK_BASE_OUTLINE[(i + 1) % CAMP_ROCK_BASE_OUTLINE.len()];
+            outline.extend([a, midpoint(a, b)]);
+        }
+        // Small support triangles follow the soil below the skirt, so the
+        // terrain cannot cut a serrated edge through the visible rock.
+        let mut refined_edges = Vec::<(usize, usize, usize)>::new();
+        let mut refine = |a: usize, b: usize| {
+            let (a, b) = (a.min(b), a.max(b));
+            if let Some(&(_, _, index)) = refined_edges.iter().find(|&&(u, v, _)| u == a && v == b)
+            {
+                return index;
+            }
+            let mut p = std::array::from_fn(|i| (vertices[a][i] + vertices[b][i]) * 0.5);
+            p[1] = p[1].max(terrain_height(V2::new(p[0], p[2])) + 0.04);
+            let index = vertices.len();
+            vertices.push(p);
+            refined_edges.push((a, b, index));
+            index
+        };
+        let mut refined_faces = Vec::new();
+        for [a, b, c] in faces {
+            let ab = refine(a, b);
+            let bc = refine(b, c);
+            let ca = refine(c, a);
+            refined_faces.extend([[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]);
+        }
+        let mut refined_outline = Vec::new();
+        for i in 0..outline.len() {
+            let a = outline[i];
+            let b = outline[(i + 1) % outline.len()];
+            refined_outline.extend([a, refine(a, b)]);
+        }
+        // Broad weathered shoulders curve across the flank as well as along it.
+        // The central ascent lane and the summit retain their supporting heights.
+        for p in &mut vertices {
+            let d = V2::new(p[0], p[2]) - CAMP;
+            let flank = ease((d.x.abs() - 6.5) / 3.);
+            let bend = 0.65 * (d.z * 0.42 + 0.8).sin() * flank;
+            p[0] += bend;
+            let front = ease((9. - d.z) / 3.) * ease((-d.x - 2.8) / 3.);
+            let arc = (std::f32::consts::PI * ((-d.x - 2.8) / 10.).clamp(0., 1.)).sin();
+            p[2] -= 1.5 * front * arc;
+            let ground = terrain_height(V2::new(p[0], p[2]));
+            let rise = (p[1] - ground).max(0.);
+            let shoulder = (std::f32::consts::PI * (rise / 5.4).clamp(0., 1.))
+                .sin()
+                .powi(2);
+            let roundness = if d.x > 0. { 0.5 } else { 0.2 };
+            p[1] = (p[1] + roundness * shoulder * flank * (0.85 + 0.15 * (d.z * 0.55).sin()))
+                .max(ground + 0.04);
+        }
+        // Rounded rock faces share their complete skin with the support surface.
+        // Each horizontal section narrows toward the shoulder, without overhangs.
+        let n = refined_outline.len();
+        let winding: f32 = (0..n)
+            .map(|i| {
+                let a = vertices[refined_outline[i]];
+                let b = vertices[refined_outline[(i + 1) % n]];
+                a[0] * b[2] - b[0] * a[2]
+            })
+            .sum();
+        let mut rings = Vec::new();
+        for t in [0_f32, 0.35, 0.7] {
+            let mut ring = Vec::new();
+            for i in 0..n {
+                let top = vertices[refined_outline[i]];
+                let prev = vertices[refined_outline[(i + n - 1) % n]];
+                let next = vertices[refined_outline[(i + 1) % n]];
+                let before = V2::new(top[0] - prev[0], top[2] - prev[2]).unit();
+                let after = V2::new(next[0] - top[0], next[2] - top[2]).unit();
+                let normal =
+                    V2::new(before.z + after.z, -before.x - after.x).unit() * winding.signum();
+                let width = 0.8 + 0.1 * (top[0] * 0.4 + top[2] * 0.7).sin();
+                let p = V2::new(top[0], top[2]) + normal * (width * (1. - t * t));
+                let ground = terrain_height(p) + 0.04;
+                let y = (ground + (top[1] - ground) * t).max(ground);
+                ring.push(vertices.len());
+                vertices.push([p.x, y, p.z]);
+            }
+            rings.push(ring);
+        }
+        rings.push(refined_outline);
+        for pair in rings.windows(2) {
+            for i in 0..n {
+                let k = (i + 1) % n;
+                let (a, b, c, d) = (pair[0][i], pair[0][k], pair[1][k], pair[1][i]);
+                refined_faces.extend([[a, b, c], [a, c, d]]);
+            }
+        }
+        let mut cells = vec![Vec::new(); CAMP_ROCK_COLUMNS * CAMP_ROCK_ROWS];
+        for (index, face) in refined_faces.iter().enumerate() {
+            let points = face.map(|i| V2::new(vertices[i][0], vertices[i][2]));
+            let min = V2::new(
+                points.iter().map(|p| p.x).fold(f32::INFINITY, f32::min),
+                points.iter().map(|p| p.z).fold(f32::INFINITY, f32::min),
+            );
+            let max = V2::new(
+                points.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max),
+                points.iter().map(|p| p.z).fold(f32::NEG_INFINITY, f32::max),
+            );
+            let (x0, z0) = camp_rock_cell(min - V2::new(0.0001, 0.0001));
+            let (x1, z1) = camp_rock_cell(max + V2::new(0.0001, 0.0001));
+            for z in z0..=z1 {
+                for x in x0..=x1 {
+                    cells[z * CAMP_ROCK_COLUMNS + x].push(index);
+                }
+            }
+        }
+        CampRock {
+            vertices,
+            faces: refined_faces,
+            outline: rings.remove(0),
+            cells,
+        }
     })
+}
+pub fn camp_rock_vertices() -> &'static [[f32; 3]] {
+    &camp_rock().vertices
+}
+pub fn camp_rock_faces() -> &'static [[usize; 3]] {
+    &camp_rock().faces
+}
+pub fn camp_rock_outline() -> &'static [usize] {
+    &camp_rock().outline
 }
 fn near_camp_rock(p: V2) -> bool {
     let d = p - CAMP;
-    (-15.5..=18.).contains(&d.x) && (-5.0..=25.).contains(&d.z)
+    (-19.0..=19.).contains(&d.x) && (-5.0..=27.).contains(&d.z)
 }
 pub fn camp_rock_height(p: V2) -> Option<f32> {
     let d = p - CAMP;
-    if !(-12.5..=15.).contains(&d.x) || !(-2.0..=22.).contains(&d.z) {
+    if !(-16.5..=16.5).contains(&d.x) || !(-4.0..=24.5).contains(&d.z) {
         return None;
     }
-    let vertices = camp_rock_vertices();
+    let rock = camp_rock();
+    let vertices = &rock.vertices;
     let mut top: Option<f32> = None;
-    for [a, b, c] in CAMP_ROCK_FACES {
+    let (x, z) = camp_rock_cell(p);
+    for &index in &rock.cells[z * CAMP_ROCK_COLUMNS + x] {
+        let [a, b, c] = rock.faces[index];
         let [a, b, c] = [vertices[a], vertices[b], vertices[c]];
         let cross = |u: V2, v: V2| u.x * v.z - u.z * v.x;
         let ab = V2::new(b[0] - a[0], b[2] - a[2]);
@@ -1746,7 +1927,11 @@ mod tests {
                     assert!(height(p) > terrain_height(CAMP) + 4.8);
                 }
             }
-            assert!((height(p) - terrain_height(p)).abs() < 0.001);
+            assert!(
+                (height(p) - terrain_height(p)).abs() < 0.1,
+                "flank foot at {p:?}: {} above terrain",
+                height(p) - terrain_height(p)
+            );
         }
     }
     #[test]
@@ -1757,11 +1942,15 @@ mod tests {
             crate::game::Species::Hyena.body(),
             crate::game::Species::Gazelle.body(),
             Body::LION.scaled(0.86),
+            Body::LION,
         ] {
             for (start, target) in [
                 (V2::new(16.5, 6.5), V2::new(5.2, 7.5)),
                 (V2::new(-14., 10.), V2::new(-1., 10.)),
                 (V2::new(1., 24.), V2::new(0., 10.5)),
+                (V2::new(16.5, 3.), V2::new(9., 12.5)),
+                (V2::new(-13.5, 17.5), V2::new(3., 20.)),
+                (V2::new(-16., 7.), V2::new(-9., 0.)),
             ]
             .into_iter()
             .flat_map(|(start, target)| [(start, target), (target, start)])
@@ -1810,11 +1999,13 @@ mod tests {
         assert!(height(p) - terrain_height(p) > 3.);
         assert!(world.body_clear(p, yaw, Body::LION));
         let from = CAMP + V2::new(0., 2.);
-        let (p, _) = world.move_body(from, 0., CAMP + V2::new(0., 9.5), 0., Body::LION);
+        let (p, yaw) = world.move_body(from, 0., CAMP + V2::new(0., 9.5), 0., Body::LION);
         assert!(
-            height(p) - terrain_height(p) < 0.001,
-            "a sheer face cannot be climbed"
+            height(p) - terrain_height(p) < 0.1,
+            "a sheer face cannot be climbed: {p:?}, {} above terrain",
+            height(p) - terrain_height(p)
         );
+        assert!(world.body_clear(p, yaw, Body::LION));
     }
     #[test]
     fn playable_clamp_keeps_agents_inside_the_ridge() {

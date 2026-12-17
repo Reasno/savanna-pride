@@ -110,8 +110,8 @@ fn main() {
         "rival_dens":RIVAL_DENS.map(|den|[den.pos.x,den.pos.z]),
         "shelter":world::CAMP_SHELTER.map(|(p,radius,top)|json!({"offset":[p.x,p.z],"radius":radius,"top":top})),
         "camp_canopies":world::CAMP_CANOPIES,
-        "camp_rock":{"vertices":world::camp_rock_vertices().as_slice(),"faces":world::CAMP_ROCK_FACES.as_slice(),
-            "outline":world::CAMP_ROCK_OUTLINE},
+        "camp_rock":{"vertices":world::camp_rock_vertices(),"faces":world::camp_rock_faces(),
+            "outline":world::camp_rock_outline()},
         "acacia":world::ACACIA_BRANCHES.map(|end|json!({
             "end":end,"leaves":world::acacia_leaves(end)
         }))})

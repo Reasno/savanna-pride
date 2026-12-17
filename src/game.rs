@@ -5163,7 +5163,12 @@ mod tests {
                 assert!(descended && saved, "{hz}Hz {direction:?}: {:?}", g.player);
                 assert!(!g.player.ledge_jump && g.player.jump == 0.);
                 assert_eq!(g.player.landing, JUMP_LAND_TIME);
-                assert!(height(g.player.pos) < start_y - 3.);
+                assert!(
+                    height(g.player.pos) < start_y - 2.5,
+                    "{hz}Hz {direction:?}: {start_y} -> {} at {:?}",
+                    height(g.player.pos),
+                    g.player.pos
+                );
                 assert!(world.body_clear(g.player.pos, g.player.yaw, Body::LION));
                 assert_eq!(g.stats.dodges, 1);
                 assert_eq!(g.player.health, 100.);

@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "support_triangles": 1064,
+  "sampled_points": 70224,
+  "maximum_terrain_overlap_m": -0.028122878898597048,
+  "minimum_projected_triangle_area_m2": 0.00043229810239608923
+}

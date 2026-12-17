@@ -254,7 +254,7 @@ mod tests {
                 std::array::from_fn(|i| &mesh.vertices[triangle[i] as usize]);
             for vertex in vertices {
                 let [x, y, z] = vertex.position;
-                assert!(x.abs() <= 15.3 && z.abs() <= 22.3 && y.is_finite());
+                assert!(x.abs() <= 16.5 && z.abs() <= 24.5 && y.is_finite());
                 assert!(
                     !(x.abs() < 1.5 && z < 1.5 && (0.4..3.5).contains(&y)),
                     "the meeting ground must have no overhead rock"
@@ -276,11 +276,52 @@ mod tests {
         );
     }
     #[test]
+    fn camp_wall_texture_preserves_area_and_scale() {
+        let mesh = get("den").mesh(2);
+        let mut checked = 0;
+        for triangle in mesh.indices.chunks_exact(3) {
+            let vertices: [&Vertex; 3] =
+                std::array::from_fn(|i| &mesh.vertices[triangle[i] as usize]);
+            let center: [f32; 3] =
+                std::array::from_fn(|i| vertices.iter().map(|v| v.position[i]).sum::<f32>() / 3.);
+            if center[0] >= -7.
+                || center[2] >= 8.
+                || !(0.4..2.8).contains(&center[1])
+                || vertices.iter().any(|v| v.uv[0] < 0.5)
+            {
+                continue;
+            }
+            let [a, b, c] = vertices.map(|v| v.uv);
+            let area = ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])).abs();
+            assert!(area > 1e-8, "rock UV triangle collapsed at {center:?}");
+            let densities: [f32; 3] = std::array::from_fn(|i| {
+                let (a, b) = (vertices[i], vertices[(i + 1) % 3]);
+                let meters = a
+                    .position
+                    .iter()
+                    .zip(b.position)
+                    .map(|(x, y)| (x - y).powi(2))
+                    .sum::<f32>()
+                    .sqrt();
+                let pixels = ((a.uv[0] - b.uv[0]) * 2048.).hypot((a.uv[1] - b.uv[1]) * 1024.);
+                pixels / meters
+            });
+            let lo = densities.into_iter().fold(f32::INFINITY, f32::min);
+            let hi = densities.into_iter().fold(0., f32::max);
+            assert!(
+                lo > 3. && hi / lo < 2.5,
+                "rock texture stretched at {center:?}: {densities:?}"
+            );
+            checked += 1;
+        }
+        assert!(checked > 0, "the visible camp wall must be checked");
+    }
+    #[test]
     fn camp_flank_mesh_matches_the_support_surface() {
         use crate::{content::CAMP, world};
         let mesh = get("den").mesh(2);
         let base = world::terrain_height(CAMP);
-        for face in world::CAMP_ROCK_FACES {
+        for &face in world::camp_rock_faces() {
             let points = face.map(|i| {
                 let p = world::camp_rock_vertices()[i];
                 [p[0] - CAMP.x, p[1] - base, p[2] - CAMP.z]

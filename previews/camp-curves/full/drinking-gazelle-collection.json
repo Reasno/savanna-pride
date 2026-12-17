@@ -1,0 +1,1466 @@
+{
+  "page": 1,
+  "x": 55.0086555480957,
+  "z": -10.300704956054688,
+  "time": 2.567700147628784,
+  "chapter": 24,
+  "zh": true,
+  "frame": 114,
+  "access": [
+    120.9152603149414,
+    -113.84419250488281
+  ],
+  "access_ridges": [
+    null,
+    null
+  ],
+  "body_clear": true,
+  "body_extents": [
+    [
+      -0.6800000071525574,
+      -2.630000114440918
+    ],
+    [
+      0.6800000071525574,
+      1.9100000858306885
+    ]
+  ],
+  "body_gap": 16.172046661376953,
+  "bounds": [
+    120.9152603149414,
+    -113.84419250488281,
+    105.3589096069336
+  ],
+  "briefing": "你的流浪结束了。继续狩猎、安排猎手，守住你们共同建立的家。",
+  "briefing_remaining": 9.432297706604004,
+  "camera": {
+    "distance": 10.5,
+    "pitch": 0.4000000059604645,
+    "position": [
+      55.0086555480957,
+      4.588552951812744,
+      -19.994625091552734
+    ],
+    "target": [
+      55.0086555480957,
+      0.49966055154800415,
+      -10.323484420776367
+    ],
+    "yaw": 0
+  },
+  "camera_clear": true,
+  "camp_rock_height": null,
+  "chapter_context": "你的流浪结束了。继续狩猎、安排猎手，守住你们共同建立的家。",
+  "chapter_goal": "狮群已有自己的家",
+  "choice": 0,
+  "combat_bearing": null,
+  "combat_prompt": null,
+  "dialogue": [
+    0,
+    0
+  ],
+  "duty_forecast": null,
+  "duty_menu": null,
+  "duty_raid_forecast": null,
+  "field_actors": [
+    {
+      "phase": 0,
+      "pos": {
+        "x": 66.4000015258789,
+        "z": -31
+      },
+      "role": "Cub",
+      "scrape": true,
+      "speed": 0,
+      "yaw": 0
+    },
+    {
+      "phase": 0,
+      "pos": {
+        "x": -24,
+        "z": -5
+      },
+      "role": "Sena",
+      "scrape": false,
+      "speed": 0,
+      "yaw": 0
+    },
+    {
+      "phase": 0,
+      "pos": {
+        "x": 65,
+        "z": -30
+      },
+      "role": "Nara",
+      "scrape": false,
+      "speed": 0,
+      "yaw": 0
+    }
+  ],
+  "field_prompt": "X  饮水",
+  "food_book_open": false,
+  "food_capacity": 33,
+  "food_plan": [
+    0,
+    7
+  ],
+  "food_today": {
+    "gathered": 0,
+    "gifts": 0,
+    "hunted": 1,
+    "lost": 0,
+    "opening": 0,
+    "partial": true,
+    "player_meals": 0,
+    "pride_meals": 0,
+    "shared": 0
+  },
+  "game": {
+    "achievements": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "animals": [
+      {
+        "alert": 8,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 58.10679244995117,
+        "drinking": {
+          "bank": {
+            "x": 54.904598236083984,
+            "z": -8.34068775177002
+          },
+          "cooldown": 61,
+          "elapsed": 0,
+          "facing": -2.058140754699707,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 0,
+        "home": {
+          "x": 61,
+          "z": -3
+        },
+        "id": 82,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 5.211864471435547,
+        "pos": {
+          "x": 55.0086555480957,
+          "z": -7.726494789123535
+        },
+        "rage": 0,
+        "respawn": 178.10679626464844,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 5.026487827301025
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 55,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": -68,
+          "z": 49
+        },
+        "id": 200,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0,
+        "pos": {
+          "x": -68,
+          "z": 49
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0.6499999761581421,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 92,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": -64.6226806640625,
+          "z": 40.31303024291992
+        },
+        "id": 201,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 2.4000000953674316,
+        "pos": {
+          "x": -64.6226806640625,
+          "z": 40.31303024291992
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 2.4000000953674316
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 65,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": 60,
+          "z": 75
+        },
+        "id": 210,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0,
+        "pos": {
+          "x": 60,
+          "z": 75
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0.6499999761581421,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 102,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": 63.377315521240234,
+          "z": 66.31303405761719
+        },
+        "id": 211,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 2.4000000953674316,
+        "pos": {
+          "x": 63.377315521240234,
+          "z": 66.31303405761719
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 2.4000000953674316
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 1.2999999523162842,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 49,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": 55.0191764831543,
+          "z": 70.43749237060547
+        },
+        "id": 212,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 4.800000190734863,
+        "pos": {
+          "x": 55.0191764831543,
+          "z": 70.43749237060547
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 4.800000190734863
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 75,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": -36,
+          "z": 73
+        },
+        "id": 220,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0,
+        "pos": {
+          "x": -36,
+          "z": 73
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0.6499999761581421,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 112,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": -32.622684478759766,
+          "z": 64.31303405761719
+        },
+        "id": 221,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 2.4000000953674316,
+        "pos": {
+          "x": -32.622684478759766,
+          "z": 64.31303405761719
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 2.4000000953674316
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 1.2999999523162842,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 59,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 155,
+        "home": {
+          "x": -40.9808235168457,
+          "z": 68.43749237060547
+        },
+        "id": 222,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 4.800000190734863,
+        "pos": {
+          "x": -40.9808235168457,
+          "z": 68.43749237060547
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Nomad",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 4.800000190734863
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": -58.459510803222656,
+            "z": -38.75770950317383
+          },
+          "cooldown": 0,
+          "elapsed": 0,
+          "facing": 1.7607961893081665,
+          "phase": "Going"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 34,
+        "home": {
+          "x": -64,
+          "z": -40
+        },
+        "id": 96,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0,
+        "pos": {
+          "x": -64,
+          "z": -40
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": -49.765953063964844,
+            "z": -45.205501556396484
+          },
+          "cooldown": 0,
+          "elapsed": 0,
+          "facing": -0.4053974151611328,
+          "phase": "Going"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 34,
+        "home": {
+          "x": -52,
+          "z": -53
+        },
+        "id": 97,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0,
+        "pos": {
+          "x": -52,
+          "z": -53
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 35,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 34,
+        "home": {
+          "x": -40,
+          "z": 18
+        },
+        "id": 90,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 0.4000000059604645,
+        "pos": {
+          "x": -40,
+          "z": 18
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 0.4000000059604645
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 72,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 34,
+        "home": {
+          "x": 26,
+          "z": 52
+        },
+        "id": 91,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 2.0999999046325684,
+        "pos": {
+          "x": 26,
+          "z": 52
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 2.0999999046325684
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 109,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 34,
+        "home": {
+          "x": 66,
+          "z": 42
+        },
+        "id": 92,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 6.152558326721191,
+        "pos": {
+          "x": 66.22807312011719,
+          "z": 42.45616149902344
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Gazelle",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 3.6052589416503906
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 56,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 64,
+        "home": {
+          "x": -56,
+          "z": 44
+        },
+        "id": 93,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 1.2999999523162842,
+        "pos": {
+          "x": -56,
+          "z": 44
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Zebra",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 1.2999999523162842
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "arrival": {
+          "x": 40,
+          "z": -44
+        },
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 93,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 64,
+        "home": {
+          "x": 40,
+          "z": -44
+        },
+        "id": 94,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 5.169626235961914,
+        "pos": {
+          "x": 35.85261154174805,
+          "z": -44.8294792175293
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Zebra",
+        "speed": 3.0000057220458984,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 7.656586647033691
+      },
+      {
+        "alert": 0,
+        "ambush_returning": false,
+        "charge": 0,
+        "charge_hit": false,
+        "combo": 0,
+        "cooldown": 0,
+        "corpse": 0,
+        "drinking": {
+          "bank": {
+            "x": 0,
+            "z": 0
+          },
+          "cooldown": 40,
+          "elapsed": 0,
+          "facing": 0,
+          "phase": "Grazing"
+        },
+        "final_departure": false,
+        "food": 0,
+        "health": 180,
+        "home": {
+          "x": 1.8084315061569214,
+          "z": -65.9493637084961
+        },
+        "id": 95,
+        "knock": {
+          "x": 0,
+          "z": 0
+        },
+        "max_health": 0,
+        "phase": 3.4000000953674316,
+        "pos": {
+          "x": 1.8084315061569214,
+          "z": -65.9493637084961
+        },
+        "rage": 0,
+        "respawn": 0,
+        "roar_exposure": 0,
+        "rush": false,
+        "sena_hit": false,
+        "species": "Buffalo",
+        "speed": 0,
+        "stagger_resist": 0,
+        "story_fleeing": false,
+        "story_returning": false,
+        "stun": 0,
+        "windup": 0,
+        "yaw": 3.4000000953674316
+      }
+    ],
+    "boss_dead": false,
+    "campaign": {
+      "absent_prey": [],
+      "active": true,
+      "cub_food_clock": 0,
+      "final_chase": 0,
+      "final_kill_clock": 0,
+      "flagged": false,
+      "food_mission": null,
+      "food_missions_done": 7,
+      "food_stolen": false,
+      "geography": 4,
+      "group_drink_clock": 0,
+      "guide": {
+        "x": 65,
+        "z": -30
+      },
+      "hunt_target": "Undecided",
+      "instinct": "Undecided",
+      "instinct_camp_remaining": 0,
+      "instinct_camp_seen": 0,
+      "instinct_performance": 0,
+      "mainline_hold": 0,
+      "meals": 0,
+      "nara_joined": false,
+      "outline": 1,
+      "pact": "Undecided",
+      "raid_done": false,
+      "raid_loss": 0,
+      "raid_started": false,
+      "raid_time": 0,
+      "return_speaker": null,
+      "return_talk_clock": 0,
+      "return_talks": 0,
+      "reunion_retreat": 0,
+      "scenes_seen": 24063,
+      "screenplay": 2,
+      "search_clock": 0,
+      "searches": 0,
+      "seasonal_prey": [],
+      "sena_drink_clock": 0,
+      "sisters_joined": true,
+      "site": 0,
+      "spring_standoff_clock": 0,
+      "steps": 0,
+      "stolen_food": 0,
+      "supply_cost": 0.04882333334535359,
+      "thorn_defeated": 0
+    },
+    "chapter": 24,
+    "difficulty": 1,
+    "discoveries": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "food_ledger": {
+      "balance": {
+        "gathered": 0,
+        "gifts": 0,
+        "hunted": 1,
+        "lost": 0,
+        "opening": 0,
+        "partial": true,
+        "player_meals": 0,
+        "pride_meals": 0,
+        "shared": 0
+      }
+    },
+    "narrative": {
+      "actors": [
+        {
+          "phase": 0,
+          "pos": {
+            "x": 66.4000015258789,
+            "z": -31
+          },
+          "role": "Cub",
+          "scrape": true,
+          "speed": 0,
+          "yaw": 0
+        }
+      ],
+      "crisis_resolved": false,
+      "crisis_started": false,
+      "learned": 0,
+      "next_line": 0,
+      "scout": null,
+      "spoken": 0,
+      "spoken_chapter": 24,
+      "spring_herd_released": true,
+      "spring_standoff_herd_staged": false,
+      "subtitle": null,
+      "water_scene": null
+    },
+    "player": {
+      "attack": 0,
+      "coat": 0,
+      "evade": 0,
+      "health": 100,
+      "hunger": 98.68184661865234,
+      "invulnerable": 0,
+      "jump": 0,
+      "jump_elapsed": 0,
+      "jump_v": 0,
+      "ledge_jump": false,
+      "level": 1,
+      "phase": 6.226191997528076,
+      "points": 0,
+      "pos": {
+        "x": 55.0086555480957,
+        "z": -10.300704956054688
+      },
+      "roar": 0,
+      "skills": [
+        0,
+        0,
+        0
+      ],
+      "speed": 0,
+      "stalking": false,
+      "stamina": 100,
+      "xp": 22,
+      "yaw": 0
+    },
+    "pride": {
+      "command": "Hunt",
+      "companions": [
+        {
+          "cooldown": 0,
+          "health": 120,
+          "pos": {
+            "x": 65,
+            "z": -30
+          },
+          "yaw": 0
+        },
+        {
+          "cooldown": 0,
+          "health": 120,
+          "pos": {
+            "x": 26.925392150878906,
+            "z": -26.410526275634766
+          },
+          "yaw": 1.1691906452178955
+        },
+        {
+          "cooldown": 0,
+          "health": 120,
+          "pos": {
+            "x": 30.276348114013672,
+            "z": -23.044601440429688
+          },
+          "yaw": 1.084306001663208
+        }
+      ],
+      "cooldown": 0,
+      "cub": false,
+      "cub_fed": 0,
+      "health": 120,
+      "home_duties": [
+        "Hunt",
+        "Hunt",
+        "Hunt"
+      ],
+      "pos": {
+        "x": -24,
+        "z": -5
+      },
+      "recruited": false,
+      "stores": 1,
+      "yaw": 0
+    },
+    "rare_wildlife_timer": 8.78820514678955,
+    "rng": 12812332855982862000,
+    "solo_hunters": [
+      {
+        "search": 0,
+        "target": null
+      },
+      {
+        "search": 0,
+        "target": null
+      },
+      {
+        "search": 0,
+        "target": null
+      },
+      {
+        "search": 0,
+        "target": null
+      }
+    ],
+    "stats": {
+      "ambushes": 0,
+      "cooperative_hunts": 0,
+      "defeats": 0,
+      "dodges": 0,
+      "drinks": 0,
+      "food": 1,
+      "hunts": 1,
+      "hyenas": 0,
+      "roars": 0,
+      "steps": 3.044931411743164
+    },
+    "story": {
+      "chapter": 24,
+      "start": {
+        "ambushes": 0,
+        "cooperative_hunts": 0,
+        "defeats": 0,
+        "dodges": 0,
+        "drinks": 0,
+        "food": 0,
+        "hunts": 0,
+        "hyenas": 0,
+        "roars": 0,
+        "steps": 0
+      },
+      "visited": 0
+    },
+    "territories": [
+      false,
+      false,
+      false
+    ],
+    "wild": {
+      "completed": 0,
+      "dens_seen": [
+        true,
+        true,
+        true
+      ],
+      "encounter": null,
+      "failed": 0,
+      "initialized": false,
+      "meal_cooldown": 0,
+      "next_event": 591.2110595703125,
+      "raid_checked": true,
+      "raid_timer": 351.21185302734375,
+      "rescue_lioness": null,
+      "safe_for": [
+        591.227783203125,
+        591.227783203125,
+        591.227783203125
+      ],
+      "secured": [
+        false,
+        false,
+        false
+      ],
+      "serial": 0,
+      "upkeep": 0
+    }
+  },
+  "ground_height": -0.5993990898132324,
+  "instinct_performance_text": null,
+  "interaction": "X  饮水",
+  "invert_y": false,
+  "jump_landing": 0,
+  "landscape": [
+    1,
+    1
+  ],
+  "localized_chapters": [
+    {
+      "context": "干河里只有你自己的脚步。腹中空着，风里飘来猎物的气味。",
+      "goal": "找到第一餐",
+      "hint": "L2 靠近瞪羚 · A 扑击 · X 收集、进食 · 回营",
+      "title": "干河风起"
+    },
+    {
+      "context": "蹄声在水边散开，一只鬣狗守着残肉，挡住了你的去路。",
+      "goal": "夺回水边的退路",
+      "hint": "接近水边 · 侧推摇杆 + B 练习闪避 · A 反击",
+      "title": "惊散的蹄声"
+    },
+    {
+      "context": "鬣狗退开了。水边的雌狮仍盯着你，保持着距离。",
+      "goal": "给塞娜留出饮水的距离",
+      "hint": "Y 留下气味 · 等塞娜饮水",
+      "title": "死水微澜"
+    },
+    {
+      "context": "塞娜停在肉味传来的树下，目光落在你的前爪上。",
+      "goal": "给塞娜留出进食的位置",
+      "hint": "X 让出残肉 · 收集猎获 · 与塞娜回营",
+      "title": "暮色与蹭颊"
+    },
+    {
+      "context": "塞娜伏在草边，望向斑马的另一侧。你们之间留着一条可供猎物奔跑的空隙。",
+      "goal": "与塞娜围猎斑马",
+      "hint": "L2 沿标记接近斑马 · Y 驱向塞娜 · A 扑击 · X 收集",
+      "title": "塞娜的伏击"
+    },
+    {
+      "context": "营地外传来鬣狗的叫声。塞娜守在肉边，鼻端朝向黑暗。",
+      "goal": "守住营地食物",
+      "hint": "回营防卫 · B 侧闪 · A 反击 · Y 吼退重伤鬣狗",
+      "title": "八公里的低吼"
+    },
+    {
+      "context": "沟谷传来细弱的哀鸣。小爪印贴着水边延伸，鬣狗在另一侧徘徊。",
+      "goal": "沿爪印寻找幼崽",
+      "hint": "沿爪印 L2 潜行 · X 接近纳拉 · 选择本能反应",
+      "title": "沟谷哀鸣"
+    },
+    {
+      "context": "纳拉贴着塞娜行走，尾随的鬣狗仍在闻血。前方的岩壁能挡住一侧来路。",
+      "goal": "带母子到安全处",
+      "hint": "沿通路到彩绘岩 · 吼退追兵 · X 共享猎物",
+      "title": "岩壁下的重逢"
+    },
+    {
+      "context": "纳拉在金合欢树下停住，仍不肯让你靠近。塞娜留在你们之间。",
+      "goal": "回应纳拉的戒备",
+      "hint": "L2 收低身体 · Y 向纳拉轻吼 · X 留出进食位置",
+      "title": "风向与兽迹"
+    },
+    {
+      "context": "西坡的风带着陌生雄狮的气味。这片坡顶紧挨着营地的侧翼。",
+      "goal": "为母子守住西坡",
+      "hint": "Y 宣示西坡 · X 查看边界",
+      "title": "西坡领地石"
+    },
+    {
+      "context": "西坡已有你们的气味。水痕通向珍珠浅滩，带塞娜和纳拉到水边饮水。",
+      "goal": "去珍珠浅滩饮水",
+      "hint": "前往珍珠浅滩饮水",
+      "title": "去浅滩饮水"
+    },
+    {
+      "context": "浅滩的河床已经干硬。粗大的足迹沿兽道延伸，远处仍有沉重的脚步声。",
+      "goal": "寻找离开浅滩的兽群",
+      "hint": "B 避开重击 · A 攻击侧身 · X 收集 · Y 宣示第二块领地",
+      "title": "旷野群猎"
+    },
+    {
+      "context": "西坡飘来血腥与陌生雄狮的气味，它们越过了你留下的界痕。",
+      "goal": "查清北岭的威胁",
+      "hint": "西坡循血腥与雄狮气味 · X 查看尸体 · Y 留下气味",
+      "title": "赤岩阴影"
+    },
+    {
+      "context": "北路的雄狮气味仍很浓。纳拉低头辨认另一串蹄印，它们绕过了山脊。",
+      "goal": "循兽迹寻找水源",
+      "hint": "跟随纳拉 · X 查看蹄印 · 到达观察位置",
+      "title": "北岭新踪"
+    },
+    {
+      "context": "彩绘岩旁，三头雌狮拦在兽道上。她们盯着你的鬃毛，同伴停在你身后。",
+      "goal": "击退荆棘狮群的三头雌狮",
+      "hint": "到彩绘岩 · B 闪避 · A 反击 · Y 吼退荆棘三狮",
+      "title": "彩绘岩的袭击"
+    },
+    {
+      "context": "热风吹过开裂的泥地。兽迹向坡下延伸，风里仍有一丝湿气。",
+      "goal": "带狮群到裂石泉饮水",
+      "hint": "全群到裂石泉 · 驱散鬣狗 · X 一起饮水 · 离开近岸",
+      "title": "大旱来临"
+    },
+    {
+      "context": "泉水还在，蹄印却在近岸折回。石缝间混着陌生的狮味。",
+      "goal": "查明猎物不饮水的原因",
+      "hint": "X 查看浅洼 · 避开守卫 · 退离近岸",
+      "title": "枯竭的石缝"
+    },
+    {
+      "context": "荆棘雌狮伏在对面的草边，旧伤未愈，肋骨清晰可见。两群之间留着一段空岸。",
+      "goal": "为狮群争取猎场",
+      "hint": "选择共饮或独占 · 跟随纳拉 · Y 确认边界",
+      "title": "猎场的界线"
+    },
+    {
+      "context": "岸边留下了各自的气味。你们退进草丛，水面渐渐安静下来。",
+      "goal": "在泉边合猎补充食物",
+      "hint": "L2 接近 · Y 驱赶 · A 扑击 · X 收集",
+      "title": "泉边的伏阵"
+    },
+    {
+      "context": "泉边合猎刚结束，北岭兽道传来低吼。和同伴退到远处，留意对岸与兽道的动静。",
+      "goal": "观察泉边的动静",
+      "hint": "到标记处观察泉边",
+      "title": "透支的边界"
+    },
+    {
+      "context": "鬣狗偷空了储食。先到日辉草原的猎场寻找新鲜兽迹。",
+      "goal": "沿兽迹寻找猎物",
+      "hint": "到日辉草原寻找新鲜兽迹",
+      "title": "通往窄谷的路"
+    },
+    {
+      "context": "瞪羚倒在岩壁前。赤岩之王转过身，挡住窄谷，目光落在你身上。",
+      "goal": "战胜赤岩之王",
+      "hint": "B 侧闪冲锋 · A 反击 · 留出侧闪空间",
+      "title": "赤岩之王"
+    },
+    {
+      "context": "战场安静下来，你的前腿仍在发抖。风从来路吹进窄谷，带来熟悉的草味。",
+      "goal": "沿来路返回",
+      "hint": "沿通路跟随纳拉 · 落后时回到等候的同伴身边",
+      "title": "归途的气味"
+    },
+    {
+      "context": "同伴们已经归家。巨岩立在营地旁，风从岩顶掠过你们的卧处。",
+      "goal": "登上巨岩，按 Y 狮吼",
+      "hint": "回营 · X 相聚 · 沿侧坡登上石顶",
+      "title": "归家"
+    }
+  ],
+  "mainline_scene_caption": null,
+  "memories_open": false,
+  "mission_progress": [
+    1,
+    1
+  ],
+  "music": {
+    "ready": true,
+    "scene": "Wild",
+    "tracks": [
+      {
+        "playing": true,
+        "scene": "Wild",
+        "volume": 0.4300000071525574
+      },
+      {
+        "playing": false,
+        "scene": "Menu",
+        "volume": 0
+      },
+      {
+        "playing": false,
+        "scene": "Battle",
+        "volume": 0
+      },
+      {
+        "playing": false,
+        "scene": "Victory",
+        "volume": 0
+      }
+    ]
+  },
+  "nearest_solid": {
+    "gap": 17.75701332092285,
+    "radius": 0.49286219477653503,
+    "x": 70.74974060058594,
+    "z": -19.53521728515625
+  },
+  "notices": [
+    "珍珠浅滩"
+  ],
+  "objective": null,
+  "objective_hint": "沿着新的足迹探索旷野",
+  "objective_marker": null,
+  "opening_elapsed": null,
+  "photo": false,
+  "raid_chance": 40,
+  "retreat_darkness": 0,
+  "story": [
+    0,
+    0
+  ],
+  "story_choice_active": false,
+  "story_text": null,
+  "subtitle": null,
+  "tab": 0,
+  "water_levels": [
+    -0.6000000238418579,
+    1.5600000619888306
+  ],
+  "water_offset": [
+    0,
+    0
+  ],
+  "water_scene": null,
+  "wet_season": true
+}

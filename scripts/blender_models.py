@@ -547,7 +547,7 @@ def export():
             mesh.calc_loop_triangles()
             count = len(mesh.loop_triangles)*3
             counts.append(count//3)
-            color = mesh.color_attributes.get("Albedo") or mesh.color_attributes.get("Color")
+            color = mesh.color_attributes.get("Golden paint") or mesh.color_attributes.get("Albedo") or mesh.color_attributes.get("Color")
             uv = mesh.uv_layers.active
             vertices, faces, lookup = [], [], {}
             for tri in mesh.loop_triangles:
@@ -609,7 +609,15 @@ def export():
     print("Exported",len(objs),"models;",len(out),"bytes",flush=True)
 
 
-if MODE=="giraffe":
+if MODE=="mane":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import lion_mane
+    lion_mane.apply(ROOT)
+elif MODE=="golden":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import golden_meshes
+    golden_meshes.paint(ROOT, json.loads(Path(INPUT[0]).read_text()))
+elif MODE=="giraffe":
     rebuild_animal("giraffe")
 elif MODE=="drinking":
     sys.path.insert(0,str(ROOT/"scripts"))

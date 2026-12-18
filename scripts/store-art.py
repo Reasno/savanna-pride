@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 root = Path(__file__).resolve().parents[1]
 store = root / "store"
 store.mkdir(exist_ok=True)
-cover = Image.open(root / "assets/art/savanna-cover.jpg").convert("RGB").resize((1920, 1080), Image.Resampling.LANCZOS)
+painting = Image.open(root / "assets/art/golden-wilderness-cover.jpg").convert("RGB")
+cover = painting.resize((1920, 1080), Image.Resampling.LANCZOS)
 overlay = Image.new("RGBA", cover.size)
 draw = ImageDraw.Draw(overlay)
 for x in range(1100):
@@ -21,7 +22,7 @@ draw.text((96, 445), "PRIDE", fill="#fff1c9", font=large, stroke_width=1)
 draw.line((102, 655, 358, 655), fill="#e7ad58", width=5)
 draw.text((102, 693), "A HOME IN THE WILD", fill="#e9d6ae", font=small)
 cover.convert("RGB").save(store / "cover.jpg", quality=94, subsampling=0)
-Image.open(root / "assets/art/lion-icon.jpg").convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(store / "icon.png", optimize=True)
+painting.crop((1664, 664, 2132, 1132)).resize((512, 512), Image.Resampling.LANCZOS).save(store / "icon.png", optimize=True)
 pattern = Image.new("RGBA", (512, 512))
 draw = ImageDraw.Draw(pattern)
 for y in range(-40, 560, 128):

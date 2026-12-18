@@ -22,11 +22,27 @@ for index in range(16):
         # Use only the flank stripe patch; the generated eye is outside it.
         box = (x+295, y+30, x+445, y+325)
     tile = image.crop(box).resize((232,232),Image.Resampling.LANCZOS)
+    if index == 1:
+        mane_source = root/"assets/art/lion-natural-falling-mane.jpg"
+        # The approved shoulder lock provides an uninterrupted downward flow.
+        tile = Image.open(mane_source).convert("RGB").crop((630,620,785,1020)).resize((232,232), Image.Resampling.LANCZOS)
+    if index == 8:
+        stone_source = root/"assets/art/golden-stone.jpg"
+        stone = Image.open(stone_source).convert("RGB")
+        tile = stone.crop((30,30,stone.width-30,stone.height-30)).resize((232,232), Image.Resampling.LANCZOS)
     tile = tile.convert("L").filter(ImageFilter.GaussianBlur(.65))
+    if index == 1:
+        # Retain strand detail without baking the painting's broad lighting
+        # into a repeating dark patch on the curved collar.
+        detail = np.asarray(tile,dtype=np.float32)
+        lighting = np.asarray(tile.filter(ImageFilter.GaussianBlur(16)),dtype=np.float32)
+        tile = Image.fromarray(np.uint8(np.clip(128+detail-lighting,0,255)))
     # Vertex paint supplies albedo hue. The atlas supplies material detail.
     mean = ImageStat.Stat(tile).mean[0]
-    strength = .78 if index in (4,5,7) else .70 if index==1 else .55 if index in (0,2) else .34
-    tile = tile.point(lambda v:max(20,min(255, int(222+(v-mean)*strength)))).convert("RGB")
+    strength = .93 if index==8 else .90 if index==1 else .72 if index in (4,5,7) else .36 if index in (0,2) else .27
+    # Wide matte strokes hold up to the oblique handheld camera.
+    tile = tile.filter(ImageFilter.GaussianBlur(1.35 if index not in (4,5,7) else .55))
+    tile = tile.point(lambda v:max(20,min(255, int(238+(v-mean)*strength)))).convert("RGB")
     if index == 3:
         # Repaint a symmetric frontal fur field around the landmarks of the
         # actual sculpture. The mane and background never enter this island.
@@ -90,9 +106,9 @@ out = root/"assets/models/materials.png"
 camp_source = root/"assets/models/camp-rock-generated.jpg"
 camp = Image.open(camp_source).convert("RGB").resize((976,976),Image.Resampling.LANCZOS)
 # Vertex colors supply the rock's warm pigment; retain broad mineral variation.
-camp = camp.convert("L").filter(ImageFilter.GaussianBlur(.8))
+camp = camp.convert("L").filter(ImageFilter.GaussianBlur(2.1))
 mean = ImageStat.Stat(camp).mean[0]
-camp = camp.point(lambda v:max(115,min(255,int(220+(v-mean)*.7)))).convert("RGB")
+camp = camp.point(lambda v:max(152,min(255,int(236+(v-mean)*.49)))).convert("RGB")
 wide = Image.new("RGB",(2048,1024),"white")
 wide.paste(atlas,(0,0))
 wide.paste(Image.fromarray(np.pad(np.asarray(camp),((24,24),(24,24),(0,0)),mode="edge")),(1024,0))
@@ -105,6 +121,10 @@ record = {
     "face_pigment_source":"assets/art/lion-anatomy-reference.jpg",
     "face_pigment_sha256":hashlib.sha256(pigment_source.read_bytes()).hexdigest(),
     "texture":"assets/models/materials.png",
+    "mane_source":str(mane_source.relative_to(root)),
+    "mane_sha256":hashlib.sha256(mane_source.read_bytes()).hexdigest(),
+    "sandstone_source":str(stone_source.relative_to(root)),
+    "sandstone_sha256":hashlib.sha256(stone_source.read_bytes()).hexdigest(),
     "texture_sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
     "camp_rock_source":str(camp_source.relative_to(root)),
     "camp_rock_production":"GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",

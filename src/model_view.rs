@@ -138,6 +138,7 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         "model-front" => ([0., 2.25, 9.], [0., 1.3, 0.], 3.25),
         "model-face" | "model-roar" => ([1.1, 2.25, 8.], [0., 1.95, 1.2], 1.8),
         "model-side" => ([9., 2.05, 0.], [0., 1.28, -0.35], 3.6),
+        "model-top" => ([0., 9., -0.34], [0., 1.28, -0.35], 4.6),
         n if n.starts_with("model-jump-") => ([8., 2.89, 3.35], [0., 1.9, 1.1], 5.65),
         n if n.starts_with("model-bite-") => ([8., 2.7, 3.0], [0., 1.65, 0.55], 5.25),
         "model-rear" => ([4.6, 3.3, -8.], [0., 1.18, -0.3], 3.8),

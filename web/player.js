@@ -4,7 +4,7 @@ const captures = new Set(["title", "water", "spring", "spring-wide", "pride", "r
 const scene = parameters.get("scene");
 const drinkingModel = /^model-animal-(gazelle|zebra|warthog|buffalo)-drink-(?:[0-9]|[12][0-9]|3[01])$/.test(scene || "");
 for (const name of ["camp-front", "camp-side", "camp-overview", "camp-far", "camp-summit", "camp-slope"]) captures.add(name);
-const model = /^model-(front|face|side|rear|three-quarter|roar|pounce|stalk|lioness|cub|rival|lod|animal-(?:gazelle|zebra|warthog|buffalo|hyena|giraffe|elephant)(?:-(?:run|walk)-(?:[0-9]|1[0-9]|2[0-3]))?|(?:corpse|bones)-(?:gazelle|zebra|warthog|buffalo|hyena|giraffe|elephant|nomad|rival)|walk-[0-7]|run-[0-7]|stride-(?:walk|run)-(?:[0-9]|1[0-9]|2[0-3])|bite-(?:[0-9]|1[0-6])|jump-(?:[0-9]|[12][0-9]))$/.test(scene || "");
+const model = /^model-(front|face|side|top|rear|three-quarter|roar|pounce|stalk|lioness|cub|rival|lod|animal-(?:gazelle|zebra|warthog|buffalo|hyena|giraffe|elephant)(?:-(?:run|walk)-(?:[0-9]|1[0-9]|2[0-3]))?|(?:corpse|bones)-(?:gazelle|zebra|warthog|buffalo|hyena|giraffe|elephant|nomad|rival)|walk-[0-7]|run-[0-7]|stride-(?:walk|run)-(?:[0-9]|1[0-9]|2[0-3])|bite-(?:[0-9]|1[0-6])|jump-(?:[0-9]|[12][0-9]))$/.test(scene || "");
 const story = /^(?:story|tableau)-(?:[0-9]|1[0-4])$/.test(scene || "");
 const melee = /^melee-(hyena|buffalo|warthog|nomad|rival)-(?:[0-9]|1[0-9]|2[0-4])$/.test(scene || "");
 var Module = {

@@ -14,7 +14,9 @@ const browser = await chromium.launch({
 const errors = [];
 const jump = Array.from({length:30},(_,i)=>`jump-${i}`);
 const stability = process.argv.includes("--stability");
-const scenes = process.argv.includes("--drinking") ?
+const scenes = process.argv.includes("--portraits") ?
+  ["three-quarter","rear","face","lioness","cub","rival","animal-zebra","animal-gazelle","jump-12"] :
+  process.argv.includes("--drinking") ?
   ["three-quarter", "rear", "lioness", "rival",
     ...["gazelle", "zebra", "warthog", "buffalo"].flatMap(s =>
       [0, 8, 16, 24].map(i => `animal-${s}-drink-${i}`))] : process.argv.includes("--gaits") ?
@@ -27,7 +29,7 @@ const scenes = process.argv.includes("--drinking") ?
   ...["walk", "run"].flatMap(s=>Array.from({length:24},(_,i)=>`stride-${s}-${i}`)),
 ] : process.argv.includes("--jump") ? jump
   : process.argv.includes("--quick") ? ["three-quarter","front","side","rear","face","lioness",jump[12]]
-  : ["three-quarter","front","side","rear","face","roar","pounce","stalk","lioness","cub","rival","lod",
+  : ["three-quarter","front","side","top","rear","face","roar","pounce","stalk","lioness","cub","rival","lod",
     ...Array.from({length:8},(_,i)=>`walk-${i}`),...Array.from({length:8},(_,i)=>`run-${i}`), ...jump];
 try {
   const page = await browser.newPage({viewport:stability ? {width:640,height:480} : {width:1024,height:768},deviceScaleFactor:1});

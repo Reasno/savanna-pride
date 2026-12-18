@@ -1,0 +1,284 @@
+{
+  "version": "1.2.0",
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.2.0-aarch64-unknown-linux-gnu-lite.gzl",
+      "target": "aarch64-unknown-linux-gnu",
+      "files": 100,
+      "bytes": 39423606,
+      "sha256": "eb720bbe103e373e78dca8bc72f9cb690674b223ec40ffce5779b5dce71569e3"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.2.0-wasm32-unknown-emscripten-full.gzl",
+      "target": "wasm32-unknown-emscripten",
+      "files": 104,
+      "bytes": 39384425,
+      "sha256": "a88cd10499b9a8ef429e17500956621c0f6306a0ec165810f6d8e266ebbc3df7"
+    }
+  ],
+  "logic_tests_passed": 325,
+  "native_tests_passed": 33,
+  "controller": {
+    "status": "passed",
+    "browser": "159.0.8154.6",
+    "results": [
+      {
+        "mode": "standalone gamepad",
+        "checks": [
+          {
+            "name": "fresh game begins with the playable hunt",
+            "pass": true
+          },
+          {
+            "name": "left stick right",
+            "pass": true
+          },
+          {
+            "name": "left stick left",
+            "pass": true
+          },
+          {
+            "name": "left stick forward",
+            "pass": true
+          },
+          {
+            "name": "left stick back",
+            "pass": true
+          },
+          {
+            "name": "half deflection gives half movement speed",
+            "pass": true
+          },
+          {
+            "name": "deadzone keeps the lion still",
+            "pass": true
+          },
+          {
+            "name": "right stick turns right",
+            "pass": true
+          },
+          {
+            "name": "right stick turns left",
+            "pass": true
+          },
+          {
+            "name": "right stick looks up",
+            "pass": true
+          },
+          {
+            "name": "right stick looks down",
+            "pass": true
+          },
+          {
+            "name": "L2 stalks",
+            "pass": true
+          },
+          {
+            "name": "R2 sprints",
+            "pass": true
+          },
+          {
+            "name": "B starts the dedicated jump",
+            "pass": true
+          },
+          {
+            "name": "jump lands",
+            "pass": true
+          },
+          {
+            "name": "Y roars",
+            "pass": true
+          },
+          {
+            "name": "Start pauses the world",
+            "pass": true
+          },
+          {
+            "name": "Start resumes with the same view",
+            "pass": true
+          },
+          {
+            "name": "journal opens",
+            "pass": true
+          },
+          {
+            "name": "journal closes with the same view",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "live gazelle hunted through controller",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "collecting does not skip the opening",
+            "pass": true
+          },
+          {
+            "name": "eating uses the same reserve",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "returning opens the completed opening scene",
+            "pass": true
+          },
+          {
+            "name": "skipping scene returns to the next task",
+            "pass": true
+          },
+          {
+            "name": "no runtime errors",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "mode": "sandboxed gamepad",
+        "checks": [
+          {
+            "name": "fresh game begins with the playable hunt",
+            "pass": true
+          },
+          {
+            "name": "left stick right",
+            "pass": true
+          },
+          {
+            "name": "left stick left",
+            "pass": true
+          },
+          {
+            "name": "left stick forward",
+            "pass": true
+          },
+          {
+            "name": "left stick back",
+            "pass": true
+          },
+          {
+            "name": "half deflection gives half movement speed",
+            "pass": true
+          },
+          {
+            "name": "deadzone keeps the lion still",
+            "pass": true
+          },
+          {
+            "name": "right stick turns right",
+            "pass": true
+          },
+          {
+            "name": "right stick turns left",
+            "pass": true
+          },
+          {
+            "name": "right stick looks up",
+            "pass": true
+          },
+          {
+            "name": "right stick looks down",
+            "pass": true
+          },
+          {
+            "name": "L2 stalks",
+            "pass": true
+          },
+          {
+            "name": "R2 sprints",
+            "pass": true
+          },
+          {
+            "name": "B starts the dedicated jump",
+            "pass": true
+          },
+          {
+            "name": "jump lands",
+            "pass": true
+          },
+          {
+            "name": "Y roars",
+            "pass": true
+          },
+          {
+            "name": "Start pauses the world",
+            "pass": true
+          },
+          {
+            "name": "Start resumes with the same view",
+            "pass": true
+          },
+          {
+            "name": "journal opens",
+            "pass": true
+          },
+          {
+            "name": "journal closes with the same view",
+            "pass": true
+          },
+          {
+            "name": "no runtime errors",
+            "pass": true
+          }
+        ]
+      }
+    ]
+  },
+  "rendering": {
+    "status": "passed",
+    "browser": "159.0.8154.6",
+    "results": [
+      {
+        "mode": "rendering",
+        "checks": [
+          "seven 1024×768 scenes",
+          "Chinese story, combat cues, encounters and den pages at 640×480",
+          "wide 1280×720"
+        ]
+      }
+    ]
+  },
+  "portraits": {
+    "status": "captured",
+    "browser": "159.0.8154.6",
+    "scenes": [
+      "three-quarter",
+      "rear",
+      "face",
+      "lioness",
+      "cub",
+      "rival",
+      "animal-zebra",
+      "animal-gazelle",
+      "jump-12"
+    ],
+    "errors": []
+  },
+  "shoreline_capture": {
+    "first": {
+      "x": 43,
+      "z": -19,
+      "yaw": 0.7200000286102295,
+      "frame": 43
+    },
+    "last": {
+      "x": 56.22659683227539,
+      "z": -3.919569492340088,
+      "yaw": -5.6258978843688965,
+      "frame": 1294
+    },
+    "errors": [],
+    "frames": 54
+  },
+  "r36s": "not verified"
+}

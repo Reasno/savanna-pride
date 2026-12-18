@@ -243,9 +243,9 @@
     {
       "name": "grass",
       "triangles": [
-        12,
-        12,
-        12
+        28,
+        28,
+        28
       ],
       "bones": 0,
       "clips": []
@@ -292,9 +292,9 @@
     {
       "name": "lion",
       "triangles": [
-        10028,
-        4611,
-        2205
+        10588,
+        4869,
+        2328
       ],
       "bones": 26,
       "clips": [
@@ -2020,6 +2020,6 @@
       ]
     }
   ],
-  "bytes": 27841760,
-  "sha256": "f40d9a381e3cb7f0256cd8894220a985c13d331dcad8d82b37d3a00c7a3f5720"
+  "bytes": 27925964,
+  "sha256": "fd5f4eb3b6d2426b1309b554acf8644ff6fc0349806d0db0b4bbe16b6c38a70a"
 }

@@ -2,16 +2,16 @@
 
 | Export | Source | Reproduction |
 | --- | --- | --- |
-| `cover.jpg` | `assets/art/savanna-cover.jpg` and Barlow Condensed | `python3 scripts/store-art.py` |
-| `icon.png` | `assets/art/lion-icon.jpg` | `python3 scripts/store-art.py` |
+| `cover.jpg` | Golden Wilderness title painting and Barlow Condensed | `python3 scripts/store-art.py` |
+| `icon.png` | Portrait crop of the male lion in `assets/art/golden-wilderness-cover.jpg` | `python3 scripts/store-art.py` |
 | `pattern.png` | Original repeating acacia motif | `python3 scripts/store-art.py` |
-| `screenshots/*.png` | Current game renderer; 1024×768, English | `scripts/dev.sh test-web --screenshots` |
+| Listed screenshots | Current game renderer; 1024×768, Simplified Chinese | `node web/store-screenshots.mjs` |
 
-The listing screenshot scenes are `water`, `pride`, `ridge`, `journal` and `den`.
-The capture setup is defined in `src/main.rs` and `Game::showcase`; capture
-mode leaves player saves untouched. `web/playtest.mjs` records the canvas
-inside the sandboxed player at the required dimensions. Set
-`SAVANNA_TEST_OUTPUT` to the desired capture directory.
+The gallery shows the lion and a companion in the plains, Pearl Shallows,
+a giraffe on the range, a melee warning, an illustrated story page and the
+hunter assignment menu. The grassland portrait and giraffe use the game's
+HUD toggle. Run from the project root with `SAVANNA_WEB_ROOT` set to the
+extracted browser package. The script captures the canvas without retouching.
 
 AI-image prompts, generator, dimensions and source SHA-256 values are in
 `assets/art/generation.json`. Asset attribution and notices are in `ASSETS.md`.

@@ -3,99 +3,129 @@
     "scene": 0,
     "chapter": 1,
     "name": "独狮求生",
-    "source": "generated/00-dry-river.jpg",
+    "source": "../art/golden-chapters-dawn.jpg",
     "runtime": "0.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "5b8aa2a653dde8a65183ed42f6325e0df63b61037d5b6cd17cd7f700e46f189a",
-    "source_sha256": "d786a9c2caa29cf9dc54b4c93da6774adc9f5b6fef6ea9ded0172530fd72eb1e"
+    "sha256": "d74a43b5a420575e772d8478c4011e23828dda48a459a3459aeba92dc69c079e",
+    "source_sha256": "7579e7edec647f4e7c9dc8a506271fd9f101a69a22e8399f63ae8ad459dd6082",
+    "crop_box": [
+      30,
+      29,
+      2013,
+      1117
+    ]
   },
   {
     "scene": 1,
     "chapter": 3,
     "name": "水边初遇塞娜",
-    "source": "generated/sena-drinking.jpg",
+    "source": "../art/golden-chapters-dawn.jpg",
     "runtime": "1.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "36cc3a09681cadc5eeebd4fcc95e987368bc7e98369918d49fab797cb2d8475c",
-    "source_sha256": "8a8e0482dd2d3782432a8002df05a090d1c79caea3cb7f4117943618f74bd23e"
+    "sha256": "3c2ee9c383b9160a24c7aaad070d04514eb3b569f7d863d5b68bdec2e109c5ba",
+    "source_sha256": "7579e7edec647f4e7c9dc8a506271fd9f101a69a22e8399f63ae8ad459dd6082",
+    "crop_box": [
+      2080,
+      29,
+      4066,
+      1117
+    ]
   },
   {
     "scene": 2,
     "chapter": 4,
     "name": "暮色相遇",
-    "source": "generated/02-sena-meeting.jpg",
+    "source": "../art/golden-chapters-dawn.jpg",
     "runtime": "2.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "bc23b781891234f874e55d5cd96d05546db43fe05e17a3ae06b001b6b61760d2",
-    "source_sha256": "245f1c5901dd27d588eafc2836fb93fc672910894d1c2d8438c4bb7386e2db66"
+    "sha256": "80187b1607bfe8d0d692c7af82b26cf677d688561908c152bc72292ab773ee0b",
+    "source_sha256": "7579e7edec647f4e7c9dc8a506271fd9f101a69a22e8399f63ae8ad459dd6082",
+    "crop_box": [
+      30,
+      1187,
+      2013,
+      2274
+    ]
   },
   {
     "scene": 3,
     "chapter": 7,
     "name": "沟谷救援",
-    "source": "generated/03-ravine-cub.jpg",
+    "source": "../art/golden-chapters-dawn.jpg",
     "runtime": "3.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "f6bb87aadb8c73825040735eeb083bd366264089d5f24e3a62e4fa24953881c3",
-    "source_sha256": "b091fe57a90f09603a7d0d0ba1f7f22fd3b5ce7c179224fe0d3c41c649c5956d"
+    "sha256": "47aed16cc4f27d7ca995854bca7de60b967f9dfbfccaa392ec9c4ab342056f61",
+    "source_sha256": "7579e7edec647f4e7c9dc8a506271fd9f101a69a22e8399f63ae8ad459dd6082",
+    "crop_box": [
+      2080,
+      1187,
+      4066,
+      2274
+    ]
   },
   {
     "scene": 4,
     "chapter": 8,
     "name": "岩壁重逢",
-    "source": "generated/04-painted-rock.jpg",
+    "source": "../art/golden-chapters-territory.jpg",
     "runtime": "4.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "eba98588dca32c6339cf33c87d3a7f947a4b59396fe7c19a9fe9a11271a725ba",
-    "source_sha256": "8086a59673d24de0cd4089a5cef4bab0d3bc76c6c3377c4ca73017ab836d36bc"
+    "sha256": "9dbe1579619802a7f083075bf4879960e555d6508e701cbbc75882e3fd5ef7bd",
+    "source_sha256": "29d252c8679094cb12e20e4b10c660a7b1f32f6e2578e69a825257a9c3f9e65d",
+    "crop_box": [
+      30,
+      29,
+      1997,
+      1141
+    ]
   },
   {
     "scene": 7,
     "chapter": 11,
     "name": "浅滩姊妹相认",
-    "source": "generated/pearl-shallows-drought-reunion.jpg",
+    "source": "../art/golden-reunion.jpg",
     "runtime": "7.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; full painting",
     "source_dimensions": [
       2560,
       1440
@@ -104,34 +134,46 @@
       1280,
       720
     ],
-    "sha256": "f0d26405ab33d051dfeb411ab056aa7ec210fff0b69ef184d61cff9523b3f4ea",
-    "source_sha256": "a7975d90fc822c1a232d17eea23ef55866e7cd85b5e6de905dbc7385d01638a8"
+    "sha256": "847c72d7e50946bafa6166436a57877657aa4660cbc2157b6fb016ff8785b510",
+    "source_sha256": "801b3ea3d9bf1211ec5d673aa4c5fb2d2bb01fdddd55a65ce22abc63b874ec64",
+    "crop_box": [
+      0,
+      0,
+      2560,
+      1440
+    ]
   },
   {
     "scene": 11,
     "chapter": 19,
     "name": "下风口伏阵",
-    "source": "generated/spring-lioness-ambush_1.jpg",
+    "source": "../art/golden-chapters-ridge.jpg",
     "runtime": "10.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "746819d63bfa6bf56abc906e086f63afaf0ee5041934355588c460e0f32c23b8",
-    "source_sha256": "de5432e2f3b14410c1dcc6093abcef81706c8fabbe5e2a302a423c12cbbc33d7"
+    "sha256": "b6f702d8d4c9c40eaea2a13c21f5cd34d2e907fd850c8527572269d34db619ec",
+    "source_sha256": "3dad6180d99906edc80687bfa12d2e4cc11b5465e461459fbeee47b5cadec14a",
+    "crop_box": [
+      30,
+      29,
+      2013,
+      1117
+    ]
   },
   {
     "scene": 8,
     "chapter": 16,
     "name": "大旱来临 · 狮群集体饮水",
-    "source": "generated/pride-drought-water-adults.jpg",
+    "source": "../art/golden-drinking.jpg",
     "runtime": "11.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; full painting",
     "source_dimensions": [
       2560,
       1440
@@ -140,94 +182,118 @@
       1280,
       720
     ],
-    "sha256": "03fa204e22b8157e2b9cd5986c0ba6932e3ab01e1ee27f81522e4dd97f79bf5b",
-    "source_sha256": "dec40e1833c95f09a75d0a17a4a8c870c2e5e1277dd1a9f99d9be1b5fb1ecdf6"
+    "sha256": "f4dafc27cef2ed06d23d6621653e63bccdddc581b8ce4386e4cf0499a5b75f47",
+    "source_sha256": "fc74459f02c9acfc9985e8a7784c519126c7bd1c78407bce1824afc8bbdb2236",
+    "crop_box": [
+      0,
+      0,
+      2560,
+      1440
+    ]
   },
   {
     "scene": 12,
     "chapter": 22,
     "name": "赤岩之王",
-    "source": "generated/12-ridge-king.jpg",
+    "source": "../art/golden-chapters-ridge.jpg",
     "runtime": "12.png",
-    "method": "GenerateImage; cropped to the two male lions",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "c3cf705e79f392e450b11251b8939e49b72aed239e21360d90d7c692b6d98727",
-    "source_sha256": "fc6d68bd845105e01495cfe9e74a54023a284a158db8e4f1f3fdbcf9e07d1fce",
+    "sha256": "af84da92ac693890ecfb85310a1f008fbacd4388a5570ee5371abdff49f336e7",
+    "source_sha256": "3dad6180d99906edc80687bfa12d2e4cc11b5465e461459fbeee47b5cadec14a",
     "crop_box": [
-      627,
-      317,
-      1946,
-      1058
+      30,
+      1187,
+      2013,
+      2274
     ]
   },
   {
     "scene": 14,
     "chapter": 24,
     "name": "归家",
-    "source": "generated/camp-summit-ending.jpg",
+    "source": "../art/golden-chapters-ridge.jpg",
     "runtime": "14.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "f4e56efc3e8f06643a5f676ead76b43a259402e376c1d1054c02d50ff6097a71",
-    "source_sha256": "a3a82cf040aed6b65bdc646e5deeea51afe9b5869b9915ae2811b3fa66dbe773"
+    "sha256": "bc48bb90b425569feca9436ad32a2fce8bae86c544ad359cee6a438cee1d4f00",
+    "source_sha256": "3dad6180d99906edc80687bfa12d2e4cc11b5465e461459fbeee47b5cadec14a",
+    "crop_box": [
+      2080,
+      1187,
+      4066,
+      2274
+    ]
   },
   {
     "scene": 16,
     "chapter": 20,
     "name": "透支的边界",
-    "source": "generated/splitrock-standoff.jpg",
+    "source": "../art/golden-chapters-ridge.jpg",
     "runtime": "splitrock-standoff.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "bbcb4376e4cf08035c15d704b1d683a3f45daf17176b1cb2b6dfea6b2c5c65e7",
-    "source_sha256": "68aa4667e57ee6861ed4c310b63c010a5f85c1965e4e55b5e2b2aca1aa545c5b"
+    "sha256": "22d7e334fd6c83d0162ab13937bde1d0f361e666f4b1de04e68cdd17c706a233",
+    "source_sha256": "3dad6180d99906edc80687bfa12d2e4cc11b5465e461459fbeee47b5cadec14a",
+    "crop_box": [
+      2080,
+      29,
+      4066,
+      1117
+    ]
   },
   {
     "scene": 5,
     "chapter": 10,
     "name": "西坡领地石",
-    "source": "generated/west-boundary-ground.jpg",
+    "source": "../art/golden-chapters-territory.jpg",
     "runtime": "west-boundary.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "a0769cc38688bdb3bb21d00a61e10ffbd4e81f134d21edfd2b39982d9170672d",
-    "source_sha256": "e3b12a81ab595e14f6770acf0c11dc9b9d43f4b87779ba6d7823b606ab8ba79e"
+    "sha256": "0784036529d9ea6f4781eb43f097bc61cbf9bdbe62da1b6cbbccf60d808c97d7",
+    "source_sha256": "29d252c8679094cb12e20e4b10c660a7b1f32f6e2578e69a825257a9c3f9e65d",
+    "crop_box": [
+      2064,
+      29,
+      4066,
+      1141
+    ]
   },
   {
     "scene": 10,
     "chapter": 18,
     "name": "泉岸共饮抉择",
-    "source": "generated/water-choice.jpg",
+    "source": "../art/golden-thorn-choice.jpg",
     "runtime": "thorn-boundary.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; full painting",
     "source_dimensions": [
       2560,
       1440
@@ -236,34 +302,46 @@
       1280,
       720
     ],
-    "sha256": "d178639890336ebc05657fbcecd9a14e6a07c2a1025924148cfdf7cf50d73975",
-    "source_sha256": "78425d0cb15288ba918b9a2bc5c60184ff53099cf7771636415c77945ae72a9e"
+    "sha256": "5b29701604749e740f2a5b46deebf63d55878cd04583634dc7e3552ac6054bf1",
+    "source_sha256": "594ef2b95fbf513c926584e6e4b102e4c172e7e1da32fc50a9ee6ba528db24c5",
+    "crop_box": [
+      0,
+      0,
+      2560,
+      1440
+    ]
   },
   {
     "scene": 15,
     "chapter": 12,
     "name": "大型猎物选择",
-    "source": "generated/hunt-choice.jpg",
+    "source": "../art/golden-chapters-territory.jpg",
     "runtime": "5.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "source_sha256": "19aca2c54a3d5a623474437b3d85392f5afb3dbf3856085cc1359eafc9a6b475",
-    "sha256": "dead025a0108ad2fbd6808a89a4d2214a24566668922b78b8b2a4a021c22b213"
+    "source_sha256": "29d252c8679094cb12e20e4b10c660a7b1f32f6e2578e69a825257a9c3f9e65d",
+    "sha256": "a08391fe74124140a9c8266d2d94f2230bb5fcc6c122df80bc117e8644982e8b",
+    "crop_box": [
+      2064,
+      1211,
+      4066,
+      2274
+    ]
   },
   {
     "scene": 6,
     "chapter": 13,
     "name": "西坡入侵证据 · giraffe",
-    "source": "generated/west-slope-giraffe.jpg",
+    "source": "../art/golden-west-giraffe.jpg",
     "runtime": "6.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; full painting",
     "source_dimensions": [
       2560,
       1440
@@ -272,25 +350,87 @@
       1280,
       720
     ],
-    "sha256": "004375b51775583502c7ca39b2582a930b50e7c657f997d9251e2b1e1bc2034b",
-    "source_sha256": "4970e38289cbf2e8b255743e2fff50af0efff843b7b4a22e79c21f0d514c0d7e"
+    "sha256": "91473424065d6d3e28597319873bf85e6d6f60fa050c8d543b4f0446fe53d3aa",
+    "source_sha256": "12ee45c8d2895bb37ff0cf753eb480608960a147c3f4b7256999d3381eb80b0e",
+    "crop_box": [
+      0,
+      0,
+      2560,
+      1440
+    ]
   },
   {
     "scene": 6,
     "chapter": 13,
     "name": "西坡入侵证据 · elephant",
-    "source": "generated/west-slope-elephant.jpg",
+    "source": "../art/golden-chapters-spring.jpg",
     "runtime": "west-slope-elephant.png",
-    "method": "GenerateImage",
+    "method": "GenerateImage; framed sheet panel",
     "source_dimensions": [
-      2560,
-      1440
+      4096,
+      2304
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "591620104fc0fe9c6085dde62dfe0d23867846d94098ffaf8d9a18d0af0b4d40",
-    "source_sha256": "2641228def0567527cf337eeaeb3c0dc6594b1a497477d88a1002310fb840ad0"
+    "sha256": "3761b577162aa786f373baa670e3f0a0ba4358f7edb2cac0bb8e59feea5cfb12",
+    "source_sha256": "80a9604468a4f8c57b20af087d2333b052b92a5bf6ab6abe2955d18ef3185db6",
+    "crop_box": [
+      2062,
+      29,
+      4066,
+      1131
+    ]
+  },
+  {
+    "scene": 4,
+    "chapter": 8,
+    "name": "岩壁重逢 · 幼狮死亡分支",
+    "derived_from": "4.png",
+    "source": "4.png",
+    "runtime": "bereaved-reunion.png",
+    "method": "Crop of chapter painting",
+    "source_dimensions": [
+      1280,
+      720
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      120,
+      976,
+      669
+    ],
+    "source_sha256": "9dbe1579619802a7f083075bf4879960e555d6508e701cbbc75882e3fd5ef7bd",
+    "sha256": "2ffdf3886ec8e3d224158e594963686e8f0719fbf640ba208b3935c1059cab21"
+  },
+  {
+    "scene": 14,
+    "chapter": 24,
+    "name": "归家 · 幼狮死亡分支",
+    "derived_from": "14.png",
+    "source": "14.png",
+    "runtime": "bereaved-home.png",
+    "method": "Same chapter painting",
+    "source_dimensions": [
+      1280,
+      720
+    ],
+    "runtime_dimensions": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "source_sha256": "bc48bb90b425569feca9436ad32a2fce8bae86c544ad359cee6a438cee1d4f00",
+    "sha256": "bc48bb90b425569feca9436ad32a2fce8bae86c544ad359cee6a438cee1d4f00"
   }
 ]

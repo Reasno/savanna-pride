@@ -15,12 +15,12 @@ use savanna_pride::{
     world::{self, height},
 };
 use std::{ffi::CString, path::PathBuf};
-const INK: u32 = 0xf3e9cc;
-const SOFT: u32 = 0xbbc5b0;
-const GOLD: u32 = 0xeac580;
+const INK: u32 = 0xfff3d6;
+const SOFT: u32 = 0xd6d5ba;
+const GOLD: u32 = 0xf6cf83;
 const EVENT_LILAC: u32 = 0xd9b5ff;
-const TEAL: u32 = 0x142f31;
-const EDGE: u32 = 0x4a6154;
+const TEAL: u32 = 0x213a36;
+const EDGE: u32 = 0x807b5b;
 const GREEN: u32 = 0xb4ce98;
 const MISSION_WIDTH: f32 = 214.;
 
@@ -202,10 +202,11 @@ fn diamond(x: f32, y: f32, size: f32, c: u32) {
     }
 }
 fn panel(x: f32, y: f32, w: f32, h: f32) {
-    fill(x, y, w, h, TEAL, 237);
+    fill(x, y, w, h, TEAL, 246);
     unsafe {
         r::DrawRectangleLinesEx(rect(x, y, w, h), 1., rgba(EDGE, 180));
     }
+    fill(x, y, w.min(19.), 2., GOLD, 225);
 }
 fn bar(x: f32, y: f32, w: f32, h: f32, p: f32, c: u32) {
     fill(x, y, w, h, 0x102b2c, 225);
@@ -327,7 +328,7 @@ impl Ui {
     }
     fn option(&self, label: Text, value: Option<&str>, x: f32, y: f32, w: f32, active: bool) {
         if active {
-            fill(x, y, w, 34., 0x405345, 245);
+            fill(x, y, w, 34., 0x51583d, 245);
             fill(x, y, 3., 34., GOLD, 255);
             diamond(x + 14., y + 17., 3., GOLD);
         }
@@ -559,7 +560,8 @@ impl Ui {
     }
     fn status_frame(&self, g: &Game) {
         let p = &g.player;
-        let bronze = 0x8b7650;
+        fill(14., 351., 215., 59., TEAL, 228);
+        let bronze = 0xa18455;
         let bronze_light = 0xc4aa72;
         fill(51., 355., 173., 19., bronze, 255);
         fill(52., 356., 171., 17., bronze_light, 150);
@@ -622,13 +624,10 @@ impl Ui {
         let g = &a.game;
         let p = &g.player;
         self.status_frame(g);
-        self.right(
-            REGION_NAMES[region(p.pos)].get(self.zh),
-            w - 19.,
-            5.,
-            16.,
-            INK,
-        );
+        let region_name = REGION_NAMES[region(p.pos)].get(self.zh);
+        let region_width = self.width(region_name, 16.) + 14.;
+        fill(w - 14. - region_width, 2., region_width, 21., TEAL, 223);
+        self.right(region_name, w - 19., 5., 16., INK);
         if a.saved > 0. {
             self.text(Text("Journey saved", "旅程已保存"), 19., 7., 12., SOFT);
         }
@@ -647,17 +646,15 @@ impl Ui {
             } else {
                 format!("{:.0}m", marker.distance)
             };
-            self.center(
-                &distance,
-                marker.screen.x.clamp(52., w - 52.),
-                if marker.screen.z >= 330. {
-                    marker.screen.z - 32.
-                } else {
-                    marker.screen.z + 14.
-                },
-                15.,
-                GOLD,
-            );
+            let x = marker.screen.x.clamp(52., w - 52.);
+            let y = if marker.screen.z >= 330. {
+                marker.screen.z - 32.
+            } else {
+                marker.screen.z + 14.
+            };
+            let label_width = self.width(&distance, 15.) + 7.;
+            fill(x - label_width * 0.5, y, label_width, 17., TEAL, 225);
+            self.center(&distance, x, y, 15., GOLD);
         }
         self.radar(g, objective.map(|(pos, _)| pos));
         if let Some(i) = g.danger_den() {
@@ -985,7 +982,7 @@ impl Ui {
                 self.story = Some((idx, tex));
             }
         }
-        fill(0., 0., w, 480., 0x112829, 255);
+        fill(0., 0., w, 480., 0x263730, 255);
         let imgw = (w - 44.).min(504.);
         let choosing = a.story_choice_active();
         let picture_w = imgw.min(if choosing { 320. } else { 464. });
@@ -1227,8 +1224,9 @@ impl Ui {
         self.chip("B", Text("Return", "返回"), x + 251., 423.);
     }
     fn shell(&self, title: Text, sub: Text) {
-        fill(0., 0., self.width, 480., 0x132c2d, 255);
-        fill(0., 0., self.width, 5., GOLD, 255);
+        fill(0., 0., self.width, 480., 0x223630, 255);
+        fill(0., 0., self.width, 4., 0xb98a52, 255);
+        fill(28., 64., 42., 2., GOLD, 255);
         self.text(title, 28., 23., 30., INK);
         self.right(sub.get(self.zh), self.width - 28., 34., 14., SOFT);
         line(28., 66., self.width - 28., 66., EDGE);
@@ -1600,12 +1598,12 @@ impl Ui {
         let x = 34.;
         let y = 121.;
         let h = 299.;
-        fill(x, y, mw, h, 0x263f39, 255);
+        fill(x, y, mw, h, 0x34463a, 255);
         for i in 0..12 {
-            line(x, y + i as f32 * 27., x + mw, y + i as f32 * 27., 0x324d41);
+            line(x, y + i as f32 * 27., x + mw, y + i as f32 * 27., 0x40523f);
         }
         for i in 0..14 {
-            line(x + i as f32 * 27., y, x + i as f32 * 27., y + h, 0x324d41);
+            line(x + i as f32 * 27., y, x + i as f32 * 27., y + h, 0x40523f);
         }
         let scale = ((mw - 28.) / (2. * world::PLAY_X))
             .min((h - 32.) / (world::PLAY_Z_POS - world::PLAY_Z_NEG));

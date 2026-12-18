@@ -20,12 +20,12 @@ fn ground_color(p: V2) -> u32 {
     let patch = (1. + (p.x * 0.09).sin() * (p.z * 0.13).cos()) * 0.5;
     // Broad ochre grass runs and cooler olive swales remain readable in motion.
     let sweep = 0.5 + 0.5 * (p.x * 0.078 + p.z * 0.032 + (p.z * 0.09).sin()).sin();
-    let grassland = blend(blend(0x9e9a55, 0xd7b66b, sweep), 0xc6ab65, patch * 0.4);
-    let sandstone = blend(0xb58450, 0xbfa070, patch);
-    let lakebank = blend(0xa5ab6d, 0xc2b780, patch);
+    let grassland = blend(blend(0xcba556, 0xf6dc94, sweep), 0xeabb72, patch * 0.28);
+    let sandstone = blend(0xc78055, 0xf0bd8c, patch);
+    let lakebank = blend(0xa0af7c, 0xe2d49b, patch);
     let base = blend(blend(grassland, sandstone, mix.ridge), lakebank, mix.shore);
     let wear = ((3.4 - world::east_bank_trail_gap(p)) / 2.1).clamp(0., 1.);
-    blend(base, blend(0xb09262, 0xc3a16c, patch), wear * 0.65)
+    blend(base, blend(0xe9c28a, 0xfce3ac, patch), wear * 0.83)
 }
 fn cliff(from: V2, to: V2, rise: f32) -> serde_json::Value {
     let tangent = (to - from).unit();
@@ -106,7 +106,10 @@ fn main() {
     println!(
         "{}",
         json!({"grid_radius": radius,"points": points, "cliffs": cliffs, "barriers": barriers,
-        "camp":[CAMP.x,world::height(CAMP),CAMP.z],
+            "camp":[CAMP.x,world::height(CAMP),CAMP.z],
+            "shade_trees":world::World::new().props.iter()
+                .filter(|p| matches!(p.kind,world::PropKind::Acacia))
+                .map(|p|[p.pos.x,p.pos.z,p.scale,p.yaw]).collect::<Vec<_>>(),
         "rival_dens":RIVAL_DENS.map(|den|[den.pos.x,den.pos.z]),
         "shelter":world::CAMP_SHELTER.map(|(p,radius,top)|json!({"offset":[p.x,p.z],"radius":radius,"top":top})),
         "camp_canopies":world::CAMP_CANOPIES,

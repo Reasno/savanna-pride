@@ -560,6 +560,7 @@ pub struct Scene {
     water: [Chunk; 2],
     material: r::Material,
     ground_material: r::Material,
+    painted_sky: r::Texture2D,
     shader: r::Shader,
     dynamic: Geometry,
     dynamic_mesh: DynamicMesh,
@@ -714,6 +715,41 @@ impl Scene {
             }
         }
         chunks.push(Chunk::new(&g, SPRING, 9., false));
+        // The shallow approaches stay open; use small, broken drifts along
+        // the higher banks, rendered by the same fading pass as field grass.
+        for (pool, mid, outer) in [(WATER, 5.5, 13.5), (SPRING, 4., 9.)] {
+            g.clear();
+            for i in 0..54 {
+                let phase = i as f32 * 2.399_963;
+                let radius = mid + (outer - mid) * (0.5 + 0.5 * (phase * 0.73).sin());
+                let center = pool + V2::from_angle(phase) * radius;
+                if (phase * 1.2).sin() < -0.50 || east_bank_trail_gap(center) < 1.65 {
+                    continue;
+                }
+                for j in 0..3 {
+                    let yaw = phase + j as f32 * 2.18;
+                    let p = center + V2::from_angle(yaw) * (j as f32 * 0.47);
+                    if height(p)
+                        < if pool == WATER {
+                            -0.54
+                        } else {
+                            SPRING_WATER_LEVEL + 0.13
+                        }
+                    {
+                        continue;
+                    }
+                    g.transform = Transform::new([p.x, height(p), p.z], yaw, 1.);
+                    crate::model_render::prop(
+                        &mut g,
+                        "grass",
+                        [1.15, 0.78 + 0.25 * yaw.cos(), 1.15],
+                    );
+                }
+            }
+            if !g.vertices.is_empty() {
+                grass.push(Chunk::new(&g, pool, outer + 2., false));
+            }
+        }
         let gl = unsafe { r::rlGetVersion() };
         let shader_header = if gl == 6 {
             "#version 300 es
@@ -784,16 +820,20 @@ impl Scene {
             uniform float verdant;
             void main() {
                 float d = 1.0 / gl_FragCoord.w;
-                float fog = smoothstep(32.0, 100.0, d);
+                float fog = 0.91 * smoothstep(24.0, 112.0, d);
                 if (waterPhase > 0.0) {
                     // Broad waves shade the same opaque surface. Their
                     // contrast falls toward the bank and in the distance.
-                    vec2 p = fragTexCoord * 12.0;
+                    vec2 p = worldXZ;
                     float wave = sin(dot(p, vec2(1.24, 0.85)) - waterPhase * 0.89)
                         + 0.46 * sin(dot(p, vec2(-0.57, 1.70)) + waterPhase * 0.65);
-                    vec3 c = fragColor.rgb
-                        + vec3(0.018, 0.032, 0.025) * wave * fragColor.a
-                            * (1.0 - smoothstep(14.0, 48.0, d));
+                    float band = smoothstep(0.76, 1.22, wave);
+                    float visible = (1.0 - smoothstep(15.0, 50.0, d));
+                    vec2 delta = worldXZ - (worldXZ.x > 10.0 ? vec2(48.0,-12.0) : SPRING_CENTER);
+                    float edge = smoothstep(0.28,1.0,length(delta*vec2(.17,.20)));
+                    vec3 c = mix(fragColor.rgb,vec3(0.66,0.82,0.64),edge*.45)
+                           + vec3(0.025,0.042,0.035)*wave*visible;
+                    c = mix(c, vec3(0.88,0.94,0.76), band*visible*0.40);
                     OUTPUT = vec4(mix(c * daylight, fogColor, fog), 1.0);
                     return;
                 }
@@ -802,7 +842,7 @@ impl Scene {
                     // Retain the color of the terrain material as its fine
                     // grain becomes smaller than a pixel at shallow angles.
                     float grain = smoothstep(13.0, 53.0, d);
-                    texel.rgb = mix(texel.rgb, vec3(0.990, 0.911, 0.769), 0.74 * grain);
+                    texel.rgb = mix(texel.rgb, vec3(0.963, 0.945, 0.868), 0.72 * grain);
                 }
                 vec4 c = texel * colDiffuse * fragColor;
                 if (terrainPass > 0.0) {
@@ -866,6 +906,16 @@ impl Scene {
             r::SetTextureFilter(texture, r::TextureFilter::TEXTURE_FILTER_TRILINEAR as i32);
             r::SetTextureWrap(texture, r::TextureWrap::TEXTURE_WRAP_MIRROR_REPEAT as i32);
             (*ground_material.maps).texture = texture;
+            let bytes = include_bytes!("../assets/sky.png");
+            let sky_img =
+                r::LoadImageFromMemory(c".png".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
+            let painted_sky = r::LoadTextureFromImage(sky_img);
+            r::UnloadImage(sky_img);
+            r::SetTextureWrap(painted_sky, r::TextureWrap::TEXTURE_WRAP_REPEAT as i32);
+            r::SetTextureFilter(
+                painted_sky,
+                r::TextureFilter::TEXTURE_FILTER_BILINEAR as i32,
+            );
             let fog_loc = r::GetShaderLocation(shader, c"fogColor".as_ptr());
             let light_loc = r::GetShaderLocation(shader, c"daylight".as_ptr());
             let grass_fade_loc = r::GetShaderLocation(shader, c"grassFade".as_ptr());
@@ -892,6 +942,7 @@ impl Scene {
                 ],
                 material,
                 ground_material,
+                painted_sky,
                 shader,
                 dynamic,
                 dynamic_mesh: DynamicMesh::default(),
@@ -927,24 +978,52 @@ impl Scene {
         height_px: i32,
         collapse: f32,
     ) {
-        let dusk = ((-1.3f32).sin() + 1.) * 0.5;
-        let fog = blend(0xc8d6bb, 0xcbb48e, dusk * 0.75);
-        let sky = blend(0x77abaf, 0x8e9a9c, dusk * 0.8);
         let storm = if matches!(game.chapter, 22 | 23) {
             0.65
         } else {
             0.
         };
-        let sky = blend(sky, 0x687882, storm);
-        let fog = blend(fog, 0x9faeac, storm * 0.6);
+        let fog = blend(0xb9d3bd, 0x9fabb2, storm);
         let cam = camera.raylib();
         let view = View::new(camera, cam, width as f32 / height_px.max(1) as f32);
         unsafe {
-            r::DrawRectangleGradientV(0, 0, width, height_px / 2, rgb(sky), rgb(fog));
-            r::DrawRectangle(0, height_px / 2, width, height_px / 2, rgb(fog));
+            r::ClearBackground(rgb(fog));
+            let focal = height_px as f32 * 0.5 / view.half_y;
+            let horizon_y = height_px as f32 * 0.5 - focal * camera.view_pitch().tan();
+            let band = focal * 0.74;
+            let span = self.painted_sky.width as f32 * view.half_x.atan() / PI;
+            let src = r::Rectangle {
+                x: (-camera.yaw / TAU).rem_euclid(1.) * self.painted_sky.width as f32 - span * 0.5,
+                y: 0.,
+                width: span,
+                height: self.painted_sky.height as f32,
+            };
+            let top = horizon_y - band * 0.91;
+            if top > 0. {
+                r::DrawRectangle(
+                    0,
+                    0,
+                    width,
+                    top.ceil() as i32,
+                    rgb(blend(0x77d6e4, 0x839ca8, storm)),
+                );
+            }
+            r::DrawTexturePro(
+                self.painted_sky,
+                src,
+                r::Rectangle {
+                    x: 0.,
+                    y: top,
+                    width: width as f32,
+                    height: band,
+                },
+                r::Vector2 { x: 0., y: 0. },
+                0.,
+                rgb(blend(0xfff9e9, 0x9daebb, storm)),
+            );
             let c = rgb(fog);
             let f = [c.r as f32 / 255., c.g as f32 / 255., c.b as f32 / 255.];
-            let daylight = 1. - dusk * 0.13;
+            let daylight = 1. - storm * 0.08;
             let recovery = game.landscape();
             r::SetShaderValue(
                 self.shader,
@@ -1857,6 +1936,7 @@ impl Drop for Scene {
             self.ground_material.shader = self.material.shader;
             r::UnloadMaterial(self.ground_material);
             r::UnloadMaterial(self.material);
+            r::UnloadTexture(self.painted_sky);
             r::UnloadShader(self.shader);
         }
     }

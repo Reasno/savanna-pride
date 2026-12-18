@@ -339,14 +339,18 @@ fn append(
             normal[i] /= scale[i].abs().max(0.001);
         }
         let normal = transform.normal(normal);
+        // Warm sunlight and cool open-sky fill are baked per vertex, including
+        // on animated skin. Both rendering paths use exactly this lighting.
+        let key = (-0.62 * normal[0] + 0.67 * normal[1] + 0.40 * normal[2]).clamp(-0.25, 1.);
+        let sun = (key + 0.25) * 0.8;
         let shade = if water {
-            1.
+            [1.; 3]
         } else {
-            0.69 + 0.31 * (-0.42 * normal[0] + 0.82 * normal[1] + 0.37 * normal[2]).max(0.)
+            [0.68 + 0.46 * sun, 0.75 + 0.33 * sun, 0.88 + 0.12 * sun]
         };
         let mut color = vertex.color;
         for i in 0..3 {
-            color[i] = (color[i] as f32 * shade * tint[i]).clamp(0., 255.) as u8;
+            color[i] = (color[i] as f32 * shade[i] * tint[i]).clamp(0., 255.) as u8;
         }
         let mut world = transform.point(position);
         if let Some((base, strength)) = contact {

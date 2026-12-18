@@ -122,17 +122,21 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
       await frame.locator("canvas").screenshot({path:resolve(output,`${hosted?"hosted":"standalone"}-controls.png`)});
       if(!hosted && !probe){
         await walkTo({x:-7,z:-6},1.5,[6]);
+        let startled=false, closest=Infinity;
         for(let i=0;i<260;i++){
           const s=await inspect(),prey=s.game.animals.find(a=>a.id===0);
           if(prey.health===0)break;
-          const d=distance(s,prey.pos),stalk=prey.alert===0;
-          await input(steer(s,prey.pos),d<4.1?[1,...(stalk?[6]:[])]:stalk?[6]:[7]);
+          startled ||= prey.alert>0;
+          const gap=distance(s,prey.pos);
+          closest=Math.min(closest,gap);
+          await input(steer(s,prey.pos),gap<3.65?[1]:[]);
           await frames(4);
         }
         await input();
         await frame.waitForFunction(()=>savannaInspection.game.player.attack===0);
         let s=await inspect(),prey=s.game.animals.find(a=>a.id===0);
-        check("live gazelle hunted through controller",prey.health===0);
+        check("startled opening gazelle caught without sprinting",startled && prey.health===0,
+          {startled,closest,player:[s.x,s.z],prey:prey.pos,health:prey.health});
         await walkTo(prey.pos,2.4); await tap(3);
         s=await inspect();
         check("collecting does not skip the opening",s.chapter===0 && s.game.pride.stores===1);

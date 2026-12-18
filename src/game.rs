@@ -773,6 +773,11 @@ const CHARGE_RADIUS: f32 = 1.05;
 const RIVAL_COUNTER_UNTIL: f32 = 0.85;
 const RIVAL_CHASE_LIMIT: f32 = 18.;
 const RIVAL_ESCAPE_LIMIT: f32 = 24.;
+const WALK_SPEED: f32 = 4.9;
+const EXHAUSTED_WALK_SPEED: f32 = 3.8;
+const SPRINT_SPEED: f32 = 8.2;
+const MIN_SPRINT_STAMINA: f32 = 3.;
+const FULL_PACE_STAMINA_FRACTION: f32 = 0.25;
 const DODGE_STAMINA: f32 = 9.;
 pub const DODGE_MOVE_TIME: f32 = 0.32;
 pub const DODGE_SPEED: f32 = 2.4 / DODGE_MOVE_TIME;
@@ -2290,15 +2295,23 @@ impl Game {
             && !evading
             && !airborne
             && !preparing
-            && p.stamina > 3.
+            && p.stamina > MIN_SPRINT_STAMINA
             && p.hunger > 0.
             && moving;
+        let full_pace_stamina = p.max_stamina() * FULL_PACE_STAMINA_FRACTION;
+        let walk_fraction = (p.stamina / full_pace_stamina).clamp(0., 1.);
+        let walk_speed = EXHAUSTED_WALK_SPEED + (WALK_SPEED - EXHAUSTED_WALK_SPEED) * walk_fraction;
         let speed = if p.stalking {
             2.1
         } else if sprint {
-            7.8
+            // Fade out the sprint boost at the recovery threshold so holding
+            // R2 on empty cannot alternate between a walk and a full sprint.
+            let boost = ((p.stamina - MIN_SPRINT_STAMINA)
+                / (full_pace_stamina - MIN_SPRINT_STAMINA))
+                .clamp(0., 1.);
+            walk_speed + (SPRINT_SPEED - walk_speed) * boost
         } else {
-            4.5
+            walk_speed
         };
         let footing = 1. - water_depth(p.pos) * 0.55;
         let travel = if evading {
@@ -2692,6 +2705,7 @@ impl Game {
         let mut attacks = Vec::new();
         let mut warning = false;
         for a in &mut self.animals {
+            let opening_gazelle = self.chapter == 0 && a.id == 0 && a.species == Species::Gazelle;
             if self.chapter == 20
                 && final_hunt
                 && (a.id == crate::final_hunt::FINAL_GAZELLE || a.id == 40)
@@ -2885,7 +2899,7 @@ impl Game {
                     *a = Animal::new(a.id, a.species, start, a.phase);
                     a.home = home;
                     a.arrival = (start.dist(home) > 0.1).then_some(home);
-                    if self.chapter == 0 && a.id == 0 && a.species == Species::Gazelle {
+                    if opening_gazelle {
                         a.health = 26.;
                     }
                 }
@@ -3016,7 +3030,7 @@ impl Game {
                 a.alert = 6.;
             }
             let ordinary_drinker = a.id < 100
-                && !(a.id == 0 && self.chapter == 0)
+                && !opening_gazelle
                 && matches!(
                     a.species,
                     Species::Gazelle | Species::Zebra | Species::Warthog | Species::Buffalo
@@ -3236,7 +3250,7 @@ impl Game {
                 } else {
                     direction = a.pos - player;
                     speed = a.species.speed()
-                        * if a.id == AMBUSH_ID && a.sena_hit {
+                        * if opening_gazelle || a.id == AMBUSH_ID && a.sena_hit {
                             0.50
                         } else {
                             1.
@@ -3261,7 +3275,7 @@ impl Game {
                         wander * 0.27
                     } else if a.id == AMBUSH_ID {
                         V2::default()
-                    } else if a.id == 0 && self.chapter == 0 {
+                    } else if opening_gazelle {
                         wander * 0.24
                     } else {
                         wander
@@ -6164,10 +6178,10 @@ mod tests {
     fn stick_deflection_scales_speed_without_diagonal_boost() {
         let world = World::with_solids(vec![]);
         for (movement, expected) in [
-            (V2::new(0.25, 0.), 1.125),
-            (V2::new(0.5, 0.), 2.25),
-            (V2::new(1., 0.), 4.5),
-            (V2::new(1., 1.), 4.5),
+            (V2::new(0.25, 0.), 1.225),
+            (V2::new(0.5, 0.), 2.45),
+            (V2::new(1., 0.), 4.9),
+            (V2::new(1., 1.), 4.9),
             (V2::default(), 0.),
         ] {
             let mut game = Game::default();
@@ -6184,6 +6198,34 @@ mod tests {
             assert!((game.player.pos.len() - expected).abs() < 0.001);
             assert!((game.player.speed - expected).abs() < 0.001);
         }
+    }
+
+    #[test]
+    fn holding_sprint_at_exhaustion_stays_slow_until_the_lion_recovers() {
+        let world = World::with_solids(vec![]);
+        let mut g = Game::default();
+        g.animals.clear();
+        g.player.pos = V2::new(0., -20.);
+        g.player.stamina = 12.;
+        let run = Control {
+            movement: V2::new(0., -1.),
+            sprint: true,
+            ..Default::default()
+        };
+        tick(&mut g, &world, 120, run);
+        for _ in 0..60 {
+            g.update(1. / 60., run, &world);
+            assert!(
+                g.player.speed < 4.2,
+                "exhaustion briefly restored sprint speed"
+            );
+        }
+        tick(&mut g, &world, 100, Control::default());
+        g.update(1. / 60., run, &world);
+        assert!(
+            g.player.speed > 8.,
+            "recovering stamina restores the sprint"
+        );
     }
 
     #[test]
@@ -6258,6 +6300,33 @@ mod tests {
                 "the hunt still needs collecting, eating and returning"
             );
         }
+    }
+    #[test]
+    fn a_new_player_can_catch_the_startled_opening_gazelle_without_sprinting() {
+        let world = World::with_solids(vec![]);
+        let mut g = Game::default();
+        g.animals.retain(|a| a.id == 0);
+        g.animals[0].alert = 6.;
+        g.player.pos = g.animals[0].pos + V2::new(0., 9.);
+        g.player.yaw = V2::new(0., -1.).angle();
+        for _ in 0..8 * 60 {
+            let delta = g.animals[0].pos - g.player.pos;
+            g.update(
+                1. / 60.,
+                Control {
+                    movement: delta.unit(),
+                    attack: delta.len() < 3.65,
+                    ..Default::default()
+                },
+                &world,
+            );
+            if !g.animals[0].alive() {
+                break;
+            }
+        }
+        assert_eq!(g.stats.hunts, 1);
+        assert_eq!(g.animals[0].food, 1);
+        assert_eq!(g.chapter, 0);
     }
     #[test]
     fn opening_prey_health_applies_to_saved_and_respawned_targets_only() {

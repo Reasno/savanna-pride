@@ -45,7 +45,8 @@ try {
     home_duties: ["Hunt", "Forage", "Guard"], pos: { x: 8, z: -32 },
     health: 120, cooldown: 0 });
   game.pride.companions.forEach((c, i) => Object.assign(c, {
-    pos: { x: i === 0 ? -8 : 16 + i * 2, z: -32 }, health: 120, cooldown: 0,
+    pos: { x: i === 0 ? -8 : 45 + i * 2, z: i === 0 ? -32 : 30 },
+    health: 120, cooldown: 0,
   }));
   const prey = structuredClone(game.animals.find(a => a.species === "Buffalo"));
   Object.assign(prey, { id: 0, pos: { x: 0, z: -34 }, home: { x: 0, z: -34 },
@@ -94,7 +95,8 @@ try {
       nara: attack.game.pride.companions[0].pos });
   check("forage and guard members do not attack",
     attack.game.pride.companions.slice(1).every(c => c.cooldown === 0)
-    && attack.game.pride.home_duties.slice(1).join() === "Forage,Guard");
+    && attack.game.pride.home_duties.slice(1).join() === "Forage,Guard",
+    attack.game.pride.companions.slice(1));
   await page.locator("canvas").screenshot({ path: resolve(output, "roar-surround.png") });
   await page.waitForFunction(() => savannaInspection.game.animals[0].roar_exposure === 0,
     null, { timeout: 15000 });
@@ -143,10 +145,13 @@ try {
       food: 0, pos: { x: 0, z: -35 }, home: { x: 0, z: -35 },
       cooldown: 600, windup: 0, charge: 0, departure: null, arrival: null });
     scenario.animals = [enemy];
+    await page.goto(`${url}/?playtest=1&scene=pride`);
+    await ready();
     await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
       JSON.stringify({ schema: 2, settings: { zh: true }, game })), scenario);
     await page.goto(`${url}/?playtest=1`);
     await ready();
+    check(`${species}: scenario loaded`, (await inspect()).game.animals[0].species === species);
     await page.locator("canvas").click();
     await page.evaluate(() => { testPad.buttons = [1]; });
     const before = (await inspect()).frame;

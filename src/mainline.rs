@@ -3449,6 +3449,7 @@ mod tests {
         g.sync_story();
         g.narrative.actors[0].pos = CAMP;
         g.player.pos = SPRING_BANK;
+        g.player.yaw = 0.;
         g.pride.pos = SPRING_BANK + V2::new(-3., 10.);
         g.pride.companions[0].pos = SPRING_BANK + V2::new(0., 11.);
         g.pride.companions[1].pos = SPRING_BANK + V2::new(-5., 12.);
@@ -3473,15 +3474,15 @@ mod tests {
             "X stops offering a second drink"
         );
         let mut finished = None;
-        for frame in 0..600 {
-            g.update(1. / 30., Control::default(), &world);
+        for frame in 0..1200 {
+            g.update(1. / 60., Control::default(), &world);
             if g.chapter == 16 {
                 finished = Some(frame);
                 break;
             }
         }
         let frame = finished.expect("the pride drinks without the distant cub");
-        assert!(frame < 240, "drink waited {} frames for the cub", frame);
+        assert!(frame < 480, "drink waited {} frames for the cub", frame);
         assert!(
             g.narrative.actors[0].pos.dist(g.pride.companions[0].pos) > 3.,
             "the cub is still walking in rather than blocking the drink"

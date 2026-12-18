@@ -1188,6 +1188,20 @@ impl Game {
             .nth(rank)
             .or(Some(preferred[index]))
     }
+    pub(crate) fn water_actor_approach(&self, from: V2, site: V2) -> V2 {
+        let offset = site.x - SPRING_BANK.x;
+        if self.chapter != 15 || offset.abs() <= 5. || (site.x - from.x) * offset.signum() < 0.5 {
+            return site;
+        }
+        // Reach an outside station from the dry bank, behind the other
+        // lionesses, so their bodies do not block the last few steps.
+        let approach_z = SPRING_BANK.z + 7.;
+        if from.z < approach_z - 0.75 {
+            V2::new(from.x, approach_z)
+        } else {
+            V2::new(site.x + offset.signum() * 0.6, approach_z)
+        }
+    }
     pub(crate) fn field_destination(&self, role: FieldRole) -> Option<V2> {
         self.field_targets()
             .into_iter()

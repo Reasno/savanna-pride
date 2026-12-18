@@ -1,0 +1,95 @@
+{
+  "models": {
+    "buffalo": {
+      "triangles": [
+        3064,
+        2022,
+        1132
+      ],
+      "bones": 26,
+      "clips": 9,
+      "white_form": "0e9b81c8b18aaea9f0eab01f0267c4522cc89143df01b2a8f52a08ab476d024a",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    },
+    "elephant": {
+      "triangles": [
+        3520,
+        2322,
+        1302
+      ],
+      "bones": 26,
+      "clips": 8,
+      "white_form": "73df4db15200dbe063ff5e5e4a515f4e15c6a54559d1ec8e604aefdabf2cede3",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    },
+    "gazelle": {
+      "triangles": [
+        3104,
+        2048,
+        1148
+      ],
+      "bones": 26,
+      "clips": 9,
+      "white_form": "c2cb1c26437f8af4a111ec5a82846d7391a6329729c78aa59a74d630878e4af3",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    },
+    "giraffe": {
+      "triangles": [
+        3020,
+        1992,
+        1116
+      ],
+      "bones": 26,
+      "clips": 8,
+      "white_form": "2d40c1fd0fabcf93c7a963b52799ddc7534dcdc9363489e798edd5677855e4ab",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    },
+    "warthog": {
+      "triangles": [
+        2940,
+        1940,
+        1086
+      ],
+      "bones": 26,
+      "clips": 9,
+      "white_form": "084d79160d1b99c13d6c52d3c519afea8ffadc912cc39e4e65d7418906299479",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    },
+    "zebra": {
+      "triangles": [
+        2444,
+        1612,
+        904
+      ],
+      "bones": 26,
+      "clips": 9,
+      "white_form": "203b59777e1e7b3cffff182dc3ab67b0b3f76b1a6ee643cbb47a873f8dd9b3ef",
+      "degenerate_triangles": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "other_models_preserved": 187
+}

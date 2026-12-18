@@ -4,7 +4,7 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    campaign::{Access, CUB_RESCUE_CHAPTER, EAST_WATER_TRAIL, HERD_ID},
+    campaign::{Access, CUB_RESCUE_CHAPTER, HERD_ID},
     content::*,
     game::{ChargeLane, Companion, Event, Game, MeleeStrike, Species},
     math::*,
@@ -1205,6 +1205,18 @@ impl Scene {
                 herd_arrows(g, zebra, bend);
             }
         }
+        if let Some(site) = game.border_claim_site()
+            && site.dist(camera.focus) < 28.
+            && game.border_claim_uncontested()
+        {
+            g.transform = Transform::default();
+            g.ground_ring(
+                site,
+                savanna_pride::campaign::BORDER_CLAIM_RADIUS,
+                0.09,
+                0xdbbe77,
+            );
+        }
         for (i, p) in BOUNDARY_STONES.iter().enumerate() {
             let claimed = if i == 0 {
                 game.chapter > 9 || game.chapter == 9 && game.campaign.steps & 1 != 0
@@ -1351,13 +1363,16 @@ impl Scene {
                 + lion
                     .bite_origin
                     .map_or(0., |_| savanna_pride::game::bite_arc(lion.attack).1),
-            jump_pose: if let Some(progress) = lion.jump_progress() {
+            jump_pose: if lion.jump_prepare > 0. {
+                JumpPose::Preparing(1. - lion.jump_prepare / savanna_pride::game::JUMP_PREP_TIME)
+            } else if let Some(progress) = lion.jump_progress() {
                 JumpPose::Airborne(progress)
             } else if lion.landing > 0. {
                 JumpPose::Landing(1. - lion.landing / savanna_pride::game::JUMP_LAND_TIME)
             } else {
                 JumpPose::None
             },
+            dodge_pose: lion.dodge_pose(),
             attack: lion.attack,
             stalk: lion.stalking,
             roar: game.roar_animation_progress().is_some(),
@@ -1582,14 +1597,11 @@ impl Scene {
                 }
             }
         }
-        g.transform = Transform::default();
-        if (game.chapter >= 15 || game.discoveries[4]) && SPRING_BANK.dist(camera.focus) < 38. {
-            water_side_trail(g);
-        }
         if game.chapter == 15
             && game.campaign.steps & 2 == 0
             && SPRING_BANK.dist(camera.focus) < 24.
         {
+            g.transform = Transform::default();
             wet_rock_trail(g);
         }
         g.transform = Transform::default();
@@ -1821,33 +1833,6 @@ fn herd_arrows(g: &mut Geometry, zebra: V2, bend: V2) {
             height_at(tail + side * 0.46),
             0xddb669,
         );
-    }
-}
-fn water_side_trail(g: &mut Geometry) {
-    for pair in EAST_WATER_TRAIL.windows(2) {
-        let delta = pair[1] - pair[0];
-        let side = V2::new(-delta.z, delta.x).unit();
-        // Sample across the trail as well as along it: a single wide quad
-        // can cut through the terrain ridge between its two edges.
-        let segments = (delta.len() / 0.20).ceil() as usize;
-        let edge = |i, across: f32| {
-            let t = i as f32 / segments as f32;
-            let p = pair[0] + delta * t + side * (0.63 + 0.11 * (t * 16.).sin()) * across;
-            [p.x, height(p) + 0.065, p.z]
-        };
-        for i in 0..segments {
-            for band in 0..8 {
-                let left = -1. + band as f32 * 0.25;
-                let right = left + 0.25;
-                g.quad(
-                    edge(i, left),
-                    edge(i, right),
-                    edge(i + 1, right),
-                    edge(i + 1, left),
-                    0xa8825b,
-                );
-            }
-        }
     }
 }
 fn wet_rock_trail(g: &mut Geometry) {

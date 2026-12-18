@@ -1,0 +1,122 @@
+{
+  "buffalo": {
+    "run": {
+      "minimum_grounded_feet": 1,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 2.38
+    },
+    "stalk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 0.9727
+    },
+    "walk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.37
+    }
+  },
+  "elephant": {
+    "run": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 2.48
+    },
+    "stalk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.3135
+    },
+    "walk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.85
+    }
+  },
+  "gazelle": {
+    "run": {
+      "minimum_grounded_feet": 0,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 3.65
+    },
+    "stalk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.0508
+    },
+    "walk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.48
+    }
+  },
+  "giraffe": {
+    "run": {
+      "minimum_grounded_feet": 0,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 4.65
+    },
+    "stalk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.917
+    },
+    "walk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 2.7
+    }
+  },
+  "warthog": {
+    "run": {
+      "minimum_grounded_feet": 1,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.76
+    },
+    "stalk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 0.6461
+    },
+    "walk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 0.91
+    }
+  },
+  "zebra": {
+    "run": {
+      "minimum_grounded_feet": 1,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 3.2
+    },
+    "stalk": {
+      "minimum_grounded_feet": 3,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.1715
+    },
+    "walk": {
+      "minimum_grounded_feet": 2,
+      "stance_height_error_m": 0.0,
+      "stance_travel_error_m": 0.0,
+      "stride_m": 1.65
+    }
+  }
+}

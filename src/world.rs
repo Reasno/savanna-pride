@@ -239,18 +239,17 @@ fn terrain_sample(p: V2) -> f32 {
         (p.x * 0.055).sin() * (p.z * 0.048).cos() * 1.6 + (p.x * 0.12 + p.z * 0.037).sin() * 0.35;
     let ridge = ease((-p.z - 24. + (p.x * 0.06).sin() * 4.) / 48.) * 3.4;
     let lake = (1. - p.dist(WATER) / 14.).clamp(0., 1.);
-    // A crescent of high ground shelters the pool on its eastern and southern
-    // sides. The northern bank stays open to the valley and its grazing herd.
-    let d = p - SPRING;
-    let crest = 12. - (d.z * 0.06).sin() * 2.;
-    let rim = ease(1. - (d.x - crest).abs() / 10.) * ease(1. - ((d.z - 6.) / 42.).abs());
-    let terrain = (hills + ridge + rim * 8.) * (1. - lake * 0.92) - lake * 1.4;
+    let terrain = (hills + ridge) * (1. - lake * 0.92) - lake * 1.4;
     let radius = spring_distance(p);
     let basin = SPRING_WATER_LEVEL - 0.42 + radius * radius * 0.42;
     let bank = terrain.max(SPRING_WATER_LEVEL + 0.3);
     let influence = ease((1.65 - radius) / 0.65);
     let local = bank + (basin - bank) * influence;
-    terrain + (local - terrain) * ease((3.15 - radius) / 1.65)
+    // A broad low approach runs south from the bank. The meadow on its west
+    // side stays level enough for the pride to meet by the spring.
+    let d = p - SPRING;
+    let apron = 1.65 + 3.5 * ease(d.z / 7.) * ease((d.x + 3.) / 3.);
+    terrain + (local - terrain) * ease((1.5 + apron - radius) / apron)
 }
 
 const GRID_ORIGIN: f32 = -128.;
@@ -1032,13 +1031,6 @@ impl World {
                 return false;
             }
             let gap = east_bank_trail_gap(p.pos);
-            if matches!(p.kind, PropKind::Grass | PropKind::Flower | PropKind::Bush)
-                && EAST_WATER_TRAIL
-                    .windows(2)
-                    .any(|pair| distance_to_segment(p.pos, pair[0], pair[1]) < 1.3)
-            {
-                return false;
-            }
             if p.kind == PropKind::Grass && gap < 1.55 && p.tint < 0.8 {
                 return false;
             }
@@ -1700,7 +1692,7 @@ impl World {
 mod tests {
     use super::*;
     #[test]
-    fn spring_water_is_hidden_on_the_early_route_and_visible_at_the_bank() {
+    fn spring_passage_has_a_gentle_grade_and_a_view_at_the_bank() {
         let blocked = |from: V2, target: V2, eye: f32| {
             let y = terrain_height(from) + eye;
             (1..100).any(|i| {
@@ -1708,12 +1700,23 @@ mod tests {
                 terrain_height(from + (target - from) * t) > y + (SPRING_WATER_LEVEL - y) * t
             })
         };
-        assert!(WEST_BOUNDARY.dist(SPRING) > 50.);
-        for from in [WEST_BOUNDARY, NARA_SHADE, PAINTED_STONES] {
-            for target in [SPRING, SPRING + V2::new(3., 0.), SPRING + V2::new(0., 2.)] {
+        for (from, to) in [
+            (WEST_BOUNDARY, SPRING_BANK),
+            (crate::west_threat::WEST_THREAT, SPRING_WATCH),
+            (PAINTED_STONES, SPRING_BANK),
+            (SPRING_WATCH, SPRING_BANK),
+            (SPRING_SIGN, SPRING_BANK),
+            (SPRING_NORTH_APPROACH, SPRING_BANK),
+        ] {
+            let delta = to - from;
+            let steps = (delta.len() / 0.25).ceil() as usize;
+            let stride = delta * (1. / steps as f32);
+            for i in 0..steps {
+                let p = from + stride * i as f32;
+                let grade = (terrain_height(p + stride) - terrain_height(p)).abs() / stride.len();
                 assert!(
-                    blocked(from, target, 5.),
-                    "water visible from {from:?} to {target:?}"
+                    grade <= 0.21,
+                    "steep approach from {from:?} to {to:?} at {p:?}: {grade:.3}"
                 );
             }
         }

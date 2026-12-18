@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "resolution": [
+    640,
+    480
+  ],
+  "browser": "159.0.8154.6",
+  "scenes": [
+    "model-three-quarter",
+    "model-rear",
+    "model-face",
+    "model-rival",
+    "model-lioness",
+    "water",
+    "ridge",
+    "journey-herd",
+    "combat-melee",
+    "den"
+  ],
+  "errors": []
+}

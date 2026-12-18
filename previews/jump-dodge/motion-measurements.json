@@ -1,0 +1,218 @@
+{
+  "before": {
+    "combat": [
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 20
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 20
+      },
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 32
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 32
+      },
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 60
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 60
+      }
+    ],
+    "motions": [
+      {
+        "action": "jump",
+        "air_seconds": 0.30000001192092896,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 20,
+        "peak_m": 0.8669999837875366,
+        "protected_seconds": 0.20000000298023224
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.30000001192092896,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 20,
+        "peak_m": 0.8669999837875366,
+        "protected_seconds": 0.20000000298023224
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.3125,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 32,
+        "peak_m": 0.8699221014976501,
+        "protected_seconds": 0.21875
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.3125,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 32,
+        "peak_m": 0.8699221014976501,
+        "protected_seconds": 0.21875
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.31666669249534607,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 60,
+        "peak_m": 0.8688888549804688,
+        "protected_seconds": 0.23333334922790527
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.31666669249534607,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 60,
+        "peak_m": 0.8688888549804688,
+        "protected_seconds": 0.23333334922790527
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.31666669249534607,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 120,
+        "peak_m": 0.870306134223938,
+        "protected_seconds": 0.23333334922790527
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.31666669249534607,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 120,
+        "peak_m": 0.870306134223938,
+        "protected_seconds": 0.23333334922790527
+      }
+    ]
+  },
+  "after": {
+    "combat": [
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 20
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 20
+      },
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 32
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 32
+      },
+      {
+        "dodge": false,
+        "final_health": 66.0,
+        "hz": 60
+      },
+      {
+        "dodge": true,
+        "final_health": 100.0,
+        "hz": 60
+      }
+    ],
+    "motions": [
+      {
+        "action": "jump",
+        "air_seconds": 0.6500000357627869,
+        "distance_m": 2.3999977111816406,
+        "final_health": 100.0,
+        "hz": 20,
+        "peak_m": 0.8695499897003174,
+        "protected_seconds": 0.0
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.0,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 20,
+        "peak_m": 0.0,
+        "protected_seconds": 0.20000000298023224
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.65625,
+        "distance_m": 2.3999977111816406,
+        "final_health": 100.0,
+        "hz": 32,
+        "peak_m": 0.8703467845916748,
+        "protected_seconds": 0.0
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.0,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 32,
+        "peak_m": 0.0,
+        "protected_seconds": 0.21875
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.6333333849906921,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 60,
+        "peak_m": 0.8700230717658997,
+        "protected_seconds": 0.0
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.0,
+        "distance_m": 2.3999977111816406,
+        "final_health": 100.0,
+        "hz": 60,
+        "peak_m": 0.0,
+        "protected_seconds": 0.23333334922790527
+      },
+      {
+        "action": "jump",
+        "air_seconds": 0.6416667103767395,
+        "distance_m": 2.3999977111816406,
+        "final_health": 100.0,
+        "hz": 120,
+        "peak_m": 0.8703744411468506,
+        "protected_seconds": 0.0
+      },
+      {
+        "action": "dodge",
+        "air_seconds": 0.0,
+        "distance_m": 2.4000015258789062,
+        "final_health": 100.0,
+        "hz": 120,
+        "peak_m": 0.0,
+        "protected_seconds": 0.23333334922790527
+      }
+    ]
+  }
+}

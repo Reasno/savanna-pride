@@ -1,0 +1,51 @@
+{
+  "model_binary_identical": true,
+  "atlas_unchanged_outside_lioness_tiles": true,
+  "texture_maps": {
+    "lioness-head": {
+      "width": 416,
+      "height": 1536,
+      "covered_texels": 280825,
+      "overlapping_texels": 60
+    },
+    "lioness-coat": {
+      "width": 1344,
+      "height": 448,
+      "covered_texels": 237954,
+      "overlapping_texels": 143
+    }
+  },
+  "logic_tests": 329,
+  "native_tests": 36,
+  "browser_scenes": {
+    "resolution": [
+      640,
+      480
+    ],
+    "scenes": [
+      "model-lioness",
+      "model-lioness-side",
+      "model-lioness-front",
+      "model-lioness-top",
+      "model-lioness-face",
+      "model-lioness-lod",
+      "model-lioness-walk-5",
+      "model-lioness-run-3",
+      "model-lioness-run-10",
+      "model-lioness-run-17",
+      "model-lioness-bite-6",
+      "model-lioness-bite-9",
+      "model-lioness-roar",
+      "model-lioness-drink-16",
+      "model-three-quarter",
+      "model-rear",
+      "model-rival",
+      "model-animal-buffalo",
+      "model-animal-hyena",
+      "journey-herd",
+      "encounter-rescue"
+    ],
+    "errors": []
+  },
+  "physical_r36s": "not tested"
+}

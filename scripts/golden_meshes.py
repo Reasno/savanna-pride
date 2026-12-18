@@ -1,4 +1,4 @@
-"""Bake Golden Wilderness pigments, canopy shadows and sculpted mane into the source scene."""
+"""Bake Golden Wilderness scenery pigments and canopy shadows into the source scene."""
 import bpy
 import numpy as np
 
@@ -80,31 +80,19 @@ def paint(root, world):
         if "asset" not in obj:
             continue
         name = obj["asset"]
-        if name == "lion" and obj.get("mane_reference"):
-            import lion_mane
-            lion_mane.remove_locks(obj.data)
+        if name in ("lion", "lion_king"):
+            continue
         if name == "grass":
             grass_clump(obj)
         mesh = obj.data
         positions = array(mesh.vertices, "co", 3)
-        if name in ("lion", "acacia", "flower"):
+        if name in ("acacia", "flower"):
             rest = mesh.attributes.get("Golden rest")
             if rest is None:
                 rest = mesh.attributes.new("Golden rest", "FLOAT_VECTOR", "POINT")
                 rest.data.foreach_set("vector", positions.ravel())
             positions = array(rest.data, "vector", 3)
         x, z, y = positions[:, 0], -positions[:, 1], positions[:, 2]
-        if name == "lion":
-            # A flowing neck collar; pin face, ears, legs, and shoulder joints.
-            axis = np.arctan2(x+.025, y-1.56)
-            mane = smooth(.32, .68, z)*(1-smooth(1.34, 1.66, z))*smooth(.73, 1.18, y)
-            waves = np.cos(9*axis+3.7*z+1.1*np.sin(3*axis))
-            lobe = (.5+.5*waves)**1.5
-            moved = positions.copy()
-            moved[:, 0] += .075*mane*lobe*np.sin(axis)
-            moved[:, 2] += .065*mane*lobe*np.cos(axis)-.028*mane*(1-lobe)
-            moved[:, 1] += .055*mane*lobe
-            mesh.vertices.foreach_set("co", moved.ravel())
         if name == "flower":
             # Broader hooked blades read as a clump, using the same triangles.
             moved = positions.copy()
@@ -170,28 +158,6 @@ def paint(root, world):
                 # Only the dedicated rock UV island; retain grass beds, leaves, and soil.
                 uv = array(mesh.uv_layers.active.data, "uv", 2)
                 ink = np.where((uv[:,0]>.5)[:,None], ink, mix(rgb, rgb*[1.08,1.07,.98],.7))
-        elif name == "lion":
-            # Broad fur planes retain dark eye and nose pigmentation at every LOD.
-            coat = ramp(lum,[0,25,56,93,131,175,215,255],
-                        [(28,31,32),(56,48,43),(121,76,46),(177,114,58),
-                         (211,153,77),(234,185,116),(251,219,163),(255,240,201)])
-            locks = mix(np.array([115,61,42]), [188,109,55],
-                        np.clip(.15+.45*lobe[idx]+.25*smooth(.75,2.28,py)+.16*lum/140,0,1))
-            ink = mix(mix(rgb, coat, .84), locks, .85*mane[idx])
-            # Tail tuft reads against sunlit sand.
-            ink = mix(ink, [94,59,45], .56*(1-smooth(-1.8,-1.5,pz)))
-            # Continuous folded projection (no cylindrical seam). Only neck
-            # faces take the mane swatch; nose and eye solids sample white.
-            uv=mesh.uv_layers.active
-            mapping=np.tile([.002,.996],(len(mesh.loops),1))
-            u=np.clip(.53+.49*np.sin(np.arctan2(px,1.22-pz))+.08*(py-1.6),0,1)
-            v=np.clip((py-.65)/1.68,0,1)
-            for f in mesh.polygons:
-                ix=slice(f.loop_start,f.loop_start+f.loop_total)
-                if np.mean(mane[idx[ix]])>.28:
-                    mapping[ix,0]=(268+232*u[ix])/2048
-                    mapping[ix,1]=1-(12+232*(1-v[ix]))/1024
-            uv.data.foreach_set("uv",np.float32(mapping).ravel())
         elif name.startswith("bones_") or name == "bone":
             ink = mix(rgb, [239,213,166], .24)
         else:
@@ -209,14 +175,10 @@ def paint(root, world):
                 for n in mat.node_tree.nodes:
                     if n.type == "VERTEX_COLOR":
                         n.layer_name = layer.name
-    lion=bpy.data.objects.get("lion")
-    if lion and lion.get("mane_reference"):
-        import lion_mane
-        lion_mane.sculpt(lion)
-    image = bpy.data.images.get("materials.png")
+    image = bpy.data.images.get("surfaces.png")
     if image:
-        image.filepath = "//../models/materials.png"
-        data = (root/"assets/models/materials.png").read_bytes()
+        image.filepath = "//../models/surfaces.png"
+        data = (root/"assets/models/surfaces.png").read_bytes()
         image.pack(data=data, data_len=len(data))
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(root/"assets/blender/savanna.blend"))

@@ -5,16 +5,179 @@
   "face_pigment_source": "assets/art/lion-anatomy-reference.jpg",
   "face_pigment_sha256": "d3a56a29acb0ae2be95618d89a8defb7e0b0d2de999ceaaeb75f5ce07ccb01cf",
   "texture": "assets/models/materials.png",
-  "mane_source": "assets/art/lion-natural-falling-mane.jpg",
-  "mane_sha256": "fd76b257fe551e42af54ec5659e40a4442688006a70d5084612591c7ede56460",
   "sandstone_source": "assets/art/golden-stone.jpg",
   "sandstone_sha256": "bae523ae55db97e7d5394338e6770880bc340aac58cbc065dfb7750d9f4addbc",
-  "texture_sha256": "6cf564dc34c98bec0b6b57471b795c2f06f2db7e9f87d4f9eebbb79a20c82333",
+  "texture_sha256": "edc1a7550e698f87380baa7c49b5369237a22626d94842ce18ffa4d6dcbdf61d",
   "camp_rock_source": "assets/models/camp-rock-generated.jpg",
   "camp_rock_production": "GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
   "camp_rock_source_sha256": "7e079a83310851610fca4e54a088f4990a99b5894ff095962467a76313e37df5",
+  "lion_textures": [
+    {
+      "source": "assets/models/lions/hero-basecolor.png",
+      "sha256": "4d861e9a70e9d6fdb7182673b12ea96bd981583fc637e8beb708936ee763866d",
+      "rect": [
+        0,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "source": "assets/models/lions/king-basecolor.png",
+      "sha256": "ea8994a02a29f956bafca4f508a16ea1c9bbc2d13c555679c74ff812c5e27874",
+      "rect": [
+        2048,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "source": "assets/models/lions/hero-face.png",
+      "sha256": "9d204585c59909149bc0fa497aa97bb96dc27489156a5335e76db0f3525e558b",
+      "rect": [
+        2064,
+        16,
+        1536,
+        1536
+      ]
+    },
+    {
+      "source": "assets/models/lions/hero-eyes.png",
+      "sha256": "7da11940def726e79650d8b962af3d71f05416175c77a4843d8b8beac8bdbf88",
+      "rect": [
+        2064,
+        1584,
+        256,
+        256
+      ]
+    },
+    {
+      "source": "assets/models/lions/king-eyes.png",
+      "sha256": "1c193a8381f7472fd3fb16b4e9ce68f8a694cbbbeb2ae117104440b9bd2eb56d",
+      "rect": [
+        2368,
+        1584,
+        256,
+        256
+      ]
+    }
+  ],
+  "wildlife_textures": [
+    {
+      "source": "assets/models/wildlife/hyena.png",
+      "sha256": "73d6e1bae1268f9f7dac4a28ce50cdc9f17a09e30538c5a2e7b7b3cbff764302",
+      "rect": [
+        1040,
+        1040,
+        992,
+        992
+      ]
+    }
+  ],
+  "lioness_textures": [
+    {
+      "source": "assets/models/lioness/lioness-head.png",
+      "sha256": "6049a93ea77fec65ff40510dcf8f517103b7deefd922a7e132fa28216cfa0fff",
+      "rect": [
+        3648,
+        16,
+        416,
+        1536
+      ]
+    },
+    {
+      "source": "assets/models/lioness/lioness-coat.png",
+      "sha256": "449e59e0dbeef1742dea82f60385d193fe70da93d94f2fa9ce3c0ef3799be1de",
+      "rect": [
+        2704,
+        1584,
+        1344,
+        448
+      ]
+    }
+  ],
+  "lioness_sources": [
+    {
+      "source": "assets/art/lioness-face-generated.jpg",
+      "sha256": "285ad4d819a640922726e7a16b04a5825a686d2739dbaaf903f3e8d86fcf4b34"
+    },
+    {
+      "source": "assets/art/lioness-coat-generated.jpg",
+      "sha256": "8e6d3ca655c7b26c82d2b9ad81120fa812da24a822f3a274b14da3f9f4abdb2e"
+    }
+  ],
+  "lioness_production": "GenerateImage frontal face and side coat; anatomical projection and pigment baked into existing UVs",
+  "prey_textures": [
+    {
+      "source": "assets/models/prey/gazelle.png",
+      "sha256": "3f0f414b1f6e12ae5632a09d498dd8ebafd8eb5f15867df4a787944a36c229c5",
+      "rect": [
+        16,
+        1040,
+        308,
+        480
+      ]
+    },
+    {
+      "source": "assets/models/prey/zebra.png",
+      "sha256": "4d4ec0c84a1d973dfa91e1398a707e0dcc1b919891bf14b0a0890144f57fc794",
+      "rect": [
+        356,
+        1040,
+        308,
+        480
+      ]
+    },
+    {
+      "source": "assets/models/prey/warthog.png",
+      "sha256": "5189276d1fb58ea79151cef79ce6f9fbe99fd97152af6339c35a99b376b29bb0",
+      "rect": [
+        696,
+        1040,
+        308,
+        480
+      ]
+    },
+    {
+      "source": "assets/models/prey/buffalo.png",
+      "sha256": "3e31b229b6497f28be177065b289be98150cccacf0f1d24907615a76202100c9",
+      "rect": [
+        16,
+        1552,
+        308,
+        480
+      ]
+    },
+    {
+      "source": "assets/models/prey/giraffe.png",
+      "sha256": "17f3ceafde9a21acc36e655720e2b1442a7ebe77cc6ccfdde09c623d36517b68",
+      "rect": [
+        356,
+        1552,
+        308,
+        480
+      ]
+    },
+    {
+      "source": "assets/models/prey/elephant.png",
+      "sha256": "03aa932ca44152a97f0888039e0ab93cc9db903d194706381b4ca37d2edefeae",
+      "rect": [
+        696,
+        1552,
+        308,
+        480
+      ]
+    }
+  ],
+  "prey_swatch_source": "assets/art/prey-coat-swatches.jpg",
+  "prey_swatch_sha256": "e7e1a2612730c0070a2ccf44f3056d5650c15ff1b69b6c205d9fd4f56f174602",
+  "prey_production": "GenerateImage swatches; crop, grade and project to the prey mesh UVs",
+  "lion_face_source": "assets/art/lion-face-generated.jpg",
+  "lion_face_source_sha256": "5fd7ca261914249ed6bdb49842558109193a430155397def4c73edd3c7dac531",
+  "lion_face_production": "GenerateImage from the supplied reference's visible facial features; aligned and baked to the facial UV island",
   "size": [
-    2048,
-    1024
+    4096,
+    4096
   ]
 }

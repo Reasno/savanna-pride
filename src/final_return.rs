@@ -96,6 +96,7 @@ impl Game {
 
     pub(crate) fn return_hunter_ready(&self, member: usize) -> bool {
         self.pending_return_hunter() == Some(member)
+            && self.player.movement_action_idle()
             && self
                 .hunter_position(member)
                 .dist(self.return_hunter_site(member))
@@ -104,7 +105,7 @@ impl Game {
             && self.player.pos.dist(self.hunter_position(member)) < 4.
     }
 
-    pub(crate) fn stage_final_watch(&mut self, dt: f32, world: &crate::world::World) {
+    pub(crate) fn stage_pride_at_camp(&mut self, dt: f32, world: &crate::world::World) {
         let access = self.access();
         for member in 0..4 {
             let home = crate::pride::hunter_home(member);
@@ -113,12 +114,24 @@ impl Game {
             } else {
                 crate::game::Companion::scale(member)
             });
-            let (pos, yaw, speed, nav) = if member == 0 {
+            let (pos, yaw, speed, phase, nav) = if member == 0 {
                 let p = &mut self.pride;
-                (&mut p.pos, &mut p.yaw, &mut p.speed, &mut p.navigation)
+                (
+                    &mut p.pos,
+                    &mut p.yaw,
+                    &mut p.speed,
+                    &mut p.stride_phase,
+                    &mut p.navigation,
+                )
             } else {
                 let c = &mut self.pride.companions[member - 1];
-                (&mut c.pos, &mut c.yaw, &mut c.speed, &mut c.navigation)
+                (
+                    &mut c.pos,
+                    &mut c.yaw,
+                    &mut c.speed,
+                    &mut c.stride_phase,
+                    &mut c.navigation,
+                )
             };
             let before = *pos;
             if dt > 0. {
@@ -134,6 +147,7 @@ impl Game {
                     |_| true,
                 );
                 *speed = pos.dist(before) / dt;
+                crate::gait::advance(phase, "lioness", *speed, dt, 0.86, false);
             }
         }
     }
@@ -228,8 +242,7 @@ impl Game {
         }
         self.player.attack = 0.;
         self.player.bite_origin = None;
-        self.player.jump = 0.;
-        self.player.jump_v = 0.;
+        self.player.clear_movement_action();
         self.save_due = true;
     }
 

@@ -1,0 +1,30 @@
+{
+  "lion": {
+    "air": {
+      "max_mane_displacement_cm": 1.407,
+      "non_mane_displacement_cm": 0.0
+    },
+    "land": {
+      "max_mane_displacement_cm": 0.939,
+      "non_mane_displacement_cm": 0.0
+    },
+    "run": {
+      "max_mane_displacement_cm": 2.089,
+      "non_mane_displacement_cm": 0.0
+    }
+  },
+  "lion_king": {
+    "air": {
+      "max_mane_displacement_cm": 1.407,
+      "non_mane_displacement_cm": 0.0
+    },
+    "land": {
+      "max_mane_displacement_cm": 0.939,
+      "non_mane_displacement_cm": 0.0
+    },
+    "run": {
+      "max_mane_displacement_cm": 2.089,
+      "non_mane_displacement_cm": 0.0
+    }
+  }
+}

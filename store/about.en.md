@@ -6,8 +6,8 @@ Play as a wandering male lion in a third-person adventure across the Golden Wild
 
 **Who hunts, and who stays home?** Sena, Nara, Imani and Kora join you along the way. Take a lioness along to flank prey, send her to hunt on her own, or leave her to guard the den. A solo hunter brings back what she catches; a guard can face raiding hyenas while you’re far from home.
 
-**Who gets the water?** When a wounded rival pride reaches the spring, there’s a stretch of bank you can give up. Share the water, or follow Nara to fight for the hunting ground. That decision changes who stands beside you later.
+**Who gets the water?** When a wounded rival pride reaches the spring, go alone to mark the border. Leave them a stretch of bank and share the water, or drive off the guards and claim the hunting ground. That decision changes who stands beside you later.
 
-**First steps:** Hold L2 to stalk and press A to pounce. When a charge is coming, watch the marks on the ground, push the stick sideways and tap B to dodge. X drinks, collects or eats as prompted; Y roars. Select opens the map and journal, and Start pauses the game. Progress saves automatically. Difficulty and camera sensitivity are adjustable.
+**First steps:** Hold L2 to stalk and press A to pounce. Forward + B jumps; B alone or back + B dodges backward, and left/right + B sidesteps. When a charge is coming, watch the ground marks, sidestep and counter. X drinks, collects or eats as prompted; Y roars. Select opens the map and journal, and Start pauses the game. Progress saves automatically. Difficulty and camera sensitivity are adjustable.
 
 Play on handheld or in the browser, in English or Simplified Chinese. The cover and story illustrations use AI-generated artwork. The lion’s calls are edited excerpts from [eardeer’s field recording](https://freesound.org/people/eardeer/sounds/458903/) (CC BY 4.0).

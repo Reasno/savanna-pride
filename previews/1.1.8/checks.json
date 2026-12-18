@@ -1,0 +1,154 @@
+{
+  "checks": [
+    {
+      "name": "false: completed save restores the allied lion",
+      "pass": true,
+      "detail": [
+        {
+          "phase": 1.8681912422180176,
+          "pos": {
+            "x": 65.56452178955078,
+            "z": -30.582258224487305
+          },
+          "role": "Cub",
+          "scrape": false,
+          "speed": 4.2000932693481445,
+          "yaw": -0.8472239971160889
+        },
+        {
+          "phase": 0,
+          "pos": {
+            "x": 65,
+            "z": -30
+          },
+          "role": "Nara",
+          "scrape": false,
+          "speed": 0,
+          "yaw": 0
+        },
+        {
+          "phase": 0,
+          "pos": {
+            "x": -56,
+            "z": -45
+          },
+          "role": "Keeper",
+          "scrape": false,
+          "speed": 0,
+          "yaw": 0.6747409701347351
+        }
+      ]
+    },
+    {
+      "name": "false: controller reaches the drinking lion",
+      "pass": true,
+      "detail": {
+        "x": -53.49910354614258,
+        "z": -45.735530853271484
+      }
+    },
+    {
+      "name": "false: bodies remain separated during sustained approach",
+      "pass": true,
+      "detail": 0.00006724715524986102
+    },
+    {
+      "name": "false: friendly lion stays at the spring",
+      "pass": true,
+      "detail": {
+        "phase": 0,
+        "pos": {
+          "x": -56,
+          "z": -45
+        },
+        "role": "Keeper",
+        "scrape": false,
+        "speed": 0,
+        "yaw": 0.6747409701347351
+      }
+    },
+    {
+      "name": "false: contact keeps completed progress and food",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "true: completed save restores the allied lion",
+      "pass": true,
+      "detail": [
+        {
+          "phase": 1.963127613067627,
+          "pos": {
+            "x": 65.52206420898438,
+            "z": -30.561031341552734
+          },
+          "role": "Cub",
+          "scrape": false,
+          "speed": 4.2000932693481445,
+          "yaw": -0.8645381927490234
+        },
+        {
+          "phase": 0,
+          "pos": {
+            "x": 65,
+            "z": -30
+          },
+          "role": "Nara",
+          "scrape": false,
+          "speed": 0,
+          "yaw": 0
+        },
+        {
+          "phase": 0,
+          "pos": {
+            "x": -56,
+            "z": -45
+          },
+          "role": "Keeper",
+          "scrape": false,
+          "speed": 0,
+          "yaw": 0.6747409701347351
+        }
+      ]
+    },
+    {
+      "name": "true: controller reaches the drinking lion",
+      "pass": true,
+      "detail": {
+        "x": -53.506874084472656,
+        "z": -45.7396354675293
+      }
+    },
+    {
+      "name": "true: bodies remain separated during sustained approach",
+      "pass": true,
+      "detail": 0.00025595648442955365
+    },
+    {
+      "name": "true: friendly lion stays at the spring",
+      "pass": true,
+      "detail": {
+        "phase": 0,
+        "pos": {
+          "x": -56,
+          "z": -45
+        },
+        "role": "Keeper",
+        "scrape": false,
+        "speed": 0,
+        "yaw": 0.6747409701347351
+      }
+    },
+    {
+      "name": "true: contact keeps completed progress and food",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

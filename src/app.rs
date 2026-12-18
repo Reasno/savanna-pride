@@ -72,6 +72,9 @@ impl Controls {
     pub fn down(&self, b: B) -> bool {
         (self.held | self.pressed) & b.bit() != 0
     }
+    pub fn forward_jump(&self) -> bool {
+        self.hit(B::B) && self.movement.z < -0.2 && -self.movement.z >= self.movement.x.abs()
+    }
     pub fn navigate(&mut self, dt: f32) -> i32 {
         let dir = if self.movement.z > 0.4 {
             1
@@ -364,7 +367,8 @@ impl App {
                 Control {
                     movement: right * c.movement.x + f * (-c.movement.z),
                     attack: attack_down && !self.menu_held_attack,
-                    jump: c.hit(B::B),
+                    jump: c.forward_jump(),
+                    dodge: c.hit(B::B) && !c.forward_jump(),
                     interact: c.hit(B::X),
                     roar: c.hit(B::Y),
                     sprint: c.down(B::R2),
@@ -887,6 +891,31 @@ impl App {
 #[cfg(all(test, not(target_os = "emscripten")))]
 mod tests {
     use super::*;
+    #[test]
+    fn b_uses_forward_jump_and_neutral_back_or_side_dodges_without_remapping() {
+        for (movement, jump) in [
+            (V2::new(0., -1.), true),
+            (V2::new(0., -0.3), true),
+            (V2::new(0.4, -0.8), true),
+            (V2::new(0., 1.), false),
+            (V2::new(-1., 0.), false),
+            (V2::new(1., 0.), false),
+            (V2::new(0.8, -0.3), false),
+            (V2::default(), false),
+        ] {
+            let mut controls = Controls {
+                pressed: B::B.bit(),
+                movement,
+                ..Default::default()
+            };
+            assert_eq!(controls.forward_jump(), jump, "{movement:?}");
+            controls.pressed = 0;
+            assert!(
+                !controls.forward_jump(),
+                "holding movement alone cannot launch"
+            );
+        }
+    }
     use std::fs;
     #[test]
     fn opening_freezes_action_and_faces_the_first_objective_at_handoff() {

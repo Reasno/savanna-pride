@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "species": "Giraffe",
+      "group": false,
+      "playerHealth": 50,
+      "preyHealth": 233,
+      "assisted": false
+    },
+    {
+      "species": "Giraffe",
+      "group": true,
+      "playerHealth": 100,
+      "preyHealth": 137,
+      "assisted": true
+    },
+    {
+      "species": "Elephant",
+      "group": false,
+      "playerHealth": 50,
+      "preyHealth": 493,
+      "assisted": false
+    },
+    {
+      "species": "Elephant",
+      "group": true,
+      "playerHealth": 100,
+      "preyHealth": 412,
+      "assisted": true
+    }
+  ],
+  "errors": []
+}

@@ -27,7 +27,9 @@ const scenes = process.argv.includes("--portraits") ?
   "three-quarter", "rear", "lioness", "rival",
   ...["gazelle", "zebra", "warthog", "buffalo", "hyena"].map(s=>`animal-${s}`),
   ...["walk", "run"].flatMap(s=>Array.from({length:24},(_,i)=>`stride-${s}-${i}`)),
-] : process.argv.includes("--jump") ? jump
+] : process.argv.includes("--dodge") ?
+  ["left", "right", "back", "forward"].flatMap(side=>Array.from({length:16},(_,i)=>`dodge-${side}-${i}`))
+  : process.argv.includes("--jump") ? jump
   : process.argv.includes("--quick") ? ["three-quarter","front","side","rear","face","lioness",jump[12]]
   : ["three-quarter","front","side","top","rear","face","roar","pounce","stalk","lioness","cub","rival","lod",
     ...Array.from({length:8},(_,i)=>`walk-${i}`),...Array.from({length:8},(_,i)=>`run-${i}`), ...jump];

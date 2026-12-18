@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "Gazelle: walk, lower head, drink, raise head, return",
+    "Gazelle: saved drink resumes; controller stealth approach triggers escape inside detection range",
+    "Gazelle: controller bite and food collection at bank",
+    "Zebra: walk, lower head, drink, raise head, return",
+    "Zebra: saved drink resumes; controller stealth approach triggers escape inside detection range",
+    "Zebra: controller bite and food collection at bank",
+    "Warthog: walk, lower head, drink, raise head, return",
+    "Warthog: saved drink resumes; controller stealth approach triggers escape inside detection range",
+    "Warthog: controller bite and food collection at bank",
+    "Buffalo: walk, lower head, drink, raise head, return",
+    "Buffalo: saved drink resumes; controller stealth approach triggers escape inside detection range",
+    "Buffalo: controller bite and food collection at bank"
+  ],
+  "errors": []
+}

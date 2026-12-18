@@ -1,0 +1,100 @@
+{
+  "geometry": {
+    "vertices": 3713,
+    "triangles": 7222,
+    "materials": 1,
+    "max_influences": 2,
+    "max_weight_error": 2.9802322387695312e-08,
+    "boundary_edges": 90,
+    "nonmanifold_nonboundary_edges": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "dimensions": [
+      0.9498240351676941,
+      4.589648246765137,
+      2.182107448577881
+    ],
+    "bounds": [
+      [
+        -0.4749113917350769,
+        0.4749126434326172
+      ],
+      [
+        -1.8183211088180542,
+        2.74845552444458
+      ],
+      [
+        0.0018667593831196427,
+        2.1839747428894043
+      ]
+    ],
+    "body_unchanged": true,
+    "other_meshes_unchanged": true,
+    "weights_unchanged": true,
+    "topology_unchanged": true
+  },
+  "export": {
+    "changed_models": [
+      "lioness"
+    ],
+    "unchanged_models": 191,
+    "lion_unchanged": true,
+    "lioness_animation_unchanged": true,
+    "lioness": {
+      "triangles": [
+        7222,
+        4476,
+        2455
+      ],
+      "bones": 26,
+      "clips": 9
+    },
+    "model_sha256": "82113b0c448311639ef13333cd1cf78cba4f41421eb73a69ed21c90f29ccca44"
+  },
+  "logic_tests": {
+    "passed": 325,
+    "failed": 0
+  },
+  "native_tests": {
+    "passed": 33,
+    "failed": 0
+  },
+  "browser_regression": {
+    "passed": 534,
+    "failed": 0,
+    "source": "packaged_wasm"
+  },
+  "model_views": {
+    "browser": "159.0.8154.6",
+    "scenes": [
+      "three-quarter",
+      "front",
+      "side",
+      "rear",
+      "face",
+      "lioness",
+      "jump-12"
+    ],
+    "additional_view": "three-quarter-640",
+    "errors": []
+  },
+  "facial_animation_views": [
+    "bite-7.png",
+    "roar-6.png",
+    "drink-11.png"
+  ],
+  "packaged_handheld_views": {
+    "browser": "159.0.8154.6",
+    "resolution": [
+      640,
+      480
+    ],
+    "scenes": [
+      "model-lioness",
+      "model-rival",
+      "journey-herd"
+    ],
+    "errors": []
+  },
+  "r36s": "pending"
+}

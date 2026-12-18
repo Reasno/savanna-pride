@@ -2567,8 +2567,8 @@ impl Ui {
             (
                 Text("02  Make your move", "02  把握时机"),
                 Text(
-                    "Hold A to bite. Tap B to step back, or tilt and tap to dodge that way. Sidestep the king's charge, then counter.",
-                    "按住A连续扑咬。单按B后撤，方向加B向该方向闪避。侧闪首领的冲锋，再趁收招反击。",
+                    "Hold A to bite. Forward + B jumps. B alone or back + B dodges back; left/right + B sidesteps. Dodge, then counter.",
+                    "按住A连续扑咬。向前+B跳跃；单按B或向后+B后撤，左右+B侧闪。避开攻击，再趁收招反击。",
                 ),
             ),
             (

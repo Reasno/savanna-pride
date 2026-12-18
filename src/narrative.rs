@@ -233,7 +233,7 @@ mod tests {
             ] {
                 assert_eq!(
                     g.field_role_unlocked(role),
-                    chapter >= first_chapter,
+                    chapter >= first_chapter && chapter != 17,
                     "chapter {chapter}, {role:?}"
                 );
             }
@@ -461,12 +461,14 @@ mod tests {
         assert_eq!(DIALOGUES[6].lines[i].gate, 2);
         g.chapter = 17;
         g.campaign.steps = 0;
-        g.campaign.pact = WaterPact::Shared;
+        g.campaign.pact = WaterPact::Undecided;
         assert_eq!(g.next_dialogue_line(17, 3), None);
-        g.campaign.steps = 4;
+        g.campaign.pact = WaterPact::Shared;
         assert_eq!(g.next_dialogue_line(17, 3), Some(3));
         assert_eq!(g.next_dialogue_line(17, 9), None);
         assert_eq!(g.next_dialogue_line(17, 10), None);
+        g.campaign.pact = WaterPact::Separate;
+        assert_eq!(g.next_dialogue_line(17, 3), Some(10));
     }
     #[test]
     fn field_lines_wait_for_the_site_and_pause_when_the_player_leaves() {
@@ -906,7 +908,7 @@ impl Game {
             16 if line == 0 => SPRING_BANK,
             16 if line < 6 => SIDE_SPRING,
             16 => self.player.pos,
-            17 if self.campaign.pact == WaterPact::Separate && line >= 10 => STONES[2],
+            17 if self.campaign.pact == WaterPact::Separate && line >= 11 => STONES[2],
             17 => SPRING,
             18 => animal(crate::campaign::AMBUSH_ID)?,
             19 if line < 5 => SPRING_BANK,
@@ -1014,8 +1016,7 @@ impl Game {
             (16, 1..=5) => steps & 1 != 0,
             (16, 6..=7) => steps & 4 != 0,
             (16, 8..) => steps & 8 != 0,
-            (17, 3 | 9 | 16) => steps & 4 != 0,
-            (17, _) => true,
+            (17, 11) => !self.border_claim_uncontested(),
             (18, 7..) => steps & 4 != 0,
             (19, 1..=4) => false, // The standoff and decision are part of the illustrated scene.
             (19, 7..) => self.campaign.food_stolen,
@@ -1032,7 +1033,7 @@ impl Game {
         }
     }
     fn field_role_unlocked(&self, role: FieldRole) -> bool {
-        if self.solo_final_battle()
+        if (self.chapter == 17 || self.solo_final_battle())
             && matches!(
                 role,
                 FieldRole::Sena | FieldRole::Nara | FieldRole::Imani | FieldRole::Kora

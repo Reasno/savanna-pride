@@ -35,8 +35,8 @@ actions = { zh-CN = "攻击 / 确认" }
 
 [[controls]]
 button = "b"
-action = "Dodge / back"
-actions = { zh-CN = "闪避 / 返回" }
+action = "Forward: jump; neutral/back/sides: dodge; menus: back"
+actions = { zh-CN = "向前+B跳跃；单按、向后或左右+B闪避；菜单返回" }
 
 [[controls]]
 button = "x"

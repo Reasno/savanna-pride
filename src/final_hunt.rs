@@ -262,10 +262,7 @@ impl Game {
                 self.player.attack = 0.;
                 self.player.bite_origin = None;
                 self.player.speed = 0.;
-                self.player.evade = 0.;
-                self.player.jump = 0.;
-                self.player.jump_elapsed = 0.;
-                self.player.ledge_jump = false;
+                self.player.clear_movement_action();
                 self.target = None;
                 self.save_due = true;
             }

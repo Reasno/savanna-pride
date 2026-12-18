@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "changed_landscape_models": [
+    "terrain_3_2",
+    "terrain_3_3",
+    "terrain_3_4",
+    "terrain_3_5",
+    "terrain_3_6",
+    "terrain_4_2",
+    "terrain_4_3",
+    "terrain_4_4",
+    "terrain_4_5",
+    "terrain_4_6",
+    "terrain_5_4",
+    "water_1"
+  ],
+  "unchanged_landscape_models": 147,
+  "triangle_counts_unchanged": true,
+  "approaches": {
+    "west_boundary_to_bank": {
+      "distance_m": 45.89,
+      "max_grade_percent": 18.4,
+      "highest_elevation_m": 1.75
+    },
+    "west_clue_to_lookout": {
+      "distance_m": 22.5,
+      "max_grade_percent": 16.6,
+      "highest_elevation_m": 0.6
+    },
+    "lookout_to_bank": {
+      "distance_m": 9.0,
+      "max_grade_percent": 18.3,
+      "highest_elevation_m": 1.75
+    },
+    "painted_stones_to_bank": {
+      "distance_m": 18.79,
+      "max_grade_percent": 10.7,
+      "highest_elevation_m": 1.78
+    },
+    "spring_sign_to_bank": {
+      "distance_m": 15.95,
+      "max_grade_percent": 16.9,
+      "highest_elevation_m": 1.75
+    },
+    "north_approach_to_bank": {
+      "distance_m": 17.24,
+      "max_grade_percent": 15.9,
+      "highest_elevation_m": 2.2
+    }
+  }
+}

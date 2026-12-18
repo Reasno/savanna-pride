@@ -1,0 +1,13 @@
+{
+  "browser": "159.0.8154.6",
+  "resolution": [
+    640,
+    480
+  ],
+  "scenes": [
+    "model-lioness",
+    "model-rival",
+    "journey-herd"
+  ],
+  "errors": []
+}

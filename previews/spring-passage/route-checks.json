@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "resolution": [
+    640,
+    480
+  ],
+  "checks": [
+    "west slope to the spring lookout on foot",
+    "lookout to the bank on foot",
+    "painted stones to the bank along the hoofprints",
+    "spring drinking objective stays at the bank",
+    "X starts the chapter drinking sequence",
+    "no browser errors"
+  ]
+}

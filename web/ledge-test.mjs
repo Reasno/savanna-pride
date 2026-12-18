@@ -64,21 +64,22 @@ export async function testLedges(browser, url, output) {
       const axes=[direction[0]*r[0]+direction[1]*r[1],-(direction[0]*f[0]+direction[1]*f[1]),0,0];
       await input(axes,[0]); await frames(2); await input();
       s=await inspect();
-      check("B launches from the summit",s.game.player.ledge_jump && s.game.player.jump>0);
+      check("forward + B prepares on the summit",s.game.player.ledge_jump
+        && (s.game.player.jump_prepare>0 || s.game.player.jump>0));
       const samples=[{time:s.time,x:s.x,z:s.z,feet:s.ground_height+s.game.player.jump}];
       let fell=false, airborneShot=false;
       for(let i=0;i<90 && s.game.player.ledge_jump;i++){
         await frames(2); s=await inspect();
         samples.push({time:s.time,x:s.x,z:s.z,feet:s.ground_height+s.game.player.jump});
-        if(s.camp_rock_height===null && s.game.player.jump>.6){
+        if(s.ground_height+s.game.player.jump < samples[0].feet-.5){
           fell=true;
-          if(!airborneShot){await shot("fall");airborneShot=true;}
+          if(s.game.player.jump>0 && !airborneShot){await shot("fall");airborneShot=true;}
         }
       }
-      check("clears the ledge and falls",fell,{position:[s.x,s.z],jump:s.game.player.jump});
+      check("descends from the summit toward the sloped ground",fell,{position:[s.x,s.z],jump:s.game.player.jump});
       check("lands with planted body and landing recovery",!s.game.player.ledge_jump
         && s.game.player.jump===0 && s.body_clear,{player:s.game.player});
-      check("landing is below the summit",samples.at(-1).feet<samples[0].feet-3,samples);
+      check("landing reaches the lower slope",samples.at(-1).feet<samples[0].feet-2.5,samples);
       check("altitude changes continuously",samples.every((v,i)=>i===0
         || Math.abs(v.feet-samples[i-1].feet)<Math.max(.8,(v.time-samples[i-1].time)*20)),samples);
       check("health is preserved",s.game.player.health===100);

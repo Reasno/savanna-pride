@@ -5,6 +5,8 @@ import json
 import numpy as np
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter, ImageStat, ImageOps
+from material_atlas import SIZE, LIONS, WILDLIFE, LIONESS
+from prey_atlas import PREY, PREY_MARGIN
 
 root = Path(__file__).resolve().parents[1]
 source = root/"assets/art/blender-material-atlas.jpg"
@@ -22,27 +24,23 @@ for index in range(16):
         # Use only the flank stripe patch; the generated eye is outside it.
         box = (x+295, y+30, x+445, y+325)
     tile = image.crop(box).resize((232,232),Image.Resampling.LANCZOS)
-    if index == 1:
-        mane_source = root/"assets/art/lion-natural-falling-mane.jpg"
-        # The approved shoulder lock provides an uninterrupted downward flow.
-        tile = Image.open(mane_source).convert("RGB").crop((630,620,785,1020)).resize((232,232), Image.Resampling.LANCZOS)
     if index == 8:
         stone_source = root/"assets/art/golden-stone.jpg"
         stone = Image.open(stone_source).convert("RGB")
         tile = stone.crop((30,30,stone.width-30,stone.height-30)).resize((232,232), Image.Resampling.LANCZOS)
     tile = tile.convert("L").filter(ImageFilter.GaussianBlur(.65))
-    if index == 1:
-        # Retain strand detail without baking the painting's broad lighting
-        # into a repeating dark patch on the curved collar.
-        detail = np.asarray(tile,dtype=np.float32)
-        lighting = np.asarray(tile.filter(ImageFilter.GaussianBlur(16)),dtype=np.float32)
-        tile = Image.fromarray(np.uint8(np.clip(128+detail-lighting,0,255)))
     # Vertex paint supplies albedo hue. The atlas supplies material detail.
     mean = ImageStat.Stat(tile).mean[0]
-    strength = .93 if index==8 else .90 if index==1 else .72 if index in (4,5,7) else .36 if index in (0,2) else .27
-    # Wide matte strokes hold up to the oblique handheld camera.
-    tile = tile.filter(ImageFilter.GaussianBlur(1.35 if index not in (4,5,7) else .55))
-    tile = tile.point(lambda v:max(20,min(255, int(238+(v-mean)*strength)))).convert("RGB")
+    if index < 4:
+        # Feline fur and facial islands retain their sculpted material detail.
+        strength = .70 if index==1 else .55 if index in (0,2) else .34
+        brightness = 222
+    else:
+        strength = .93 if index==8 else .72 if index in (4,5,7) else .27
+        brightness = 238
+        # Wide matte strokes hold up to the oblique handheld camera.
+        tile = tile.filter(ImageFilter.GaussianBlur(.55 if index in (4,5,7) else 1.35))
+    tile = tile.point(lambda v:max(20,min(255, int(brightness+(v-mean)*strength)))).convert("RGB")
     if index == 3:
         # Repaint a symmetric frontal fur field around the landmarks of the
         # actual sculpture. The mane and background never enter this island.
@@ -112,7 +110,61 @@ camp = camp.point(lambda v:max(152,min(255,int(236+(v-mean)*.49)))).convert("RGB
 wide = Image.new("RGB",(2048,1024),"white")
 wide.paste(atlas,(0,0))
 wide.paste(Image.fromarray(np.pad(np.asarray(camp),((24,24),(24,24),(0,0)),mode="edge")),(1024,0))
-atlas = wide
+wide.save(root/"assets/models/surfaces.png", optimize=True)
+atlas = Image.new("RGB", (SIZE, SIZE), "white")
+atlas.paste(wide, (0, 0))
+lion_sources = []
+for name, (x, y, width, height) in LIONS.items():
+    path = root/"assets/models/lions"/f"{name}.png"
+    tile = Image.open(path).convert("RGB")
+    assert tile.size == (width, height), (name, tile.size)
+    if width < 2048:
+        # Face and eye islands reach the UV boundary; extrude for mip filtering.
+        atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
+                    ((16, 16), (16, 16), (0, 0)), mode="edge")), (x-16, y-16))
+    else:
+        atlas.paste(tile, (x, y))
+    lion_sources.append({
+        "source": str(path.relative_to(root)),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "rect": [x, y, width, height],
+    })
+wildlife_sources = []
+for name, (x, y, width, height) in WILDLIFE.items():
+    path = root/"assets/models/wildlife"/f"{name}.png"
+    tile = Image.open(path).convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+    atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
+                ((16, 16), (16, 16), (0, 0)), mode="edge")), (x-16, y-16))
+    wildlife_sources.append({
+        "source": str(path.relative_to(root)),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "rect": [x, y, width, height],
+    })
+lioness_sources = []
+for name, (x, y, width, height) in LIONESS.items():
+    path = root/"assets/models/lioness"/f"{name}.png"
+    tile = Image.open(path).convert("RGB")
+    assert tile.size == (width, height), (name, tile.size)
+    atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
+                ((16, 16), (16, 16), (0, 0)), mode="edge")), (x-16, y-16))
+    lioness_sources.append({
+        "source": str(path.relative_to(root)),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "rect": [x, y, width, height],
+    })
+prey_sources = []
+for name, (x, y, width, height) in PREY.items():
+    path = root/"assets/models/prey"/f"{name}.png"
+    tile = Image.open(path).convert("RGB")
+    assert tile.size == (width, height), (name, tile.size)
+    pad = PREY_MARGIN
+    atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
+                ((pad, pad), (pad, pad), (0, 0)), mode="edge")), (x-pad, y-pad))
+    prey_sources.append({
+        "source": str(path.relative_to(root)),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "rect": [x, y, width, height],
+    })
 atlas.save(out,optimize=True)
 record = {
     "source":"assets/art/blender-material-atlas.jpg",
@@ -121,15 +173,28 @@ record = {
     "face_pigment_source":"assets/art/lion-anatomy-reference.jpg",
     "face_pigment_sha256":hashlib.sha256(pigment_source.read_bytes()).hexdigest(),
     "texture":"assets/models/materials.png",
-    "mane_source":str(mane_source.relative_to(root)),
-    "mane_sha256":hashlib.sha256(mane_source.read_bytes()).hexdigest(),
     "sandstone_source":str(stone_source.relative_to(root)),
     "sandstone_sha256":hashlib.sha256(stone_source.read_bytes()).hexdigest(),
     "texture_sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
     "camp_rock_source":str(camp_source.relative_to(root)),
     "camp_rock_production":"GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
     "camp_rock_source_sha256":hashlib.sha256(camp_source.read_bytes()).hexdigest(),
-    "size":[2048,1024],
+    "lion_textures": lion_sources,
+    "wildlife_textures": wildlife_sources,
+    "lioness_textures": lioness_sources,
+    "lioness_sources": [
+        {"source": str(path.relative_to(root)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        for path in (root/"assets/art/lioness-face-generated.jpg", root/"assets/art/lioness-coat-generated.jpg")
+    ],
+    "lioness_production": "GenerateImage frontal face and side coat; anatomical projection and pigment baked into existing UVs",
+    "prey_textures": prey_sources,
+    "prey_swatch_source": "assets/art/prey-coat-swatches.jpg",
+    "prey_swatch_sha256": hashlib.sha256((root/"assets/art/prey-coat-swatches.jpg").read_bytes()).hexdigest(),
+    "prey_production": "GenerateImage swatches; crop, grade and project to the prey mesh UVs",
+    "lion_face_source": "assets/art/lion-face-generated.jpg",
+    "lion_face_source_sha256": hashlib.sha256((root/"assets/art/lion-face-generated.jpg").read_bytes()).hexdigest(),
+    "lion_face_production": "GenerateImage from the supplied reference's visible facial features; aligned and baked to the facial UV island",
+    "size":[SIZE,SIZE],
 }
 (root/"assets/models/textures.json").write_text(json.dumps(record,indent=2)+"\n")
 print(out)

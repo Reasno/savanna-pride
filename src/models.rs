@@ -6,6 +6,8 @@ pub type Point = [f32; 3];
 pub type Matrix = [f32; 12];
 pub const IDENTITY: Matrix = [1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0.];
 pub const MAX_BONES: usize = 32;
+/// Neck children in the exported male lion rigs.
+pub const LION_MANE_BONES: [usize; 4] = [6, 7, 8, 9];
 
 #[derive(Clone, Copy)]
 pub struct Vertex {
@@ -287,7 +289,7 @@ mod tests {
             if center[0] >= -7.
                 || center[2] >= 8.
                 || !(0.4..2.8).contains(&center[1])
-                || vertices.iter().any(|v| v.uv[0] < 0.5)
+                || vertices.iter().any(|v| v.uv[0] < 0.25)
             {
                 continue;
             }
@@ -303,7 +305,7 @@ mod tests {
                     .map(|(x, y)| (x - y).powi(2))
                     .sum::<f32>()
                     .sqrt();
-                let pixels = ((a.uv[0] - b.uv[0]) * 2048.).hypot((a.uv[1] - b.uv[1]) * 1024.);
+                let pixels = ((a.uv[0] - b.uv[0]) * 4096.).hypot((a.uv[1] - b.uv[1]) * 4096.);
                 pixels / meters
             });
             let lo = densities.into_iter().fold(f32::INFINITY, f32::min);
@@ -354,11 +356,20 @@ mod tests {
     #[test]
     fn every_animal_has_lods_and_complete_finite_actions() {
         for name in [
-            "lion", "lioness", "gazelle", "zebra", "warthog", "buffalo", "hyena", "giraffe",
-            "elephant", "cub",
+            "lion",
+            "lion_king",
+            "lioness",
+            "gazelle",
+            "zebra",
+            "warthog",
+            "buffalo",
+            "hyena",
+            "giraffe",
+            "elephant",
+            "cub",
         ] {
             let model = get(name);
-            let budget = if name == "lion" {
+            let budget = if matches!(name, "lion" | "lion_king") {
                 12500
             } else if matches!(name, "lioness" | "cub") {
                 9000
@@ -371,6 +382,15 @@ mod tests {
             let mut clips = vec![
                 "idle", "walk", "run", "stalk", "bite", "roar", "air", "land",
             ];
+            if matches!(name, "lion" | "lion_king") {
+                clips.extend([
+                    "prepare",
+                    "dodge_left",
+                    "dodge_right",
+                    "dodge_back",
+                    "dodge_forward",
+                ]);
+            }
             if matches!(
                 name,
                 "gazelle" | "zebra" | "warthog" | "buffalo" | "lioness" | "cub"
@@ -407,14 +427,10 @@ mod tests {
             if name.starts_with("terrain_") {
                 for v in &model.lods[0].vertices {
                     let [x, y, z] = v.position;
-                    if (x / 2. - (x / 2.).round()).abs() < 0.0001
-                        && (z / 2. - (z / 2.).round()).abs() < 0.0001
-                    {
-                        assert!(
-                            (y - world::terrain_height(V2::new(x, z))).abs() < 0.0001,
-                            "{name}"
-                        );
-                    }
+                    assert!(
+                        (y - world::terrain_height(V2::new(x, z))).abs() < 0.0001,
+                        "{name} at ({x}, {z})"
+                    );
                 }
             }
         }
@@ -522,8 +538,93 @@ mod tests {
     }
 
     #[test]
+    fn male_manes_follow_run_and_jump_without_moving_the_face() {
+        for name in ["lion", "lion_king"] {
+            let model = get(name);
+            assert_eq!(model.bones, 30);
+            let mesh = model.mesh(2);
+            let mane: Vec<_> = mesh
+                .vertices
+                .iter()
+                .filter(|v| {
+                    v.bones
+                        .iter()
+                        .zip(v.weights)
+                        .any(|(&b, w)| LION_MANE_BONES.contains(&(b as usize)) && w > 0)
+                })
+                .collect();
+            assert!(mane.len() > 500);
+            for v in &mane {
+                assert!(
+                    !(v.position[2] > 1.22 * 1.32 && v.position[1] > 1.19 * 1.32),
+                    "the face must remain independent from the mane"
+                );
+            }
+            for clip in ["run", "air", "land"] {
+                let mut peak = 0f32;
+                for frame in 0..=40 {
+                    let mut pose = [IDENTITY; MAX_BONES];
+                    model.sample(clip, frame as f32 / 40., &mut pose);
+                    let mut still_mane = pose;
+                    for bone in LION_MANE_BONES {
+                        still_mane[bone] = pose[3];
+                    }
+                    for v in &mane {
+                        let moving = deform(v, &pose).0;
+                        let still = deform(v, &still_mane).0;
+                        let d = (0..3)
+                            .map(|i| (moving[i] - still[i]).powi(2))
+                            .sum::<f32>()
+                            .sqrt();
+                        peak = peak.max(d);
+                    }
+                }
+                assert!(
+                    (0.002..0.04).contains(&peak),
+                    "{name} {clip}: mane displacement {peak}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn lion_jump_clips_join_continuously_and_dodges_keep_low_paws() {
+        let lion = get("lion");
+        for (outgoing, incoming) in [("prepare", "air"), ("air", "land")] {
+            let mut end = [IDENTITY; MAX_BONES];
+            let mut start = end;
+            lion.sample(outgoing, 1., &mut end);
+            lion.sample(incoming, 0., &mut start);
+            for vertex in &lion.mesh(2).vertices {
+                let a = deform(vertex, &end).0;
+                let b = deform(vertex, &start).0;
+                assert!(
+                    (0..3).all(|i| (a[i] - b[i]).abs() < 0.001),
+                    "{outgoing} -> {incoming}: {a:?} -> {b:?}"
+                );
+            }
+        }
+        for clip in ["dodge_left", "dodge_right", "dodge_back", "dodge_forward"] {
+            for frame in 0..=24 {
+                let mut pose = [IDENTITY; MAX_BONES];
+                lion.sample(clip, frame as f32 / 24., &mut pose);
+                let paws: Vec<_> = lion
+                    .mesh(2)
+                    .vertices
+                    .iter()
+                    .filter(|v| v.position[1] < 0.16 && v.position[0].abs() > 0.1)
+                    .map(|v| deform(v, &pose).0[1])
+                    .collect();
+                let low = paws.iter().copied().fold(f32::INFINITY, f32::min);
+                let high = paws.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                assert!(low > -0.09 && high < 0.48, "{clip} {frame}: {low}..{high}");
+            }
+        }
+    }
+
+    #[test]
     fn feline_paws_plant_and_tuck_without_detached_vertices() {
-        for name in ["lion", "lioness"] {
+        for name in ["lion", "lion_king", "lioness"] {
             let model = get(name);
             let mesh = model.mesh(2);
             let mut standing = [IDENTITY; MAX_BONES];

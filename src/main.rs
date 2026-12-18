@@ -244,7 +244,7 @@ fn main() {
     unsafe {
         r::SetTraceLogLevel(r::TraceLogLevel::LOG_WARNING as i32);
         if cfg!(feature = "gizlet-os") {
-            if !std::env::var("SAVANNA_MSAA").is_ok_and(|v| v == "0") {
+            if platform::gizlet_msaa_enabled() {
                 r::SetConfigFlags(r::ConfigFlags::FLAG_MSAA_4X_HINT as u32);
             }
             r::InitWindow(0, 0, c"Savanna Pride".as_ptr());

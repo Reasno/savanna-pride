@@ -1,0 +1,26 @@
+{
+  "logic": [
+    {
+      "status": "ok",
+      "passed": 328,
+      "failed": 0
+    },
+    {
+      "status": "ok",
+      "passed": 0,
+      "failed": 0
+    }
+  ],
+  "native": [
+    {
+      "status": "ok",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "status": "ok",
+      "passed": 35,
+      "failed": 0
+    }
+  ]
+}

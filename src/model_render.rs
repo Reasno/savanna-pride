@@ -207,7 +207,8 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
     if movement > 0. && !p.dead {
         let mut moving = [IDENTITY; MAX_BONES];
         model.sample(if p.stalk { "stalk" } else { "walk" }, phase, &mut moving);
-        let run = savanna_pride::gait::at(name, p.speed, p.scale, p.stalk).run_weight;
+        let gait = if name == "lion_king" { "lion" } else { name };
+        let run = savanna_pride::gait::at(gait, p.speed, p.scale, p.stalk).run_weight;
         if run > 0. {
             let mut running = [IDENTITY; MAX_BONES];
             model.sample("run", phase, &mut running);
@@ -216,29 +217,53 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
         mix_palette(&mut matrices, &moving, movement);
     }
     match p.jump_pose {
+        JumpPose::Preparing(t) => model.sample("prepare", t, &mut matrices),
         JumpPose::Airborne(t) => model.sample("air", t, &mut matrices),
         JumpPose::Landing(t) => model.sample("land", t, &mut matrices),
         JumpPose::None => {}
     }
-    if p.drinking > 0. && !p.dead {
+    if let Some((t, direction)) = p.dodge_pose {
+        let lateral = direction.x.abs() >= direction.z.abs();
+        let clip = if lateral {
+            if direction.x < 0. {
+                "dodge_left"
+            } else {
+                "dodge_right"
+            }
+        } else if direction.z < 0. {
+            "dodge_back"
+        } else {
+            "dodge_forward"
+        };
+        model.sample(clip, t, &mut matrices);
+    }
+    let moving_action = !matches!(p.jump_pose, JumpPose::None) || p.dodge_pose.is_some();
+    let committed_action = matches!(p.jump_pose, JumpPose::Preparing(_) | JumpPose::Airborne(_))
+        || p.dodge_pose.is_some();
+    if p.drinking > 0. && !p.dead && !moving_action {
         let mut drinking = [IDENTITY; MAX_BONES];
         model.sample("drink", p.drink_phase, &mut drinking);
         mix_palette(&mut matrices, &drinking, p.drinking);
     }
-    if p.attack > 0. {
+    if p.attack > 0. && !committed_action {
         let mut strike = [IDENTITY; MAX_BONES];
         let elapsed = BITE_CYCLE - p.attack;
         model.sample("bite", elapsed / BITE_CYCLE, &mut strike);
         mix_palette(&mut matrices, &strike, (elapsed / 0.065).clamp(0., 1.));
-    } else if p.roar {
+    } else if p.roar && !moving_action {
         model.sample("roar", p.roar_phase, &mut matrices);
-    } else if p.stalk && movement == 0. {
+    } else if p.stalk && movement == 0. && !moving_action {
         model.sample("stalk", 0., &mut matrices);
     }
     if p.head_rub != 0. {
-        // Turn the exported neck, skull and jaw around the neck attachment.
-        for (bone, matrix) in matrices.iter_mut().enumerate().take(6).skip(3) {
-            let angle = p.head_rub * if bone == 3 { 0.5 } else { 1. };
+        // Mane controllers share the neck's affectionate turn.
+        for (bone, matrix) in matrices.iter_mut().enumerate().take(model.bones) {
+            let mane =
+                matches!(name, "lion" | "lion_king") && models::LION_MANE_BONES.contains(&bone);
+            if !(3..6).contains(&bone) && !mane {
+                continue;
+            }
+            let angle = p.head_rub * if bone == 3 || mane { 0.5 } else { 1. };
             let (s, c) = angle.sin_cos();
             let old = *matrix;
             for column in 0..4 {
@@ -318,7 +343,7 @@ fn append(
     let model = models::get(name);
     let mesh = model.mesh(detail);
     let transform = g.transform;
-    let tint = if name.starts_with("lion") {
+    let tint = if name == "lioness" {
         match coat {
             1 => [1.015, 1.10, 1.14],
             2 => [0.76, 0.74, 0.72],
@@ -410,8 +435,53 @@ mod tests {
     use super::*;
     use savanna_pride::math::V2;
     #[test]
+    fn committed_jump_and_dodge_are_not_replaced_by_other_action_layers() {
+        for jump in [
+            JumpPose::Preparing(0.5),
+            JumpPose::Airborne(0.5),
+            JumpPose::None,
+        ] {
+            let mut pose = Pose::still(V2::default(), 0., 1.);
+            pose.jump_pose = jump;
+            if matches!(jump, JumpPose::None) {
+                pose.dodge_pose = Some((0.4, V2::new(0., -1.)));
+            }
+            let expected = palette(&pose, "lion");
+            pose.roar = true;
+            pose.roar_phase = 0.5;
+            pose.stalk = true;
+            pose.attack = 0.2;
+            pose.drinking = 1.;
+            assert_eq!(palette(&pose, "lion"), expected);
+        }
+    }
+
+    #[test]
+    fn hero_face_ignores_saved_coat_and_king_uses_separate_uvs() {
+        let pose = Pose::still(V2::default(), 0., 1.);
+        let mut hero = Geometry::default();
+        actor(&mut hero, &pose, "lion", 0);
+        for saved_coat in [1, 2] {
+            let mut restored = Geometry::default();
+            actor(&mut restored, &pose, "lion", saved_coat);
+            assert_eq!(hero.vertices, restored.vertices);
+            assert_eq!(hero.colors, restored.colors);
+            assert_eq!(hero.texcoords, restored.texcoords);
+        }
+        let mut king = Geometry::default();
+        actor(
+            &mut king,
+            &pose,
+            crate::animals::name(savanna_pride::game::Species::Rival),
+            0,
+        );
+        assert_ne!(hero.texcoords, king.texcoords);
+        assert!(!king.vertices.is_empty());
+    }
+
+    #[test]
     fn roar_and_head_rub_animate_the_exported_head() {
-        for name in ["lion", "lioness"] {
+        for name in ["lion", "lion_king", "lioness"] {
             let mut pose = Pose::still(V2::new(0., 8.), 0., 1.);
             let idle = head_anchor(&pose, name);
             pose.head_rub = 0.2;

@@ -6,7 +6,10 @@ use crate::{
 };
 use raylib_sys as r;
 use savanna_pride::{
-    game::{DODGE_GRAVITY, DODGE_LAUNCH_SPEED, DODGE_SPEED, JUMP_LAND_TIME, Species},
+    game::{
+        DODGE_MOVE_TIME, DODGE_SPEED, JUMP_GRAVITY, JUMP_LAND_TIME, JUMP_LAUNCH_SPEED,
+        JUMP_PREP_TIME, JUMP_SPEED, Species,
+    },
     math::V2,
 };
 use std::f32::consts::TAU;
@@ -36,6 +39,11 @@ impl Studio {
     }
 }
 pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
+    let lioness = name == "model-lioness" || name.starts_with("model-lioness-");
+    let lioness_view = name
+        .strip_prefix("model-lioness-")
+        .map(|view| format!("model-{view}"));
+    let name = lioness_view.as_deref().unwrap_or(name);
     let live_species =
         name.strip_prefix("model-animal-")
             .map(|name| match name.split('-').next().unwrap_or("") {
@@ -68,8 +76,7 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         )
     });
     let mut p = Pose::still(V2::default(), 0., 1.);
-    let male = name != "model-lioness" && name != "model-cub";
-    let coat = if name == "model-rival" { 2 } else { 0 };
+    let male = !lioness && name != "model-cub";
     if name.contains("walk") || name.contains("run") {
         p.speed = if name.contains("run") { 7.8 } else { 3.0 };
         let frame = name
@@ -77,7 +84,7 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
             .next()
             .and_then(|n| n.parse::<f32>().ok())
             .unwrap_or(0.);
-        let samples = if name.starts_with("model-stride-") || live_species.is_some() {
+        let samples = if name.starts_with("model-stride-") || live_species.is_some() || lioness {
             24.
         } else {
             8.
@@ -92,6 +99,10 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
             .and_then(|n| n.parse::<f32>().ok())
             .unwrap_or(0.)
             / 32.;
+    }
+    if lioness && let Some(frame) = name.strip_prefix("model-drink-") {
+        p.drinking = 1.;
+        p.drink_phase = frame.parse::<f32>().unwrap_or(0.) / 32.;
     }
     if name == "model-pounce" {
         p.attack = savanna_pride::game::BITE_CYCLE - 0.055;
@@ -108,19 +119,42 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         .map(|frame| frame as f32 / 30.);
     let mut jump_advance = 0.;
     if let Some(t) = leap {
-        let flight = 2. * DODGE_LAUNCH_SPEED / DODGE_GRAVITY;
-        jump_advance = DODGE_SPEED * t.min(flight);
-        p.jump = (DODGE_LAUNCH_SPEED * t - 0.5 * DODGE_GRAVITY * t * t).max(0.);
-        p.jump_pose = if t < flight {
-            JumpPose::Airborne(t / flight)
-        } else if t < flight + JUMP_LAND_TIME {
-            JumpPose::Landing((t - flight) / JUMP_LAND_TIME)
+        let flight = 2. * JUMP_LAUNCH_SPEED / JUMP_GRAVITY;
+        let air = (t - JUMP_PREP_TIME).max(0.);
+        jump_advance = JUMP_SPEED * air.min(flight);
+        p.jump = (JUMP_LAUNCH_SPEED * air - 0.5 * JUMP_GRAVITY * air * air).max(0.);
+        p.jump_pose = if t < JUMP_PREP_TIME {
+            JumpPose::Preparing(t / JUMP_PREP_TIME)
+        } else if air < flight {
+            JumpPose::Airborne(air / flight)
+        } else if air < flight + JUMP_LAND_TIME {
+            JumpPose::Landing((air - flight) / JUMP_LAND_TIME)
         } else {
             JumpPose::None
         };
     }
+    let dodge = name
+        .strip_prefix("model-dodge-")
+        .and_then(|s| s.rsplit_once('-'));
+    let mut dodge_advance = V2::default();
+    if let Some((side, frame)) = dodge {
+        let t = frame.parse::<f32>().unwrap_or(0.) / 30.;
+        let direction = match side {
+            "left" => V2::new(-1., 0.),
+            "right" => V2::new(1., 0.),
+            "forward" => V2::new(0., 1.),
+            _ => V2::new(0., -1.),
+        };
+        if t < DODGE_MOVE_TIME {
+            p.dodge_pose = Some((t / DODGE_MOVE_TIME, direction));
+        }
+        dodge_advance = direction * (DODGE_SPEED * t.min(DODGE_MOVE_TIME));
+    }
     p.stalk = name == "model-stalk";
     p.roar = name == "model-roar";
+    if p.roar && lioness {
+        p.roar_phase = 0.5;
+    }
     if name == "model-lod" {
         p.detail = 0;
     }
@@ -128,6 +162,9 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         p.scale = 0.44;
     }
     let (position, target, fovy) = match name {
+        "model-face" | "model-roar" if lioness => ([2.2, 1.95, 7.], [0., 1.29, 0.94], 1.02),
+        "model-lioness" if lioness => ([5.6, 2.35, 7.], [0., 0.82, -0.17], 2.62),
+        n if lioness && n.starts_with("model-drink-") => ([7.5, 2.25, 4.], [0., 0.60, 0.0], 2.48),
         _ if live_species == Some(Species::Giraffe) => ([8., 4., 4.], [0., 2.65, 0.35], 6.4),
         _ if live_species == Some(Species::Elephant) => ([8., 3.6, 4.], [0., 1.6, 0.4], 4.5),
         _ if live_species.is_some() => ([8., 3., 4.], [0., 1.15, 0.], 3.35),
@@ -140,6 +177,7 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         "model-side" => ([9., 2.05, 0.], [0., 1.28, -0.35], 3.6),
         "model-top" => ([0., 9., -0.34], [0., 1.28, -0.35], 4.6),
         n if n.starts_with("model-jump-") => ([8., 2.89, 3.35], [0., 1.9, 1.1], 5.65),
+        n if n.starts_with("model-dodge-") => ([6., 3.6, 8.5], [0., 1.2, -0.4], 6.8),
         n if n.starts_with("model-bite-") => ([8., 2.7, 3.0], [0., 1.65, 0.55], 5.25),
         "model-rear" => ([4.6, 3.3, -8.], [0., 1.18, -0.3], 3.8),
         name if name.contains("walk") || name.contains("run") => {
@@ -167,7 +205,8 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         [100., -0.02, -100.],
         0xc9c9b9,
     );
-    g.transform.pos[2] = advance;
+    g.transform.pos[0] = dodge_advance.x;
+    g.transform.pos[2] = advance + dodge_advance.z;
     for (radius, c) in [(1.0, 0xc0c0b1), (0.85, 0xb8b8a8), (0.68, 0xaeaf9f)] {
         let sides = 48;
         for i in 0..sides {
@@ -205,8 +244,10 @@ pub fn prepare(name: &str, texture: r::Texture2D) -> Studio {
         }
     } else if name == "model-cub" {
         crate::model_render::actor(&mut g, &p, "cub", 0);
+    } else if name == "model-rival" {
+        crate::model_render::actor(&mut g, &p, "lion_king", 0);
     } else {
-        lion::draw(&mut g, &p, male, coat);
+        lion::draw(&mut g, &p, male, 0);
     }
     let material = unsafe { r::LoadMaterialDefault() };
     unsafe {

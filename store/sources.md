@@ -3,7 +3,7 @@
 | Export | Source | Reproduction |
 | --- | --- | --- |
 | `cover.jpg` | Golden Wilderness title painting and Barlow Condensed | `python3 scripts/store-art.py` |
-| `icon.png` | Portrait crop of the male lion in `assets/art/golden-wilderness-cover.jpg` | `python3 scripts/store-art.py` |
+| `icon.png` | Original stylized lion portrait in `assets/art/lion-icon.jpg` | `python3 scripts/store-art.py` |
 | `pattern.png` | Original repeating acacia motif | `python3 scripts/store-art.py` |
 | Listed screenshots | Current game renderer; 1024×768, Simplified Chinese | `node web/store-screenshots.mjs` |
 

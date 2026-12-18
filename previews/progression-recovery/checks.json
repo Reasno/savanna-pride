@@ -1,0 +1,442 @@
+{
+  "checks": [
+    {
+      "name": "zh/pearl: meal marker points off the bank",
+      "pass": true,
+      "detail": {
+        "label": "离开水边，再按 X 进食",
+        "x": 27,
+        "z": -12
+      }
+    },
+    {
+      "name": "zh/pearl: bank X retains drinking",
+      "pass": true,
+      "detail": "X  饮水"
+    },
+    {
+      "name": "zh/pearl: drinking leaves meal and food intact",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "zh/pearl: controller reaches the meal area",
+      "pass": true,
+      "detail": "X  进食"
+    },
+    {
+      "name": "zh/pearl: X advances the opening meal",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0.0021634721792199527,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": false,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": false,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": 65,
+          "z": -30
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Undecided",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 0,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 1,
+        "nara_joined": false,
+        "outline": 1,
+        "pact": "Undecided",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 0,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": false,
+        "site": 0,
+        "spring_standoff_clock": 0,
+        "steps": 3,
+        "stolen_food": 0,
+        "supply_cost": 0.0043269443584399055,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "zh/spring: meal marker points off the bank",
+      "pass": true,
+      "detail": {
+        "label": "离开水边，再按 X 进食",
+        "x": -52,
+        "z": -26
+      }
+    },
+    {
+      "name": "zh/spring: bank X retains drinking",
+      "pass": true,
+      "detail": "X  饮水"
+    },
+    {
+      "name": "zh/spring: drinking leaves meal and food intact",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "zh/spring: controller reaches the meal area",
+      "pass": true,
+      "detail": "X  进食"
+    },
+    {
+      "name": "zh/spring: X advances the opening meal",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0.0020873610602898706,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": false,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": false,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": 65,
+          "z": -30
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Undecided",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 0,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 1,
+        "nara_joined": false,
+        "outline": 1,
+        "pact": "Undecided",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 0,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": false,
+        "site": 0,
+        "spring_standoff_clock": 0,
+        "steps": 3,
+        "stolen_food": 0,
+        "supply_cost": 0.004174722120579741,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "zh: distant saved chapter points back to Sena",
+      "pass": true,
+      "detail": "回到岸边的塞娜身边"
+    },
+    {
+      "name": "zh: distant waiting does not claim progress",
+      "pass": true,
+      "detail": 0.5
+    },
+    {
+      "name": "zh: returning by controller finishes drinking",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "zh: spring drink offers X together",
+      "pass": true,
+      "detail": "X  一起饮水"
+    },
+    {
+      "name": "zh: spring X begins collective drinking",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "zh: spring prompt stops repeating X together",
+      "pass": true,
+      "detail": "X  饮水"
+    },
+    {
+      "name": "zh: spring drink finishes while the cub is still walking in",
+      "pass": true,
+      "detail": {
+        "cub": {
+          "x": -11.007854461669922,
+          "z": -1.39288330078125
+        },
+        "nara": {
+          "x": -50.12749481201172,
+          "z": -32.373863220214844
+        }
+      }
+    },
+    {
+      "name": "zh: spring drink opens the departure step",
+      "pass": true,
+      "detail": "一起离开浅洼"
+    },
+    {
+      "name": "zh: strayed spring waiter points back to the bank",
+      "pass": true,
+      "detail": "回到岸边，和同伴一起饮水"
+    },
+    {
+      "name": "zh: waiting away from the bank claims no progress",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "zh: returning to the bank resumes drinking",
+      "pass": true,
+      "detail": "一起离开浅洼"
+    },
+    {
+      "name": "en/pearl: meal marker points off the bank",
+      "pass": true,
+      "detail": {
+        "label": "Leave the bank · Then eat with X",
+        "x": 27,
+        "z": -12
+      }
+    },
+    {
+      "name": "en/pearl: bank X retains drinking",
+      "pass": true,
+      "detail": "X  Drink"
+    },
+    {
+      "name": "en/pearl: drinking leaves meal and food intact",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "en/pearl: controller reaches the meal area",
+      "pass": true,
+      "detail": "X  Eat"
+    },
+    {
+      "name": "en/pearl: X advances the opening meal",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0.00213361106192072,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": false,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": false,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": 65,
+          "z": -30
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Undecided",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 0,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 1,
+        "nara_joined": false,
+        "outline": 1,
+        "pact": "Undecided",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 0,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": false,
+        "site": 0,
+        "spring_standoff_clock": 0,
+        "steps": 3,
+        "stolen_food": 0,
+        "supply_cost": 0.00426722212384144,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "en/spring: meal marker points off the bank",
+      "pass": true,
+      "detail": {
+        "label": "Leave the bank · Then eat with X",
+        "x": -52,
+        "z": -26
+      }
+    },
+    {
+      "name": "en/spring: bank X retains drinking",
+      "pass": true,
+      "detail": "X  Drink"
+    },
+    {
+      "name": "en/spring: drinking leaves meal and food intact",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "en/spring: controller reaches the meal area",
+      "pass": true,
+      "detail": "X  Eat"
+    },
+    {
+      "name": "en/spring: X advances the opening meal",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0.0020873610602898706,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": false,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": false,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": 65,
+          "z": -30
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Undecided",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 0,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 1,
+        "nara_joined": false,
+        "outline": 1,
+        "pact": "Undecided",
+        "raid_done": false,
+        "raid_loss": 0,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 0,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": false,
+        "site": 0,
+        "spring_standoff_clock": 0,
+        "steps": 3,
+        "stolen_food": 0,
+        "supply_cost": 0.004174722120579741,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "en: distant saved chapter points back to Sena",
+      "pass": true,
+      "detail": "Return to Sena at the bank"
+    },
+    {
+      "name": "en: distant waiting does not claim progress",
+      "pass": true,
+      "detail": 0.5
+    },
+    {
+      "name": "en: returning by controller finishes drinking",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "en: spring drink offers X together",
+      "pass": true,
+      "detail": "X  Drink together"
+    },
+    {
+      "name": "en: spring X begins collective drinking",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "en: spring prompt stops repeating X together",
+      "pass": true,
+      "detail": "X  Drink"
+    },
+    {
+      "name": "en: spring drink finishes while the cub is still walking in",
+      "pass": true,
+      "detail": {
+        "cub": {
+          "x": -10.611971855163574,
+          "z": -1.0421807765960693
+        },
+        "nara": {
+          "x": -50.022518157958984,
+          "z": -32.474517822265625
+        }
+      }
+    },
+    {
+      "name": "en: spring drink opens the departure step",
+      "pass": true,
+      "detail": "Leave the shallows together"
+    },
+    {
+      "name": "en: strayed spring waiter points back to the bank",
+      "pass": true,
+      "detail": "Return to the bank · Drink with the pride"
+    },
+    {
+      "name": "en: waiting away from the bank claims no progress",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "en: returning to the bank resumes drinking",
+      "pass": true,
+      "detail": "Leave the shallows together"
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

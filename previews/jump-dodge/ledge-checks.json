@@ -1,0 +1,426 @@
+{
+  "mode": "ledge-jump",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "west: renders at handheld resolution",
+      "pass": true
+    },
+    {
+      "name": "west: starts supported on the summit",
+      "pass": true,
+      "detail": {
+        "page": 1,
+        "position": [
+          -1.7999999523162842,
+          18.5
+        ],
+        "height": 4.837713718414307
+      }
+    },
+    {
+      "name": "west: forward + B prepares on the summit",
+      "pass": true
+    },
+    {
+      "name": "west: descends from the summit toward the sloped ground",
+      "pass": true,
+      "detail": {
+        "position": [
+          -9.15000057220459,
+          18.5
+        ],
+        "jump": 0
+      }
+    },
+    {
+      "name": "west: lands with planted body and landing recovery",
+      "pass": true,
+      "detail": {
+        "player": {
+          "attack": 0,
+          "coat": 0,
+          "dodge_remaining": 0,
+          "evade": 0,
+          "health": 100,
+          "hunger": 99.46501922607422,
+          "invulnerable": 0,
+          "jump": 0,
+          "jump_elapsed": 0,
+          "jump_prepare": 0,
+          "jump_v": 0,
+          "landing": 0,
+          "ledge_jump": false,
+          "level": 6,
+          "phase": 1.4845918416976929,
+          "points": 5,
+          "pos": {
+            "x": -9.15000057220459,
+            "z": 18.5
+          },
+          "roar": 0,
+          "skills": [
+            0,
+            0,
+            0
+          ],
+          "speed": 0,
+          "stalking": false,
+          "stamina": 100,
+          "xp": 0,
+          "yaw": -1.5707963705062866
+        }
+      }
+    },
+    {
+      "name": "west: landing reaches the lower slope",
+      "pass": true,
+      "detail": [
+        {
+          "time": 1.8166993856430054,
+          "x": -2.4000000953674316,
+          "z": 18.5,
+          "feet": 5.2185139656066895
+        },
+        {
+          "time": 2.0166993141174316,
+          "x": -3.9000000953674316,
+          "z": 18.5,
+          "feet": 5.694514751434326
+        },
+        {
+          "time": 2.2166991233825684,
+          "x": -5.400000095367432,
+          "z": 18.5,
+          "feet": 5.490515232086182
+        },
+        {
+          "time": 2.416698932647705,
+          "x": -6.900000095367432,
+          "z": 18.5,
+          "feet": 4.606515407562256
+        },
+        {
+          "time": 3.566697835922241,
+          "x": -9.15000057220459,
+          "z": 18.5,
+          "feet": 2.2672154903411865
+        }
+      ]
+    },
+    {
+      "name": "west: altitude changes continuously",
+      "pass": true,
+      "detail": [
+        {
+          "time": 1.8166993856430054,
+          "x": -2.4000000953674316,
+          "z": 18.5,
+          "feet": 5.2185139656066895
+        },
+        {
+          "time": 2.0166993141174316,
+          "x": -3.9000000953674316,
+          "z": 18.5,
+          "feet": 5.694514751434326
+        },
+        {
+          "time": 2.2166991233825684,
+          "x": -5.400000095367432,
+          "z": 18.5,
+          "feet": 5.490515232086182
+        },
+        {
+          "time": 2.416698932647705,
+          "x": -6.900000095367432,
+          "z": 18.5,
+          "feet": 4.606515407562256
+        },
+        {
+          "time": 3.566697835922241,
+          "x": -9.15000057220459,
+          "z": 18.5,
+          "feet": 2.2672154903411865
+        }
+      ]
+    },
+    {
+      "name": "west: health is preserved",
+      "pass": true
+    },
+    {
+      "name": "west: camera settles at landing height",
+      "pass": true,
+      "detail": {
+        "distance": 10.5,
+        "pitch": 0.36000001430511475,
+        "position": [
+          0.6769170761108398,
+          7.066097259521484,
+          18.5
+        ],
+        "target": [
+          -9.149999618530273,
+          3.367218017578125,
+          18.5
+        ],
+        "yaw": -1.5707963705062866
+      }
+    },
+    {
+      "name": "west: pause saves the landed position",
+      "pass": true
+    },
+    {
+      "name": "west: no browser errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "north: renders at handheld resolution",
+      "pass": true
+    },
+    {
+      "name": "north: starts supported on the summit",
+      "pass": true,
+      "detail": {
+        "page": 1,
+        "position": [
+          0,
+          19.600000381469727
+        ],
+        "height": 5.2091217041015625
+      }
+    },
+    {
+      "name": "north: forward + B prepares on the summit",
+      "pass": true
+    },
+    {
+      "name": "north: descends from the summit toward the sloped ground",
+      "pass": true,
+      "detail": {
+        "position": [
+          0,
+          26.950002670288086
+        ],
+        "jump": 0
+      }
+    },
+    {
+      "name": "north: lands with planted body and landing recovery",
+      "pass": true,
+      "detail": {
+        "player": {
+          "attack": 0,
+          "coat": 0,
+          "dodge_remaining": 0,
+          "evade": 0,
+          "health": 100,
+          "hunger": 99.48001861572266,
+          "invulnerable": 0,
+          "jump": 0,
+          "jump_elapsed": 0,
+          "jump_prepare": 0,
+          "jump_v": 0,
+          "landing": 0,
+          "ledge_jump": false,
+          "level": 6,
+          "phase": 1.484587550163269,
+          "points": 5,
+          "pos": {
+            "x": 0,
+            "z": 26.950002670288086
+          },
+          "roar": 0,
+          "skills": [
+            0,
+            0,
+            0
+          ],
+          "speed": 0,
+          "stalking": false,
+          "stamina": 100,
+          "xp": 0,
+          "yaw": 0
+        }
+      }
+    },
+    {
+      "name": "north: landing reaches the lower slope",
+      "pass": true,
+      "detail": [
+        {
+          "time": 1.716699481010437,
+          "x": 0,
+          "z": 20.200002670288086,
+          "feet": 5.589921951293945
+        },
+        {
+          "time": 1.9166992902755737,
+          "x": 0,
+          "z": 21.700002670288086,
+          "feet": 6.065922737121582
+        },
+        {
+          "time": 2.11669921875,
+          "x": 0,
+          "z": 23.200002670288086,
+          "feet": 5.8619232177734375
+        },
+        {
+          "time": 2.3166990280151367,
+          "x": 0,
+          "z": 24.700002670288086,
+          "feet": 4.977923393249512
+        },
+        {
+          "time": 3.466697931289673,
+          "x": 0,
+          "z": 26.950002670288086,
+          "feet": 2.49556040763855
+        }
+      ]
+    },
+    {
+      "name": "north: altitude changes continuously",
+      "pass": true,
+      "detail": [
+        {
+          "time": 1.716699481010437,
+          "x": 0,
+          "z": 20.200002670288086,
+          "feet": 5.589921951293945
+        },
+        {
+          "time": 1.9166992902755737,
+          "x": 0,
+          "z": 21.700002670288086,
+          "feet": 6.065922737121582
+        },
+        {
+          "time": 2.11669921875,
+          "x": 0,
+          "z": 23.200002670288086,
+          "feet": 5.8619232177734375
+        },
+        {
+          "time": 2.3166990280151367,
+          "x": 0,
+          "z": 24.700002670288086,
+          "feet": 4.977923393249512
+        },
+        {
+          "time": 3.466697931289673,
+          "x": 0,
+          "z": 26.950002670288086,
+          "feet": 2.49556040763855
+        }
+      ]
+    },
+    {
+      "name": "north: health is preserved",
+      "pass": true
+    },
+    {
+      "name": "north: camera settles at landing height",
+      "pass": true,
+      "detail": {
+        "distance": 10.5,
+        "pitch": 0.36000001430511475,
+        "position": [
+          0,
+          5.050346851348877,
+          23.085039138793945
+        ],
+        "target": [
+          0,
+          3.595564365386963,
+          26.950000762939453
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "name": "north: pause saves the landed position",
+      "pass": true
+    },
+    {
+      "name": "north: no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "flights": [
+    {
+      "name": "west",
+      "samples": [
+        {
+          "time": 1.8166993856430054,
+          "x": -2.4000000953674316,
+          "z": 18.5,
+          "feet": 5.2185139656066895
+        },
+        {
+          "time": 2.0166993141174316,
+          "x": -3.9000000953674316,
+          "z": 18.5,
+          "feet": 5.694514751434326
+        },
+        {
+          "time": 2.2166991233825684,
+          "x": -5.400000095367432,
+          "z": 18.5,
+          "feet": 5.490515232086182
+        },
+        {
+          "time": 2.416698932647705,
+          "x": -6.900000095367432,
+          "z": 18.5,
+          "feet": 4.606515407562256
+        },
+        {
+          "time": 3.566697835922241,
+          "x": -9.15000057220459,
+          "z": 18.5,
+          "feet": 2.2672154903411865
+        }
+      ]
+    },
+    {
+      "name": "north",
+      "samples": [
+        {
+          "time": 1.716699481010437,
+          "x": 0,
+          "z": 20.200002670288086,
+          "feet": 5.589921951293945
+        },
+        {
+          "time": 1.9166992902755737,
+          "x": 0,
+          "z": 21.700002670288086,
+          "feet": 6.065922737121582
+        },
+        {
+          "time": 2.11669921875,
+          "x": 0,
+          "z": 23.200002670288086,
+          "feet": 5.8619232177734375
+        },
+        {
+          "time": 2.3166990280151367,
+          "x": 0,
+          "z": 24.700002670288086,
+          "feet": 4.977923393249512
+        },
+        {
+          "time": 3.466697931289673,
+          "x": 0,
+          "z": 26.950002670288086,
+          "feet": 2.49556040763855
+        }
+      ]
+    }
+  ]
+}

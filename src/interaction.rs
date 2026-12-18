@@ -1,5 +1,5 @@
 use crate::{
-    campaign::{CUB_RESCUE_REACH, CubRescue, THORN_GUARDS, WaterPact},
+    campaign::{BORDER_CLAIM_RADIUS, CUB_RESCUE_REACH, CubRescue},
     content::*,
     food::FoodOut,
     game::{Event, Game},
@@ -71,23 +71,17 @@ impl Game {
         if self.needs_dodge_practice() {
             return FieldAction::Hint(self.objective_hint());
         }
-        if self.chapter == 17 && self.campaign.pact != WaterPact::Undecided {
-            let target = if self.campaign.pact == WaterPact::Shared {
-                SPRING + crate::math::V2::new(-8., 4.)
+        if self
+            .border_claim_site()
+            .is_some_and(|site| self.player.pos.dist(site) < BORDER_CLAIM_RADIUS)
+        {
+            return FieldAction::Hint(if !self.border_claim_uncontested() {
+                Text("Drive off all three Thorn lionesses", "先击退荆棘三狮")
+            } else if self.player.roar > 0. || self.player.stamina < 20. {
+                Text("Let your roar recover before marking", "等吼叫恢复后再划界")
             } else {
-                STONES[2]
-            };
-            if self.player.pos.dist(target) < 6. {
-                return FieldAction::Hint(
-                    if self.campaign.pact == WaterPact::Separate
-                        && !self.mainline_enemies_clear(&THORN_GUARDS)
-                    {
-                        Text("Drive off all three Thorn lionesses", "先击退荆棘三狮")
-                    } else {
-                        Text("Y Confirm border", "Y 确认边界")
-                    },
-                );
-            }
+                Text("Y  Mark the border", "Y  划界")
+            });
         }
         if self.story_interaction_ready() {
             return FieldAction::Story(match self.chapter {
@@ -170,8 +164,8 @@ impl Game {
         if self.drinking_water().is_some() {
             return FieldAction::Drink;
         }
-        for (i, point) in STONES.iter().enumerate() {
-            if self.chapter != [2, 10, 17][i] || self.territories[i] || p.dist(*point) >= 6. {
+        for (i, point) in STONES[..2].iter().enumerate() {
+            if self.chapter != [2, 10][i] || self.territories[i] || p.dist(*point) >= 6. {
                 continue;
             }
             return FieldAction::Hint(if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
@@ -301,6 +295,7 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::campaign::WaterPact;
     use crate::{
         game::{Animal, Species},
         math::V2,

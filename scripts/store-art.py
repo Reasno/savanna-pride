@@ -22,7 +22,7 @@ draw.text((96, 445), "PRIDE", fill="#fff1c9", font=large, stroke_width=1)
 draw.line((102, 655, 358, 655), fill="#e7ad58", width=5)
 draw.text((102, 693), "A HOME IN THE WILD", fill="#e9d6ae", font=small)
 cover.convert("RGB").save(store / "cover.jpg", quality=94, subsampling=0)
-painting.crop((1664, 664, 2132, 1132)).resize((512, 512), Image.Resampling.LANCZOS).save(store / "icon.png", optimize=True)
+Image.open(root / "assets/art/lion-icon.jpg").convert("RGB").resize((512, 512), Image.Resampling.LANCZOS).save(store / "icon.png", optimize=True)
 pattern = Image.new("RGBA", (512, 512))
 draw = ImageDraw.Draw(pattern)
 for y in range(-40, 560, 128):

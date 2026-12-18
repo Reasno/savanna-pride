@@ -1,0 +1,252 @@
+{
+  "status": "passed",
+  "logic_tests": 325,
+  "native_tests": 33,
+  "controllers": {
+    "status": "passed",
+    "browser": "159.0.8154.6",
+    "results": [
+      {
+        "mode": "standalone gamepad",
+        "checks": [
+          {
+            "name": "fresh game begins with the playable hunt",
+            "pass": true
+          },
+          {
+            "name": "left stick right",
+            "pass": true
+          },
+          {
+            "name": "left stick left",
+            "pass": true
+          },
+          {
+            "name": "left stick forward",
+            "pass": true
+          },
+          {
+            "name": "left stick back",
+            "pass": true
+          },
+          {
+            "name": "half deflection gives half movement speed",
+            "pass": true
+          },
+          {
+            "name": "deadzone keeps the lion still",
+            "pass": true
+          },
+          {
+            "name": "right stick turns right",
+            "pass": true
+          },
+          {
+            "name": "right stick turns left",
+            "pass": true
+          },
+          {
+            "name": "right stick looks up",
+            "pass": true
+          },
+          {
+            "name": "right stick looks down",
+            "pass": true
+          },
+          {
+            "name": "L2 stalks",
+            "pass": true
+          },
+          {
+            "name": "R2 sprints",
+            "pass": true
+          },
+          {
+            "name": "B starts the dedicated jump",
+            "pass": true
+          },
+          {
+            "name": "jump lands",
+            "pass": true
+          },
+          {
+            "name": "Y roars",
+            "pass": true
+          },
+          {
+            "name": "Start pauses the world",
+            "pass": true
+          },
+          {
+            "name": "Start resumes with the same view",
+            "pass": true
+          },
+          {
+            "name": "journal opens",
+            "pass": true
+          },
+          {
+            "name": "journal closes with the same view",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "live gazelle hunted through controller",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "collecting does not skip the opening",
+            "pass": true
+          },
+          {
+            "name": "eating uses the same reserve",
+            "pass": true
+          },
+          {
+            "name": "controller reaches waypoint",
+            "pass": true
+          },
+          {
+            "name": "returning opens the completed opening scene",
+            "pass": true
+          },
+          {
+            "name": "skipping scene returns to the next task",
+            "pass": true
+          },
+          {
+            "name": "no runtime errors",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "mode": "sandboxed gamepad",
+        "checks": [
+          {
+            "name": "fresh game begins with the playable hunt",
+            "pass": true
+          },
+          {
+            "name": "left stick right",
+            "pass": true
+          },
+          {
+            "name": "left stick left",
+            "pass": true
+          },
+          {
+            "name": "left stick forward",
+            "pass": true
+          },
+          {
+            "name": "left stick back",
+            "pass": true
+          },
+          {
+            "name": "half deflection gives half movement speed",
+            "pass": true
+          },
+          {
+            "name": "deadzone keeps the lion still",
+            "pass": true
+          },
+          {
+            "name": "right stick turns right",
+            "pass": true
+          },
+          {
+            "name": "right stick turns left",
+            "pass": true
+          },
+          {
+            "name": "right stick looks up",
+            "pass": true
+          },
+          {
+            "name": "right stick looks down",
+            "pass": true
+          },
+          {
+            "name": "L2 stalks",
+            "pass": true
+          },
+          {
+            "name": "R2 sprints",
+            "pass": true
+          },
+          {
+            "name": "B starts the dedicated jump",
+            "pass": true
+          },
+          {
+            "name": "jump lands",
+            "pass": true
+          },
+          {
+            "name": "Y roars",
+            "pass": true
+          },
+          {
+            "name": "Start pauses the world",
+            "pass": true
+          },
+          {
+            "name": "Start resumes with the same view",
+            "pass": true
+          },
+          {
+            "name": "journal opens",
+            "pass": true
+          },
+          {
+            "name": "journal closes with the same view",
+            "pass": true
+          },
+          {
+            "name": "no runtime errors",
+            "pass": true
+          }
+        ]
+      }
+    ]
+  },
+  "rendering": {
+    "status": "passed",
+    "browser": "159.0.8154.6",
+    "results": [
+      {
+        "mode": "rendering",
+        "checks": [
+          "seven 1024\u00d7768 scenes",
+          "Chinese story, combat cues, encounters and den pages at 640\u00d7480",
+          "wide 1280\u00d7720"
+        ]
+      }
+    ]
+  },
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.2.0-aarch64-unknown-linux-gnu-lite.gzl",
+      "target": "aarch64-unknown-linux-gnu",
+      "files": 100,
+      "bytes": 39469769,
+      "sha256": "fe01600dd49a7f66ec51bd788b903371e3f4a89375356b8ca4bef0514bcb0e42"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.2.0-wasm32-unknown-emscripten-full.gzl",
+      "target": "wasm32-unknown-emscripten",
+      "files": 104,
+      "bytes": 39432086,
+      "sha256": "6daf0863ed255bf62a3be32a6c83fc2ea16dd6870184fb0063572d3dc16b4200"
+    }
+  ],
+  "handheld_verified": false
+}

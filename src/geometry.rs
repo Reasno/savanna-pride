@@ -158,7 +158,7 @@ impl Geometry {
         for p in [a, b, c] {
             self.vertices.extend(p);
             self.colors.extend(color);
-            self.texcoords.extend([0.004, 0.004]);
+            self.texcoords.extend([0.001, 0.001]);
         }
     }
     pub fn quad(&mut self, a: P, b: P, c: P, d: P, color: u32) {
@@ -173,7 +173,7 @@ impl Geometry {
         for &i in if indexed { &unique[..] } else { &logical[..] } {
             self.vertices.extend(points[i]);
             self.colors.extend([color[0], color[1], color[2], alpha[i]]);
-            self.texcoords.extend([0.004, 0.004]);
+            self.texcoords.extend([0.001, 0.001]);
         }
     }
     pub fn ellipsoid(&mut self, p: P, scale: P, color: u32, rings: usize, slices: usize) {
@@ -245,7 +245,7 @@ impl Geometry {
         }
     }
     pub fn pad_uv(&mut self) {
-        self.texcoords.resize(self.vertices.len() / 3 * 2, 0.004);
+        self.texcoords.resize(self.vertices.len() / 3 * 2, 0.001);
     }
     pub fn upload(&self) -> r::Mesh {
         self.upload_with_usage(false)
@@ -265,7 +265,7 @@ impl Geometry {
             let mut m: r::Mesh = std::mem::zeroed();
             let count = self.vertices.len() / 3;
             let mut uv = self.texcoords.clone();
-            uv.resize(count * 2, 0.004);
+            uv.resize(count * 2, 0.001);
             let mut unique = std::collections::HashMap::new();
             let mut points = Vec::new();
             let mut colors = Vec::new();

@@ -262,6 +262,18 @@ pub fn save(data: &SaveData) -> std::io::Result<()> {
     }
 }
 
+pub fn gizlet_msaa_enabled() -> bool {
+    match std::env::var("SAVANNA_MSAA").as_deref() {
+        Ok("0") => false,
+        Ok("1") => true,
+        _ => !std::fs::read("/proc/device-tree/compatible").is_ok_and(|compatible| {
+            compatible.split(|&b| b == 0).any(|board| {
+                board == b"gameconsole,r36s" || board.starts_with(b"gameconsole,r36s-")
+            })
+        }),
+    }
+}
+
 pub fn frame_cap() -> i32 {
     if !cfg!(feature = "gizlet-os") {
         return 60;

@@ -29,7 +29,7 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
     };
     async function frames(n=4) {
       const start=(await inspect()).frame;
-      await frame.waitForFunction(n=>savannaState.frame>=n,start+n);
+      await frame.waitForFunction(n=>savannaState.frame>=n,start+n,{timeout:120000});
     }
     async function input(axes=[0,0,0,0],buttons=[]) {
       await page.evaluate(({axes,buttons})=>Object.assign(testPad,{axes,buttons}),{axes,buttons});
@@ -65,7 +65,10 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
     try {
       await tap(1);
       check("fresh game begins with the playable hunt",(await inspect()).page===1);
-      await frame.waitForFunction(() => savannaInspection.opening_elapsed === null);
+      // The cutscene advances in simulation time. A software renderer can
+      // take longer than the default Playwright timeout to draw its frames.
+      await frame.waitForFunction(() => savannaInspection.opening_elapsed === null,
+        null,{timeout:120000});
       for(const [name,axes,direction] of [
         ["right",[1,0,0,0],[1,0]],["left",[-1,0,0,0],[-1,0]],
         ["forward",[0,-1,0,0],[0,1]],["back",[0,1,0,0],[0,-1]],
@@ -93,8 +96,18 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
       sample=await hold([-1,0,0,0],[7]);
       check("R2 sprints",sample.during.game.player.speed>6);
       sample=await tap(0);
-      check("B starts the dedicated jump",sample.during.game.player.jump>0);
+      check("B alone starts a grounded back dodge",sample.during.game.player.dodge_remaining>0
+        && sample.during.game.player.jump===0 && sample.during.game.player.jump_prepare===0);
       await frames(50);
+      sample=await hold([0,1,0,0],[0],3);
+      check("back + B stays a grounded dodge",sample.during.game.player.dodge_remaining>0
+        && sample.during.game.player.jump===0);
+      await frames(30);
+      sample=await hold([0,-1,0,0],[0],3);
+      check("forward + B starts dedicated jump preparation",
+        sample.during.game.player.jump_prepare>0 || sample.during.game.player.jump>0);
+      check("jump does not grant dodge protection",sample.during.game.player.evade===0);
+      await frames(70);
       check("jump lands",(await inspect()).game.player.jump===0);
       sample=await tap(2);
       check("Y roars",sample.during.game.stats.roars===sample.before.game.stats.roars+1);

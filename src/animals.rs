@@ -6,6 +6,7 @@ use savanna_pride::{game::Species, math::V2, world::height};
 pub enum JumpPose {
     #[default]
     None,
+    Preparing(f32),
     Airborne(f32),
     Landing(f32),
 }
@@ -19,6 +20,7 @@ pub struct Pose {
     pub drink_phase: f32,
     pub jump: f32,
     pub jump_pose: JumpPose,
+    pub dodge_pose: Option<(f32, V2)>,
     pub attack: f32,
     pub stalk: bool,
     pub roar: bool,
@@ -49,6 +51,7 @@ impl Pose {
             drink_phase: a.drinking.elapsed / 1.8,
             jump: a.strike_lift(),
             jump_pose: JumpPose::None,
+            dodge_pose: None,
             attack: if a.charge > 0. {
                 (a.charge * 0.75).min(0.52)
             } else {
@@ -73,6 +76,7 @@ impl Pose {
             drink_phase: 0.,
             jump: 0.,
             jump_pose: JumpPose::None,
+            dodge_pose: None,
             attack: 0.,
             stalk: false,
             roar: false,
@@ -180,15 +184,19 @@ pub fn collapse(g: &mut Geometry, p: &Pose, coat: u32, amount: f32) {
     rest_on_side(&mut g.vertices[start..], p, amount * 1.35);
 }
 pub fn name(species: Species) -> &'static str {
-    species.model_name()
+    if species == Species::Rival {
+        "lion_king"
+    } else {
+        species.model_name()
+    }
 }
 pub fn animal(g: &mut Geometry, p: &Pose, species: Species) {
     if p.dead {
         carcass(g, p, species);
         return;
     }
-    if matches!(species, Species::Rival | Species::Nomad) {
-        lion(g, p, species == Species::Rival, 2);
+    if species == Species::Nomad {
+        lion(g, p, false, 2);
         return;
     }
     setup(g, p);
@@ -206,7 +214,7 @@ pub fn carcass(g: &mut Geometry, p: &Pose, species: Species) {
 pub fn skeleton(g: &mut Geometry, p: &Pose, species: Species) {
     let start = g.vertices.len();
     setup(g, p);
-    crate::model_render::prop(g, &format!("bones_{}", name(species)), [1.; 3]);
+    crate::model_render::prop(g, &format!("bones_{}", species.model_name()), [1.; 3]);
     ground_body(g, start, p);
 }
 fn rest_on_side(vertices: &mut [f32], p: &Pose, angle: f32) {

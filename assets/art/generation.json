@@ -14,8 +14,20 @@
       "sha256": "d3a56a29acb0ae2be95618d89a8defb7e0b0d2de999ceaaeb75f5ce07ccb01cf"
     },
     {
+      "file": "lion-icon.jpg",
+      "purpose": "Store icon",
+      "generator": "TRAE GenerateImage",
+      "generated_on": "2026-12-12",
+      "size": [
+        1920,
+        1920
+      ],
+      "prompt": "Original game store icon for Savanna Pride, a stylized low polygon African lion adventure: close portrait of an expressive proud male African lion, three quarter view, layered angular dark umber and amber mane, warm golden fur, compact rounded ears, cream muzzle and dark nose, amber eyes, strong instantly readable silhouette. Sophisticated sculpted low polygon 3D illustration with subtle hand painted material, warm afternoon rim light, flat deep sage teal background with faint acacia silhouettes. Lion fills the square edge to edge, premium friendly nature game, original character, no border, no rounded corners, no lettering, no text, no logo, no watermark.",
+      "sha256": "f4addc25af2cae7aa510fd41c0ab18b888182af150c3ae8cf8bda9f54edb7474"
+    },
+    {
       "file": "golden-wilderness-cover.jpg",
-      "purpose": "Title painting, store cover and lion portrait icon",
+      "purpose": "Title painting and store cover",
       "generator": "TRAE GenerateImage",
       "generated_on": "2026-12-18",
       "sha256": "97fa6e37f74ffd971bd31e036c532073a03c15e808aea3b05bcb0bfcffcdfb3d",

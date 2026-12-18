@@ -25,10 +25,10 @@ for source, target, size in [
     image.resize(size, Image.Resampling.LANCZOS).save(assets / target, optimize=True)
 records = json.loads((assets / "art/generation.json").read_text())
 records.pop("generated_on",None)
-active = {"golden-wilderness-cover.jpg":"Title painting, store cover and lion portrait icon",
+active = {"golden-wilderness-cover.jpg":"Title painting and store cover",
           "golden-wilderness-soil.jpg":"Brush-painted soil albedo",
           "golden-wilderness-sky.jpg":"Panoramic clouds and distant mesas"}
-records["assets"] = [item for item in records["assets"] if item["file"]=="lion-anatomy-reference.jpg"]
+records["assets"] = [item for item in records["assets"] if item["file"] in {"lion-anatomy-reference.jpg","lion-icon.jpg"}]
 records["assets"] += [dict(file=k, purpose=v, generator="TRAE GenerateImage", generated_on="2026-12-18") for k,v in active.items()]
 for item in records["assets"]:
     path = assets / "art" / item["file"]

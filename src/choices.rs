@@ -55,15 +55,15 @@ impl Game {
                 (
                     Text("Share the spring", "泉边共饮"),
                     Text(
-                        "Ally with the Thorn pride. They can drink on the far bank.",
-                        "与荆棘狮群结盟，让她们留在对岸饮水。",
+                        "Mark the bank yourself. Leave the far shore to the Thorn pride.",
+                        "独自到泉岸划界，把对岸留给荆棘狮群。",
                     ),
                 ),
                 (
                     Text("Claim the hunting ground", "独占猎场"),
                     Text(
-                        "Defeat the Thorn guard; collect up to eight portions as space allows.",
-                        "击退荆棘狮群守卫；可获得最多八份食物，按库存空位收取。",
+                        "Drive off the three guards and mark the stone. Up to eight portions.",
+                        "击退荆棘三狮，在领地石旁划界。最多入库八份食物。",
                     ),
                 ),
             ],

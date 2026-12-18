@@ -45,6 +45,7 @@ impl Profile {
                 "indexed_effects": std::env::var("SAVANNA_EXPAND_MESHES").is_ok_and(|v| v=="0"),
                 "actor_stream": !std::env::var("SAVANNA_ACTOR_STREAM").is_ok_and(|v| v=="0"),
                 "msaa_override":std::env::var("SAVANNA_MSAA").ok(),
+                "msaa_requested": unsafe { raylib_sys::IsWindowState(raylib_sys::ConfigFlags::FLAG_MSAA_4X_HINT as u32) },
                 "measurement":"raylib frame loop; physical panel presentation is not measured"
             })
         );

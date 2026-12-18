@@ -12,9 +12,10 @@ const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-
 const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
 await page.addInitScript(() => {
   window.thornPad = [];
+  window.thornAxes = [0, 0, 0, 0];
   Object.defineProperty(navigator, "getGamepads", {value: () => [{
     id: "Thorn route controller", index: 0, mapping: "standard", connected: true,
-    axes: [0, 0, 0, 0], timestamp: performance.now(),
+    axes: thornAxes, timestamp: performance.now(),
     buttons: Array.from({length: 17}, (_, i) => ({
       pressed: thornPad.includes(i), touched: false, value: Number(thornPad.includes(i)),
     })),
@@ -51,6 +52,22 @@ async function tap(button) {
     const frame = (await inspect()).frame;
     await page.waitForFunction(target => savannaState.frame >= target, frame + 4);
   }
+}
+const distance = (a, b) => Math.hypot(a.x-b.x, a.z-b.z);
+async function walkBorder(target) {
+  for (let i = 0; i < 100; i++) {
+    const s = await inspect(), pos = s.game.player.pos;
+    const d = distance(pos, target);
+    if (d < 4.7) break;
+    const p = s.camera.position, t = s.camera.target;
+    const length = Math.hypot(t[0]-p[0], t[2]-p[2]);
+    const fx = (t[0]-p[0])/length, fz = (t[2]-p[2])/length;
+    const dx = (target.x-pos.x)/d, dz = (target.z-pos.z)/d;
+    await page.evaluate(axes => { thornAxes = axes; }, [-fz*dx+fx*dz, -fx*dx-fz*dz, 0, 0]);
+    await page.waitForFunction(frame => savannaState.frame >= frame, s.frame+8);
+  }
+  await page.evaluate(() => { thornAxes = [0, 0, 0, 0]; });
+  return inspect();
 }
 try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
@@ -178,12 +195,26 @@ try {
     game.campaign.pact = pact;
     if (pact === "Separate") game.campaign.steps = 256;
     const target = pact === "Shared" ? {x: -60, z: -36} : {x: -64, z: -8};
-    game.player.pos = target;
-    game.pride.companions[0].pos = target;
-    game.campaign.guide = target;
-    await load(game);
+    game.player.pos = pact === "Shared" ? {x:-50.5,z:-34} : {x:-64,z:-19};
+    game.campaign.nara_joined = true;
+    game.campaign.sisters_joined = true;
+    const camp = {x:0,z:8};
+    game.pride.pos = camp;
+    for (const member of game.pride.companions) member.pos = camp;
+    game.campaign.guide = camp;
+    const start = await load(game);
+    check(`${pact}: fixed marker points to the border with no escort`,
+      distance(start.objective, target) < .1 &&
+      !start.field_actors.some(a => ["Sena","Nara","Imani","Kora"].includes(a.role)) &&
+      !/纳拉|Nara/.test(`${start.chapter_context} ${start.objective_hint}`), start.objective);
+    let s = await walkBorder(target);
+    check(`${pact}: protagonist reaches the claim ring alone`,
+      distance(s.game.player.pos,target) < 5 &&
+      distance(s.game.pride.companions[0].pos,target) > 40 && /^Y.*划界/.test(s.interaction),
+      {pos:s.game.player.pos,interaction:s.interaction});
+    await page.locator("canvas").screenshot({path:resolve(output,`solo-border-${pact.toLowerCase()}.png`)});
     await tap(2);
-    let s = await inspect();
+    s = await inspect();
     check(`${pact}: controller confirms its own border`, s.game.territories[2], s.interaction);
     check(`${pact}: Thorn outpost status follows the choice`,
       s.game.wild.secured[0] === (pact === "Separate") && !s.game.wild.secured[2], s.game.wild.secured);

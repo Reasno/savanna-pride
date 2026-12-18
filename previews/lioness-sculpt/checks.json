@@ -1,0 +1,167 @@
+{
+  "assets": {
+    "lioness": {
+      "triangles": [
+        8810,
+        4668,
+        2378
+      ],
+      "bones": 26,
+      "clips": {
+        "air": [
+          25,
+          false
+        ],
+        "bite": [
+          21,
+          false
+        ],
+        "drink": [
+          32,
+          true
+        ],
+        "idle": [
+          24,
+          true
+        ],
+        "land": [
+          17,
+          false
+        ],
+        "roar": [
+          17,
+          false
+        ],
+        "run": [
+          40,
+          true
+        ],
+        "stalk": [
+          32,
+          true
+        ],
+        "walk": [
+          32,
+          true
+        ]
+      }
+    },
+    "other_model_records_identical": 192,
+    "atlas_changes_confined_to_lioness_tiles": true,
+    "sha256": {
+      "savanna.blend": "c639591a1ff69657f8dd492b56ef5b47f2064cc0f5a87c5fab0bb40488bd31bd",
+      "savanna.spm": "1dc228b0572c78cd2b2ae9563c4f2b2a1e1debcc28bf8844c41f002006572e6d",
+      "materials.png": "1c7f5cb4d59cd4754e1ac84bb8186bcecc0ac1a6cca45521f3c7d16740fc7d08"
+    }
+  },
+  "gaits": {
+    "lioness": {
+      "run": {
+        "minimum_grounded_feet": 0,
+        "stance_height_error_m": 0.0,
+        "stance_travel_error_m": 0.0,
+        "stride_m": 3.42
+      },
+      "stalk": {
+        "minimum_grounded_feet": 3,
+        "stance_height_error_m": 0.0,
+        "stance_travel_error_m": 0.0,
+        "stride_m": 1.2211999999999998
+      },
+      "walk": {
+        "minimum_grounded_feet": 2,
+        "stance_height_error_m": 0.0,
+        "stance_travel_error_m": 0.0,
+        "stride_m": 1.72
+      }
+    }
+  },
+  "skinned_geometry": {
+    "air": {
+      "frames": 25,
+      "edge_stretch_p99": 1.716,
+      "minimum_height_m": -0.001
+    },
+    "bite": {
+      "frames": 21,
+      "edge_stretch_p99": 1.126,
+      "minimum_height_m": -0.001
+    },
+    "drink": {
+      "frames": 32,
+      "edge_stretch_p99": 1.49,
+      "minimum_height_m": -0.001,
+      "muzzle_height_m": [
+        0.196,
+        0.203
+      ],
+      "paw_minimum_height_m": -0.001
+    },
+    "idle": {
+      "frames": 24,
+      "edge_stretch_p99": 1.044,
+      "minimum_height_m": -0.001
+    },
+    "land": {
+      "frames": 17,
+      "edge_stretch_p99": 1.39,
+      "minimum_height_m": -0.001
+    },
+    "roar": {
+      "frames": 17,
+      "edge_stretch_p99": 1.111,
+      "minimum_height_m": -0.001
+    },
+    "run": {
+      "frames": 40,
+      "edge_stretch_p99": 2.094,
+      "minimum_height_m": -0.001,
+      "paw_minimum_height_m": -0.001
+    },
+    "stalk": {
+      "frames": 32,
+      "edge_stretch_p99": 1.619,
+      "minimum_height_m": -0.001,
+      "paw_minimum_height_m": -0.001
+    },
+    "walk": {
+      "frames": 32,
+      "edge_stretch_p99": 1.728,
+      "minimum_height_m": -0.001,
+      "paw_minimum_height_m": -0.001
+    }
+  },
+  "logic_tests": 329,
+  "native_tests": 35,
+  "game_views": {
+    "resolution": [
+      640,
+      480
+    ],
+    "scenes": [
+      "model-lioness",
+      "model-lioness-side",
+      "model-lioness-front",
+      "model-lioness-top",
+      "model-lioness-face",
+      "model-lioness-lod",
+      "model-lioness-walk-5",
+      "model-lioness-run-3",
+      "model-lioness-run-10",
+      "model-lioness-run-17",
+      "model-lioness-bite-6",
+      "model-lioness-bite-9",
+      "model-lioness-roar",
+      "model-lioness-drink-16",
+      "model-three-quarter",
+      "model-rear",
+      "model-rival",
+      "model-animal-buffalo",
+      "model-animal-hyena",
+      "journey-herd",
+      "encounter-rescue"
+    ],
+    "errors": []
+  },
+  "physical_r36s": "not tested"
+}

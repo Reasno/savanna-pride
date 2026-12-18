@@ -69,11 +69,13 @@ try {
     window.sampleJump = true;
     const sample = s => {
       if (s && sampleJump) {
-        if (s.game.player.jump > 0) {
+        if (s.game.player.jump_prepare > 0 || s.game.player.jump > 0) {
           testPad.buttons = [];
+          testPad.axes = [0,0,0,0];
         }
-        jumpSamples.push({ time: s.game.time, height: s.game.player.jump,
+        jumpSamples.push({ time: savannaState.time, height: s.game.player.jump,
           pos: s.game.player.pos, landing: s.jump_landing,
+          prepare: s.game.player.jump_prepare, evade: s.game.player.evade,
           attack: s.game.player.attack, elapsed: s.game.player.jump_elapsed });
         if (s.game.player.jump > 0.8 && !jumpAirImage) {
           jumpAirImage = document.querySelector("canvas").toDataURL("image/png");
@@ -89,12 +91,13 @@ try {
       get: () => inspection,
       set: value => { inspection = value; sample(value); },
     });
+    testPad.axes = [0,-1,0,0];
     testPad.buttons = [0];
   });
   await page.waitForFunction(() => jumpSamples.some(s => s.height > 0.75));
   const apex = await page.evaluate(() => jumpSamples.reduce(
     (highest, sample) => sample.height > highest.height ? sample : highest));
-  check("B has clearly visible height", apex.height > 0.75,
+  check("forward + B has clearly visible height", apex.height > 0.75,
     { height: apex.height, elapsed: apex.elapsed });
   await page.waitForFunction(() => jumpAirImage && jumpLandingImage
     && savannaInspection.game.player.jump === 0);
@@ -106,7 +109,8 @@ try {
   check("jump keeps controlled 2.4m travel", Math.abs(distance - 2.4) < 0.02, { distance });
   check("landing returns to the ground", landing.game.player.jump === 0
     && landing.game.player.jump_v === 0 && !landing.game.player.ledge_jump);
-  check("one B press produces one jump", landing.game.stats.dodges - start.game.stats.dodges === 1);
+  check("one forward + B press produces one jump", landing.game.stats.jumps - start.game.stats.jumps === 1);
+  check("jump does not count as a dodge", landing.game.stats.dodges === start.game.stats.dodges);
   await page.waitForFunction(() => savannaInspection.jump_landing === 0);
   await page.evaluate(() => { sampleJump = false; });
   const samples = await page.evaluate(() => jumpSamples);
@@ -116,7 +120,9 @@ try {
   const firstAir = samples.find(s => s.height > 0);
   const firstLanding = samples.find(s => s.landing > 0);
   const flight = firstLanding.time - firstAir.time + firstAir.elapsed;
-  check("jump completes in the existing time window", flight < 0.38, { flight });
+  check("jump has a readable flight arc", flight >= 0.63 && flight < 0.70, { flight });
+  check("jump has grounded preparation", samples.some(s=>s.prepare>0 && s.height===0));
+  check("jump has no dodge protection", samples.every(s=>s.evade===0));
   check("landing clears without a second launch", (await inspect()).game.player.jump === 0);
   check("no browser errors", errors.length === 0, errors);
   await writeFile(resolve(output, "jump-checks.json"), JSON.stringify({ checks, samples, errors }, null, 2));

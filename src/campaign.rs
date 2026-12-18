@@ -27,6 +27,7 @@ pub const REUNION_SISTERS: [u32; 2] = [154, 155];
 pub(crate) const REUNION_RETREAT_HEALTH: f32 = 32.;
 const THORN_GUARD: u32 = 120;
 pub const THORN_GUARDS: [u32; 3] = [120, 121, 122];
+pub const BORDER_CLAIM_RADIUS: f32 = 6.;
 pub(crate) const FORD_GUARDS: [u32; 3] = [160, 161, 162];
 pub(crate) const SPRING_ZEBRA: V2 = V2::new(SPRING.x + 8., SPRING.z + 13.);
 const SPRING_GUARDS: [(u32, V2); 2] = [
@@ -825,9 +826,6 @@ impl Game {
             if self.territories[2] && self.campaign.pact == WaterPact::Separate {
                 self.wild.secured[0] = true;
             }
-            if self.chapter == 17 {
-                self.campaign.guide = self.pride.companions[0].pos;
-            }
             self.campaign.geography = 2;
             self.save_due = true;
         }
@@ -1302,7 +1300,7 @@ impl Game {
         // A guide waits at the chapter's meeting point. She is only moved
         // there while she is beyond the draw distance, so a visible lioness
         // is never relocated.
-        if matches!(self.chapter, 7 | 13 | 17 | 22 | 23) {
+        if matches!(self.chapter, 7 | 13 | 22 | 23) {
             let start = self.campaign.guide;
             let guide = &mut self.pride.companions[0];
             if guide.pos.dist(self.player.pos) > 66. {
@@ -1423,6 +1421,21 @@ impl Game {
     pub fn choosing_water(&self) -> bool {
         self.chapter == 17 && self.campaign.pact == WaterPact::Undecided
     }
+    pub fn border_claim_site(&self) -> Option<V2> {
+        if self.chapter != 17 {
+            return None;
+        }
+        match self.campaign.pact {
+            WaterPact::Shared => Some(SPRING + V2::new(-8., 4.)),
+            WaterPact::Separate => Some(STONES[2]),
+            WaterPact::Undecided => None,
+        }
+    }
+    pub fn border_claim_uncontested(&self) -> bool {
+        self.border_claim_site().is_some()
+            && (self.campaign.pact == WaterPact::Shared
+                || self.campaign.steps & 256 != 0 && self.mainline_enemies_clear(&THORN_GUARDS))
+    }
     pub(crate) fn story_interact(&mut self) -> bool {
         if !self.story_interaction_ready() {
             return false;
@@ -1471,14 +1484,6 @@ impl Game {
                             self.story_route().last().copied().unwrap_or(CAMP)
                         }
                     }),
-            )),
-            17 if self.campaign.pact != WaterPact::Undecided => Some((
-                self.campaign.guide,
-                if self.campaign.pact == WaterPact::Shared {
-                    SPRING + V2::new(-8., 4.)
-                } else {
-                    STONES[2]
-                },
             )),
             _ => None,
         }
@@ -1616,9 +1621,7 @@ impl Game {
     }
     pub(crate) fn at_camp_summit(&self) -> bool {
         self.player.pos.dist(CAMP_SUMMIT) < 1.8
-            && self.player.jump == 0.
-            && self.player.jump_v == 0.
-            && !self.player.ledge_jump
+            && self.player.movement_action_idle()
             && camp_rock_height(self.player.pos).is_some_and(|y| y > terrain_height(CAMP) + 4.8)
     }
     pub fn progress(&self) -> (u32, u32) {
@@ -1744,7 +1747,6 @@ impl Game {
         match stone {
             0 => a.id == SUNGRASS_GUARD,
             1 => !self.campaign.sisters_joined && REUNION_SISTERS.contains(&a.id),
-            2 => self.campaign.pact == WaterPact::Separate && THORN_GUARDS.contains(&a.id),
             _ => false,
         }
     }

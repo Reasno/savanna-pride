@@ -628,13 +628,16 @@ const RIVAL_COUNTER_UNTIL: f32 = 0.85;
 const RIVAL_CHASE_LIMIT: f32 = 18.;
 const RIVAL_ESCAPE_LIMIT: f32 = 24.;
 const DODGE_STAMINA: f32 = 9.;
-pub const DODGE_FLIGHT: f32 = 0.32;
-pub const DODGE_SPEED: f32 = 2.4 / DODGE_FLIGHT;
+pub const DODGE_MOVE_TIME: f32 = 0.32;
+pub const DODGE_SPEED: f32 = 2.4 / DODGE_MOVE_TIME;
 pub const DODGE_DURATION: f32 = 0.24;
-pub const DODGE_GRAVITY: f32 = 68.;
-pub const DODGE_LAUNCH_SPEED: f32 = DODGE_GRAVITY * DODGE_FLIGHT * 0.5;
+pub const JUMP_PREP_TIME: f32 = 0.12;
+pub const JUMP_FLIGHT: f32 = 0.64;
+pub const JUMP_GRAVITY: f32 = 17.;
+pub const JUMP_LAUNCH_SPEED: f32 = JUMP_GRAVITY * JUMP_FLIGHT * 0.5;
+pub const JUMP_SPEED: f32 = 2.4 / JUMP_FLIGHT;
 const LEDGE_GRAVITY: f32 = 17.;
-const LEDGE_LAUNCH_SPEED: f32 = DODGE_LAUNCH_SPEED * 0.5;
+const LEDGE_LAUNCH_SPEED: f32 = JUMP_LAUNCH_SPEED;
 const LEDGE_FLIGHT: f32 = 2. * LEDGE_LAUNCH_SPEED / LEDGE_GRAVITY;
 pub const JUMP_LAND_TIME: f32 = 0.18;
 pub(crate) const SENA_STRIKE_INTERVAL: f32 = 1.2;
@@ -749,11 +752,11 @@ impl CombatCue {
             Self::Sidestep if stamina < DODGE_STAMINA => {
                 Text("Move sideways · low stamina", "横向避开 · 体力不足")
             }
-            Self::Sidestep => Text("Direction + B · Sidestep charge", "方向 + B · 侧闪冲锋"),
+            Self::Sidestep => Text("Left/right + B · Sidestep", "左右 + B · 侧闪冲锋"),
             Self::Dodge if stamina < DODGE_STAMINA => {
                 Text("Back away · low stamina", "后撤避开 · 体力不足")
             }
-            Self::Dodge => Text("Direction + B · Dodge", "方向 + B · 闪避来袭"),
+            Self::Dodge => Text("Side/back + B · Dodge", "左右/后 + B · 闪避"),
             Self::WaitClear => Text("Stay clear until the charge ends", "避开冲锋路线，等他停下"),
             Self::Counter if stamina < 6. => Text("Recover stamina", "恢复体力"),
             Self::Counter => Text("A · Counter while open", "A · 趁收招反击"),
@@ -898,7 +901,11 @@ pub struct Player {
     pub ledge_jump: bool,
     #[serde(default)]
     pub jump_elapsed: f32,
-    #[serde(skip)]
+    #[serde(default)]
+    pub jump_prepare: f32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    jump_direction: Option<V2>,
+    #[serde(default)]
     pub landing: f32,
     pub attack: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -909,6 +916,8 @@ pub struct Player {
     pub invulnerable: f32,
     #[serde(default)]
     pub evade: f32,
+    #[serde(default)]
+    pub dodge_remaining: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     dodge_direction: Option<V2>,
     pub speed: f32,
@@ -932,6 +941,8 @@ impl Default for Player {
             jump_v: 0.,
             ledge_jump: false,
             jump_elapsed: 0.,
+            jump_prepare: 0.,
+            jump_direction: None,
             landing: 0.,
             attack: 0.,
             bite_origin: None,
@@ -939,6 +950,7 @@ impl Default for Player {
             roar: 0.,
             invulnerable: 0.,
             evade: 0.,
+            dodge_remaining: 0.,
             dodge_direction: None,
             speed: 0.,
             phase: 0.,
@@ -948,13 +960,49 @@ impl Default for Player {
 }
 impl Player {
     pub fn jump_progress(&self) -> Option<f32> {
-        (self.jump > 0. || self.ledge_jump).then(|| {
-            if self.ledge_jump {
-                (self.jump_elapsed / LEDGE_FLIGHT).clamp(0., 0.95)
-            } else {
-                (0.5 - self.jump_v / (2. * DODGE_LAUNCH_SPEED)).clamp(0., 1.)
-            }
+        (self.jump_prepare == 0. && (self.jump > 0. || self.jump_v > 0. || self.ledge_jump)).then(
+            || {
+                if self.ledge_jump {
+                    (self.jump_elapsed / LEDGE_FLIGHT).clamp(0., 0.95)
+                } else {
+                    (0.5 - self.jump_v / (2. * JUMP_LAUNCH_SPEED)).clamp(0., 1.)
+                }
+            },
+        )
+    }
+
+    /// Direction in the lion's local frame; the facing stays fixed during a dodge.
+    pub fn dodge_pose(&self) -> Option<(f32, V2)> {
+        (self.dodge_remaining > 0.).then(|| {
+            let forward = V2::from_angle(self.yaw);
+            let right = V2::new(forward.z, -forward.x);
+            let direction = self.dodge_direction.unwrap_or(forward * -1.);
+            (
+                1. - self.dodge_remaining / DODGE_MOVE_TIME,
+                V2::new(direction.dot(right), direction.dot(forward)),
+            )
         })
+    }
+
+    pub(crate) fn movement_action_idle(&self) -> bool {
+        self.jump == 0.
+            && self.jump_v == 0.
+            && !self.ledge_jump
+            && self.jump_prepare == 0.
+            && self.dodge_remaining == 0.
+    }
+
+    pub(crate) fn clear_movement_action(&mut self) {
+        self.jump = 0.;
+        self.jump_v = 0.;
+        self.jump_elapsed = 0.;
+        self.jump_prepare = 0.;
+        self.jump_direction = None;
+        self.ledge_jump = false;
+        self.landing = 0.;
+        self.evade = 0.;
+        self.dodge_remaining = 0.;
+        self.dodge_direction = None;
     }
 
     pub fn max_health(&self) -> f32 {
@@ -984,6 +1032,8 @@ pub struct Stats {
     pub ambushes: u32,
     pub cooperative_hunts: u32,
     pub dodges: u32,
+    #[serde(default)]
+    pub jumps: u32,
 }
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct StoryState {
@@ -1025,6 +1075,7 @@ pub struct Control {
     pub movement: V2,
     pub attack: bool,
     pub jump: bool,
+    pub dodge: bool,
     pub interact: bool,
     pub roar: bool,
     pub sprint: bool,
@@ -1088,7 +1139,7 @@ pub struct Game {
     #[serde(skip)]
     pub save_due: bool,
     #[serde(skip)]
-    jump_buffer: Option<(f32, V2)>,
+    dodge_buffer: Option<(f32, V2)>,
     #[serde(skip)]
     pub(crate) hunt_plan: Option<crate::hunting::HuntPlan>,
 }
@@ -1197,7 +1248,7 @@ impl Game {
             target: None,
             chapter_flash: 0.,
             save_due: true,
-            jump_buffer: None,
+            dodge_buffer: None,
             hunt_plan: None,
         };
         game.place_patrols();
@@ -1267,6 +1318,9 @@ impl Game {
             p.jump,
             p.jump_v,
             p.jump_elapsed,
+            p.jump_prepare,
+            p.dodge_remaining,
+            p.landing,
             p.attack,
             p.roar,
             p.invulnerable,
@@ -1287,7 +1341,11 @@ impl Game {
             && (0.0..120.).contains(&self.rare_wildlife_timer)
             && p.bite_origin.is_none_or(|o| o.finite() && o.dist(p.pos) < 4.)
             && p.dodge_direction.is_none_or(|d| d.finite() && (0.99..=1.01).contains(&d.len()))
+            && p.jump_direction.is_none_or(|d| d.finite() && (0.99..=1.01).contains(&d.len()))
             && (0.0..=DODGE_DURATION).contains(&p.evade)
+            && (0.0..=DODGE_MOVE_TIME).contains(&p.dodge_remaining)
+            && (0.0..=JUMP_PREP_TIME).contains(&p.jump_prepare)
+            && (p.jump_prepare == 0. || p.jump_direction.is_some())
             && p.pos.finite()
             && p.pos.x.abs() <= PLAY_X + 1.
             && (PLAY_Z_NEG - 1. ..=PLAY_Z_POS + 1.).contains(&p.pos.z)
@@ -1587,34 +1645,28 @@ impl Game {
                 "动物受惊：受伤害×2，持续6秒。",
             ));
         }
-        for (i, pos) in STONES.iter().enumerate().skip(1) {
-            if self.chapter != [2, 11, 17][i] || self.territories[i] || p.dist(*pos) > 6. {
-                continue;
-            }
-            if i == 1
-                && self.campaign.steps & 1 == 0
+        if self.chapter == 11 && !self.territories[1] && p.dist(STONES[1]) <= 6. {
+            if self.campaign.steps & 1 == 0
                 && !self.animals.iter().any(|a| a.id == HERD_ID && !a.alive())
             {
                 self.notice(Text(
                     "Defeat the elephant first.",
                     "先战胜大象，再宣示领地。",
                 ));
-                continue;
-            }
-            if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
+            } else if self.animals.iter().any(|a| self.blocks_claim(a, 1)) {
                 self.notice(Text(
                     "Predators still contest this territory.",
                     "附近仍有敌人，先清除威胁。",
                 ));
-                continue;
+            } else {
+                self.territories[1] = true;
+                self.gain_xp(28);
+                self.emit(Event::Claim, STONES[1]);
+                self.notice(Text(
+                    "This territory belongs to your pride.",
+                    "这片土地属于你的狮群。",
+                ));
             }
-            self.territories[i] = true;
-            self.gain_xp(28);
-            self.emit(Event::Claim, *pos);
-            self.notice(Text(
-                "This territory belongs to your pride.",
-                "这片土地属于你的狮群。",
-            ));
         }
         self.secure_local_den();
     }
@@ -1807,9 +1859,7 @@ impl Game {
         if self.retreat.is_some() {
             return;
         }
-        if self.player.evade > 0.
-            || self.player.jump > 0.56 * DODGE_LAUNCH_SPEED.powi(2) / (2. * DODGE_GRAVITY)
-        {
+        if self.player.evade > 0. {
             if damage >= 1. {
                 self.stats.dodges += 1;
                 self.save_due = true;
@@ -1852,18 +1902,21 @@ impl Game {
         self.player.jump_v = 0.;
         self.player.ledge_jump = false;
         self.player.jump_elapsed = 0.;
+        self.player.jump_prepare = 0.;
+        self.player.jump_direction = None;
         self.player.landing = 0.;
         self.player.bite_origin = None;
         self.player.bite_held = false;
         self.player.attack = 0.;
         self.player.evade = 0.;
+        self.player.dodge_remaining = 0.;
         self.player.dodge_direction = None;
         if self.chapter == 23 && self.player.roar > 5.8 {
             self.campaign.steps &= !1;
         }
         self.player.roar = 0.;
         self.target = None;
-        self.jump_buffer = None;
+        self.dodge_buffer = None;
         self.emit(Event::Defeat, self.player.pos);
         self.save_due = true;
     }
@@ -1925,8 +1978,11 @@ impl Game {
         if self.chapter == 22 && self.campaign.return_speaker.is_some() {
             self.player.dodge_direction = None;
             self.player.jump_elapsed = 0.;
+            self.player.jump_prepare = 0.;
+            self.player.jump_direction = None;
             self.player.ledge_jump = false;
             self.player.evade = 0.;
+            self.player.dodge_remaining = 0.;
             self.update_animals(dt, world);
             self.perform_return_greeting(dt, world);
             self.advance_story();
@@ -1960,7 +2016,11 @@ impl Game {
         self.update_rare_wildlife(dt, world);
         self.update_wild(dt, world);
         self.update_supplies(dt);
-        self.jump_buffer = if input.jump {
+        self.dodge_buffer = if input.dodge
+            && self.player.jump_prepare == 0.
+            && self.player.jump == 0.
+            && !self.player.ledge_jump
+        {
             let direction = if input.movement.len() > 0.05 {
                 input.movement.unit()
             } else {
@@ -1968,7 +2028,7 @@ impl Game {
             };
             Some((0.14, direction))
         } else {
-            self.jump_buffer
+            self.dodge_buffer
                 .and_then(|(time, direction)| (time > dt).then_some((time - dt, direction)))
         };
         let aim = self
@@ -2004,52 +2064,92 @@ impl Game {
             previous_attack > BITE_CYCLE - BITE_CONTACT && p.attack <= BITE_CYCLE - BITE_CONTACT;
         p.roar = (p.roar - dt).max(0.);
         p.invulnerable = (p.invulnerable - dt).max(0.);
-        if p.jump == 0. && !p.ledge_jump && p.stamina >= DODGE_STAMINA {
-            if let Some((_, direction)) = self.jump_buffer.take() {
+        let grounded = p.movement_action_idle();
+        if grounded && p.stamina >= DODGE_STAMINA {
+            if let Some((_, direction)) = self.dodge_buffer.take() {
                 p.bite_origin = None;
                 p.attack = 0.;
-                p.ledge_jump = camp_rock_height(p.pos).is_some();
-                p.jump_v = if p.ledge_jump {
-                    LEDGE_LAUNCH_SPEED
-                } else {
-                    DODGE_LAUNCH_SPEED
-                };
-                p.jump_elapsed = 0.;
                 p.landing = 0.;
                 p.stamina -= DODGE_STAMINA;
                 p.evade = DODGE_DURATION;
+                p.dodge_remaining = DODGE_MOVE_TIME;
                 p.dodge_direction = Some(direction);
                 self.stats.dodges += 1;
+            } else if input.jump && p.landing == 0. {
+                p.bite_origin = None;
+                p.attack = 0.;
+                p.ledge_jump = camp_rock_height(p.pos).is_some();
+                p.jump_prepare = JUMP_PREP_TIME;
+                p.jump_elapsed = 0.;
+                p.jump_direction = Some(if input.movement.len() > 0.05 {
+                    input.movement.unit()
+                } else {
+                    V2::from_angle(p.yaw)
+                });
+                p.stamina -= DODGE_STAMINA;
+                p.evade = 0.;
+                self.stats.jumps += 1;
+            }
+        }
+        let preparing = p.jump_prepare > 0.;
+        let preparation_time = p.jump_prepare.min(dt);
+        p.jump_prepare = (p.jump_prepare - dt).max(0.);
+        if preparing {
+            p.yaw = angle_lerp(
+                p.yaw,
+                p.jump_direction
+                    .unwrap_or_else(|| V2::from_angle(p.yaw))
+                    .angle(),
+                (dt * 25.).min(1.),
+            );
+            if p.jump_prepare == 0. {
+                p.jump_v = if p.ledge_jump {
+                    LEDGE_LAUNCH_SPEED
+                } else {
+                    JUMP_LAUNCH_SPEED
+                };
                 self.events.push(Event::Jump);
             }
         }
-        let dodge_time = p.evade.clamp(0., dt);
+        let motion_dt = dt - preparation_time;
+        let dodge_time = p.dodge_remaining.clamp(0., dt);
         let evading = dodge_time > 0.;
         let dodge_direction = p
             .dodge_direction
             .unwrap_or_else(|| V2::from_angle(p.yaw) * -1.);
         p.evade = (p.evade - dt).max(0.);
-        let airborne = p.jump > 0. || p.jump_v > 0. || p.ledge_jump;
+        p.dodge_remaining = (p.dodge_remaining - dt).max(0.);
+        let airborne = p.jump_prepare == 0. && (p.jump > 0. || p.jump_v > 0. || p.ledge_jump);
+        // A saved airborne action can carry its direction in the shared field.
+        if airborne && p.jump_direction.is_none() {
+            p.jump_direction = p.dodge_direction.take();
+            p.evade = 0.;
+        }
         let gravity = if p.ledge_jump {
             LEDGE_GRAVITY
         } else {
-            DODGE_GRAVITY
+            JUMP_GRAVITY
         };
         let feet_y = height(p.pos) + p.jump;
         let flight_time = if p.ledge_jump {
-            dt
+            motion_dt
         } else if airborne {
-            ((p.jump_v + (p.jump_v * p.jump_v + 2. * DODGE_GRAVITY * p.jump).sqrt())
-                / DODGE_GRAVITY)
-                .clamp(0., dt)
+            ((p.jump_v + (p.jump_v * p.jump_v + 2. * JUMP_GRAVITY * p.jump).sqrt()) / JUMP_GRAVITY)
+                .clamp(0., motion_dt)
         } else {
             0.
         };
-        p.stalking = input.stalk && !input.sprint && !evading;
+        p.stalking = input.stalk && !input.sprint && !evading && !airborne && !preparing;
         let strength = input.movement.len().min(1.);
         let moving = strength > 0.05;
-        let sprint =
-            input.sprint && !input.stalk && !evading && p.stamina > 3. && p.hunger > 0. && moving;
+        let sprint = input.sprint
+            && !input.stalk
+            && !evading
+            && !airborne
+            && !preparing
+            && p.stamina > 3.
+            && p.hunger > 0.
+            && moving;
         let speed = if p.stalking {
             2.1
         } else if sprint {
@@ -2058,14 +2158,23 @@ impl Game {
             4.5
         };
         let footing = 1. - water_depth(p.pos) * 0.55;
-        let travel = if airborne && p.dodge_direction.is_some() {
-            dodge_direction * (DODGE_SPEED * flight_time)
+        let travel = if evading {
+            dodge_direction * (DODGE_SPEED * dodge_time)
+        } else if airborne {
+            p.jump_direction.unwrap_or_else(|| V2::from_angle(p.yaw))
+                * (if p.ledge_jump {
+                    DODGE_SPEED
+                } else {
+                    JUMP_SPEED
+                } * flight_time)
+        } else if preparing {
+            V2::default()
         } else if moving {
             input.movement.unit() * (speed * strength * dt * footing)
         } else {
             V2::default()
         };
-        let facing = if airborne {
+        let facing = if airborne || evading || preparing {
             p.yaw
         } else if moving {
             angle_lerp(p.yaw, travel.angle(), dt * 13.)
@@ -2110,7 +2219,7 @@ impl Game {
         } else {
             (p.pos + travel, facing)
         };
-        let (next, yaw) = if p.ledge_jump {
+        let (next, yaw) = if p.ledge_jump && airborne {
             (
                 world.move_body_air(p.pos, p.yaw, destination, feet_y, access),
                 p.yaw,
@@ -2147,7 +2256,7 @@ impl Game {
             p.health = (p.health + dt * 0.18).min(p.max_health());
             p.hunger = (p.hunger - dt * 0.18).max(0.);
         }
-        if p.jump_v != 0. || p.jump > 0. || p.ledge_jump {
+        if airborne {
             let supported = camp_support_clear(p.pos, p.yaw, Body::LION);
             let floor = if p.ledge_jump && !supported {
                 body_floor(p.pos, p.yaw, Body::LION)
@@ -2155,20 +2264,24 @@ impl Game {
                 height(p.pos)
             };
             let next_y = if p.ledge_jump {
-                feet_y + p.jump_v * dt - 0.5 * gravity * dt * dt
+                feet_y + p.jump_v * motion_dt - 0.5 * gravity * motion_dt * motion_dt
             } else {
-                height(p.pos) + p.jump + p.jump_v * dt - 0.5 * gravity * dt * dt
+                height(p.pos) + p.jump + p.jump_v * motion_dt
+                    - 0.5 * gravity * motion_dt * motion_dt
             };
             p.jump = (next_y.max(floor) - height(p.pos)).max(0.);
-            p.jump_v -= dt * gravity;
-            p.jump_elapsed += dt;
+            p.jump_v -= motion_dt * gravity;
+            p.jump_elapsed += motion_dt;
             if p.jump == 0. && supported && p.jump_v <= 0. {
                 p.jump_v = 0.;
                 p.ledge_jump = false;
                 p.jump_elapsed = 0.;
                 p.landing = JUMP_LAND_TIME;
-                p.dodge_direction = None;
+                p.jump_direction = None;
             }
+        }
+        if p.dodge_remaining == 0. {
+            p.dodge_direction = None;
         }
         if self.resolve_empty_stomach() {
             return;
@@ -2181,7 +2294,9 @@ impl Game {
         if input.attack
             && !evading
             && !airborne
+            && !preparing
             && !input.jump
+            && !input.dodge
             && (!self.player.bite_held || !moving || aim.is_some())
         {
             self.start_bite();
@@ -3072,8 +3187,8 @@ impl Game {
             self.stage_return_hunters(dt, world);
             return;
         }
-        if self.solo_final_battle() {
-            self.stage_final_watch(dt, world);
+        if self.chapter == 17 || self.solo_final_battle() {
+            self.stage_pride_at_camp(dt, world);
             return;
         }
         if matches!(self.chapter, 20 | 21 | 22) {
@@ -3111,8 +3226,6 @@ impl Game {
         self.pride.cooldown = (self.pride.cooldown - dt).max(0.);
         let duty = self.active_duty(0);
         let access = self.access();
-        let escort = self.chapter == 17 && self.player.pos.dist(STONES[2]) < 18.;
-        let rendezvous = escort && self.territories[2];
         let cover_cub = self.sneaking_to_cub();
         let first_hunt = matches!(self.chapter, 4 | 18);
         if first_hunt {
@@ -3121,16 +3234,13 @@ impl Game {
         }
         let clearing_water = self.water_scene_active();
         let ambush = self.ambush_zebra().filter(|(_, a)| a.alive());
-        // A claimed stone is a safe story meeting, even if Sena's duties are paused.
         let with_player = self.final_hunt_active()
             || self.chapter == 20
-            || rendezvous
             || clearing_water
-            || self.pride.health > 10. && (self.mission_hunt(0) || duty == Duty::Hunt || escort);
+            || self.pride.health > 10. && (self.mission_hunt(0) || duty == Duty::Hunt);
         let coordinated = self.hunt_route(0, self.pride.pos);
         let target = if matches!(self.chapter, 22 | 23)
             || self.chapter == 10 && !self.campaign.sisters_joined
-            || escort
             || cover_cub
             || clearing_water
             || self.spring_escort()
@@ -3169,7 +3279,6 @@ impl Game {
         // walk off to stand at a scene site mid-hunt.
         let follow = match target {
             _ if clearing_water => crate::narrative::WATER_OUTLET + V2::new(-1.8, 1.3),
-            _ if rendezvous => STONES[2],
             _ if coordinated.is_some() => coordinated.unwrap().1,
             Some(i) => self.animals[i].pos,
             None if ambush.is_some_and(|(_, a)| a.alert == 0.)
@@ -4865,7 +4974,7 @@ mod tests {
                             } else {
                                 V2::default()
                             },
-                            jump: frame == dodge_at,
+                            dodge: frame == dodge_at,
                             ..Control::default()
                         },
                         &world,
@@ -5005,7 +5114,7 @@ mod tests {
                     dt,
                     Control {
                         movement,
-                        jump: true,
+                        dodge: true,
                         ..Default::default()
                     },
                     &arena,
@@ -5014,6 +5123,8 @@ mod tests {
                 g = serde_json::from_slice(&data).unwrap();
                 for _ in 0..hz {
                     g.update(dt, Control::default(), &arena);
+                    assert_eq!(g.player.jump, 0.);
+                    assert_eq!(g.player.jump_prepare, 0.);
                 }
                 assert!(g.player.pos.dist(base.player.pos + target) < 0.001, "{hz}");
                 assert!(
@@ -5030,7 +5141,7 @@ mod tests {
             0.05,
             Control {
                 movement: V2::new(1., 0.),
-                jump: true,
+                dodge: true,
                 ..Default::default()
             },
             &arena,
@@ -5190,7 +5301,8 @@ mod tests {
                     g.player.pos
                 );
                 assert!(world.body_clear(g.player.pos, g.player.yaw, Body::LION));
-                assert_eq!(g.stats.dodges, 1);
+                assert_eq!(g.stats.jumps, 1);
+                assert_eq!(g.stats.dodges, 0);
                 assert_eq!(g.player.health, 100.);
             }
         }
@@ -5213,7 +5325,7 @@ mod tests {
             g.update(0.05, input, &world);
         }
         assert!(g.player.ledge_jump && g.player.jump_v < 0.);
-        assert_eq!(g.stats.dodges, 1);
+        assert_eq!(g.stats.jumps, 1);
         let access = Access::FULL;
         let from = V2::new(0., 0.);
         let next = world.move_body_air(from, 0., V2::new(300., 0.), 20., access);
@@ -5241,7 +5353,7 @@ mod tests {
     }
 
     #[test]
-    fn jump_has_visible_height_without_extending_dodge_distance_or_duration() {
+    fn jump_has_weighted_takeoff_and_flight_at_multiple_frame_rates() {
         let arena = World::with_solids(vec![]);
         for hz in [20, 30, 60, 120] {
             for direction in [V2::default(), V2::new(1., 0.)] {
@@ -5264,26 +5376,29 @@ mod tests {
                 loop {
                     peak = peak.max(g.player.jump);
                     elapsed += dt;
-                    if g.player.jump == 0. {
+                    if g.player.jump == 0. && g.player.jump_prepare == 0. {
                         break;
                     }
-                    assert!(elapsed <= DODGE_FLIGHT + dt);
+                    assert_eq!(g.player.evade, 0.);
+                    assert_eq!(g.player.dodge_remaining, 0.);
+                    assert!(elapsed <= JUMP_PREP_TIME + JUMP_FLIGHT + dt);
                     g.update(dt, Control::default(), &arena);
                 }
                 assert!((0.86..0.872).contains(&peak), "{hz}Hz: {peak}");
                 assert!((g.player.pos.dist(start) - 2.4).abs() < 0.001);
-                assert!(elapsed <= DODGE_FLIGHT + dt + 0.001);
+                assert!(elapsed <= JUMP_PREP_TIME + JUMP_FLIGHT + dt + 0.001);
                 assert_eq!(g.player.landing, JUMP_LAND_TIME);
-                assert_eq!(g.stats.dodges, 1);
+                assert_eq!(g.stats.jumps, 1);
+                assert_eq!(g.stats.dodges, 0);
                 assert_eq!(g.player.health, 100.);
             }
         }
     }
 
     #[test]
-    fn dodge_height_drives_flight_and_one_landing_in_simulation_time() {
+    fn jump_preparation_flight_and_landing_follow_simulation_time() {
         let arena = World::with_solids(vec![]);
-        for hz in [20, 30, 60] {
+        for hz in [20, 25, 30, 60] {
             let mut g = Game::default();
             g.animals.clear();
             let dt = 1. / hz as f32;
@@ -5295,9 +5410,15 @@ mod tests {
                 },
                 &arena,
             );
+            assert!(g.player.jump_prepare > 0.);
+            assert_eq!(g.player.jump, 0.);
+            assert!(g.player.jump_progress().is_none());
+            while g.player.jump_prepare > 0. {
+                g.update(dt, Control::default(), &arena);
+            }
             let mut progress = g.player.jump_progress().unwrap();
-            assert!((progress - dt / DODGE_FLIGHT).abs() < 0.0001);
-            while g.player.jump > 0. {
+            assert!((progress - g.player.jump_elapsed / JUMP_FLIGHT).abs() < 0.0001);
+            while g.player.jump > 0. || g.player.jump_v > 0. {
                 g.update(dt, Control::default(), &arena);
                 if let Some(next) = g.player.jump_progress() {
                     assert!(next > progress && g.player.landing == 0.);
@@ -5330,13 +5451,14 @@ mod tests {
             1. / 60.,
             Control {
                 movement: V2::new(1., 0.),
-                jump: true,
+                dodge: true,
                 ..attack
             },
             &arena,
         );
-        while g.player.jump > 0. {
+        while g.player.dodge_remaining > 0. {
             assert_eq!(g.player.attack, 0.);
+            assert_eq!(g.player.jump, 0.);
             g.update(1. / 60., attack, &arena);
         }
         assert!(g.player.pos.dist(V2::new(2.4, -22.)) < 0.001);
@@ -5536,6 +5658,7 @@ mod tests {
                 movement: V2::from_angle((i as f32 * 0.013).sin() * 4.),
                 attack: i % 38 == 0,
                 jump: i % 93 == 0,
+                dodge: i % 77 == 0,
                 interact: i % 180 == 0,
                 roar: i % 440 == 0,
                 sprint: i % 600 < 250,
@@ -5866,13 +5989,14 @@ mod tests {
     }
 
     #[test]
-    fn jumping_evades_melee_and_sprint_uses_stamina() {
+    fn jumping_has_no_dodge_protection_and_sprint_uses_stamina() {
         let mut g = Game::default();
         g.player.pos = V2::new(0., -25.);
         g.animals.clear();
         g.player.jump = 1.;
         g.hurt_player(30.);
-        assert_eq!(g.player.health, 100.);
+        assert_eq!(g.player.health, 70.);
+        g.player.jump = 0.;
         let w = World::with_solids(vec![]);
         tick(
             &mut g,
@@ -6174,7 +6298,7 @@ mod tests {
         g.update(
             1. / 60.,
             Control {
-                jump: true,
+                dodge: true,
                 movement: V2::new(1., 0.),
                 ..Default::default()
             },
@@ -6183,6 +6307,52 @@ mod tests {
         assert_eq!(g.player.health, 100.);
         assert!(g.player.evade > 0. && g.player.jump < 0.7);
         assert!(g.player.pos.x > 4.5 / 60.);
+    }
+
+    #[test]
+    fn jump_save_restores_preparation_and_cannot_turn_into_an_air_dodge() {
+        let arena = World::with_solids(vec![]);
+        for hz in [20, 32, 60, 120] {
+            let dt = 1. / hz as f32;
+            let mut g = Game::default();
+            g.animals.clear();
+            g.player.pos = V2::new(0., -40.);
+            let start = g.player.pos;
+            g.update(
+                dt,
+                Control {
+                    jump: true,
+                    movement: V2::new(0., 1.),
+                    ..Default::default()
+                },
+                &arena,
+            );
+            assert!(g.player.jump_prepare > 0. && g.validate());
+            g = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            for _ in 0..(hz as f32 * 0.74) as u32 {
+                g.update(
+                    dt,
+                    Control {
+                        dodge: true,
+                        jump: true,
+                        attack: true,
+                        ..Default::default()
+                    },
+                    &arena,
+                );
+                assert_eq!(g.player.evade, 0.);
+                assert_eq!(g.player.dodge_remaining, 0.);
+                assert_eq!(g.stats.dodges, 0);
+                assert_eq!(g.stats.jumps, 1);
+                assert!(g.validate());
+            }
+            for _ in 0..hz {
+                g.update(dt, Control::default(), &arena);
+            }
+            assert!((g.player.pos.dist(start) - 2.4).abs() < 0.001);
+            assert_eq!(g.player.jump, 0.);
+            assert!(g.player.jump_direction.is_none());
+        }
     }
 
     #[test]

@@ -189,7 +189,7 @@ fn reed_crossing(world: &World, tactical: bool) {
             1. / 60.,
             Control {
                 movement,
-                jump: evade,
+                dodge: evade,
                 attack,
                 roar,
                 ..Default::default()
@@ -619,7 +619,7 @@ fn dodge_controls() {
             g.update(
                 dt,
                 Control {
-                    jump: true,
+                    dodge: true,
                     movement,
                     ..Default::default()
                 },
@@ -737,7 +737,7 @@ fn main() {
                     Control {
                         movement,
                         attack: !dodging,
-                        jump: dodging,
+                        dodge: dodging,
                         ..Default::default()
                     },
                     &world,

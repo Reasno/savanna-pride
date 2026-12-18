@@ -12,7 +12,9 @@ from quadruped_motion import RUN
 gaits=json.loads((root/"assets/models/gaits.json").read_text())
 for c in bpy.data.collections: c.hide_viewport=False
 results={}
-for name,spec in SPEC.items():
+names=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else list(SPEC)
+for name in names:
+    spec=SPEC[name]
     rig=bpy.data.objects[name+" rig"]
     stats={}
     family=spec[-1]
@@ -48,5 +50,7 @@ for name,clips in results.items():
     for clip,m in clips.items():
         assert m["stance_travel_error_m"]<.065 and m["stance_height_error_m"]<.07,(name,clip,m)
     assert clips["walk"]["minimum_grounded_feet"]>=2,(name,clips["walk"])
-assert results["elephant"]["run"]["minimum_grounded_feet"]>=1
-assert results["lion"]["run"]["minimum_grounded_feet"]==0
+if "elephant" in results:
+    assert results["elephant"]["run"]["minimum_grounded_feet"]>=1
+if "lion" in results:
+    assert results["lion"]["run"]["minimum_grounded_feet"]==0

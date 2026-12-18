@@ -4,7 +4,7 @@ import bpy
 RISE = (0.12, 0.10)
 
 
-def rebuild(Builder, mix, root, world):
+def rebuild(Builder, mix, root, world, *, spring_only=False):
     points = world["points"]
     radius = world["grid_radius"]
     waters = [Builder(), Builder()]
@@ -33,6 +33,8 @@ def rebuild(Builder, mix, root, world):
             if not levels:
                 continue
             pool = 1 if levels[0] > 0 else 0
+            if spring_only and pool != 1:
+                continue
             level = levels[0] + RISE[pool]
             builder = waters[pool]
             for face in ((0, 1, 2), (0, 2, 3)):
@@ -52,12 +54,24 @@ def rebuild(Builder, mix, root, world):
                 for i in range(1, len(ids) - 1):
                     builder.face(ids[0], ids[i], ids[i + 1])
     for i, builder in enumerate(waters):
+        if spring_only and i != 1:
+            continue
         old = bpy.data.objects.get(f"water_{i}")
         if old:
             bpy.data.objects.remove(old, do_unlink=True)
         obj = builder.object(f"water_{i}", smooth=False)
         obj["collision_heightfield"] = True
         obj["seasonal_rise"] = RISE[i]
+        if spring_only:
+            # Follow the same palette as the spring in the landscape paint pass.
+            base = obj.data.color_attributes["Color"]
+            paint = obj.data.color_attributes.new(name="Golden paint", type="BYTE_COLOR", domain="POINT")
+            for color, src in zip(paint.data, base.data):
+                alpha = src.color_srgb[3]
+                paint_rgb = tuple((a + (b - a) * alpha) / 255 for a, b in zip((164, 207, 170), (64, 176, 168)))
+                color.color_srgb = (*paint_rgb, alpha)
+            bpy.ops.wm.save_as_mainfile(filepath=str(root / "assets/blender/savanna.blend"))
+            return
     old = bpy.data.objects.get("lakebed_0")
     if old:
         bpy.data.objects.remove(old, do_unlink=True)

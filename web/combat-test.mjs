@@ -68,9 +68,10 @@ export async function testCombatCues({ page, frame, output, schema, inspect, fra
   const launch = await inspect();
   await input([1,0,0,0], [0,1]);
   await frames(2);
-  check("B starts a jump even while A is held", (await inspect()).game.player.jump > 0);
+  check("side + B starts a grounded dodge even while A is held",
+    (await inspect()).game.player.dodge_remaining > 0 && (await inspect()).game.player.jump === 0);
   await input([0,0,0,0], [1]); // Release the stick and B while continuing to hold attack.
-  await frame.waitForFunction(() => globalThis.savannaInspection?.game.player.jump === 0);
+  await frame.waitForFunction(() => globalThis.savannaInspection?.game.player.dodge_remaining === 0);
   const landed = await inspect();
   await stopped();
   await input();

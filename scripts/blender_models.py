@@ -248,12 +248,12 @@ def uv_material(obj):
                     u, v = (p.x*2048-12)/232, (p.y*1024-268)/232
                     p.x, p.y = (1048+u*976)/2048, (24+v*976)/1024
         obj["wide_atlas"] = True
-    image = bpy.data.images.get("materials.png")
+    image = bpy.data.images.get("surfaces.png")
     if image is None:
-        image = bpy.data.images.load(str(ROOT/"assets/models/materials.png"))
+        image = bpy.data.images.load(str(ROOT/"assets/models/surfaces.png"))
     if not image.packed_file:
         image.pack()
-        image.filepath = "//../models/materials.png"
+        image.filepath = "//../models/surfaces.png"
     material = mesh.materials[0]
     nodes = material.node_tree.nodes
     next(n for n in nodes if n.type=="VERTEX_COLOR").layer_name="Albedo"
@@ -345,6 +345,34 @@ def scenery(world):
     b = Builder()
     b.oval((0,0,0),(1,1,1),0x91a395,rings=4,sides=7)
     b.object("horizon")
+
+
+def sync_ground_heights(world):
+    """Move the ground along Y in game space, retaining painted colors and UVs."""
+    points = world["points"]
+    radius = world["grid_radius"]
+
+    def y_at(x, z):
+        return points[(z + radius) * (2 * radius + 1) + x + radius][1]
+
+    for obj in bpy.data.objects:
+        if not obj.get("asset", "").startswith("terrain_"):
+            continue
+        changed = False
+        for v in obj.data.vertices:
+            x = v.co.x / 2
+            z = -v.co.y / 2
+            ix = min(math.floor(x), radius - 1)
+            iz = min(math.floor(z), radius - 1)
+            u, w = x - ix, z - iz
+            minor, major = sorted((u, w))
+            middle = (ix, iz + 1) if w >= u else (ix + 1, iz)
+            y = y_at(ix, iz) * (1 - major) + y_at(*middle) * (major - minor) + y_at(ix + 1, iz + 1) * minor
+            if abs(y - v.co.z) > 1e-5:
+                v.co.z = y
+                changed = True
+        if changed:
+            obj.data.update()
 
 
 def terrain(world, *, ground_only=False):
@@ -512,6 +540,8 @@ def action_slot(rig, action):
 
 
 def export():
+    sys.path.insert(0, str(ROOT/"scripts"))
+    from material_atlas import TILES, SURFACES, remap
     for collection in bpy.data.collections:
         collection.hide_viewport = False
     out = bytearray(b"SPM3")
@@ -522,6 +552,10 @@ def export():
         write_string(out,obj["asset"])
         rig = bpy.data.objects.get(obj.get("rig",""))
         bones_ = list(rig.data.bones) if rig else []
+        if obj["asset"] in ("lion", "lion_king"):
+            assert [b.name for b in bones_[3:10]] == [
+                "neck", "skull", "jaw", "mane_left", "mane_right", "mane_bib", "mane_nape"
+            ], "Lion head and mane indices must match the runtime pose contract"
         out.extend(struct.pack("<B",len(bones_)))
         indices = {b.name:i for i,b in enumerate(bones_)}
         if rig:
@@ -568,6 +602,9 @@ def export():
                     groups=[i for i,_ in weights]+[0]*(4-len(weights))
                     packed+=[0]*(4-len(packed))
                     texcoord = uv.data[li].uv if uv else (.004,.996)
+                    if not obj["asset"].startswith(("terrain_", "water_")):
+                        tile = obj.data.materials[tri.material_index].get("atlas_tile")
+                        texcoord = remap(texcoord, TILES[tile] if tile else SURFACES)
                     vertex = struct.pack("<8f12B",*p,*n,*texcoord,
                                          *(round(max(0,min(1,k))*255) for k in c),*groups,*packed)
                     if vertex not in lookup:
@@ -609,11 +646,7 @@ def export():
     print("Exported",len(objs),"models;",len(out),"bytes",flush=True)
 
 
-if MODE=="mane":
-    sys.path.insert(0,str(ROOT/"scripts"))
-    import lion_mane
-    lion_mane.apply(ROOT)
-elif MODE=="golden":
+if MODE=="golden":
     sys.path.insert(0,str(ROOT/"scripts"))
     import golden_meshes
     golden_meshes.paint(ROOT, json.loads(Path(INPUT[0]).read_text()))
@@ -623,14 +656,21 @@ elif MODE=="drinking":
     sys.path.insert(0,str(ROOT/"scripts"))
     import quadruped_motion
     quadruped_motion.add_drinking(ROOT)
+elif MODE=="lion-motion":
+    sys.path.insert(0,str(ROOT/"scripts"))
+    import lion_motion
+    lion_motion.author(ROOT)
 elif MODE=="camp":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_camp
     savanna_camp.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
-elif MODE in ("water", "watershed", "range"):
+elif MODE in ("water", "watershed", "spring-ground", "range"):
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_water
     world = json.loads(Path(INPUT[0]).read_text())
+    if MODE == "spring-ground":
+        bpy.context.preferences.filepaths.save_version = 0
+        sync_ground_heights(world)
     if MODE == "range":
         bpy.context.preferences.filepaths.save_version = 0
         for coll in bpy.data.collections:
@@ -650,7 +690,7 @@ elif MODE in ("water", "watershed", "range"):
         terrain(world, ground_only=True)
         for collection, hidden in visible:
             collection.hide_viewport = hidden
-    savanna_water.rebuild(Builder, mix, ROOT, world)
+    savanna_water.rebuild(Builder, mix, ROOT, world, spring_only=MODE == "spring-ground")
 elif MODE=="dens":
     sys.path.insert(0,str(ROOT/"scripts"))
     import savanna_dens
@@ -661,5 +701,5 @@ elif MODE=="create":
     import savanna_dens
     savanna_dens.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE!="export":
-    raise ValueError("Expected create, giraffe, drinking, camp, water, watershed, dens or export")
+    raise ValueError("Expected create, giraffe, drinking, camp, water, watershed, spring-ground, dens or export")
 export()

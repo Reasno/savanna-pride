@@ -2,10 +2,10 @@
 #[cfg(test)]
 use crate::game::Animal;
 use crate::{
-    campaign::{AMBUSH_ID, FORD_GUARDS, Instinct, THORN_GUARDS, WaterPact},
+    campaign::{AMBUSH_ID, BORDER_CLAIM_RADIUS, FORD_GUARDS, Instinct, THORN_GUARDS, WaterPact},
     content::*,
     food::{FoodIn, FoodOut},
-    game::{Game, Species},
+    game::{Event, Game, Species},
     math::V2,
     world::{Body, World},
 };
@@ -477,8 +477,8 @@ impl Game {
             17 if self.campaign.pact == WaterPact::Shared => (
                 Text("Confirm the shared border", "确认共饮边界"),
                 Text(
-                    "You chose to share with the Thorn pride. Nara walks along the open bank toward the border.",
-                    "你选择与荆棘狮群共饮。纳拉沿空岸走向边界。",
+                    "Go to the marked bank on your own. Mark the border and leave the far bank to the Thorn pride.",
+                    "独自前往泉岸的标记处划界，把对岸留给荆棘狮群。",
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Separate => (
@@ -488,8 +488,8 @@ impl Game {
                     Text("Secure the Thorn hunting ground", "守住荆棘猎场")
                 },
                 Text(
-                    "You chose to claim the hunting ground. The Thorn scent lingers beside the southern territory stone.",
-                    "你选择独占猎场。南侧领地石旁，还留着荆棘狮群的气味。",
+                    "Take the southern trail alone. Drive the Thorn guards away, then mark the territory stone.",
+                    "独自沿南侧兽道前进。击退荆棘三狮后，在领地石旁划界。",
                 ),
             ),
             18 if self.campaign.pact == WaterPact::Shared => (
@@ -734,22 +734,26 @@ impl Game {
             12 if p.dist(crate::west_threat::WEST_THREAT) < 8. && self.campaign.steps & 2 != 0 => {
                 self.mark_mainline(1)
             }
-            17 if self.campaign.pact != WaterPact::Undecided => {
-                let target = if self.campaign.pact == WaterPact::Shared {
-                    SPRING + V2::new(-8., 4.)
-                } else {
-                    STONES[2]
-                };
-                if p.dist(target) < 6.
-                    && self.campaign.guide.dist(target) < 7.
-                    && (self.campaign.pact == WaterPact::Shared
-                        || self.mainline_enemies_clear(&THORN_GUARDS))
-                {
+            17 if self.border_claim_uncontested() && self.campaign.steps & 4 == 0 => {
+                let target = self.border_claim_site().unwrap();
+                if p.dist(target) < BORDER_CLAIM_RADIUS {
                     self.territories[2] = true;
                     if self.campaign.pact == WaterPact::Separate {
                         self.wild.secured[0] = true;
                     }
                     self.mark_mainline(4);
+                    self.emit(Event::Claim, target);
+                    self.notice(if self.campaign.pact == WaterPact::Shared {
+                        Text(
+                            "Border marked · The far bank stays open",
+                            "边界已划定 · 对岸留给荆棘狮群",
+                        )
+                    } else {
+                        Text(
+                            "Border marked · Thorn hunting ground secured",
+                            "边界已划定 · 荆棘猎场已守住",
+                        )
+                    });
                 }
             }
             20 => {}
@@ -1325,29 +1329,24 @@ impl Game {
                     "在插图剧情中选择用水路线",
                 ),
             ),
-            17 if self.campaign.pact == WaterPact::Separate
-                && !self.mainline_enemies_clear(&THORN_GUARDS) =>
-            {
+            17 if self.campaign.pact == WaterPact::Separate && !self.border_claim_uncontested() => {
                 if self.animals.iter().any(|a| {
                     THORN_GUARDS.contains(&a.id)
                         && a.active()
                         && a.arrival.is_some()
                         && a.pos.dist(a.home) > 8.
                 }) {
-                    self.mainline_escort()
-                        .or(at(STONES[2], Text("Follow Nara", "跟随纳拉")))
+                    at(
+                        STONES[2],
+                        Text("Go to the Thorn hunting ground", "前往荆棘猎场"),
+                    )
                 } else {
                     fight(&THORN_GUARDS, STONES[2])
                 }
             }
-            17 => self.mainline_escort().or(at(
-                if self.campaign.pact == WaterPact::Shared {
-                    SPRING + V2::new(-8., 4.)
-                } else {
-                    STONES[2]
-                },
-                Text("Confirm border · Y", "Y 确认边界"),
-            )),
+            17 => self
+                .border_claim_site()
+                .and_then(|site| at(site, Text("Y · Mark the border", "Y 划界"))),
             19 if steps & SPRING_ROAR_REPLY != 0 && steps & 1 == 0 => at(
                 SPRING_BANK,
                 Text("Your roar carries across the spring", "你的吼声越过泉水"),
@@ -1475,9 +1474,6 @@ impl Game {
         }
         if self.chapter == 23 && from.dist(CAMP) < 9. {
             return Some((CAMP, Text("Reunite · X", "X 在营地相聚")));
-        }
-        if self.chapter == 17 && from.dist(to) < 4. {
-            return None;
         }
         let gap = from.dist(self.player.pos);
         if self.guide_catching_up() {
@@ -2098,6 +2094,48 @@ mod tests {
         assert_eq!(g.objective_pos(), PAINTED_STONES);
     }
     #[test]
+    fn both_routes_mark_the_correct_border_without_a_guide_after_reload() {
+        let world = World::with_solids(Vec::new());
+        for pact in [WaterPact::Shared, WaterPact::Separate] {
+            let mut g = Game::new(1);
+            g.chapter = 17;
+            g.campaign.pact = pact;
+            g.campaign.nara_joined = true;
+            g.campaign.sisters_joined = true;
+            g.pride.recruited = true;
+            g.sync_story();
+            g.campaign.guide = CAMP;
+            g.pride.companions[0].pos = CAMP;
+            let site = g.border_claim_site().unwrap();
+            assert!(site.dist(g.campaign.guide) > 50.);
+            assert!(g.story_guide().is_none());
+            assert!(g.field_actors().iter().all(|actor| !matches!(
+                actor.role,
+                crate::narrative::FieldRole::Sena
+                    | crate::narrative::FieldRole::Nara
+                    | crate::narrative::FieldRole::Imani
+                    | crate::narrative::FieldRole::Kora
+            )));
+            let blocked = if pact == WaterPact::Shared {
+                STONES[2]
+            } else {
+                site
+            };
+            act(&mut g, &world, blocked, false, true);
+            assert!(!g.territories[2], "wrong or contested site must not claim");
+            if pact == WaterPact::Separate {
+                defeat(&mut g, &THORN_GUARDS);
+            }
+            checkpoint(&mut g, 17);
+            assert_eq!(g.objective_pos(), site);
+            act(&mut g, &world, site, false, true);
+            assert!(g.territories[2]);
+            assert_eq!(g.wild.secured[0], pact == WaterPact::Separate);
+            checkpoint(&mut g, 18);
+            assert!(g.territories[2] && g.campaign.nara_joined);
+        }
+    }
+    #[test]
     fn separate_route_keeps_three_guards_and_rewards_only_the_full_victory() {
         use crate::{save::SaveData, wild::DenState};
         let mut g = Game::new(1);
@@ -2381,7 +2419,7 @@ mod tests {
             1. / 60.,
             Control {
                 movement: V2::new(0., -1.),
-                jump: true,
+                dodge: true,
                 ..Default::default()
             },
             &world,
@@ -2667,10 +2705,6 @@ mod tests {
             };
             g.player.pos = from + (to - from).unit() * 2.;
             g.update(0.05, Control::default(), world);
-            if g.chapter == 17 && g.campaign.guide.dist(to) < 3. {
-                act(g, world, to, false, true);
-                return;
-            }
         }
         panic!("guide stalled {:?}", g.story_guide());
     }
@@ -2793,7 +2827,7 @@ mod tests {
                     g.update(
                         0.05,
                         Control {
-                            jump: true,
+                            dodge: true,
                             ..Default::default()
                         },
                         &world,
@@ -2923,7 +2957,8 @@ mod tests {
                         defeat(&mut g, &THORN_GUARDS);
                     }
                     let gifts = g.food_today().gifts;
-                    follow(&mut g, &world);
+                    let border = g.border_claim_site().unwrap();
+                    act(&mut g, &world, border, false, true);
                     checkpoint(&mut g, 18);
                     assert_eq!(g.food_today().gifts, gifts);
                     assert!(g.assign_duty(1, Duty::Forage));
@@ -3090,7 +3125,7 @@ mod tests {
     fn guides_walk_the_real_terrain_and_wait_for_the_player() {
         let world = World::new();
         for pact in [WaterPact::Shared, WaterPact::Separate] {
-            for chapter in [7, 13, 17] {
+            for chapter in [7, 13] {
                 let mut g = Game::new(1);
                 g.chapter = chapter;
                 g.pride.recruited = true;

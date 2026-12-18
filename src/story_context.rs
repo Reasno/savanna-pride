@@ -24,8 +24,8 @@ impl Game {
                 "荆棘三狮挡在彩绘岩旁，拦住通往你发现的泉水的兽道。",
             ),
             15 if self.campaign.steps & 2 == 0 => Text(
-                "The spring you found lies below the slope. Everyone follows the damp scent on the wind.",
-                "你发现的裂石泉就在坡下。全群沿风里的湿气前行。",
+                "The spring you found lies across the grassland. Everyone follows the damp scent on the wind.",
+                "穿过草地就是你发现的裂石泉。全群循着风里的湿气前行。",
             ),
             _ => return None,
         })

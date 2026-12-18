@@ -324,7 +324,7 @@ Narrator: The whole pride follows the tracks toward Splitrock.
 
 ### Chapter 16: The Drought Arrives
 Goal: Bring the pride to Splitrock to drink
-Context: Hot wind passes over cracked mud. Tracks lead down the slope, and a trace of moisture remains in the air.
+Context: Hot wind passes over cracked mud. Tracks cross the grassland, and a trace of moisture remains in the air.
 Hint: Reach Splitrock together · Drive off hyenas · X drink together
 [Dialogue]
 Narrator: Hot wind passes over the cracked mud of the shallows.
@@ -337,7 +337,7 @@ Narrator: The pride has drunk. The hurried breathing eases.
 Narrator: The herd waits far away, watching your pride occupy the bank.
 [Pages]
 Page 1:
-The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints down the slope, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.
+The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints across the grassland, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.
 Page 2:
 After the hyenas retreated, the water's edge was clear. Shallow water showed between the rocks. You and the four lionesses lowered your muzzles beside it. Ripples spread in widening circles as hurried breathing eased.
 Page 3:
@@ -367,37 +367,38 @@ Narrator: The food is yours. You left a path to the water and waited for your ne
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
 Context: Thorn lionesses crouch across the bank, old wounds unhealed and ribs showing. A stretch of open shore lies between the two prides.
-Hint: Choose sharing or claiming the ground · Follow Nara · Y confirm
+Hint: Choose sharing or claiming the ground · Go to the marker alone · Y mark the border
 [Staging]
+The protagonist faces the three wounded Thorn lionesses alone in the illustration. The pride walks back to camp while he follows the marker. He roars within the boundary ring to settle the border on either route.
 All three Thorn lionesses flee alive when defeated on the claim route. Each runs out of view along the terrain. The hunting-ground reward is paid once after all three are driven off; saving during their retreat preserves their routes.
 [Dialogue]
 Narrator: Your old opponents are now skin and bones.
 Narrator: You stop and hold your forepaws.
-Narrator: Sena crouches beside you. Nara scents the trail.
-Narrator: You lower your body and leave part of the bank open.
+Narrator: The water is quiet. The three lionesses come no closer.
+Narrator: You head to the border alone, leaving the water's edge to the herd.
 Narrator: The Thorn lionesses remain in the grass across the water.
 Narrator: The wounded Thorn lioness lies down without closing in.
 Narrator: You draw back. They hold their forepaws too.
 Narrator: Both sides have places to ambush beside the spring.
-Narrator: Nara scents the bank and walks ahead.
+Narrator: You leave your scent on this side to mark the shared border.
 Narrator: Each pride holds one side. The Thorn pride can stay and hunt.
-Narrator: You follow Nara south along the herd trail.
-Nara: The guard is beside the boundary stone.
+Narrator: You take the southern trail alone to the Thorn hunting ground.
+Narrator: Three guards hold the territory stone. Drive them off before you mark the border.
 Narrator: Drive off all three Thorn lionesses again before leaving claw marks.
 Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
-Narrator: Nara waits ahead on the trail.
+Narrator: You leave your scent beside the territory stone.
 Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 
 [Pages]
 Page 1:
 You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.
 Page 2:
-When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched the remaining prey, their thin bodies still tense. Sena stayed beside you. Your four companions needed this hunting ground too. A stretch of open shore lay between the two prides.
+When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched your catch, their thin bodies still tense. You held your ground, leaving a stretch of open shore between the two prides.
 Page 3:
-Each pride could draw to one side, leaving the water's edge to the herd. The Thorn lionesses could keep their own grass for ambushes. Or you could follow the southern trail and drive them off again, taking the food and ambush ground for your pride. Nara scented the path, waiting for your next step.
+Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the territory stone, drive off its guards, and claim the hunting ground for your pride.
 Page 4:
-A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Sena stayed still. Hooves still sounded by the water. Share the spring or claim the ground? This time, you would decide how much room to leave your old opponents.
+A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Hooves still sounded by the water. You would make the choice alone: share the spring, or claim the hunting ground?
 
 
 ### Chapter 19: The Springbank Ambush

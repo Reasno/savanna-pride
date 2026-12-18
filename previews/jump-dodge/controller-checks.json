@@ -1,0 +1,204 @@
+[
+  {
+    "mode": "standalone gamepad",
+    "checks": [
+      {
+        "name": "fresh game begins with the playable hunt",
+        "pass": true
+      },
+      {
+        "name": "left stick right",
+        "pass": true
+      },
+      {
+        "name": "left stick left",
+        "pass": true
+      },
+      {
+        "name": "left stick forward",
+        "pass": true
+      },
+      {
+        "name": "left stick back",
+        "pass": true
+      },
+      {
+        "name": "half deflection gives half movement speed",
+        "pass": true
+      },
+      {
+        "name": "deadzone keeps the lion still",
+        "pass": true
+      },
+      {
+        "name": "right stick turns right",
+        "pass": true
+      },
+      {
+        "name": "right stick turns left",
+        "pass": true
+      },
+      {
+        "name": "right stick looks up",
+        "pass": true
+      },
+      {
+        "name": "right stick looks down",
+        "pass": true
+      },
+      {
+        "name": "L2 stalks",
+        "pass": true
+      },
+      {
+        "name": "R2 sprints",
+        "pass": true
+      },
+      {
+        "name": "B alone starts a grounded back dodge",
+        "pass": true
+      },
+      {
+        "name": "back + B stays a grounded dodge",
+        "pass": true
+      },
+      {
+        "name": "forward + B starts dedicated jump preparation",
+        "pass": true
+      },
+      {
+        "name": "jump does not grant dodge protection",
+        "pass": true
+      },
+      {
+        "name": "jump lands",
+        "pass": true
+      },
+      {
+        "name": "Y roars",
+        "pass": true
+      },
+      {
+        "name": "Start pauses the world",
+        "pass": true
+      },
+      {
+        "name": "Start resumes with the same view",
+        "pass": true
+      },
+      {
+        "name": "journal opens",
+        "pass": true
+      },
+      {
+        "name": "journal closes with the same view",
+        "pass": true
+      },
+      {
+        "name": "no runtime errors",
+        "pass": true
+      }
+    ]
+  },
+  {
+    "mode": "sandboxed gamepad",
+    "checks": [
+      {
+        "name": "fresh game begins with the playable hunt",
+        "pass": true
+      },
+      {
+        "name": "left stick right",
+        "pass": true
+      },
+      {
+        "name": "left stick left",
+        "pass": true
+      },
+      {
+        "name": "left stick forward",
+        "pass": true
+      },
+      {
+        "name": "left stick back",
+        "pass": true
+      },
+      {
+        "name": "half deflection gives half movement speed",
+        "pass": true
+      },
+      {
+        "name": "deadzone keeps the lion still",
+        "pass": true
+      },
+      {
+        "name": "right stick turns right",
+        "pass": true
+      },
+      {
+        "name": "right stick turns left",
+        "pass": true
+      },
+      {
+        "name": "right stick looks up",
+        "pass": true
+      },
+      {
+        "name": "right stick looks down",
+        "pass": true
+      },
+      {
+        "name": "L2 stalks",
+        "pass": true
+      },
+      {
+        "name": "R2 sprints",
+        "pass": true
+      },
+      {
+        "name": "B alone starts a grounded back dodge",
+        "pass": true
+      },
+      {
+        "name": "back + B stays a grounded dodge",
+        "pass": true
+      },
+      {
+        "name": "forward + B starts dedicated jump preparation",
+        "pass": true
+      },
+      {
+        "name": "jump does not grant dodge protection",
+        "pass": true
+      },
+      {
+        "name": "jump lands",
+        "pass": true
+      },
+      {
+        "name": "Y roars",
+        "pass": true
+      },
+      {
+        "name": "Start pauses the world",
+        "pass": true
+      },
+      {
+        "name": "Start resumes with the same view",
+        "pass": true
+      },
+      {
+        "name": "journal opens",
+        "pass": true
+      },
+      {
+        "name": "journal closes with the same view",
+        "pass": true
+      },
+      {
+        "name": "no runtime errors",
+        "pass": true
+      }
+    ]
+  }
+]

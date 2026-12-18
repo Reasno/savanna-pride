@@ -1,0 +1,39 @@
+{
+  "resolution": [
+    640,
+    480
+  ],
+  "captures": [
+    "model-animal-gazelle",
+    "model-animal-gazelle-walk-5",
+    "model-animal-gazelle-run-15",
+    "model-corpse-gazelle",
+    "model-animal-gazelle-drink-16",
+    "model-animal-zebra",
+    "model-animal-zebra-walk-5",
+    "model-animal-zebra-run-15",
+    "model-corpse-zebra",
+    "model-animal-zebra-drink-16",
+    "model-animal-warthog",
+    "model-animal-warthog-walk-5",
+    "model-animal-warthog-run-15",
+    "model-corpse-warthog",
+    "model-animal-warthog-drink-16",
+    "model-animal-buffalo",
+    "model-animal-buffalo-walk-5",
+    "model-animal-buffalo-run-15",
+    "model-corpse-buffalo",
+    "model-animal-buffalo-drink-16",
+    "model-animal-giraffe",
+    "model-animal-giraffe-walk-5",
+    "model-animal-giraffe-run-15",
+    "model-corpse-giraffe",
+    "wildlife-giraffe",
+    "model-animal-elephant",
+    "model-animal-elephant-walk-5",
+    "model-animal-elephant-run-15",
+    "model-corpse-elephant",
+    "wildlife-elephant"
+  ],
+  "errors": []
+}

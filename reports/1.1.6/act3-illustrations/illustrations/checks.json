@@ -1,0 +1,261 @@
+{
+  "checks": [
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 1,
+      "words": "彩绘岩的低吼远了，热风仍贴着开裂的泥地吹。纳拉沿蹄印往坡下走，塞娜和另外两头雌狮跟上；你走在外侧，带四头同伴来到裂石泉。干草味里终于透出湿气。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 2,
+      "words": "堵岸的鬣狗退开后，近水的位置空了出来。浅水从石缝间露出，你与四头雌狮在岸边放低鼻端。水纹一圈圈散开，赶路时急促的呼吸渐渐平稳。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 3,
+      "words": "全群饮过水，塞娜先抬起头。四头同伴站在浅水旁，赶路的疲惫还没有散去。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。你闻过风里的草味，望向岸外。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 4,
+      "words": "你抬起头，四头同伴也喝够了。喘息平缓下来，水面映着你们的身影。远处的瞪羚仍在张望，没有一只肯靠近。塞娜看了看它们，又望向身后的草边。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 1,
+      "words": "你收下伏击的猎物，正准备退回草边，对岸忽然传来一声低吼。三头雌狮从草丛里走出：她们正是彩绘岩的旧对手。肩上的伤还没收口，肋骨清晰地顶着皮毛。她们看着你脚边的猎获，没有再向前。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 2,
+      "words": "刚才退到草边，兽群才肯来饮水，你们也等到了下一餐。荆棘三狮望着剩下的猎物，瘦削的身体仍绷得很紧。塞娜留在你身侧，四头同伴也需要这片猎场。两群之间留着一段空岸。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 3,
+      "words": "两群各退到一侧，近水的岸便能留给兽群；她们也能守着自己的草丛伏猎。你也可以沿南侧兽道再次击退她们，把猎场里的食物和伏击位置收归自己的狮群。纳拉闻着通路，等你迈出下一步。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 4,
+      "words": "一头雌狮舔过裂开的嘴角，仍挡在另外两头身前。你记得她在彩绘岩扑来的样子，也看见她此刻发抖的前腿。塞娜没有向前，水边的蹄声还在。泉边共饮，还是独占猎场？这一次，你要决定留给旧对手多大的距离。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 1,
+      "words": "彩绘岩的低吼远了，热风仍贴着开裂的泥地吹。纳拉沿蹄印往坡下走，塞娜和另外两头雌狮跟上；你走在外侧，带四头同伴来到裂石泉。干草味里终于透出湿气。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 2,
+      "words": "堵岸的鬣狗退开后，近水的位置空了出来。浅水从石缝间露出，你与四头雌狮在岸边放低鼻端。水纹一圈圈散开，赶路时急促的呼吸渐渐平稳。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 3,
+      "words": "全群饮过水，塞娜先抬起头。四头同伴站在浅水旁，赶路的疲惫还没有散去。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。你闻过风里的草味，望向岸外。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 4,
+      "words": "你抬起头，四头同伴也喝够了。喘息平缓下来，水面映着你们的身影。远处的瞪羚仍在张望，没有一只肯靠近。塞娜看了看它们，又望向身后的草边。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 1,
+      "words": "你收下伏击的猎物，正准备退回草边，对岸忽然传来一声低吼。三头雌狮从草丛里走出：她们正是彩绘岩的旧对手。肩上的伤还没收口，肋骨清晰地顶着皮毛。她们看着你脚边的猎获，没有再向前。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 2,
+      "words": "刚才退到草边，兽群才肯来饮水，你们也等到了下一餐。荆棘三狮望着剩下的猎物，瘦削的身体仍绷得很紧。塞娜留在你身侧，四头同伴也需要这片猎场。两群之间留着一段空岸。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 3,
+      "words": "两群各退到一侧，近水的岸便能留给兽群；她们也能守着自己的草丛伏猎。你也可以沿南侧兽道再次击退她们，把猎场里的食物和伏击位置收归自己的狮群。纳拉闻着通路，等你迈出下一步。",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 4,
+      "words": "一头雌狮舔过裂开的嘴角，仍挡在另外两头身前。你记得她在彩绘岩扑来的样子，也看见她此刻发抖的前腿。塞娜没有向前，水边的蹄声还在。泉边共饮，还是独占猎场？这一次，你要决定留给旧对手多大的距离。",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 1,
+      "words": "The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints down the slope, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 2,
+      "words": "After the hyenas retreated, the water's edge was clear. Shallow water showed between the rocks. You and the four lionesses lowered your muzzles beside it. Ripples spread in widening circles as hurried breathing eased.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 3,
+      "words": "The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 4,
+      "words": "You raised your head. All four companions had drunk enough. Your breathing settled, and the water held your reflections. The distant gazelles kept watching, unwilling to come closer. Sena looked at them, then at the grass behind you.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 1,
+      "words": "You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 2,
+      "words": "When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched the remaining prey, their thin bodies still tense. Sena stayed beside you. Your four companions needed this hunting ground too. A stretch of open shore lay between the two prides.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 3,
+      "words": "Each pride could draw to one side, leaving the water's edge to the herd. The Thorn lionesses could keep their own grass for ambushes. Or you could follow the southern trail and drive them off again, taking the food and ambush ground for your pride. Nara scented the path, waiting for your next step.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 4,
+      "words": "A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Sena stayed still. Hooves still sounded by the water. Share the spring or claim the ground? This time, you would decide how much room to leave your old opponents.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 1,
+      "words": "The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints down the slope, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 2,
+      "words": "After the hyenas retreated, the water's edge was clear. Shallow water showed between the rocks. You and the four lionesses lowered your muzzles beside it. Ripples spread in widening circles as hurried breathing eased.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 3,
+      "words": "The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.",
+      "pass": true
+    },
+    {
+      "chapter": 16,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 4,
+      "words": "You raised your head. All four companions had drunk enough. Your breathing settled, and the water held your reflections. The distant gazelles kept watching, unwilling to come closer. Sena looked at them, then at the grass behind you.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 1,
+      "words": "You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 2,
+      "words": "When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched the remaining prey, their thin bodies still tense. Sena stayed beside you. Your four companions needed this hunting ground too. A stretch of open shore lay between the two prides.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 3,
+      "words": "Each pride could draw to one side, leaving the water's edge to the herd. The Thorn lionesses could keep their own grass for ambushes. Or you could follow the southern trail and drive them off again, taking the food and ambush ground for your pride. Nara scented the path, waiting for your next step.",
+      "pass": true
+    },
+    {
+      "chapter": 18,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 4,
+      "words": "A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Sena stayed still. Hooves still sounded by the water. Share the spring or claim the ground? This time, you would decide how much room to leave your old opponents.",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

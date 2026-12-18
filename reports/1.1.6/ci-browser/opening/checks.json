@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Opening freezes movement, attack, and simulation while the camera travels",
+    "Start pauses and resumes the opening without restarting it",
+    "Lion and wide camera face the first objective, with its marker centered",
+    "Forward input moves toward the first objective after handoff",
+    "Continuing the saved journey does not replay the opening"
+  ],
+  "errors": []
+}

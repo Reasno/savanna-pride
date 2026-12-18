@@ -80,19 +80,20 @@ export async function testLandscape(browser, url, output) {
     }
     const retreat = structuredClone(seed);
     retreat.chapter = retreat.story.chapter = 16;
-    retreat.player.pos = {x:-42,z:-12};
+    retreat.player.pos = {x:-39,z:-40};
     Object.assign(retreat.campaign, {steps:3, food_missions_done:7, scenes_seen:131071});
+    retreat.narrative.spring_herd_released = false;
     await load(retreat, {yaw:Math.PI,pitch:0.5});
-    await page.waitForFunction(() => savannaState.chapter === 17);
+    await page.waitForFunction(() => savannaInspection.game.narrative.spring_herd_released);
     const advanced = await inspect();
-    check("spring retreat advances before the gazelles reach the water",
-      advanced.game.narrative.spring_herd_released &&
-      !advanced.game.animals.some(a => [96,97].includes(a.id) && a.drinking.phase === "Drinking") &&
+    check("spring retreat releases the herd and keeps the ambush chapter active",
+      advanced.chapter === 16 && advanced.game.narrative.spring_herd_released &&
+      !(advanced.game.campaign.steps & 8) &&
       advanced.game.campaign.pact === "Undecided");
     check("both spring visitors are living gazelles entering or approaching the bank",
       [96,97].every(id => advanced.game.animals.some(a => a.id === id &&
         a.species === "Gazelle" && a.health > 0 &&
-        (a.arrival != null || a.drinking.phase === "Going"))));
+        (a.arrival != null || ["Going","Drinking"].includes(a.drinking.phase)))));
     const drinking = structuredClone(advanced.game);
     drinking.chapter = drinking.story.chapter = 18;
     drinking.player.pos = {x:-52,z:-28.5};

@@ -99,7 +99,7 @@ mod tests {
     }
 
     #[test]
-    fn spring_tracks_do_not_identify_the_thorn_pride_before_inspection() {
+    fn spring_ambush_never_identifies_the_thorn_pride() {
         let mut g = Game::new(1);
         g.chapter = 16;
         for zh in [true, false] {
@@ -111,10 +111,19 @@ mod tests {
         }
         assert!(!g.dialogue_action_ready(16, 1));
         assert!(!g.dialogue_action_ready(16, 2));
-        g.campaign.steps |= 2;
+        g.campaign.steps |= 1;
         assert!(g.dialogue_action_ready(16, 1));
         assert!(g.dialogue_action_ready(16, 2));
-        assert!(g.dialogue_words(16, 1).1.contains("荆棘"));
+        for steps in [0, 1, 5, 13] {
+            g.campaign.steps = steps;
+            for line in 0..9 {
+                for zh in [true, false] {
+                    let words = g.dialogue_words(16, line).get(zh);
+                    assert!(!words.contains("荆棘") && !words.contains("Thorn"));
+                    assert!(!words.contains("蹄印") && !words.contains("hoofprints"));
+                }
+            }
+        }
     }
 
     #[test]
@@ -306,6 +315,33 @@ mod tests {
                 .count(),
             0
         );
+    }
+    #[test]
+    fn shared_bank_ally_walks_in_and_remains_at_water_after_reload() {
+        let mut g = Game::new(1);
+        let world = World::new();
+        g.chapter = 17;
+        g.player.pos = SPRING_BANK;
+        g.campaign.pact = WaterPact::Separate;
+        g.move_field_actors(0.05, &world);
+        assert!(g.narrative.thorn_ally.is_none());
+        g.campaign.pact = WaterPact::Shared;
+        g.move_field_actors(0.05, &world);
+        let mut prev = g.narrative.thorn_ally.as_ref().unwrap().pos;
+        assert!(prev.dist(g.player.pos) > 60.);
+        for _ in 0..1400 {
+            g.move_field_actors(0.05, &world);
+            let pos = g.narrative.thorn_ally.as_ref().unwrap().pos;
+            assert!(prev.dist(pos) < 0.23);
+            prev = pos;
+            if pos.dist(SPRING) < 8. {
+                break;
+            }
+        }
+        assert!(prev.dist(SPRING) < 8., "{prev:?}");
+        let restored: Narrative =
+            serde_json::from_slice(&serde_json::to_vec(&g.narrative).unwrap()).unwrap();
+        assert_eq!(restored.thorn_ally.unwrap().pos, prev);
     }
     #[test]
     fn saved_water_family_keeps_only_naras_cub() {
@@ -644,6 +680,7 @@ pub struct Narrative {
     pub next_line: usize,
     pub water_scene: Option<f32>,
     pub spring_herd_released: bool,
+    pub thorn_ally: Option<FieldActor>,
     pub spring_standoff_herd_staged: bool,
     pub scout: Option<FieldScout>,
     pub subtitle: Option<Subtitle>,
@@ -855,7 +892,7 @@ impl Game {
                     | (13, 2 | 4..)
                     | (14, 1..=2 | 6..)
                     | (15, 2 | 4..)
-                    | (16, 1..=2 | 4..)
+                    | (16, 1..=2 | 4..=5 | 8)
                     | (17, 0..=2 | 4..=9 | 12..)
                     | (18, 1 | 4..)
                     | (19, 2..)
@@ -894,7 +931,9 @@ impl Game {
             12 => crate::west_threat::WEST_THREAT,
             13 => self.campaign.guide,
             14 => PAINTED_STONES,
-            16 => SPRING_SIGN,
+            16 if line == 0 => SPRING_BANK,
+            16 if line < 6 => SIDE_SPRING,
+            16 => self.player.pos,
             17 if self.campaign.pact == WaterPact::Separate && line >= 10 => STONES[2],
             17 => SPRING,
             18 => animal(crate::campaign::AMBUSH_ID)?,
@@ -1000,7 +1039,9 @@ impl Game {
             (12, 3..) => steps & 1 != 0,
             (13, 1..) => self.campaign.flagged,
             (14, 3..) => self.mainline_enemies_clear(&crate::campaign::FORD_GUARDS),
-            (16, 1..) => steps & 2 != 0,
+            (16, 1..=5) => steps & 1 != 0,
+            (16, 6..=7) => steps & 4 != 0,
+            (16, 8..) => steps & 8 != 0,
             (17, 3 | 9 | 16) => steps & 4 != 0,
             (17, _) => true,
             (18, 7..) => steps & 4 != 0,
@@ -1076,6 +1117,9 @@ impl Game {
             a.phase = phase;
             actors.push(a);
         }
+        if let Some(ally) = &self.narrative.thorn_ally {
+            actors.push(ally.clone());
+        }
         if let Some(a) = &self.wild.rescue_lioness {
             actors.push(FieldActor {
                 role: FieldRole::Stranger,
@@ -1100,6 +1144,36 @@ impl Game {
     }
     pub(crate) fn normalize_field_actors(&mut self) {
         self.narrative.actors = self.nara_cub_actor().into_iter().collect();
+    }
+    pub(crate) fn spring_arrival_hint(&self) -> Option<Text> {
+        [
+            (
+                FieldRole::Sena,
+                self.pride.pos,
+                Text("Wait for Sena at the bank", "等塞娜到岸"),
+            ),
+            (
+                FieldRole::Nara,
+                self.pride.companions[0].pos,
+                Text("Wait for Nara at the bank", "等纳拉到岸"),
+            ),
+            (
+                FieldRole::Imani,
+                self.pride.companions[1].pos,
+                Text("Wait for Imani at the bank", "等伊玛妮到岸"),
+            ),
+            (
+                FieldRole::Kora,
+                self.pride.companions[2].pos,
+                Text("Wait for Kora at the bank", "等科拉到岸"),
+            ),
+        ]
+        .into_iter()
+        .find_map(|(role, pos, hint)| {
+            self.water_actor_site(role)
+                .filter(|site| site.dist(pos) >= 0.8)
+                .map(|_| hint)
+        })
     }
     pub(crate) fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
         if self.chapter == 15 && !self.mainline_enemies_clear(&[140, 141]) {
@@ -1131,6 +1205,42 @@ impl Game {
             })
     }
     pub(crate) fn move_field_actors(&mut self, dt: f32, world: &World) {
+        if self.chapter >= 17 && self.campaign.pact == WaterPact::Shared {
+            let bank = SPRING + V2::new(-4., -5.);
+            let body = crate::world::Body::LION.scaled(0.86);
+            let access = self.access();
+            let ally = self.narrative.thorn_ally.get_or_insert_with(|| {
+                let pos = crate::continuity::wildlife_entry(world, self.player.pos, bank, 0., body);
+                FieldActor {
+                    role: FieldRole::Keeper,
+                    pos,
+                    yaw: (bank - pos).angle(),
+                    speed: 0.,
+                    phase: 0.,
+                    scrape: false,
+                    navigation: Navigation::default(),
+                }
+            });
+            let before = ally.pos;
+            let distance = before.dist(bank);
+            if distance > 0.35 {
+                (ally.pos, ally.yaw) = world.navigate(
+                    access,
+                    &mut ally.navigation,
+                    before,
+                    ally.yaw,
+                    bank,
+                    (3.9 * dt).min(distance),
+                    body,
+                    dt,
+                    |_| true,
+                );
+            } else {
+                ally.yaw = (SPRING - ally.pos).angle();
+            }
+            ally.speed = ally.pos.dist(before) / dt.max(0.0001);
+            ally.phase += ally.speed * dt * 2.;
+        }
         self.normalize_field_actors();
         let targets: Vec<_> = self
             .field_targets()
@@ -1283,7 +1393,7 @@ impl Game {
             9 => Some(WEST_BOUNDARY),
             10 => Some(DRY_POOL_BANK),
             12 => Some(crate::west_threat::WEST_THREAT),
-            16 => Some(SPRING_SIGN),
+            16 => Some(SIDE_SPRING),
             _ => None,
         };
         if let Some(site) = gathering {

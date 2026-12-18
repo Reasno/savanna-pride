@@ -145,7 +145,7 @@ mod roar_tests {
     }
 
     #[test]
-    fn amplified_story_assists_leave_one_health_and_player_can_finish() {
+    fn teaching_hunt_reserves_final_bite_but_spring_allows_a_companion_kill() {
         for chapter in [4, 18] {
             let mut g = setup(Species::Zebra, 5.);
             g.chapter = chapter;
@@ -153,6 +153,15 @@ mod roar_tests {
             g.animals[0].health = 10.;
             g.animals[0].roar_exposure = 6.;
             g.hurt_animal_from(0, 9., g.player.pos, true);
+            if chapter == 18 {
+                assert_eq!(g.animals[0].health, 0.);
+                assert!(g.animals[0].food > 0);
+                assert_eq!(g.progress(), (0, 1));
+                g.player.pos = g.animals[0].pos;
+                g.interact();
+                assert_eq!(g.progress(), (1, 1));
+                continue;
+            }
             assert_eq!(g.animals[0].health, 1.);
             g.hurt_animal_from(0, 11., g.player.pos, true);
             assert_eq!(g.animals[0].health, 1.);
@@ -1316,7 +1325,10 @@ impl Game {
             && self.wild.valid()
             && self.solo_state_valid()
             && self.narrative.actors.len() <= 4
-            && self.narrative.actors.iter().all(|a| a.pos.finite()
+            && self.narrative.thorn_ally.as_ref().is_none_or(|a|
+                self.chapter >= 17 && self.campaign.pact == crate::campaign::WaterPact::Shared
+                && a.role == crate::narrative::FieldRole::Keeper)
+            && self.narrative.actors.iter().chain(self.narrative.thorn_ally.iter()).all(|a| a.pos.finite()
                 && a.pos.x.abs() < 150. && a.pos.z.abs() < 150.
                 && a.yaw.is_finite() && a.speed.is_finite() && a.phase.is_finite())
             && self.campaign.valid()
@@ -1644,7 +1656,7 @@ impl Game {
         if a.species.food() > 0 && a.roar_exposure > 0. {
             damage *= 2.;
         }
-        if hunter && matches!(self.chapter, 4 | 18) && a.id == AMBUSH_ID {
+        if hunter && self.chapter == 4 && a.id == AMBUSH_ID {
             damage = damage.min((a.health - 1.).max(0.));
         }
         a.health = (a.health - damage).max(0.);
@@ -2354,6 +2366,8 @@ impl Game {
         self.sync_final_prey(world);
         self.move_final_actors(dt, world);
         self.settle_wet_season(world);
+        self.update_hunt_plan();
+        let quiet_hunt = self.quiet_hunt_members();
         let player = self.player.pos;
         let protected = player.dist(CAMP) < 9.;
         let access = self.access();
@@ -2438,12 +2452,17 @@ impl Game {
             let human = player;
             let ally_target = ((a.species.dangerous() && a.alert > 0.
                 || a.id < 100 && a.species.food() > 0)
-                && !(king_facing_pride && crate::drinking::SPRING_GAZELLES.contains(&a.id))
+                && !((king_facing_pride || self.chapter == 16)
+                    && crate::drinking::SPRING_GAZELLES.contains(&a.id))
                 && !(300..310).contains(&a.id))
             .then(|| {
                 allies
                     .iter()
                     .copied()
+                    .filter(|(member, _, _, _)| {
+                        !quiet_hunt
+                            .is_some_and(|(target, members)| target == a.id && members[*member])
+                    })
                     .min_by(|x, y| x.1.dist(a.pos).total_cmp(&y.1.dist(a.pos)))
                     .filter(|(_, pos, _, _)| {
                         pos.dist(a.pos) < 16. && pos.dist(a.pos) + 1. < human.dist(a.pos)
@@ -2572,8 +2591,8 @@ impl Game {
                 if a.id == 104 && self.chapter < 3 {
                     continue;
                 }
-                let pending_hunt = matches!(self.chapter, 4 | 18)
-                    && a.id == AMBUSH_ID
+                let pending_hunt = (matches!(self.chapter, 4 | 18) && a.id == AMBUSH_ID
+                    || self.chapter == 16 && crate::drinking::SPRING_GAZELLES.contains(&a.id))
                     && self.campaign.steps & 8 == 0
                     && a.food > 0;
                 if a.id == crate::west_threat::INTRUDER_KILL_ID && matches!(self.chapter, 12 | 13) {
@@ -3248,7 +3267,7 @@ impl Game {
             {
                 let enemy = prey.species.dangerous();
                 let intercept = first_hunt && !prey.sena_hit;
-                let damage = if first_hunt {
+                let damage = if self.chapter == 4 {
                     // Sena can hold the zebra for the player but cannot finish it alone.
                     (prey.health - 1.).clamp(0., 17.)
                 } else {
@@ -3416,7 +3435,7 @@ impl Game {
                     let enemy = self.animals[i].species.dangerous();
                     companion.cooldown = SENA_STRIKE_INTERVAL;
                     self.animals[i].sena_hit = true;
-                    let damage = if matches!(self.chapter, 4 | 18) {
+                    let damage = if self.chapter == 4 {
                         (self.animals[i].health - 1.).clamp(0., 17.)
                     } else {
                         11. + self.player.skills[2] as f32 * 2.
@@ -6023,7 +6042,10 @@ mod tests {
         }
         let gazelle = g.animals.iter().find(|a| a.id == 96).unwrap();
         assert!(!gazelle.alive() && gazelle.food == 1);
-        assert!(g.chapter >= 17);
+        assert_eq!(
+            g.chapter, 16,
+            "an uncollected kill cannot finish the ambush"
+        );
     }
 
     #[test]
@@ -6580,7 +6602,14 @@ mod tests {
             let i = g.ambush_zebra().unwrap().0;
             g.animals[i].arrival = None;
             let pos = g.animals[i].pos;
-            assert_eq!(g.objective_pos(), pos + V2::new(0., -6.));
+            assert_eq!(
+                g.objective_pos(),
+                if chapter == 4 {
+                    pos + V2::new(0., -6.)
+                } else {
+                    pos
+                }
+            );
             g.animals[i].alert = 6.;
             assert_eq!(g.objective_pos(), pos);
             g.animals[i].alert = 0.;

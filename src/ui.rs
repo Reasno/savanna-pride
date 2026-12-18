@@ -130,7 +130,7 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
     let overhead = depth > 0.01
         && (24.0..=width - 24.).contains(&projected.x)
         && (24.0..=375.).contains(&projected.z);
-    let screen = if overhead {
+    let mut screen = if overhead {
         projected
     } else {
         let center = V2::new(width * 0.5, 240.);
@@ -147,6 +147,9 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
             .min(vertical_room / direction.z.abs().max(0.001));
         center + direction * factor
     };
+    if screen.x < 245. && screen.z > 330. {
+        screen.z = 330.;
+    }
     Some(ObjectiveMarker {
         world,
         screen,
@@ -647,7 +650,7 @@ impl Ui {
             self.center(
                 &distance,
                 marker.screen.x.clamp(52., w - 52.),
-                if marker.screen.z > 350. {
+                if marker.screen.z >= 330. {
                     marker.screen.z - 32.
                 } else {
                     marker.screen.z + 14.
@@ -1061,18 +1064,20 @@ impl Ui {
             }
             return;
         }
-        let next = if a.story_replaying() {
-            a.game
-                .story_choice_result(scene.chapter)
-                .unwrap_or(a.story_next())
-        } else {
-            a.story_next()
-        };
-        let next_rows = self.wrapped_lines(next.get(self.zh), 15., imgw - 25.);
-        let next_y = 447. - next_rows.len() as f32 * 18.;
-        self.quest_mark(x + 9., next_y + 8., 8.);
-        for (i, line) in next_rows.iter().enumerate() {
-            self.txt(line, x + 25., next_y + i as f32 * 18., 15., GOLD);
+        if a.story_line + 1 == scene.lines.len() {
+            let next = if a.story_replaying() {
+                a.game
+                    .story_choice_result(scene.chapter)
+                    .unwrap_or(a.story_next())
+            } else {
+                a.story_next()
+            };
+            let next_rows = self.wrapped_lines(next.get(self.zh), 15., imgw - 25.);
+            let next_y = 447. - next_rows.len() as f32 * 18.;
+            self.quest_mark(x + 9., next_y + 8., 8.);
+            for (i, line) in next_rows.iter().enumerate() {
+                self.txt(line, x + 25., next_y + i as f32 * 18., 15., GOLD);
+            }
         }
         self.chip(
             "A",

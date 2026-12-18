@@ -65,6 +65,38 @@ mod tests {
     }
 
     #[test]
+    fn quiet_hunters_do_not_spook_their_target_in_live_simulation() {
+        let mut g = hunt();
+        let world = World::with_solids(vec![]);
+        g.boss_dead = true;
+        g.campaign.food_missions_done = 7;
+        g.wild.secured = [true; 3];
+        g.wild.safe_for = [600.; 3];
+        g.wild.next_event = 600.;
+        g.wild.raid_checked = true;
+        g.pride.home_duties = [Duty::Hunt, Duty::Forage, Duty::Guard];
+        for companion in &mut g.pride.companions[1..] {
+            companion.pos = crate::content::CAMP;
+        }
+        for _ in 0..600 {
+            g.update(
+                1. / 60.,
+                crate::game::Control {
+                    stalk: true,
+                    ..Default::default()
+                },
+                &world,
+            );
+            let prey = g.animals.iter().find(|a| a.id == 0).unwrap();
+            assert_eq!(prey.alert, 0., "quiet staging alarmed the prey");
+            assert_eq!(prey.health, 180., "quiet staging became an attack");
+        }
+        let prey = g.animals.iter().find(|a| a.id == 0).unwrap();
+        assert!(g.pride.pos.x - prey.pos.x > 5.);
+        assert!(g.pride.companions[0].pos.x - prey.pos.x < -5.);
+    }
+
+    #[test]
     fn one_target_and_lanes_survive_player_turns_and_duty_changes() {
         let mut g = hunt();
         g.animals
@@ -157,7 +189,7 @@ mod tests {
     }
 
     #[test]
-    fn story_hunt_keeps_the_players_finishing_bite() {
+    fn spring_hunters_can_finish_without_a_player_bite_or_roar() {
         let mut g = hunt();
         g.chapter = 18;
         g.animals[0].id = crate::campaign::AMBUSH_ID;
@@ -172,7 +204,9 @@ mod tests {
         for _ in 0..240 {
             g.update_pride(1. / 60., &World::with_solids(vec![]));
         }
-        assert_eq!(g.animals[0].health, 1.);
+        assert_eq!(g.animals[0].health, 0.);
+        assert!(g.animals[0].food > 0);
+        assert_eq!(g.stats.hunts, 1);
     }
 
     #[test]
@@ -282,6 +316,14 @@ impl Game {
                     .iter()
                     .any(|a| a.id == p.target && a.active() && a.roar_exposure > 0.)
         })
+    }
+
+    pub(crate) fn quiet_hunt_members(&self) -> Option<(u32, [bool; 4])> {
+        let plan = self.hunt_plan.as_ref().filter(|plan| !plan.committed)?;
+        Some((
+            plan.target,
+            std::array::from_fn(|member| plan.members[member] && self.hunt_member(member)),
+        ))
     }
 
     fn hunt_member(&self, member: usize) -> bool {

@@ -1,0 +1,218 @@
+{
+  "checks": [
+    {
+      "name": "Restraint: ending remains locked before reunion",
+      "pass": true
+    },
+    {
+      "name": "Restraint: X reunites without completing",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0.0004945833365329438,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": true,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": true,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": -1.2403770685195923,
+          "z": 5.370604991912842
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Restraint",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 7,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 0,
+        "nara_joined": true,
+        "outline": 1,
+        "pact": "Shared",
+        "raid_done": false,
+        "raid_loss": 24,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 40447,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": true,
+        "site": 3,
+        "spring_standoff_clock": 0,
+        "steps": 0,
+        "stolen_food": 24,
+        "supply_cost": 0.0039566666922635505,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "Restraint: slope marker appears",
+      "pass": true,
+      "detail": {
+        "label": "沿侧坡走上石顶",
+        "x": 5.199999809265137,
+        "z": 5.5
+      }
+    },
+    {
+      "name": "Restraint: reload retains reunion and route",
+      "pass": true
+    },
+    {
+      "name": "Restraint: upper slope does not finish",
+      "pass": true,
+      "detail": 4.795492649078369
+    },
+    {
+      "name": "Restraint: summit waits for the final roar",
+      "pass": true,
+      "detail": "Y  在岩顶狮吼"
+    },
+    {
+      "name": "Restraint: summit completes and opens ending",
+      "pass": true,
+      "detail": {
+        "chapter": 24,
+        "page": 7
+      }
+    },
+    {
+      "name": "Restraint: final page tells summit homecoming",
+      "pass": true,
+      "detail": {
+        "next": "沿着新的足迹探索旷野",
+        "title": "归家",
+        "words": "此后的几夜，雨终于落进河谷，浅滩渐渐积起水。你们靠裂石泉熬过旱季，也有了可以返回的家。旱季和流浪，都结束了。"
+      }
+    },
+    {
+      "name": "Restraint: exploration resumes",
+      "pass": true
+    },
+    {
+      "name": "Restraint: completed ending survives reload",
+      "pass": true
+    },
+    {
+      "name": "Threat: ending remains locked before reunion",
+      "pass": true
+    },
+    {
+      "name": "Threat: X reunites without completing",
+      "pass": true,
+      "detail": {
+        "absent_prey": [],
+        "active": true,
+        "cub_food_clock": 0,
+        "final_chase": 0,
+        "final_kill_clock": 0,
+        "flagged": true,
+        "food_mission": null,
+        "food_missions_done": 7,
+        "food_stolen": true,
+        "geography": 4,
+        "group_drink_clock": 0,
+        "guide": {
+          "x": -1.5079632997512817,
+          "z": 5.259501934051514
+        },
+        "hunt_target": "Undecided",
+        "instinct": "Threat",
+        "instinct_camp_remaining": 0,
+        "instinct_camp_seen": 7,
+        "instinct_performance": 0,
+        "mainline_hold": 0,
+        "meals": 0,
+        "nara_joined": true,
+        "outline": 1,
+        "pact": "Separate",
+        "raid_done": false,
+        "raid_loss": 24,
+        "raid_started": false,
+        "raid_time": 0,
+        "return_speaker": null,
+        "return_talk_clock": 0,
+        "return_talks": 0,
+        "reunion_retreat": 0,
+        "scenes_seen": 40447,
+        "screenplay": 2,
+        "search_clock": 0,
+        "searches": 0,
+        "seasonal_prey": [],
+        "sena_drink_clock": 0,
+        "sisters_joined": true,
+        "site": 3,
+        "spring_standoff_clock": 0,
+        "steps": 0,
+        "stolen_food": 24,
+        "supply_cost": 0.004453333384460873,
+        "thorn_defeated": 0
+      }
+    },
+    {
+      "name": "Threat: slope marker appears",
+      "pass": true,
+      "detail": {
+        "label": "Walk up the side slope · Reach the summit",
+        "x": 5.199999809265137,
+        "z": 5.5
+      }
+    },
+    {
+      "name": "Threat: reload retains reunion and route",
+      "pass": true
+    },
+    {
+      "name": "Threat: upper slope does not finish",
+      "pass": true,
+      "detail": 4.788124084472656
+    },
+    {
+      "name": "Threat: summit waits for the final roar",
+      "pass": true,
+      "detail": "Y  Roar from the summit"
+    },
+    {
+      "name": "Threat: summit completes and opens ending",
+      "pass": true,
+      "detail": {
+        "chapter": 24,
+        "page": 7
+      }
+    },
+    {
+      "name": "Threat: final page tells summit homecoming",
+      "pass": true,
+      "detail": {
+        "next": "Follow new tracks into the wild",
+        "title": "Home",
+        "words": "Over the following nights, rain reached the valley and the shallows filled. Splitrock had carried you through the drought. Now you had a home to return to. The drought and the wandering were over."
+      }
+    },
+    {
+      "name": "Threat: exploration resumes",
+      "pass": true
+    },
+    {
+      "name": "Threat: completed ending survives reload",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

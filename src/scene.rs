@@ -1116,9 +1116,6 @@ impl Scene {
                 Some(camera.focus),
             );
         }
-        if game.chapter == 16 {
-            trail_hoofprints(g, [[SPRING_BANK, SPRING_SIGN]], Some(camera.focus));
-        }
         if matches!(game.chapter, 13 | 14) || game.chapter == 15 && game.campaign.steps & 2 == 0 {
             trail_hoofprints(g, [[PAINTED_STONES, SPRING_BANK]], Some(camera.focus));
         }
@@ -1203,6 +1200,9 @@ impl Scene {
                 2
             };
             let mut p = Pose::animal(a, detail);
+            if matches!(a.id, 162 | 122) && a.departure.is_some() {
+                p.phase += 0.38 * p.phase.sin();
+            }
             p.roar = a.id == 40 && game.spring_king_roaring();
             p.roar_phase = 0.5;
             let shadow_start = shadows.colors.len();
@@ -1223,6 +1223,8 @@ impl Scene {
                 .position(|&id| id == a.id)
             {
                 animals::lion(g, &p, false, i as u32 + 2);
+            } else if matches!(a.id, 162 | 122) {
+                animals::lion(g, &p, false, 3);
             } else {
                 animals::animal(g, &p, a.species);
             }
@@ -1364,6 +1366,13 @@ impl Scene {
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
+            if actor.role == FieldRole::Keeper {
+                p.phase += 0.38 * p.phase.sin();
+                if p.speed < 0.1 && p.pos.dist(savanna_pride::content::SPRING) < 8. {
+                    p.drinking = 1.;
+                    p.drink_phase = clock / 1.8;
+                }
+            }
             if (game.sena_drinking() && actor.role == FieldRole::Sena
                 || game.chapter == 15
                     && matches!(
@@ -1434,7 +1443,7 @@ impl Scene {
                     match actor.role {
                         FieldRole::Sena => 0,
                         FieldRole::Imani => 2,
-                        FieldRole::Kora => 3,
+                        FieldRole::Kora | FieldRole::Keeper => 3,
                         _ => 1,
                     },
                 );

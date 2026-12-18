@@ -41,7 +41,7 @@ try{
   const shot=name=>frame.locator("canvas").screenshot({path:resolve(output,`${name}.png`)});
   await page.goto(`${url}/host.html?scene=outpost&playtest=1`);await ready();
   const seed=(await inspect()).game;
-  for(const [index,[x,z]] of [[-64,-8],[56,0],[14,-58]].entries()){
+  for(const [index,[x,z]] of [[-68,44],[60,70],[-36,68]].entries()){
     if(selected!==undefined && index!==Number(selected))continue;
     const game=structuredClone(seed);
     const yaw=index===2?0:Math.PI;
@@ -51,6 +51,7 @@ try{
     game.animals=[];
     game.wild.safe_for=[600,600,600];
     game.wild.secured=[false,false,false];
+    game.wild.dens_seen=[true,true,true];
     game.campaign.scenes_seen=32767;
     game.campaign.intro_seen=0xffffffff;
     game.notices=[];

@@ -248,7 +248,7 @@ mod tests {
             assert!(g.subtitle_visible(), "chapter {}", chapter + 1);
             let s = g.narrative.subtitle.as_ref().unwrap();
             let line = &crate::narrative::DIALOGUES[s.dialogue].lines[s.line];
-            assert!(line.words.1.contains(name) && line.words.1.contains("已安排"));
+            assert!(line.words.1.contains(name) && line.words.1.contains("打猎"));
             assert!(
                 g.dialogue_words(s.dialogue, s.line)
                     .1

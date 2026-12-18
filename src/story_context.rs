@@ -58,8 +58,8 @@ impl Game {
         }
         Some(match (chapter, page) {
             (12, 3) => Text(
-                "You leave your scent beside the kill. There is no reply. You have seen Splitrock's water; now find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
-                "你在尸体旁留下自己的气味，没有听见回应。你已经见过裂石泉的水，现在要找到让全群安全往返的路。纳拉沿绕开染血草地的蹄印向北走去。",
+                "You leave your scent beside the kill. There is no reply. Four companions pant behind you. You have seen Splitrock's water; before facing the intruder, find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
+                "你在尸体旁留下自己的气味，没有听见回应。四头同伴仍在身后喘息。你已经见过裂石泉的水；面对入侵者之前，先找到让全群安全往返的路。纳拉沿绕开染血草地的蹄印向北走去。",
             ),
             _ => return None,
         })

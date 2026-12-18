@@ -98,12 +98,17 @@ try {
     check(`${instinct}: upper slope does not finish`, s.game.chapter === 23 && s.ground_height > 4, s.ground_height);
     if (zh) await shot("summit-ascent");
     s = await walk([0, 18.5], true);
+    check(`${instinct}: summit waits for the final roar`, s.game.chapter === 23 && s.page === 1
+      && /狮吼|Roar/.test(s.interaction), s.interaction);
+    await tap(2);
+    await page.waitForFunction(() => savannaInspection.game.chapter === 24);
+    s = await inspect();
     check(`${instinct}: summit completes and opens ending`, s.game.chapter === 24 && s.page === 7, { chapter: s.game.chapter, page: s.page });
     for (let line = 0; line < 3; line++) await tap(1);
     s = await inspect();
     check(`${instinct}: final page tells summit homecoming`, zh
-      ? s.story_text.words.includes("石块侧坡") && s.story_text.words.includes("旱季和流浪")
-      : s.story_text.words.includes("rock's side slope") && s.story_text.words.includes("wandering"), s.story_text);
+      ? s.story_text.words.includes("裂石泉") && s.story_text.words.includes("旱季和流浪")
+      : s.story_text.words.includes("Splitrock") && s.story_text.words.includes("wandering"), s.story_text);
     if (zh) await shot("summit-ending");
     await tap(1);
     check(`${instinct}: exploration resumes`, (await inspect()).page === 1);

@@ -55,8 +55,8 @@ impl Game {
                 (
                     Text("Share the spring", "泉边共饮"),
                     Text(
-                        "Ally with the Thorn pride, then mark the shared border.",
-                        "与荆棘狮群结盟，再确认共饮边界。",
+                        "Ally with the Thorn pride. They can drink on the far bank.",
+                        "与荆棘狮群结盟，让她们留在对岸饮水。",
                     ),
                 ),
                 (

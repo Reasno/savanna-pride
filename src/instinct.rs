@@ -106,8 +106,8 @@ impl Game {
             13 => (
                 Text("Follow the water trail", "循迹寻找水源"),
                 Text(
-                    "The northern route is blocked and the shallows are dry. Follow Nara and the herd's trail toward water.",
-                    "北路被堵住，浅滩已经干涸。跟纳拉沿兽群的蹄印查看通往水源的路。",
+                    "The northern trail carries a strange male's scent. Follow Nara and the herd's tracks toward water.",
+                    "北路留下了陌生雄狮的气味。跟纳拉沿兽群的蹄印查看通往水源的路。",
                 ),
             ),
             21 => (
@@ -179,10 +179,6 @@ impl Game {
                 "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
                 "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
             ),
-            (17, 1) => Text(
-                "You remembered the hooves at Pearl Shallows drawing closer only when you stepped back. Nara stood beside her sisters, still apart from you. Across the bank, the Thorn lionesses had the same hollow flanks. You could leave them room; Nara's distance would remain.",
-                "你记起珍珠浅滩：退开之后，蹄声才近。纳拉站在姊妹身旁，仍与你隔着距离。对岸的荆棘雌狮，肋侧也一样空瘪。你可以给她们留出位置；纳拉与你之间的距离，却还会留着。",
-            ),
             (21, 0) => Text(
                 "The four lionesses remained at camp. You entered the valley alone. The Ridge King stood over the gazelle, ribs showing beneath his scarred flank. His scent filled the valley, but his belly was hollow.",
                 "四头雌狮留在营地。你独自进入窄谷，赤岩之王站在瞪羚旁，伤疤下的肋骨根根凸起。他的气味占满窄谷，腹中却仍空着。",
@@ -239,10 +235,6 @@ impl Game {
             (13, 3) => Text(
                 "The herd still uses this trail. Sena, follow the hoofprints.",
                 "兽群还在走这条路。塞娜，跟着蹄印。",
-            ),
-            (17, 0) => Text(
-                "Nara waits beside Sena, showing her sisters the boundary.",
-                "纳拉在塞娜身旁等候，把边界指给姊妹。",
             ),
             (20, 1) => Text(
                 "The eastern hunting ground is empty too. Search the spring ground while the four lionesses guard camp.",

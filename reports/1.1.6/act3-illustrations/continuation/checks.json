@@ -1,0 +1,261 @@
+{
+  "checks": [
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 1,
+      "words": "刚才你独自抓住一只瞪羚，如今四头同伴各守着一侧，准备接应更大的猎物。你们给饮水留出通路，一匹斑马走近泉岸。塞娜伏低身体，等你绕到它身后。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 2,
+      "words": "伊玛妮与科拉藏进两侧草边，纳拉守着退路。你沿标记绕近斑马，一声低吼让它转向，进入同伴守着的位置。这次伏击，靠的是彼此留下的距离。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 3,
+      "words": "塞娜的扑击先从草边落下，其他雌狮接着逼近。你扑向正面，闻见熟悉的侧翼气味。斑马倒地后，你们收下食物，又离开近岸，把饮水的通路留出来。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 4,
+      "words": "食物有了，四头同伴在你身旁伏下。泉里仍有水，远处又传来蹄声。你们已经知道怎样在这里狩猎：给兽群留一条路，再彼此接应。北岭吹来一阵风，你抬起头，望向岩脊。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 1,
+      "words": "赤岩之王的吼声赶散了饮水的瞪羚。你已经回应，隔着浅洼望向他。刚才还有蹄声的岸，转眼只剩两头雄狮的回声。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 2,
+      "words": "他把前爪压在近水的泥上，目光一直追着你的鬃毛。水仍在他脚边，刚才饮水的瞪羚已经跑远。你们才守出的伏猎位置，也被他的吼声惊空了。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 3,
+      "words": "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你收住前爪，给同伴让出回营的路；他仍站在水边，没有看那些逃远的蹄印。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "zh",
+      "page": 4,
+      "words": "不是今天。狩猎时间已过，营地的幼狮会有危险。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 1,
+      "words": "刚才你独自抓住一只瞪羚，如今四头同伴各守着一侧，准备接应更大的猎物。你们给饮水留出通路，一匹斑马走近泉岸。塞娜伏低身体，等你绕到它身后。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 2,
+      "words": "伊玛妮与科拉藏进两侧草边，纳拉守着退路。你沿标记绕近斑马，一声低吼让它转向，进入同伴守着的位置。这次伏击，靠的是彼此留下的距离。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 3,
+      "words": "塞娜的扑击先从草边落下，其他雌狮接着逼近。你扑向正面，闻见熟悉的侧翼气味。斑马倒地后，你们收下食物，又离开近岸，把饮水的通路留出来。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 4,
+      "words": "食物有了，四头同伴在你身旁伏下。泉里仍有水，远处又传来蹄声。你们已经知道怎样在这里狩猎：给兽群留一条路，再彼此接应。北岭吹来一阵风，你抬起头，望向岩脊。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 1,
+      "words": "赤岩之王的吼声赶散了饮水的瞪羚。你已经回应，隔着浅洼望向他。刚才还有蹄声的岸，转眼只剩两头雄狮的回声。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 2,
+      "words": "他把前爪压在近水的泥上，目光一直追着你的鬃毛。水仍在他脚边，刚才饮水的瞪羚已经跑远。你们才守出的伏猎位置，也被他的吼声惊空了。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 3,
+      "words": "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你收住前爪，给同伴让出回营的路；他仍站在水边，没有看那些逃远的蹄印。",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "zh",
+      "page": 4,
+      "words": "不是今天。狩猎时间已过，先要守卫营地。",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 1,
+      "words": "You caught one gazelle on your own. Now four companions hold the flanks, ready for a larger catch. You leave the drinking approach open, and a zebra walks toward the spring. Sena lowers her body, waiting for you to circle behind it.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 2,
+      "words": "Imani and Kora hide in the grass on either side, while Nara holds the escape route. You follow the marker behind the zebra. A low growl turns it toward your companions. This ambush depends on the space you leave for one another.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 3,
+      "words": "Sena's pounce comes out of the grass first, then the other lionesses close in. You strike from the front, with familiar scents on your flanks. After the zebra falls, you collect the food and withdraw, leaving the drinking approach open.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 4,
+      "words": "There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 1,
+      "words": "The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 2,
+      "words": "He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 3,
+      "words": "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. You held your claws and made room for the pride to turn home. He stayed beside the water without looking at the departing tracks.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Restraint",
+      "language": "en",
+      "page": 4,
+      "words": "Not today. Hunting time is over. The cub at camp could be in danger.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 1,
+      "words": "You caught one gazelle on your own. Now four companions hold the flanks, ready for a larger catch. You leave the drinking approach open, and a zebra walks toward the spring. Sena lowers her body, waiting for you to circle behind it.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 2,
+      "words": "Imani and Kora hide in the grass on either side, while Nara holds the escape route. You follow the marker behind the zebra. A low growl turns it toward your companions. This ambush depends on the space you leave for one another.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 3,
+      "words": "Sena's pounce comes out of the grass first, then the other lionesses close in. You strike from the front, with familiar scents on your flanks. After the zebra falls, you collect the food and withdraw, leaving the drinking approach open.",
+      "pass": true
+    },
+    {
+      "chapter": 19,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 4,
+      "words": "There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 1,
+      "words": "The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 2,
+      "words": "He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 3,
+      "words": "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. You held your claws and made room for the pride to turn home. He stayed beside the water without looking at the departing tracks.",
+      "pass": true
+    },
+    {
+      "chapter": 20,
+      "instinct": "Threat",
+      "language": "en",
+      "page": 4,
+      "words": "Not today. Hunting time is over. I must guard the camp first.",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,147 @@
+{
+  "version": "1.1.6",
+  "status": "passed",
+  "logic_tests": 323,
+  "native_tests": 33,
+  "full_browser_checks": 534,
+  "specialized_suites": 15,
+  "specialized_checks": 554,
+  "additional_ci_suites": 5,
+  "act3_illustration_pages": 64,
+  "store_errors": 0,
+  "store_warnings": 0,
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.1.6-aarch64-unknown-linux-gnu-lite.gzl",
+      "sha256": "058b38a84a0875354716aa45401ac56586136bd1c896fbf8aa864538d973dc5f"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.1.6-wasm32-unknown-emscripten-full.gzl",
+      "sha256": "16a1ffad8a8f8ec263a4a77d24346704d683f72281e6a79fa3cdd933cf9bb497"
+    }
+  ],
+  "reports": [
+    {
+      "report": "full-browser/camp-avoidance-checks.json",
+      "checks": 6
+    },
+    {
+      "report": "full-browser/controls-report.json",
+      "checks": 50
+    },
+    {
+      "report": "full-browser/drinking-buffalo-collection.json",
+      "checks": null
+    },
+    {
+      "report": "full-browser/drinking-gazelle-collection.json",
+      "checks": null
+    },
+    {
+      "report": "full-browser/drinking-progress.json",
+      "checks": 12
+    },
+    {
+      "report": "full-browser/drinking-warthog-collection.json",
+      "checks": null
+    },
+    {
+      "report": "full-browser/drinking-zebra-collection.json",
+      "checks": null
+    },
+    {
+      "report": "full-browser/report.json",
+      "checks": 534
+    },
+    {
+      "report": "specialized/choices/checks.json",
+      "checks": 12
+    },
+    {
+      "report": "specialized/den-ground/den-ground-checks.json",
+      "checks": 3
+    },
+    {
+      "report": "specialized/elephant/elephant-checks.json",
+      "checks": 39
+    },
+    {
+      "report": "specialized/flanking/flanking-checks.json",
+      "checks": 6
+    },
+    {
+      "report": "specialized/geography/geography-checks.json",
+      "checks": 47
+    },
+    {
+      "report": "specialized/hoofprints/hoofprints-checks.json",
+      "checks": 29
+    },
+    {
+      "report": "specialized/instinct/report.json",
+      "checks": 19
+    },
+    {
+      "report": "specialized/localization/report.json",
+      "checks": 46
+    },
+    {
+      "report": "specialized/marker/checks.json",
+      "checks": 36
+    },
+    {
+      "report": "specialized/progression-recovery/checks.json",
+      "checks": 59
+    },
+    {
+      "report": "specialized/ridge-story/ridge-story-checks.json",
+      "checks": 152
+    },
+    {
+      "report": "specialized/south-slope/south-slope-checks.json",
+      "checks": 41
+    },
+    {
+      "report": "specialized/spring-standoff/spring-standoff-checks.json",
+      "checks": 22
+    },
+    {
+      "report": "specialized/summit/summit-checks.json",
+      "checks": 21
+    },
+    {
+      "report": "specialized/water-interaction/checks.json",
+      "checks": 22
+    },
+    {
+      "report": "ci-browser/boundary-art/boundary-art-checks.json",
+      "checks": 10
+    },
+    {
+      "report": "ci-browser/escort/escort-checks.json",
+      "checks": 23
+    },
+    {
+      "report": "ci-browser/opening/checks.json",
+      "checks": 5
+    },
+    {
+      "report": "ci-browser/rare-wildlife/report.json",
+      "checks": null
+    },
+    {
+      "report": "ci-browser/river-mark/river-mark-checks.json",
+      "checks": 2
+    },
+    {
+      "report": "act3-illustrations/continuation/checks.json",
+      "checks": 32
+    },
+    {
+      "report": "act3-illustrations/illustrations/checks.json",
+      "checks": 32
+    }
+  ],
+  "r36s_verified": false,
+  "published": false
+}

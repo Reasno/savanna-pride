@@ -39,11 +39,13 @@ try {
   Object.assign(game.campaign, { scenes_seen: 65535, food_missions_done: 7,
     nara_joined: true, sisters_joined: true });
   Object.assign(game.wild, { next_event: 600, raid_checked: true });
+  game.wild.secured = [true,true,true];
+  game.wild.safe_for = [600,600,600];
   Object.assign(game.player, { pos: { x: 0, z: -40 }, yaw: 0, hunger: 90, stalking: true });
   Object.assign(game.pride, { recruited: true, stores: 24, command: "Hunt",
     home_duties: ["Hunt", "Forage", "Guard"], pos: { x: -2, z: -38 }, health: 120 });
   game.pride.companions.forEach((c, i) => Object.assign(c, {
-    pos: { x: 2 + i * 2, z: -38 }, health: 120, cooldown: 0,
+    pos: i === 0 ? { x: 2, z: -38 } : { x: 0, z: 4 }, health: 120, cooldown: 0,
   }));
   const prey = structuredClone(game.animals.find(a => a.species === "Buffalo"));
   assert.ok(prey);
@@ -66,7 +68,7 @@ try {
   });
   await page.waitForFunction(() => document.querySelector("canvas").width === 640);
   await page.locator("canvas").click();
-  await page.evaluate(() => { testPad.buttons = [1]; });
+  await page.evaluate(() => { testPad.buttons = [1,6]; });
   const start = (await inspect()).frame;
   await page.waitForFunction(frame => savannaState.frame > frame + 3, start);
   await page.evaluate(() => { testPad.buttons = [6]; });

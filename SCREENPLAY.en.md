@@ -283,7 +283,7 @@ Nara: A giraffe. The male's scent is on its wounds, too.
 Narrator: Press Y to leave your scent beside the kill.
 Narrator: Only one male's pawprints cross the grass, sunk deep in the earth where the giant struggled.
 Sena: He crossed our marks. Camp is just beyond the slope.
-Narrator: Follow Nara along fresh hoofprints around the kill. First find water for the pride.
+Narrator: First let the whole pride drink. Follow Nara along fresh hoofprints around the kill, before facing the intruder.
 [Pages]
 Page 1:
 Blood rides the wind across the west slope. Beneath it is the heavy scent of a strange male. You follow it past your own boundary marks; the grass ahead has been crushed flat.
@@ -292,7 +292,7 @@ A giraffe lies in the flattened grass, its long neck still. You remember the ele
 Page 3:
 Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. Sena looks back toward camp. Someone has crossed into your hunting ground and brought down a giant here. You have not seen him, but the weight of his kill keeps you still.
 Page 4:
-You leave your scent beside the kill. The wind carries no reply. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them. First find water for the pride. The intruder's scent will not leave your memory.
+You leave your scent beside the kill. The wind carries no reply. Four companions pant behind you, hot dry air brushing their muzzles. Before following the strange male, the whole pride needs water. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water
@@ -303,8 +303,8 @@ Narrator: Hoofprints avoid the male's urine marks. Nara stops among the stones.
 Nara: Wildebeest. Zebra. They still use this trail.
 Narrator: Fresh hoofprints overlap older tracks. The herd still uses the same trail.
 Nara: There is water this way. Stay together.
-Narrator: Damp air reaches the lookout from Splitrock, where the herds still travel. Water may remain there.
-Narrator: Follow the hoofprints past the painted stones to find water for the whole pride.
+Narrator: Damp air reaches the lookout. The herd still travels downhill. Water may remain behind the ridge.
+Narrator: Follow the hoofprints past the painted stones to find a spring for the whole pride.
 
 ### Chapter 15: Attack at the Painted Stones
 Goal: Drive off the three Thorn lionesses
@@ -325,7 +325,7 @@ Narrator: The whole pride follows the tracks toward Splitrock.
 ### Chapter 16: The Drought Arrives
 Goal: Bring the pride to Splitrock to drink
 Context: Hot wind passes over cracked mud. Tracks lead down the slope, and a trace of moisture remains in the air.
-Hint: Reach Splitrock together · Drive off hyenas · X drink together · Leave the bank
+Hint: Reach Splitrock together · Drive off hyenas · X drink together
 [Dialogue]
 Narrator: Hot wind passes over the cracked mud of the shallows.
 Sena: There is still moisture by the spring.
@@ -333,33 +333,36 @@ Narrator: Four lionesses follow the trail. The whole pride needs water.
 Narrator: Hyenas block the shallows. Drive them off first.
 Narrator: The bank is safe. Press X to drink together.
 Narrator: The pride lowers its heads. Ripples spread across the shallow water.
-Narrator: After drinking, leave the bank together.
-Narrator: Tracks turn back before the water. Find what keeps the prey away.
+Narrator: The pride has drunk. The hurried breathing eases.
+Narrator: The herd waits far away, watching your pride occupy the bank.
 [Pages]
 Page 1:
-The shallows cracked and the shade offered no coolness. Four lionesses followed the trail as Nara led everyone to Splitrock. At last, the wind carried moisture.
+The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints down the slope, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.
 Page 2:
-The hyenas blocking the bank had retreated. Water remained in the rock. You crouched beside it and lowered your muzzles in turn, until hurried breathing eased.
+After the hyenas retreated, the water's edge was clear. Shallow water showed between the rocks. You and the four lionesses lowered your muzzles beside it. Ripples spread in widening circles as hurried breathing eased.
 Page 3:
-The pool gave the whole pride a chance to recover. Sena lifted her head toward the bank's grass. Water alone was not enough; you also needed the next meal.
+The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.
 Page 4:
-You withdrew together, leaving the bank open for the herd. Yet hoofprints turned back before the water. Learn what frightens the prey, and this bank may become a hunting ground for everyone.
+You raised your head. All four companions had drunk enough. Your breathing settled, and the water held your reflections. The distant gazelles kept watching, unwilling to come closer. Sena looked at them, then at the grass behind you.
 
 
-### Chapter 17: A Drying Spring
-Goal: Investigate the spring
-Context: The spring still holds water, but hoofprints turn back at the bank. An unfamiliar lion scent lingers between the stones.
-Hint: X inspect the shallows · Avoid guards · Withdraw from the bank
+### Chapter 17: The Reward of Giving Room
+Goal: Let the herd drink, then harvest an ambush
+Context: The pride has drunk, but the herd waits far away. While you occupy the bank, it cannot approach.
+Hint: Move into the grass · Watch the herd drink · L2 stalk / A pounce · X collect
+[Staging]
+The gold marker leads into the grass. After the player leaves the bank, two gazelles walk continuously to the water from the west and north. Once one lowers its head to drink, the marker selects an ambush target and prompts stalking, pouncing and collecting. Collecting one catch and returning to the spring completes the chapter. A startled animal can still be hunted. Save data preserves positions, drinking and collection progress. The Thorn pride enters in Chapter 18.
+With full stores, X still confirms the catch and advances the objective; only available capacity is filled.
 [Dialogue]
-Narrator: Only a shallow pool remains in the rocks.
-Narrator: The Thorn pride you defeated at the painted stones is here.
-Narrator: They followed the herd trail to Splitrock too.
-Nara: Tracks reach here, then turn back.
-Narrator: Old wounds remain. Each rib now stands out.
-Narrator: Sena crouches by the grass and goes no closer.
-Sena: Do not press closer. Look at their ribs.
-Narrator: The herd stays distant, unwilling to lower its heads.
-Narrator: Only when you draw back do hooves sound by the water.
+Narrator: Your pride has drunk enough, but the distant herd keeps its ears raised.
+Narrator: You leave the bank. Four companions crouch with you in the grass.
+Narrator: A path to the water opens. The gazelles try a few steps forward.
+Sena: Wait. Let them drink.
+Narrator: You hold your forepaws and stay in the grass.
+Narrator: The gazelles approach. Soft hooves sound beside the water.
+Narrator: Their heads are down. The empty bank now offers a catch.
+Sena: Come closer through the grass. Take this one.
+Narrator: The food is yours. You left a path to the water and waited for your next meal.
 
 ### Chapter 18: Lines of the Hunting Ground
 Goal: Secure a hunting ground
@@ -372,7 +375,7 @@ Narrator: Your old opponents are now skin and bones.
 Narrator: You stop and hold your forepaws.
 Narrator: Sena crouches beside you. Nara scents the trail.
 Narrator: You lower your body and leave part of the bank open.
-Narrator: The lionesses' maternal scent stays at the spring.
+Narrator: The Thorn lionesses remain in the grass across the water.
 Narrator: The wounded Thorn lioness lies down without closing in.
 Narrator: You draw back. They hold their forepaws too.
 Narrator: Both sides have places to ambush beside the spring.
@@ -388,39 +391,39 @@ Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 
 [Pages]
 Page 1:
-The three lionesses beside the southern trail were your opponents at the painted stones. Their shoulder wounds had not closed; ribs stood out one by one, and their forelegs trembled faintly in the wind. They had followed the same herd to Splitrock and stopped at the same shrinking pool, never finding a full meal.
+You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.
 Page 2:
-You remembered Pearl Shallows: while you guarded the water, the herd stayed away; when you drew back, the hooves came closer. These lionesses guarded a spring yet could barely stand from hunger. Your four companions had empty bellies too. Across the open bank, both prides breathed just as hard.
+When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched the remaining prey, their thin bodies still tense. Sena stayed beside you. Your four companions needed this hunting ground too. A stretch of open shore lay between the two prides.
 Page 3:
-Share the spring: each pride draws to one side, leaving the water's edge to the herd and some ambush grass to the Thorn pride. Claim the ground: follow the southern trail, drive them off again, collect up to eight portions and mark the boundary stone. Hunger behind you urged you forward. The hooves just heard by the water held your paws still.
+Each pride could draw to one side, leaving the water's edge to the herd. The Thorn lionesses could keep their own grass for ambushes. Or you could follow the southern trail and drive them off again, taking the food and ambush ground for your pride. Nara scented the path, waiting for your next step.
 Page 4:
-A lioness licked her cracked mouth, still shielding the other two. You could drive them off again. You could also step back, as you once made room for Sena to drink. This time, the ones waiting at the bank had fought you. Share the spring or claim the ground? She had not lowered her head. You had not moved forward.
+A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Sena stayed still. Hooves still sounded by the water. Share the spring or claim the ground? This time, you would decide how much room to leave your old opponents.
 
 
 ### Chapter 19: The Springbank Ambush
-Goal: Hunt beside the spring
-Context: Both sides have left their scent along the bank. You retreat into the grass as the water grows quiet.
-Hint: L2 approach · Y drive prey · A pounce · X collect
+Goal: Hunt the zebra by the spring
+Context: The hunting-ground border is settled. A zebra is approaching the bank, enough for the whole pride to eat.
+Hint: Hunt the marked zebra · X collect
 [Dialogue]
-Narrator: Imani is assigned to hunt. You withdraw from the water, leaving the bank empty.
-Narrator: Old scent fades on the wind.
+Narrator: Imani joins the hunt. Four companions hold the flanks, ready to meet the zebra.
+Narrator: You leave a path to the water. A zebra approaches the bank.
 Sena: Wait a little longer.
 Nara: The hooves are closer.
 Narrator: Four lionesses crouch in the grass on either side.
-Narrator: You follow the marker toward the prey.
-Narrator: Press Y to turn the prey toward the ambush.
-Narrator: Sena strikes its flank, as in your first shared hunt.
-Narrator: This time, you have not emptied the waterhole.
-Narrator: Splitrock keeps the prey, and your pride.
+Narrator: The marker points to the zebra.
+Narrator: Chase it down or drive it with a roar.
+Narrator: Your companions can bring it down too.
+Narrator: Collect the food, then withdraw and leave the drinking approach clear.
+Narrator: One ambush has become a hunting ground the whole pride can hold together.
 [Pages]
 Page 1:
-You withdrew from the water and crouched in the bank's grass. The empty shore grew quiet, and prey dared to approach again. Distant hoofprints no longer turned away as soon as they reached the shore.
+You caught one gazelle on your own. Now four companions hold the flanks, ready for a larger catch. You leave the drinking approach open, and a zebra walks toward the spring. Sena lowers her body, waiting for you to circle behind it.
 Page 2:
-Sena crouched first. Imani and Kora hid in grass on either side, while Nara held the other flank. You followed the marker toward the prey. A low growl turned it into the ground they held.
+The grass holds Imani and Kora's scent. Nara's pawprints bend along the water. Hoofprints crisscross the mud and meet at one spot.
 Page 3:
-Sena's pounce came out of the grass first, then the other lionesses closed in. You struck from the front, with familiar scents on your flanks. After the prey fell, you withdrew from the bank. Fresh tracks still approached the spring.
+The grass lies flat where the zebra fell. Sena scents the catch as the pride gathers. You collect the food and leave the bank open for animals coming to drink.
 Page 4:
-After eating, you returned to the grass. The mud beside the water lay empty; fresh hooves already sounded in the distance. The space you had once hesitated to leave at Pearl Shallows now gave four companions another meal.
+There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge.
 
 ### Chapter 20: An Overstretched Border
 
@@ -443,7 +446,7 @@ Narrator: Search the familiar hunting ground in Sungrass first, then the eastern
 Page 1:
 The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.
 Page 2:
-He pressed his forepaws into the wet mud, as you had when you first reached Pearl Shallows. Water lay at his feet; prey drew farther away. He still watched your mane, as though driving you off could make that empty bank feed him.
+He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.
 Page 3:
 Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. You held your claws and made room for the pride to turn home. He stayed beside the water without looking at the departing tracks.
 Page 4:

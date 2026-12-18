@@ -35,8 +35,7 @@ impl crate::game::Game {
         if self.narrative.spring_herd_released
             || !(self.chapter > 16
                 || self.chapter == 16
-                    && self.campaign.steps & 2 != 0
-                    && self.player.pos.dist(crate::content::SPRING_SIGN) > 3.5
+                    && self.player.pos.dist(crate::content::SPRING_BANK) > 8.
                     && self.player.pos.dist(SPRING) > 10.)
         {
             return;

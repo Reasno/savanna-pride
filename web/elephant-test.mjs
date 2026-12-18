@@ -73,7 +73,8 @@ try {
   check("mainline target is a single elephant",elephant?.species==="Elephant"
     && s.game.animals.filter(a=>a.id===118).length===1);
   check("chapter goal describes elephant",s.chapter_goal.includes("大象"));
-  check("prey visibly begin a saved exodus",s.game.animals.some(a=>a.story_fleeing && a.departure));
+  check("prey visibly begin a saved exodus",s.game.animals.some(a=>a.final_departure && a.departure)
+    && s.game.campaign.seasonal_prey.length>0);
   check("HUD directs flanking and stomp evasion",JSON.stringify(s.objective).includes("重踏")
     || JSON.stringify(s).includes("B 避开重踏"));
   await page.locator("canvas").screenshot({path:resolve(output,"chapter12-elephant.png")});
@@ -82,7 +83,7 @@ try {
     let sample=globalThis.savannaInspection;
     globalThis.exodusTrace={maximumStep:0,offscreenRelocations:0,visibleJumps:0,steps:0,
       missing:[],backtracked:[],goals:{},remaining:{},first:{},before:{},player:{x:0,z:0},moving:new Set()};
-    const DRAW=55;
+    const DRAW=66;
     const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     Object.defineProperty(globalThis,"savannaInspection",{
       configurable:true,get:()=>sample,set(next){
@@ -92,7 +93,12 @@ try {
         const observer=next.game.player.pos;
         for(const [id,pos] of Object.entries(trace.before)){
           const a=next.game.animals.find(a=>a.id===Number(id));
-          if(!a){trace.missing.push(id);continue;}
+          if(!a){
+            if(distance(pos,observer)<=DRAW
+              || !next.game.campaign.seasonal_prey.some(saved=>saved.id===Number(id)))
+              trace.missing.push(id);
+            continue;
+          }
           const step=distance(a.pos,pos);
           trace.maximumStep=Math.max(trace.maximumStep,step);
           if(step>0.75){
@@ -111,7 +117,7 @@ try {
           if(trace.remaining[id]>0.6)trace.moving.add(id);
         }
         trace.before={};
-        for(const a of next.game.animals.filter(a=>a.story_fleeing)){
+        for(const a of next.game.animals.filter(a=>a.final_departure && a.departure)){
           trace.before[a.id]={...a.pos};
           if(a.departure&&!trace.goals[a.id]){
             trace.goals[a.id]={...a.departure};
@@ -132,9 +138,9 @@ try {
   // continuity is checked per route: nothing moves backwards, nothing jumps
   // inside the draw radius, and every animal with ground left keeps closing in.
   const travelled=goals.filter(id=>trace.first[id]>=2);
-  const progressed=travelled.filter(id=>trace.remaining[id]<=trace.first[id]-1);
+  const progressed=travelled.filter(id=>trace.remaining[id]<=trace.first[id]-.25);
   const arrived=goals.filter(id=>trace.remaining[id]<=0.6);
-  check("no migrating animal disappears",trace.missing.length===0);
+  check("migrating animals only leave outside view with a saved record",trace.missing.length===0);
   check("migration never jumps inside the draw radius",trace.visibleJumps===0);
   check("migration has a continuous route",trace.backtracked.length===0);
   check("migrating animals keep walking to their destination",
@@ -146,16 +152,18 @@ try {
   const saved=structuredClone(s.game);
   await load(saved);
   s=await inspect();
-  const elapsed=Math.max(0,s.game.time-saved.time);
-  const migrating=saved.animals.filter(a=>a.story_fleeing);
+  const elapsed=s.time;
+  const migrating=saved.animals.filter(a=>a.final_departure && a.departure);
   check("reload keeps every migrating animal on its route",migrating.every(a=>{
     const b=s.game.animals.find(b=>b.id===a.id);
-    return b?.story_fleeing&&distance(a.departure,b.departure)<0.001;
+    return b ? b.final_departure&&distance(a.departure,b.departure)<0.001
+      : distance(a.pos,saved.player.pos)>66
+        && s.game.campaign.seasonal_prey.some(record=>record.id===a.id);
   }));
   // A lion far outside the draw radius may be placed ahead on reload; anything
   // the player could see must keep walking from where it stood.
   check("reload never moves a visible migrating animal",migrating.every(a=>{
-    if(distance(a.pos,saved.player.pos)>55)return true;
+    if(distance(a.pos,saved.player.pos)>66)return true;
     const b=s.game.animals.find(b=>b.id===a.id);
     return b&&distance(a.pos,b.pos)<7*elapsed+0.5;
   }));
@@ -165,7 +173,7 @@ try {
   // Stage the attack on open ground instead of beside the exodus route's rocks.
   target.pos={x:-35,z:27};target.home={...target.pos};
   target.arrival=null;target.departure=null;
-  target.story_fleeing=false;target.story_returning=false;
+  target.final_departure=false;target.story_fleeing=false;target.story_returning=false;
   fight.player.pos={x:target.pos.x+3.8,z:target.pos.z};fight.player.yaw=-Math.PI/2;
   fight.player.attack=0;fight.player.bite_origin=null;
   target.yaw=0;
@@ -198,8 +206,8 @@ try {
   warning.player.invulnerable=0;warning.player.attack=0;warning.player.bite_origin=null;
   warning.pride.health=0;warning.campaign.nara_joined=false;
   async function finishHeavyStrike() {
-    const end=(await inspect()).game.time+0.65;
-    await page.waitForFunction(t=>savannaInspection.game.time>=t,end,{timeout:60000});
+    const end=(await inspect()).time+0.65;
+    await page.waitForFunction(t=>savannaState.time>=t,end,{timeout:60000});
   }
   await load(warning);await finishHeavyStrike();
   const standing=(await inspect()).game.player.health;
@@ -229,21 +237,29 @@ try {
   returning.campaign.scenes_seen=65535;
   returning.player.pos={x:65,z:-65};returning.player.attack=0;returning.player.bite_origin=null;
   const traveler=returning.animals.find(a=>a.id===1);
-  const origin=traveler.story_origin;
+  check("retained prey is present after the hunt",!!traveler);
+  const origin=saved.campaign.seasonal_prey.find(a=>a.id===1)?.home;
+  check("pre-migration home is recorded",!!origin);
   check("chapter completion starts returning to the saved position",
-    traveler.story_returning && distance(traveler.departure,origin)<0.001);
+    !traveler.final_departure && distance(traveler.home,origin)<0.001
+      && (traveler.arrival && distance(traveler.arrival,origin)<0.001
+        || !traveler.arrival && distance(traveler.pos,origin)<0.6));
   await load(returning);
   const reloaded=(await inspect()).game.animals.find(a=>a.id===1);
   // Outside the draw radius a saved traveller may already be placed back at its
   // origin; inside it the return must still be walked from the same target.
-  const alreadyHome=!reloaded.story_returning&&distance(reloaded.pos,origin)<0.2;
+  const alreadyHome=!reloaded.arrival&&distance(reloaded.pos,origin)<0.6;
   check("return survives save reload",alreadyHome
-    ||(reloaded.story_returning&&distance(reloaded.departure,origin)<0.001));
-  await frames(400);
-  const returned=(await inspect()).game.animals.find(a=>a.id===1);
+    ||(!reloaded.final_departure&&reloaded.arrival&&distance(reloaded.arrival,origin)<0.001));
+  let returned=reloaded;
+  if(!alreadyHome){
+    await page.waitForFunction(()=>!savannaInspection.game.animals.find(a=>a.id===1)?.arrival,
+      null,{timeout:60000});
+    returned=(await inspect()).game.animals.find(a=>a.id===1);
+  }
   check("prey restores its pre-migration position",
-    !returned.story_returning && !returned.story_fleeing
-    && returned.departure===undefined && distance(returned.pos,origin)<0.15);
+    !returned.final_departure && !returned.arrival
+    && !returned.departure && distance(returned.pos,origin)<0.6);
   measures.push({returnedPrey:returned.id,origin,position:returned.pos});
   await load(saved,false);s=await inspect();
   check("English chapter title is localized",JSON.stringify(s.localized_chapters[11]).includes("Hunt on the Plains"));

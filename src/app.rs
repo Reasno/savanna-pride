@@ -352,6 +352,7 @@ impl App {
             let f = V2::from_angle(self.camera.yaw);
             // The view looks along +f with +Y up: screen-right is f × up.
             let right = V2::new(-f.z, f.x);
+            let reaching_grass = self.game.chapter == 16 && self.game.campaign.steps & 1 == 0;
             let raid_checked = self.game.wild.raid_checked;
             self.refresh_briefing();
             self.game.narrative.presentation_paused = self.photo || self.briefing_remaining > 0.;
@@ -371,6 +372,15 @@ impl App {
                 },
                 &self.world,
             );
+            if reaching_grass
+                && self.game.campaign.steps & 1 != 0
+                && turn.abs() < 0.05
+                && c.camera.z.abs() < 0.05
+                && !self.photo
+            {
+                self.camera
+                    .recenter((savanna_pride::content::SPRING_BANK - self.game.player.pos).angle());
+            }
             self.refresh_briefing();
             if self.game.retreat.is_some() {
                 self.start_retreat();

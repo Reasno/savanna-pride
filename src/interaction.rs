@@ -42,6 +42,16 @@ impl FieldAction {
 }
 
 impl Game {
+    pub(crate) fn drinking_water(&self) -> Option<(crate::math::V2, f32)> {
+        let levels = self.water_levels();
+        [(WATER, 18., levels[0]), (SPRING, 11., levels[1])]
+            .into_iter()
+            .find(|(center, reach, level)| {
+                level.is_some() && self.player.pos.dist(*center) < *reach
+            })
+            .map(|(center, reach, _)| (center, reach))
+    }
+
     fn field_action(&self) -> FieldAction {
         if self.chapter == 23 && self.at_camp_summit() {
             return FieldAction::Hint(if self.campaign.steps & 1 != 0 {
@@ -89,7 +99,6 @@ impl Game {
                 12 => Text("X  Inspect carcass", "X  查看尸体"),
                 13 => Text("X  Inspect tracks", "X  查看蹄印"),
                 14 => Text("X  Recognize scent", "X  确认同群气味"),
-                16 => Text("X  Observe the shallows", "X  查看浅洼"),
                 15 => Text("X  Drink together", "X  一起饮水"),
                 23 => Text("X  Reunite at home", "X  营地相聚"),
                 _ => Text("X  Continue story", "X  推进主线"),
@@ -158,10 +167,7 @@ impl Game {
         if self.at_den() && self.cub_needs_food() && !self.work_paused() {
             return FieldAction::FeedCub;
         }
-        let levels = self.water_levels();
-        let near_water = levels[0].is_some() && p.dist(WATER) < 18.
-            || levels[1].is_some() && p.dist(SPRING) < 11.;
-        if near_water {
+        if self.drinking_water().is_some() {
             return FieldAction::Drink;
         }
         for (i, point) in STONES.iter().enumerate() {

@@ -1,0 +1,270 @@
+{
+  "checks": [
+    {
+      "name": "Restraint/zh: marking is required first",
+      "pass": true,
+      "detail": "Y 在领地石留下气味"
+    },
+    {
+      "name": "Restraint/zh: chapter guidance has no departure step",
+      "pass": true
+    },
+    {
+      "name": "Restraint/zh: X cannot bypass marking",
+      "pass": true
+    },
+    {
+      "name": "Restraint/zh: Y alone leaves inspection pending",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Restraint/zh: marker stays at the stone",
+      "pass": true,
+      "detail": {
+        "label": "X 查看领地石",
+        "x": -28,
+        "z": 6
+      }
+    },
+    {
+      "name": "Restraint/zh: reload retains marking and X prompt",
+      "pass": true
+    },
+    {
+      "name": "Restraint/zh: X immediately opens the west slope story",
+      "pass": true,
+      "detail": {
+        "chapter": 10,
+        "page": 7,
+        "story": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Restraint/zh: no departure or repositioning",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -24,
+          "z": 6
+        },
+        "after": {
+          "x": -24,
+          "z": 6
+        }
+      }
+    },
+    {
+      "name": "Restraint/zh: resting is told in the frozen cutscene",
+      "pass": true
+    },
+    {
+      "name": "Restraint/zh: story completion survives reload",
+      "pass": true
+    },
+    {
+      "name": "Restraint/en: marking is required first",
+      "pass": true,
+      "detail": "Y · Mark the stone"
+    },
+    {
+      "name": "Restraint/en: chapter guidance has no departure step",
+      "pass": true
+    },
+    {
+      "name": "Restraint/en: X cannot bypass marking",
+      "pass": true
+    },
+    {
+      "name": "Restraint/en: Y alone leaves inspection pending",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Restraint/en: marker stays at the stone",
+      "pass": true,
+      "detail": {
+        "label": "X · Inspect the stone",
+        "x": -28,
+        "z": 6
+      }
+    },
+    {
+      "name": "Restraint/en: reload retains marking and X prompt",
+      "pass": true
+    },
+    {
+      "name": "Restraint/en: X immediately opens the west slope story",
+      "pass": true,
+      "detail": {
+        "chapter": 10,
+        "page": 7,
+        "story": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Restraint/en: no departure or repositioning",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -24,
+          "z": 6
+        },
+        "after": {
+          "x": -24,
+          "z": 6
+        }
+      }
+    },
+    {
+      "name": "Restraint/en: resting is told in the frozen cutscene",
+      "pass": true
+    },
+    {
+      "name": "Restraint/en: story completion survives reload",
+      "pass": true
+    },
+    {
+      "name": "Threat/zh: marking is required first",
+      "pass": true,
+      "detail": "Y 在领地石留下气味"
+    },
+    {
+      "name": "Threat/zh: chapter guidance has no departure step",
+      "pass": true
+    },
+    {
+      "name": "Threat/zh: X cannot bypass marking",
+      "pass": true
+    },
+    {
+      "name": "Threat/zh: Y alone leaves inspection pending",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Threat/zh: marker stays at the stone",
+      "pass": true,
+      "detail": {
+        "label": "X 查看领地石",
+        "x": -28,
+        "z": 6
+      }
+    },
+    {
+      "name": "Threat/zh: reload retains marking and X prompt",
+      "pass": true
+    },
+    {
+      "name": "Threat/zh: X immediately opens the west slope story",
+      "pass": true,
+      "detail": {
+        "chapter": 10,
+        "page": 7,
+        "story": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Threat/zh: no departure or repositioning",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -24,
+          "z": 6
+        },
+        "after": {
+          "x": -24,
+          "z": 6
+        }
+      }
+    },
+    {
+      "name": "Threat/zh: resting is told in the frozen cutscene",
+      "pass": true
+    },
+    {
+      "name": "Threat/zh: story completion survives reload",
+      "pass": true
+    },
+    {
+      "name": "Threat/en: marking is required first",
+      "pass": true,
+      "detail": "Y · Mark the stone"
+    },
+    {
+      "name": "Threat/en: chapter guidance has no departure step",
+      "pass": true
+    },
+    {
+      "name": "Threat/en: X cannot bypass marking",
+      "pass": true
+    },
+    {
+      "name": "Threat/en: Y alone leaves inspection pending",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "Threat/en: marker stays at the stone",
+      "pass": true,
+      "detail": {
+        "label": "X · Inspect the stone",
+        "x": -28,
+        "z": 6
+      }
+    },
+    {
+      "name": "Threat/en: reload retains marking and X prompt",
+      "pass": true
+    },
+    {
+      "name": "Threat/en: X immediately opens the west slope story",
+      "pass": true,
+      "detail": {
+        "chapter": 10,
+        "page": 7,
+        "story": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Threat/en: no departure or repositioning",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -24,
+          "z": 6
+        },
+        "after": {
+          "x": -24,
+          "z": 6
+        }
+      }
+    },
+    {
+      "name": "Threat/en: resting is told in the frozen cutscene",
+      "pass": true
+    },
+    {
+      "name": "Threat/en: story completion survives reload",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

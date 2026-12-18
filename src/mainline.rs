@@ -15,6 +15,7 @@ pub(crate) const VICTORY_HOLD: f32 = 3.5;
 const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
+const SPRING_DRINK_REACH: f32 = 8.;
 
 impl Game {
     pub fn sena_drinking(&self) -> bool {
@@ -24,6 +25,9 @@ impl Game {
             && self
                 .water_actor_site(crate::narrative::FieldRole::Sena)
                 .is_some_and(|site| self.pride.pos.dist(site) < 0.8)
+    }
+    fn beside_sena(&self) -> bool {
+        self.player.pos.dist(self.pride.pos) < 18.
     }
     pub(crate) fn spring_return_words(&self) -> Text {
         if self.cub_killed() {
@@ -449,11 +453,25 @@ impl Game {
                     "荆棘狮群的三头雌狮挡住彩绘岩。低吼声里，同伴停在你身后。",
                 ),
             ),
-            16 if steps & 2 != 0 => (
+            16 if steps & 8 != 0 => (
+                Text("Bring the catch back to the spring", "带猎获回到泉边"),
+                Text(
+                    "The ambush has paid off. Return to the springbank grass with your companions.",
+                    "伏击已经有了收获。和同伴回到泉边草丛。",
+                ),
+            ),
+            16 if steps & 4 != 0 => (
+                Text("Harvest the ambush", "收获伏击猎物"),
+                Text(
+                    "The herd has lowered its heads to drink. Stalk closer, pounce and collect one catch.",
+                    "兽群已经低头饮水。潜行靠近，扑击并收取一只猎物。",
+                ),
+            ),
+            16 if steps & 1 != 0 => (
                 Text("Leave the bank clear", "给猎物留出泉岸"),
                 Text(
-                    "Old wounds mark the Thorn lionesses. Beyond the scent-heavy bank, the herd lifts its heads and turns away.",
-                    "荆棘雌狮身上还留着旧伤。岸边狮味很浓，远处的兽群抬头折返。",
+                    "The herd is approaching. Stay in the grass and watch it drink.",
+                    "兽群正走向泉岸。留在草边，等它们低头饮水。",
                 ),
             ),
             17 if self.campaign.pact == WaterPact::Shared => (
@@ -472,6 +490,20 @@ impl Game {
                 Text(
                     "You chose to claim the hunting ground. The Thorn scent lingers beside the southern territory stone.",
                     "你选择独占猎场。南侧领地石旁，还留着荆棘狮群的气味。",
+                ),
+            ),
+            18 if self.campaign.pact == WaterPact::Shared => (
+                Text("Hunt the spring zebra", "猎取泉边斑马"),
+                Text(
+                    "The Thorn pride holds the far bank. Hunt the marked zebra however you choose, then collect it.",
+                    "荆棘狮群守着对岸。猎取标记的斑马，再收下食物。追猎或伏击都可以。",
+                ),
+            ),
+            18 => (
+                Text("Hunt the spring zebra", "猎取泉边斑马"),
+                Text(
+                    "The Thorn guards have withdrawn. Hunt the marked zebra however you choose, then collect it.",
+                    "荆棘守卫已经退走。猎取标记的斑马，再收下食物。追猎或伏击都可以。",
                 ),
             ),
             19 if steps & 1 != 0 && !self.campaign.raid_done && self.campaign.raid_started => (
@@ -497,10 +529,10 @@ impl Game {
                 Text("Your companions approach the shallows. Ripples gather around their lowered muzzles.", "同伴向浅洼走来，低下的鼻端旁漾开细纹。"),
             ),
             15 if steps & 4 != 0 => (
-                Text("Leave the shallows together", "一起离开浅洼"),
+                Text("The pride has drunk", "狮群已饮过水"),
                 Text(
-                    "The pride has drunk. Beyond the ripples, hoofprints turn back from the water.",
-                    "全群已经饮过水。水纹外侧，蹄印在近岸折回。",
+                    "The pride has drunk. The distant herd watches the occupied bank.",
+                    "全群已经饮过水。远处的兽群看着你们占住的近岸。",
                 ),
             ),
             _ => CHAPTERS.get(self.chapter).map_or(
@@ -524,6 +556,7 @@ impl Game {
             (3, 104) => self.pride.recruited && self.campaign.steps & 4 == 0,
             (4 | 18, AMBUSH_ID) => self.campaign.steps & 8 == 0,
             (11, crate::campaign::HERD_ID) => self.campaign.steps & 1 == 0,
+            (16, 96 | 97) => self.campaign.steps & 8 == 0,
             _ => false,
         }
     }
@@ -666,6 +699,7 @@ impl Game {
             // the player caught it before the stalking or roar lesson.
             4 | 18 if id == AMBUSH_ID => self.mark_mainline(2 | 4 | 8),
             11 if id == crate::campaign::HERD_ID => self.mark_mainline(1),
+            16 if crate::drinking::SPRING_GAZELLES.contains(&id) => self.mark_mainline(8),
             _ => {}
         }
     }
@@ -803,7 +837,7 @@ impl Game {
                 self.mark_mainline(4);
             }
         }
-        if self.sena_drinking() && self.player.pos.dist(self.pride.pos) < 18. {
+        if self.sena_drinking() && self.beside_sena() {
             self.campaign.sena_drink_clock =
                 (self.campaign.sena_drink_clock + dt).min(SENA_DRINK_DURATION);
             if self.campaign.sena_drink_clock >= SENA_DRINK_DURATION {
@@ -820,8 +854,27 @@ impl Game {
         if self.chapter == 8 && self.player.stalking && p.dist(NARA_SHADE) < 20. {
             self.mark_mainline(2);
         }
-        if self.chapter == 16 && self.campaign.steps & 2 != 0 {
-            self.mark_mainline(1);
+        if self.chapter == 16 {
+            let withdrawn = p.dist(SPRING_BANK) > 8. && p.dist(SPRING) > 10.;
+            if withdrawn {
+                self.mark_mainline(1);
+                let living: Vec<_> = self
+                    .animals
+                    .iter()
+                    .filter(|a| crate::drinking::SPRING_GAZELLES.contains(&a.id) && a.active())
+                    .collect();
+                if self.narrative.spring_herd_released
+                    && (living.is_empty()
+                        || living.iter().any(|a| {
+                            a.arrival.is_none()
+                                && a.alert == 0.
+                                && a.drinking.phase == crate::drinking::DrinkPhase::Drinking
+                                && a.drinking.elapsed >= 1.5
+                        }))
+                {
+                    self.mark_mainline(4);
+                }
+            }
         }
         if self.spring_standoff_active()
             && (self.campaign.steps & SPRING_ROAR_REPLY != 0
@@ -844,28 +897,10 @@ impl Game {
         if self.chapter == 15 && self.mainline_enemies_clear(&[140, 141]) {
             self.mark_mainline(1);
             if self.campaign.steps & 2 != 0 && self.campaign.steps & 4 == 0 {
-                let roles = [
-                    crate::narrative::FieldRole::Sena,
-                    crate::narrative::FieldRole::Nara,
-                    crate::narrative::FieldRole::Imani,
-                    crate::narrative::FieldRole::Kora,
-                ];
-                let positions = [
-                    self.pride.pos,
-                    self.pride.companions[0].pos,
-                    self.pride.companions[1].pos,
-                    self.pride.companions[2].pos,
-                ];
-                let ready = roles.into_iter().zip(positions).all(|(role, pos)| {
-                    self.water_actor_site(role)
-                        .is_some_and(|site| pos.dist(site) < 0.8)
-                }) && p.dist(SPRING_BANK) < 8.
-                    && (!self.pride.cub
-                        || self.cub_killed()
-                        || self.field_actors().iter().any(|a| {
-                            a.role == crate::narrative::FieldRole::Cub
-                                && a.pos.dist(self.pride.companions[0].pos) < 3.
-                        }));
+                // The cub walks in from the den at its own pace and must not
+                // hold up the pride's drink.
+                let ready = self.spring_arrival_hint().is_none()
+                    && p.dist(SPRING_BANK) < SPRING_DRINK_REACH;
                 if ready {
                     self.campaign.group_drink_clock =
                         (self.campaign.group_drink_clock + dt).min(3.);
@@ -1027,7 +1062,21 @@ impl Game {
             0 if steps & 1 == 0 || self.pride.stores == 0 && steps & 2 == 0 => {
                 hunt(Some(0)).or_else(|| hunt(None))
             }
-            0 if steps & 2 == 0 => at(p, Text("Eat · X", "X 进食，让身体撑住")),
+            0 if steps & 2 == 0 => {
+                if let Some((water, reach)) = self.drinking_water() {
+                    let away = if p.dist(water) > 0.01 {
+                        (p - water).unit()
+                    } else {
+                        (CAMP - water).unit()
+                    };
+                    at(
+                        water + away * (reach + 3.),
+                        Text("Leave the bank · Then eat with X", "离开水边，再按 X 进食"),
+                    )
+                } else {
+                    at(p, Text("Eat · X", "X 进食，让身体撑住"))
+                }
+            }
             0 | 3 if self.chapter == 0 || steps & 4 != 0 => {
                 at(CAMP, Text("Return to camp", "回到干河边营地"))
             }
@@ -1043,6 +1092,10 @@ impl Game {
             1 => fight(&[105], WATER + V2::new(-18., 8.))
                 .map(|(pos, _)| (pos, Text("A · Strike the hyena", "A 反击，击伤鬣狗"))),
             2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · Y", "Y 留下气味")),
+            2 if !self.beside_sena() => at(
+                self.pride.pos,
+                Text("Return to Sena at the bank", "回到岸边的塞娜身边"),
+            ),
             2 => at(
                 self.player.pos,
                 Text("Wait for Sena to drink", "等待塞娜饮水"),
@@ -1051,7 +1104,19 @@ impl Game {
                 at(LOOKOUT, Text("Make room · X", "X 退开，让塞娜靠近残肉"))
             }
             3 => hunt(Some(104)),
-            4 | 18 if steps & 4 == 0 => self
+            18 => self.ambush_zebra().and_then(|(_, a)| {
+                if a.active() {
+                    at(a.pos, Text("Hunt the marked zebra", "猎取标记的斑马"))
+                } else if a.corpse > 0. && a.food > 0 {
+                    at(a.pos, Text("X · Collect the zebra", "X 收取斑马"))
+                } else {
+                    at(
+                        crate::campaign::SPRING_ZEBRA,
+                        Text("Watch for the zebra", "留意泉边的斑马"),
+                    )
+                }
+            }),
+            4 if steps & 4 == 0 => self
                 .animals
                 .iter()
                 .find(|a| a.id == AMBUSH_ID && a.active())
@@ -1062,21 +1127,14 @@ impl Game {
                         } else {
                             a.pos + V2::new(0., -6.)
                         },
-                        if self.chapter == 18 {
-                            Text(
-                                "L2 approach the marker · Y drive toward the pride's ambush",
-                                "L2 沿标记接近 · Y 驱向同伴伏击位",
-                            )
-                        } else {
-                            Text(
-                                "L2 approach the marker · Y drive toward Sena",
-                                "L2 沿标记接近 · Y 驱向塞娜",
-                            )
-                        },
+                        Text(
+                            "L2 approach the marker · Y drive toward Sena",
+                            "L2 沿标记接近 · Y 驱向塞娜",
+                        ),
                     )
                 })
                 .or_else(|| hunt(Some(AMBUSH_ID))),
-            4 | 18 => hunt(Some(AMBUSH_ID)),
+            4 => hunt(Some(AMBUSH_ID)),
             5 if !self.campaign.raid_started => {
                 at(CAMP, Text("Return to defend camp", "返回营地防守"))
             }
@@ -1219,16 +1277,45 @@ impl Game {
                     ),
                 )
             }),
+            16 if steps & 8 != 0 => at(
+                SIDE_SPRING,
+                Text(
+                    "Return with the catch · Springbank grass",
+                    "带猎获回到泉边草丛",
+                ),
+            ),
+            16 if steps & 4 != 0 => {
+                let target = self
+                    .animals
+                    .iter()
+                    .filter(|a| {
+                        crate::drinking::SPRING_GAZELLES.contains(&a.id)
+                            && (a.active() || a.food > 0)
+                    })
+                    .min_by(|a, b| a.pos.dist(p).total_cmp(&b.pos.dist(p)));
+                target.map(|a| {
+                    (
+                        a.pos,
+                        if a.active() {
+                            Text("L2 · Stalk / A · Pounce", "L2 潜行靠近 / A 扑击")
+                        } else {
+                            Text("X · Collect the catch", "X 收取伏击猎物")
+                        },
+                    )
+                })
+            }
             16 => at(
-                if steps & 2 != 0 {
-                    SIDE_SPRING
+                SIDE_SPRING,
+                if p.dist(SPRING_BANK) <= 8. || p.dist(SPRING) <= 10. {
+                    Text(
+                        "Move into the grass · Leave room to drink",
+                        "退到草边，让动物来饮水",
+                    )
                 } else {
-                    SPRING_SIGN
-                },
-                if steps & 2 == 0 {
-                    Text("X · Observe the shallows", "X 查看浅洼")
-                } else {
-                    Text("Leave the spring", "退离泉边")
+                    Text(
+                        "Wait in the grass · Watch the herd drink",
+                        "留在草边，等兽群低头饮水",
+                    )
                 },
             ),
             17 if self.campaign.pact == WaterPact::Undecided => at(
@@ -1300,19 +1387,23 @@ impl Game {
             }
             15 if !self.mainline_enemies_clear(&[140, 141]) => fight(&[140, 141], SPRING_BANK),
             15 => at(
-                if steps & 4 == 0 {
-                    SPRING_BANK
-                } else {
-                    SPRING_SIGN
-                },
+                SPRING_BANK,
                 if steps & 2 == 0 {
                     Text("X · Drink together", "X 一起饮水")
-                } else {
-                    if steps & 4 == 0 {
-                        Text("Wait by the water for everyone", "在水边等同伴一起喝完")
+                } else if steps & 4 == 0 {
+                    if p.dist(SPRING_BANK) < SPRING_DRINK_REACH {
+                        self.spring_arrival_hint().unwrap_or(Text(
+                            "Wait by the water for everyone",
+                            "在水边等同伴一起喝完",
+                        ))
                     } else {
-                        Text("Leave the shallows together", "一起离开浅洼")
+                        Text(
+                            "Return to the bank · Drink with the pride",
+                            "回到岸边，和同伴一起饮水",
+                        )
                     }
+                } else {
+                    Text("The pride has drunk", "狮群已饮过水")
                 },
             ),
             20 if self.gathering_at_ridge()
@@ -1414,6 +1505,83 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{campaign::CUB_PURSUERS, game::Control, pride::Duty, save::SaveData, world::World};
+    #[test]
+    fn opening_meal_leaves_the_drinking_area_before_offering_x_to_eat() {
+        for (center, reach) in [(WATER, 18.), (SPRING, 11.)] {
+            for offset in [V2::default(), V2::new(-reach + 0.1, 0.)] {
+                let mut g = Game::new(1);
+                g.animals.clear();
+                g.campaign.steps = 1;
+                g.pride.stores = 2;
+                g.player.pos = center + offset;
+                g.player.hunger = 50.;
+                let saved = SaveData {
+                    game: Some(g),
+                    ..Default::default()
+                };
+                let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                    .unwrap()
+                    .game
+                    .unwrap();
+                let target = g.objective_pos();
+                assert!(target.dist(center) > reach);
+                assert_eq!(g.objective_hint().1, "离开水边，再按 X 进食");
+                assert_eq!(g.context().1, "X  饮水");
+                g.interact();
+                assert_eq!((g.campaign.meals, g.pride.stores), (0, 2));
+                g.player.pos = target;
+                assert!(g.drinking_water().is_none());
+                assert_eq!(g.context().1, "X  进食");
+                assert_eq!(g.objective_hint().1, "X 进食，让身体撑住");
+                g.interact();
+                g.track_mainline(0.05);
+                assert_eq!((g.campaign.meals, g.pride.stores), (1, 1));
+                assert_eq!(g.campaign.steps & 2, 2);
+            }
+        }
+    }
+
+    #[test]
+    fn distant_marked_river_save_guides_back_and_resumes_drinking() {
+        let world = World::with_solids(vec![]);
+        for far in [CAMP, WATER + V2::new(-26., -5.)] {
+            let mut g = Game::new(1);
+            g.chapter = 2;
+            g.sync_story();
+            g.campaign.steps = 1;
+            g.campaign.sena_drink_clock = 1.;
+            g.pride.pos = g
+                .water_actor_site(crate::narrative::FieldRole::Sena)
+                .unwrap();
+            g.pride.speed = 0.;
+            g.player.pos = far;
+            g.player.invulnerable = 600.;
+            g.wild.next_event = 600.;
+            g.wild.raid_checked = true;
+            let saved = SaveData {
+                game: Some(g),
+                ..Default::default()
+            };
+            let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+                .unwrap()
+                .game
+                .unwrap();
+            assert_eq!(g.objective_pos(), g.pride.pos);
+            assert_eq!(g.objective_hint().1, "回到岸边的塞娜身边");
+            g.track_mainline(1.);
+            assert_eq!(g.campaign.sena_drink_clock, 1.);
+            g.player.pos = g.objective_pos();
+            assert_eq!(g.objective_hint().1, "等待塞娜饮水");
+            for _ in 0..100 {
+                g.update(0.05, Control::default(), &world);
+                if g.chapter == 3 {
+                    break;
+                }
+            }
+            assert_eq!(g.chapter, 3);
+        }
+    }
+
     #[test]
     fn ridge_inspection_marker_matches_the_interaction_after_reload() {
         let mut g = Game::new(1);
@@ -2731,11 +2899,21 @@ mod tests {
                     g.narrative.actors[0].pos = sites[1] + V2::new(1.4, -1.);
                     act(&mut g, &world, SPRING_BANK, true, false);
                     g.track_mainline(3.1);
-                    act(&mut g, &world, SPRING_SIGN, false, false);
+                    act(&mut g, &world, SPRING_BANK, false, false);
                     checkpoint(&mut g, 16);
                     supply_pride(&mut g, &world);
                     assert_eq!(g.members(), 5);
-                    act(&mut g, &world, SPRING_SIGN, true, false);
+                    act(&mut g, &world, SIDE_SPRING, false, false);
+                    for _ in 0..4800 {
+                        g.update_animals(1. / 30., &world);
+                        g.track_mainline(1. / 30.);
+                        if g.campaign.steps & 4 != 0 {
+                            break;
+                        }
+                    }
+                    assert_ne!(g.campaign.steps & 4, 0, "the herd must drink");
+                    defeat(&mut g, &crate::drinking::SPRING_GAZELLES);
+                    g.mainline_collect(96, 1);
                     act(&mut g, &world, SIDE_SPRING, false, false);
                     checkpoint(&mut g, 17);
                     assert!(g.choose_story_route(17, usize::from(pact == WaterPact::Separate)));
@@ -3220,5 +3398,232 @@ mod tests {
         defeat(&mut g, &[150, 151]);
         g.track_mainline(0.);
         assert!(g.campaign.raid_done);
+    }
+    #[test]
+    fn spring_drinking_finishes_without_waiting_for_a_distant_cub() {
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 15;
+        g.pride.recruited = true;
+        g.pride.cub = true;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.campaign.instinct = Instinct::Restraint;
+        g.pride.stores = 6;
+        g.player.pos = PAINTED_STONES;
+        g.pride.pos = PAINTED_STONES + V2::new(-2., -1.);
+        g.pride.companions[0].pos = PAINTED_STONES + V2::new(2., -1.);
+        g.pride.companions[1].pos = PAINTED_STONES + V2::new(-4., 1.);
+        g.pride.companions[2].pos = PAINTED_STONES + V2::new(4., 1.);
+        g.player.invulnerable = 600.;
+        g.wild.next_event = 600.;
+        g.wild.raid_checked = true;
+        g.sync_story();
+        g.narrative.actors[0].pos = CAMP;
+        g.player.pos = SPRING_BANK;
+        g.pride.pos = SPRING_BANK + V2::new(-3., 1.);
+        g.pride.companions[0].pos = SPRING_BANK + V2::new(0., 2.);
+        g.pride.companions[1].pos = SPRING_BANK + V2::new(-5., 3.);
+        g.pride.companions[2].pos = SPRING_BANK + V2::new(3., 3.);
+        defeat(&mut g, &[140, 141]);
+        g.update(
+            0.01,
+            Control {
+                interact: true,
+                ..Default::default()
+            },
+            &world,
+        );
+        assert_eq!(g.campaign.steps & 2, 2);
+        assert!(
+            !g.story_interaction_ready(),
+            "X stops offering a second drink"
+        );
+        let mut finished = None;
+        for frame in 0..600 {
+            g.update(1. / 30., Control::default(), &world);
+            if g.chapter == 16 {
+                finished = Some(frame);
+                break;
+            }
+        }
+        let frame = finished.expect("the pride drinks without the distant cub");
+        assert!(frame < 240, "drink waited {} frames for the cub", frame);
+        assert!(
+            g.narrative.actors[0].pos.dist(g.pride.companions[0].pos) > 3.,
+            "the cub is still walking in rather than blocking the drink"
+        );
+        assert!(g.narrative.actors[0].pos.dist(CAMP) < CAMP.dist(SPRING_BANK));
+    }
+    #[test]
+    fn distant_spring_wait_guides_back_and_resumes_drinking() {
+        let world = World::new();
+        let roles = [
+            crate::narrative::FieldRole::Sena,
+            crate::narrative::FieldRole::Nara,
+            crate::narrative::FieldRole::Imani,
+            crate::narrative::FieldRole::Kora,
+        ];
+        let mut g = Game::new(1);
+        g.chapter = 15;
+        g.pride.recruited = true;
+        g.pride.cub = false;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.campaign.instinct = Instinct::Restraint;
+        g.pride.stores = 6;
+        g.player.invulnerable = 600.;
+        g.wild.next_event = 600.;
+        g.wild.raid_checked = true;
+        g.sync_story();
+        defeat(&mut g, &[140, 141]);
+        let sites = roles.map(|role| g.water_actor_site(role).unwrap());
+        g.pride.pos = sites[0];
+        for (c, site) in g.pride.companions.iter_mut().zip(&sites[1..]) {
+            c.pos = *site;
+        }
+        g.campaign.steps = 3;
+        g.campaign.group_drink_clock = 1.;
+        g.player.pos = SPRING_BANK + V2::new(0., 12.);
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(g.objective_pos(), SPRING_BANK);
+        assert_eq!(g.objective_hint().1, "回到岸边，和同伴一起饮水");
+        g.track_mainline(1.);
+        assert_eq!(g.campaign.group_drink_clock, 1.);
+        g.player.pos = g.objective_pos();
+        assert_eq!(g.objective_hint().1, "在水边等同伴一起喝完");
+        for _ in 0..120 {
+            g.update(1. / 30., Control::default(), &world);
+            if g.chapter == 16 {
+                break;
+            }
+        }
+        assert_eq!(g.chapter, 16);
+        assert_eq!(g.objective_hint().1, "退到草边，让动物来饮水");
+    }
+    #[test]
+    fn spring_withdrawal_requires_real_drinking_then_a_collected_catch() {
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 16;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.player.pos = SPRING_BANK;
+        g.player.invulnerable = 600.;
+        g.wild.next_event = 600.;
+        g.wild.raid_checked = true;
+        g.sync_story();
+        assert_eq!(g.objective_pos(), SIDE_SPRING);
+        assert_eq!(g.objective_hint().1, "退到草边，让动物来饮水");
+        assert!(!g.story_interact());
+        g.track_mainline(0.);
+        assert_eq!(g.progress(), (0, 2));
+        assert!(!g.story_interaction_ready());
+        g.player.pos = SIDE_SPRING;
+        g.update_animals(1. / 30., &world);
+        g.track_mainline(1. / 30.);
+        assert_eq!(g.progress(), (0, 2), "walking away alone cannot finish");
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(g.objective_hint().1, "留在草边，等兽群低头饮水");
+        for _ in 0..4800 {
+            let before: Vec<_> = g.animals.iter().map(|a| (a.id, a.pos)).collect();
+            g.update_animals(1. / 30., &world);
+            g.track_mainline(1. / 30.);
+            for (id, pos) in before {
+                if let Some(a) = g.animals.iter().find(|a| a.id == id) {
+                    assert!(a.pos.dist(pos) < 0.7);
+                }
+            }
+            if g.campaign.steps & 4 != 0 {
+                break;
+            }
+        }
+        assert_eq!(g.progress(), (1, 2));
+        assert!(g.animals.iter().any(|a| {
+            crate::drinking::SPRING_GAZELLES.contains(&a.id)
+                && a.drinking.phase == crate::drinking::DrinkPhase::Drinking
+                && a.drinking.elapsed >= 1.5
+        }));
+        assert_eq!(g.objective_hint().1, "L2 潜行靠近 / A 扑击");
+        g.mainline_collect(1, 1);
+        assert_eq!(g.progress(), (1, 2), "another catch is not the ambush");
+        g.mainline_collect(96, 1);
+        assert_eq!(g.progress(), (2, 2));
+        g.player.pos = CAMP;
+        assert_eq!(
+            g.progress(),
+            (1, 2),
+            "bring the distant catch back before the next scene"
+        );
+        assert_eq!(g.objective_pos(), SIDE_SPRING);
+        let saved = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&saved).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert_eq!(g.objective_hint().1, "带猎获回到泉边草丛");
+        g.player.pos = SIDE_SPRING;
+        assert_eq!(g.progress(), (2, 2));
+    }
+    #[test]
+    fn spring_ambush_accepts_a_catch_when_stores_are_full() {
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 16;
+        g.sync_story();
+        g.campaign.steps = 5;
+        g.pride.stores = g.food_capacity();
+        g.animals.clear();
+        let mut prey = Animal::new(96, Species::Gazelle, SIDE_SPRING, 0.);
+        prey.health = 0.;
+        prey.food = 1;
+        prey.corpse = 1.;
+        g.animals.push(prey);
+        g.player.pos = SIDE_SPRING;
+        g.update_animals(5., &world);
+        assert!(g.animals[0].corpse > 0.);
+        assert!(g.pending_mainline_catch(96));
+        g.interact();
+        assert_eq!(g.progress(), (2, 2));
+        assert_eq!(g.pride.stores, g.food_capacity());
+    }
+    #[test]
+    fn spring_zebra_hunt_context_matches_the_chosen_border() {
+        let mut g = Game::new(1);
+        g.chapter = 18;
+        for (pact, words) in [
+            (
+                WaterPact::Shared,
+                ["荆棘狮群守着对岸", "The Thorn pride holds the far bank"],
+            ),
+            (
+                WaterPact::Separate,
+                ["荆棘守卫已经退走", "The Thorn guards have withdrawn"],
+            ),
+        ] {
+            g.campaign.pact = pact;
+            let brief = g.chapter_brief();
+            assert!(brief.1.1.contains(words[0]));
+            assert!(brief.1.0.contains(words[1]));
+            assert!(brief.0.1.contains("斑马"));
+        }
     }
 }

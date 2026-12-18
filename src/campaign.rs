@@ -1409,9 +1409,13 @@ impl Game {
                     && self.campaign.site == 0
                     && p.dist(HERD_TRACKS[0]) < 6.
             }
-            16 => p.dist(SPRING_SIGN) < 7.,
+            16 => false,
             17 => false,
-            15 => p.dist(SPRING_BANK) < 7. && self.mainline_enemies_clear(&[140, 141]),
+            15 => {
+                self.campaign.steps & 2 == 0
+                    && p.dist(SPRING_BANK) < 7.
+                    && self.mainline_enemies_clear(&[140, 141])
+            }
             23 => false,
             _ => false,
         }
@@ -1639,7 +1643,8 @@ impl Game {
             1 => ((steps & 7).count_ones(), 3),
             2 => flag(steps & 3 == 3),
             3 => flag(self.pride.recruited && steps & 4 != 0 && self.at_den()),
-            4 | 18 => ((steps & 15).count_ones(), 4),
+            4 => ((steps & 15).count_ones(), 4),
+            18 => flag(steps & 8 != 0),
             5 => flag(self.campaign.raid_done),
             6 => flag(steps & 1 != 0 && self.campaign.instinct != Instinct::Undecided),
             7 => flag(steps & 2 != 0),
@@ -1668,10 +1673,10 @@ impl Game {
                     .count() as u32,
                 3,
             ),
-            16 => flag(
-                steps & 3 == 3
-                    && self.player.pos.dist(SPRING_SIGN) > 8.
-                    && self.player.pos.dist(SPRING) > 10.,
+            16 => (
+                u32::from(steps & 4 != 0)
+                    + u32::from(steps & 8 != 0 && self.player.pos.dist(SPRING) < 18.),
+                2,
             ),
             17 if self.campaign.pact == WaterPact::Separate => (
                 if steps & 256 != 0 {
@@ -1683,7 +1688,7 @@ impl Game {
             ),
             17 => flag(self.campaign.pact != WaterPact::Undecided && steps & 4 != 0),
             19 => flag(steps & 1 != 0 && self.campaign.raid_done),
-            15 => flag(steps & 7 == 7 && self.player.pos.dist(SPRING_BANK) > 14.),
+            15 => flag(steps & 7 == 7),
             20 => flag(self.campaign.searches == 3 && steps & 1 != 0),
             21 => flag(self.boss_dead && self.campaign.mainline_hold == 0.),
             22 => ((self.campaign.return_talks & 15).count_ones(), 4),

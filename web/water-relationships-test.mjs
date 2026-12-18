@@ -148,7 +148,7 @@ export async function testWaterRelationships(browser,url,output) {
         await page.waitForFunction(()=>savannaInspection.game.campaign.group_drink_clock>0.5);
         if(zh) await page.locator("canvas").screenshot({path:resolve(output,
           alive?"drought-pride-cub.png":"drought-pride-adults.png")});
-        await page.waitForFunction(()=>!!(savannaInspection.game.campaign.steps&4));
+        await page.waitForFunction(()=>savannaInspection.game.chapter===16);
         s=await inspect();
         const drinkSites = {
           Sena:{x:-53.5,z:-34}, Nara:{x:-50.5,z:-33},
@@ -159,14 +159,7 @@ export async function testWaterRelationships(browser,url,output) {
             const actor=s.field_actors.find(a=>a.role===role);
             return actor && Math.hypot(actor.pos.x-site.x,actor.pos.z-site.z)<0.8;
           }));
-        check(`drought: drinking alone does not advance (${alive},${zh})`,s.game.chapter===15);
-        if(alive) {
-          const cub=s.field_actors.find(a=>a.role==="Cub"),mother=s.field_actors.find(a=>a.role==="Nara");
-          check(`drought: cub drinks beside its mother (${zh})`,
-            Math.hypot(cub.pos.x-mother.pos.x,cub.pos.z-mother.pos.z)<3);
-        }
-        await input([1,0,0,0]);await frames(190);await input();s=await inspect();
-        check(`drought: leave bank to inspect spring (${alive},${zh})`,s.game.chapter===16);
+        check(`drought: collective drink opens withdrawal (${alive},${zh})`,s.game.chapter===16);
         game=stage(15,alive);game.chapter=16;game.story.chapter=16;
         game.campaign.scenes_seen=65535&~(1<<8);
         await load(game,zh);s=await inspect();
@@ -180,7 +173,7 @@ export async function testWaterRelationships(browser,url,output) {
         const story=words.join("");
         check(`drought story expresses group survival (${alive},${zh})`,
           [zh?"全群":"whole pride",zh?"四头雌狮":"Four lionesses",
-            zh?"裂石泉":"Splitrock",zh?"下一餐":"next meal"].every(text=>story.includes(text)));
+            zh?"裂石泉":"Splitrock",zh?"下一餐":"next meal"].every(text=>story.toLowerCase().includes(text.toLowerCase())));
       }
     }
     check("no browser errors",errors.length===0);

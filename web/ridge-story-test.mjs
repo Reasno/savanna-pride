@@ -95,7 +95,7 @@ try {
       check(`${label}: tracks brief describes the scent and alternate hoofprints`,
         s.page === 1 && (zh ? s.chapter_context.includes("北路") && s.chapter_context.includes("蹄印")
           : instinct === "Threat"
-            ? s.chapter_context.includes("northern route") && s.chapter_context.includes("herd's trail")
+            ? s.chapter_context.includes("northern trail") && s.chapter_context.includes("herd's tracks")
             : s.chapter_context.includes("northern trail") && s.chapter_context.includes("hoofprints")), s.chapter_context);
       game = structuredClone(s.game);
       game.player.pos = { x: -24, z: -60 };

@@ -1,0 +1,280 @@
+{
+  "checks": [
+    {
+      "name": "chapter 8: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 8: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": 43.508689880371094,
+          "z": -23.05459213256836
+        },
+        "after": {
+          "x": 36.96875762939453,
+          "z": -23.78125
+        },
+        "target": {
+          "x": 35,
+          "z": -24
+        }
+      }
+    },
+    {
+      "name": "chapter 8: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 14: passed marker stays behind",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "chapter 14: guide moves along the onward route",
+      "pass": true,
+      "detail": {
+        "before": {
+          "x": -25.260313034057617,
+          "z": -64.34712982177734
+        },
+        "after": {
+          "x": -29.891836166381836,
+          "z": -70.5224609375
+        },
+        "target": {
+          "x": -31,
+          "z": -72
+        }
+      }
+    },
+    {
+      "name": "chapter 14: reload preserves onward progress",
+      "pass": true
+    },
+    {
+      "name": "chapter 23: return stays in its chapter without interaction",
+      "pass": true
+    },
+    {
+      "name": "chapter 23: hunter 0 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 1.1316622495651245,
+          "z": -18.071985244750977
+        },
+        "b": {
+          "x": 13.5,
+          "z": 3
+        },
+        "target": {
+          "x": 13.5,
+          "z": 10
+        }
+      }
+    },
+    {
+      "name": "chapter 23: hunter 1 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 0.16747888922691345,
+          "z": -21.2648983001709
+        },
+        "b": {
+          "x": -5.999999523162842,
+          "z": -24.999998092651367
+        },
+        "target": {
+          "x": -6,
+          "z": -25
+        }
+      }
+    },
+    {
+      "name": "chapter 23: hunter 2 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 1.778782606124878,
+          "z": -20.263729095458984
+        },
+        "b": {
+          "x": -57.499996185302734,
+          "z": -23.999998092651367
+        },
+        "target": {
+          "x": -57.5,
+          "z": -24
+        }
+      }
+    },
+    {
+      "name": "chapter 23: hunter 3 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 3.987605333328247,
+          "z": -20.97373390197754
+        },
+        "b": {
+          "x": -55.999996185302734,
+          "z": -49.999996185302734
+        },
+        "target": {
+          "x": -56,
+          "z": -50
+        }
+      }
+    },
+    {
+      "name": "chapter 23: reload preserves greetings and chapter",
+      "pass": true
+    },
+    {
+      "name": "chapter 24: return stays in its chapter without interaction",
+      "pass": true
+    },
+    {
+      "name": "chapter 24: hunter 0 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": -0.23764517903327942,
+          "z": -19.287063598632812
+        },
+        "b": {
+          "x": -8,
+          "z": 4
+        },
+        "target": {
+          "x": -8,
+          "z": 4
+        }
+      }
+    },
+    {
+      "name": "chapter 24: hunter 1 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 1.8467282056808472,
+          "z": -19.264297485351562
+        },
+        "b": {
+          "x": -3,
+          "z": 4
+        },
+        "target": {
+          "x": -3,
+          "z": 4
+        }
+      }
+    },
+    {
+      "name": "chapter 24: hunter 2 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 3.937591075897217,
+          "z": -19.251094818115234
+        },
+        "b": {
+          "x": 2,
+          "z": 4
+        },
+        "target": {
+          "x": 2,
+          "z": 4
+        }
+      }
+    },
+    {
+      "name": "chapter 24: hunter 3 walks toward its waiting site",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 6,
+          "z": -19.24850082397461
+        },
+        "b": {
+          "x": 7,
+          "z": 4
+        },
+        "target": {
+          "x": 7,
+          "z": 4
+        }
+      }
+    },
+    {
+      "name": "chapter 24: reload preserves greetings and chapter",
+      "pass": true
+    },
+    {
+      "name": "empty stores: hunter 0 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": -2.0722737312316895,
+          "z": -9.474977493286133
+        },
+        "b": {
+          "x": -2.7089264392852783,
+          "z": -22.467742919921875
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 1 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 1.385706901550293,
+          "z": -9.385798454284668
+        },
+        "b": {
+          "x": -4.047481060028076,
+          "z": -21.90414047241211
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 2 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 3.305737257003784,
+          "z": -9.377083778381348
+        },
+        "b": {
+          "x": -0.33576542139053345,
+          "z": -19.26160430908203
+        }
+      }
+    },
+    {
+      "name": "empty stores: hunter 3 follows",
+      "pass": true,
+      "detail": {
+        "a": {
+          "x": 5.71682596206665,
+          "z": -9.449342727661133
+        },
+        "b": {
+          "x": 3.5488171577453613,
+          "z": -20.545520782470703
+        }
+      }
+    },
+    {
+      "name": "browser has no uncaught errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

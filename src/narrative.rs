@@ -317,33 +317,6 @@ mod tests {
         );
     }
     #[test]
-    fn shared_bank_ally_walks_in_and_remains_at_water_after_reload() {
-        let mut g = Game::new(1);
-        let world = World::new();
-        g.chapter = 17;
-        g.player.pos = SPRING_BANK;
-        g.campaign.pact = WaterPact::Separate;
-        g.move_field_actors(0.05, &world);
-        assert!(g.narrative.thorn_ally.is_none());
-        g.campaign.pact = WaterPact::Shared;
-        g.move_field_actors(0.05, &world);
-        let mut prev = g.narrative.thorn_ally.as_ref().unwrap().pos;
-        assert!(prev.dist(g.player.pos) > 60.);
-        for _ in 0..1400 {
-            g.move_field_actors(0.05, &world);
-            let pos = g.narrative.thorn_ally.as_ref().unwrap().pos;
-            assert!(prev.dist(pos) < 0.23);
-            prev = pos;
-            if pos.dist(SPRING) < 8. {
-                break;
-            }
-        }
-        assert!(prev.dist(SPRING) < 8., "{prev:?}");
-        let restored: Narrative =
-            serde_json::from_slice(&serde_json::to_vec(&g.narrative).unwrap()).unwrap();
-        assert_eq!(restored.thorn_ally.unwrap().pos, prev);
-    }
-    #[test]
     fn saved_water_family_keeps_only_naras_cub() {
         let mut g = Game::new(1);
         g.chapter = 15;
@@ -680,7 +653,6 @@ pub struct Narrative {
     pub next_line: usize,
     pub water_scene: Option<f32>,
     pub spring_herd_released: bool,
-    pub thorn_ally: Option<FieldActor>,
     pub spring_standoff_herd_staged: bool,
     pub scout: Option<FieldScout>,
     pub subtitle: Option<Subtitle>,
@@ -1081,7 +1053,7 @@ impl Game {
             FieldRole::Stranger => true,
         }
     }
-    /// Field actors have no health or combat collision.
+    /// Field actors have no health and cannot be attacked.
     pub fn field_actors(&self) -> Vec<FieldActor> {
         let mut actors: Vec<_> = self
             .nara_cub_actor()
@@ -1116,9 +1088,6 @@ impl Game {
             a.speed = speed;
             a.phase = phase;
             actors.push(a);
-        }
-        if let Some(ally) = &self.narrative.thorn_ally {
-            actors.push(ally.clone());
         }
         if let Some(a) = &self.wild.rescue_lioness {
             actors.push(FieldActor {
@@ -1205,42 +1174,6 @@ impl Game {
             })
     }
     pub(crate) fn move_field_actors(&mut self, dt: f32, world: &World) {
-        if self.chapter >= 17 && self.campaign.pact == WaterPact::Shared {
-            let bank = SPRING + V2::new(-4., -5.);
-            let body = crate::world::Body::LION.scaled(0.86);
-            let access = self.access();
-            let ally = self.narrative.thorn_ally.get_or_insert_with(|| {
-                let pos = crate::continuity::wildlife_entry(world, self.player.pos, bank, 0., body);
-                FieldActor {
-                    role: FieldRole::Keeper,
-                    pos,
-                    yaw: (bank - pos).angle(),
-                    speed: 0.,
-                    phase: 0.,
-                    scrape: false,
-                    navigation: Navigation::default(),
-                }
-            });
-            let before = ally.pos;
-            let distance = before.dist(bank);
-            if distance > 0.35 {
-                (ally.pos, ally.yaw) = world.navigate(
-                    access,
-                    &mut ally.navigation,
-                    before,
-                    ally.yaw,
-                    bank,
-                    (3.9 * dt).min(distance),
-                    body,
-                    dt,
-                    |_| true,
-                );
-            } else {
-                ally.yaw = (SPRING - ally.pos).angle();
-            }
-            ally.speed = ally.pos.dist(before) / dt.max(0.0001);
-            ally.phase += ally.speed * dt * 2.;
-        }
         self.normalize_field_actors();
         let targets: Vec<_> = self
             .field_targets()

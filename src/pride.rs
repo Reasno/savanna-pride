@@ -193,8 +193,11 @@ impl Game {
         )
     }
     pub fn duty_holder(&self, duty: Duty, proposed: Option<(usize, Duty)>) -> Option<usize> {
-        (0..HUNTERS.len())
-            .find(|&i| self.hunter_available(i) && self.duty_with(i, proposed) == duty)
+        (0..HUNTERS.len()).find(|&i| {
+            self.hunter_available(i)
+                && !self.hunter_recovering(i)
+                && self.duty_with(i, proposed) == duty
+        })
     }
 
     pub fn cub_care(&self) -> u32 {

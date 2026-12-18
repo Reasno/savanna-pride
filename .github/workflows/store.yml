@@ -67,6 +67,8 @@ jobs:
         if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - run: node web/rare-wildlife-test.mjs
         if: github.event_name == 'pull_request' || github.ref_type == 'tag'
+      - run: node web/pride-rest-test.mjs
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gizlet-packages-web
@@ -145,6 +147,7 @@ jobs:
       - run: node web/ridge-story-test.mjs
       - run: node web/hoofprints-test.mjs
       - run: node web/progression-recovery-test.mjs
+      - run: node web/pride-rest-test.mjs
       - run: node web/escort-test.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

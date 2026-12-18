@@ -43,7 +43,11 @@ impl Game {
             } else {
                 self.return_hunter_site(member)
             };
-            let site = world.resolve_body(site, 0., body);
+            let site = if self.chapter == 23 {
+                world.rest_site(site, body, access)
+            } else {
+                world.resolve_body(site, 0., body)
+            };
             let (pos, yaw, speed, phase, nav) = if member == 0 {
                 let p = &mut self.pride;
                 (

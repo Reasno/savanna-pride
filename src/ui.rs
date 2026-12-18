@@ -2234,7 +2234,13 @@ impl Ui {
                 } else {
                     name
                 };
-                let value = if paused && available && matches!(role, Duty::Forage | Duty::Guard) {
+                let value = if g.hunter_recovering(i) {
+                    format!(
+                        "{} · {}",
+                        role.name().get(self.zh),
+                        Text("Resting until healed", "养伤中 · 恢复后归队").get(self.zh)
+                    )
+                } else if paused && available && matches!(role, Duty::Forage | Duty::Guard) {
                     format!(
                         "{} · {}",
                         role.name().get(self.zh),

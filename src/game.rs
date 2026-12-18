@@ -1325,10 +1325,7 @@ impl Game {
             && self.wild.valid()
             && self.solo_state_valid()
             && self.narrative.actors.len() <= 4
-            && self.narrative.thorn_ally.as_ref().is_none_or(|a|
-                self.chapter >= 17 && self.campaign.pact == crate::campaign::WaterPact::Shared
-                && a.role == crate::narrative::FieldRole::Keeper)
-            && self.narrative.actors.iter().chain(self.narrative.thorn_ally.iter()).all(|a| a.pos.finite()
+            && self.narrative.actors.iter().all(|a| a.pos.finite()
                 && a.pos.x.abs() < 150. && a.pos.z.abs() < 150.
                 && a.yaw.is_finite() && a.speed.is_finite() && a.phase.is_finite())
             && self.campaign.valid()
@@ -1380,7 +1377,9 @@ impl Game {
         self.notices.push(Notice { text, ttl: 4.5 });
     }
     pub(crate) fn emit(&mut self, event: Event, pos: V2) {
-        self.events.push(event);
+        if !matches!(event, Event::Hit | Event::Hurt) || pos.dist(self.player.pos) <= 18. {
+            self.events.push(event);
+        }
         if self.sparks.len() < 40 {
             self.sparks.push(Spark {
                 pos,
@@ -2382,22 +2381,23 @@ impl Game {
         let encounter_site = self.wild.encounter.as_ref().map(|e| e.pos);
         let raid_defender = self.raid_defender();
         // Every hostile animal can turn on the lionesses that fight beside you.
-        let allies: Vec<(usize, V2, f32, f32)> =
-            if self.pride.recruited && !self.solo_final_battle() {
-                std::iter::once((0usize, self.pride.pos, self.pride.yaw, self.pride.health))
-                    .chain(
-                        self.pride
-                            .companions
-                            .iter()
-                            .enumerate()
-                            .filter(|(i, _)| self.hunter_available(i + 1))
-                            .map(|(i, c)| (i + 1, c.pos, c.yaw, c.health)),
-                    )
-                    .filter(|(_, _, _, health)| *health > 10.)
-                    .collect()
-            } else {
-                Vec::new()
-            };
+        let allies: Vec<(usize, V2, f32, f32)> = if self.pride.recruited
+            && !self.solo_final_battle()
+        {
+            std::iter::once((0usize, self.pride.pos, self.pride.yaw, self.pride.health))
+                .chain(
+                    self.pride
+                        .companions
+                        .iter()
+                        .enumerate()
+                        .filter(|(i, _)| self.hunter_available(i + 1))
+                        .map(|(i, c)| (i + 1, c.pos, c.yaw, c.health)),
+                )
+                .filter(|(member, _, _, health)| *health > 10. && !self.hunter_recovering(*member))
+                .collect()
+        } else {
+            Vec::new()
+        };
         let difficulty = self.difficulty;
         self.sync_thorn_reinforcements();
         let mut pack_turn = [false; 7];
@@ -3067,6 +3067,7 @@ impl Game {
         }
     }
     pub(crate) fn update_pride(&mut self, dt: f32, world: &World) {
+        self.heal_waiting_hunters(dt, world);
         if matches!(self.chapter, 22 | 23) || self.chapter == 21 && self.boss_dead {
             self.stage_return_hunters(dt, world);
             return;

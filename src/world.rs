@@ -1645,6 +1645,55 @@ impl World {
             .map(|s| body.closest(p, yaw, s.pos).dist(s.pos) - s.radius - body.radius)
             .fold(f32::MAX, f32::min)
     }
+    /// Clearance for the whole side-lying animal, including its extended legs.
+    pub fn rest_ground(&self, pos: V2, body: Body) -> bool {
+        let radius = body.back.max(body.front) + body.radius + 0.35;
+        if !self.body_clear(
+            pos,
+            0.,
+            Body {
+                back: 0.,
+                front: 0.,
+                radius,
+            },
+        ) {
+            return false;
+        }
+        let flat = |p| {
+            camp_rock_height(p).is_none()
+                && water_depth(p) == 0.
+                && (height(p) - height(pos)).abs() < 0.32
+        };
+        flat(pos)
+            && (0..8).all(|i| {
+                flat(pos + V2::from_angle(i as f32 * std::f32::consts::FRAC_PI_4) * radius)
+            })
+    }
+    pub(crate) fn rest_site(&self, origin: V2, body: Body, access: crate::campaign::Access) -> V2 {
+        // The front of the camp rock is a cliff; descend its open rear slope.
+        let origin = if camp_rock_height(origin).is_some()
+            && height(origin) > terrain_height(origin) + 0.4
+            && origin.z > CAMP.z + 5.
+        {
+            V2::new(origin.x, CAMP.z + 28.)
+        } else {
+            origin
+        };
+        if self.rest_ground(origin, body) && access.contains(origin) {
+            return origin;
+        }
+        for ring in 1..=12 {
+            for direction in 0..16 {
+                let pos = origin
+                    + V2::from_angle(direction as f32 * std::f32::consts::TAU / 16.)
+                        * (2. * ring as f32);
+                if access.body_clear(pos, 0., body) && self.rest_ground(pos, body) {
+                    return pos;
+                }
+            }
+        }
+        crate::content::CAMP + V2::new(0., -8.)
+    }
 }
 
 #[cfg(test)]

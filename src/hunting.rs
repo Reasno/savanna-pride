@@ -333,6 +333,7 @@ impl Game {
             self.pride.companions[member - 1].health
         };
         self.hunter_available(member)
+            && !self.hunter_recovering(member)
             && health > 10.
             && (self.active_duty(member) == Duty::Hunt || self.mission_hunt(member))
             && !(member == 1 && self.story_guide().is_some())

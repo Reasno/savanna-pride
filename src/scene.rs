@@ -1339,7 +1339,7 @@ impl Scene {
             }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-            if game.hunter_resting(0) {
+            if game.hunter_resting(0) && world.rest_ground(p.pos, Body::LION.scaled(p.scale)) {
                 animals::resting_lion(g, &p, false, 0);
             } else {
                 animals::lion(g, &p, false, 0);
@@ -1366,13 +1366,6 @@ impl Scene {
             p.phase = actor.phase;
             p.speed = actor.speed;
             p.stalk = actor.scrape;
-            if actor.role == FieldRole::Keeper {
-                p.phase += 0.38 * p.phase.sin();
-                if p.speed < 0.1 && p.pos.dist(savanna_pride::content::SPRING) < 8. {
-                    p.drinking = 1.;
-                    p.drink_phase = clock / 1.8;
-                }
-            }
             if (game.sena_drinking() && actor.role == FieldRole::Sena
                 || game.chapter == 15
                     && matches!(
@@ -1432,7 +1425,7 @@ impl Scene {
                     FieldRole::Kora => game.hunter_resting(3),
                     _ => false,
                 };
-                (if resting {
+                (if resting && world.rest_ground(p.pos, Body::LION.scaled(p.scale)) {
                     animals::resting_lion
                 } else {
                     animals::lion
@@ -1499,7 +1492,9 @@ impl Scene {
                             1
                         };
                         animals::shadow(shadows, &p, p.pos.dist(camera.focus));
-                        if game.hunter_resting(i) {
+                        if game.hunter_resting(i)
+                            && world.rest_ground(p.pos, Body::LION.scaled(p.scale))
+                        {
                             animals::resting_lion(g, &p, false, i as u32);
                         } else {
                             animals::lion(g, &p, false, i as u32);

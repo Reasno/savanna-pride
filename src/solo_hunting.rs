@@ -13,13 +13,63 @@ use serde::{Deserialize, Serialize};
 pub(crate) struct SoloHunter {
     target: Option<u32>,
     search: u32,
+    recovering: bool,
+    rest_site: Option<V2>,
 }
 
 impl Game {
+    /// Scripted rendezvous and healthy followers can recover while waiting in the field.
+    pub(crate) fn heal_waiting_hunters(&mut self, dt: f32, world: &World) {
+        let cap = 120. + self.player.skills[2] as f32 * 12.;
+        for i in 0..4 {
+            if !self.hunter_available(i)
+                || self.hunter_recovering(i)
+                || !(self.hunter_on_mission(i) || self.duty(i) == Duty::Hunt)
+            {
+                continue;
+            }
+            let (pos, _, hp) = self.worker_pose(i);
+            let (speed, cooldown) = if i == 0 {
+                (self.pride.speed, self.pride.cooldown)
+            } else {
+                let c = &self.pride.companions[i - 1];
+                (c.speed, c.cooldown)
+            };
+            if hp >= cap
+                || speed >= 0.2
+                || cooldown > 0.
+                || self
+                    .animals
+                    .iter()
+                    .any(|a| a.active() && a.alert > 0. && a.pos.dist(pos) < 14.)
+                || !world.rest_ground(
+                    pos,
+                    Body::LION.scaled(if i == 0 {
+                        0.86
+                    } else {
+                        crate::game::Companion::scale(i)
+                    }),
+                )
+            {
+                continue;
+            }
+            let hp = (hp + dt * 4.).min(cap);
+            if i == 0 {
+                self.pride.health = hp;
+            } else {
+                self.pride.companions[i - 1].health = hp;
+            }
+        }
+    }
+    pub fn hunter_recovering(&self, member: usize) -> bool {
+        self.hunter_available(member)
+            && !self.hunter_on_mission(member)
+            && (self.solo_hunters[member].recovering || self.worker_pose(member).2 <= 10.)
+    }
     pub(crate) fn solo_state_valid(&self) -> bool {
         self.solo_hunters
             .iter()
-            .all(|h| h.target.is_none_or(|id| id < 100))
+            .all(|h| h.target.is_none_or(|id| id < 100) && h.rest_site.is_none_or(|p| p.finite()))
     }
     pub fn hunter_resting(&self, member: usize) -> bool {
         let (pos, _, health) = self.worker_pose(member);
@@ -33,8 +83,9 @@ impl Game {
         }
         self.hunter_available(member)
             && !self.hunter_on_mission(member)
-            && (self.active_duty(member) == Duty::Idle || health <= 10.)
-            && pos.dist(CAMP) < 12.
+            && (self.solo_hunters[member].recovering
+                || health <= 10.
+                || self.active_duty(member) == Duty::Idle && pos.dist(CAMP) < 13.)
             && if member == 0 {
                 self.pride.speed < 0.2
             } else {
@@ -57,7 +108,16 @@ impl Game {
         }
         let duty = self.active_duty(member);
         let (pos, yaw, health) = self.worker_pose(member);
-        if duty == Duty::Hunt && health > 10. {
+        if health <= 10. {
+            if !self.solo_hunters[member].recovering {
+                self.solo_hunters[member].rest_site = None;
+            }
+            self.solo_hunters[member].recovering = true;
+        }
+        let recovering = self.solo_hunters[member].recovering;
+        if duty == Duty::Hunt && !recovering {
+            self.solo_hunters[member].rest_site = None;
+            self.solo_hunters[member].target = None;
             return false;
         }
         let access = self.access();
@@ -66,8 +126,27 @@ impl Game {
         } else {
             crate::game::Companion::scale(member)
         });
-        let home = world.resolve_body(crate::pride::hunter_home(member), yaw, body);
-        let working = health > 10.;
+        let origin = if recovering {
+            pos
+        } else {
+            crate::pride::hunter_home(member)
+        };
+        let home = if recovering || duty == Duty::Idle {
+            let site = self.solo_hunters[member]
+                .rest_site
+                .filter(|p| {
+                    (recovering || p.dist(origin) < 12.)
+                        && world.rest_ground(*p, body)
+                        && access.contains(*p)
+                })
+                .unwrap_or_else(|| world.rest_site(origin, body, access));
+            self.solo_hunters[member].rest_site = Some(site);
+            site
+        } else {
+            self.solo_hunters[member].rest_site = None;
+            world.resolve_body(origin, yaw, body)
+        };
+        let working = !recovering;
         let solo = working && duty == Duty::Forage && self.pride.stores < self.food_capacity();
         let guard = working && duty == Duty::Guard;
         let target = if solo {
@@ -133,7 +212,12 @@ impl Game {
             home
         };
         let distance = pos.dist(destination);
-        let step = (dt * if target.is_some() { 8.1 } else { 4.2 }).min((distance - 1.4).max(0.));
+        let stop = if recovering || duty == Duty::Idle {
+            0.12
+        } else {
+            1.4
+        };
+        let step = (dt * if target.is_some() { 8.1 } else { 4.2 }).min((distance - stop).max(0.));
         let (next, heading) = if step == 0. {
             (pos, yaw)
         } else if member == 0 {
@@ -169,24 +253,34 @@ impl Game {
         };
         *cooldown = (*cooldown - dt).max(0.);
         let ready = *cooldown == 0.;
+        let cap = 120. + self.player.skills[2] as f32 * 12.;
+        let healing = if recovering || duty == Duty::Idle {
+            next.dist(home) < 1. && speed < 0.2 && world.rest_ground(next, body)
+        } else {
+            next.dist(home) < 2. || guard && target.is_none() && next.dist(CAMP) < 16.
+        };
+        let hp = if healing {
+            (health + dt * 8.).min(cap)
+        } else {
+            health
+        };
+        if recovering && hp >= cap {
+            self.solo_hunters[member].recovering = false;
+            self.solo_hunters[member].rest_site = None;
+        }
         if member == 0 {
             self.pride.pos = next;
             self.pride.yaw = heading;
             self.pride.speed = speed;
             self.pride.stride_phase += speed * dt * 2.;
-            if next.dist(home) < 2. || guard && target.is_none() && next.dist(CAMP) < 16. {
-                self.pride.health =
-                    (health + dt * 8.).min(120. + self.player.skills[2] as f32 * 12.);
-            }
+            self.pride.health = hp;
         } else {
             let c = &mut self.pride.companions[member - 1];
             c.pos = next;
             c.yaw = heading;
             c.speed = speed;
             c.stride_phase += speed * dt * 2.;
-            if next.dist(home) < 2. || guard && target.is_none() && next.dist(CAMP) < 16. {
-                c.health = (health + dt * 8.).min(120. + self.player.skills[2] as f32 * 12.);
-            }
+            c.health = hp;
         }
         if let Some(i) = target
             && ready
@@ -233,6 +327,76 @@ mod tests {
         g
     }
 
+    #[test]
+    fn wounded_hunters_rest_clear_of_camp_rock_then_resume_after_reload() {
+        let world = World::new();
+        for member in 0..4 {
+            let mut g = setup(Duty::Hunt);
+            g.pride.home_duties = [Duty::Hunt; 3];
+            g.campaign.nara_joined = true;
+            g.campaign.sisters_joined = true;
+            let start = crate::world::CAMP_SUMMIT;
+            if member == 0 {
+                g.pride.pos = start;
+                g.pride.health = 1.;
+            } else {
+                let c = &mut g.pride.companions[member - 1];
+                c.pos = start;
+                c.health = 1.;
+            }
+            let body = Body::LION.scaled(if member == 0 {
+                0.86
+            } else {
+                crate::game::Companion::scale(member)
+            });
+            assert!(!world.rest_ground(start, body));
+            let mut reloaded = false;
+            for _ in 0..2800 {
+                world.begin_navigation_frame();
+                let before = g.worker_pose(member);
+                if !g.update_worker(member, 0.05, &world) {
+                    break;
+                }
+                let (pos, _, hp) = g.worker_pose(member);
+                assert!(pos.dist(before.0) <= 0.24);
+                if hp > before.2 {
+                    assert!(world.rest_ground(pos, body));
+                }
+                if !reloaded && hp > 20. {
+                    g = SaveData::decode(
+                        &serde_json::to_vec(&SaveData {
+                            game: Some(g),
+                            ..Default::default()
+                        })
+                        .unwrap(),
+                    )
+                    .unwrap()
+                    .game
+                    .unwrap();
+                    assert!(g.hunter_recovering(member));
+                    reloaded = true;
+                }
+            }
+            assert!(reloaded, "member {member}: {:?}", g.worker_pose(member));
+            assert_eq!(g.worker_pose(member).2, 120.);
+            assert!(!g.hunter_recovering(member));
+            assert_eq!(g.active_duty(member), Duty::Hunt);
+        }
+    }
+    #[test]
+    fn solo_hits_are_local_but_offscreen_catches_still_count() {
+        for (distance, audible) in [(6., true), (40., false)] {
+            let mut g = setup(Duty::Forage);
+            let pos = g.pride.pos + V2::new(0., -2.);
+            g.player.pos = pos + V2::new(distance, 0.);
+            g.animals.push(Animal::new(50, Species::Zebra, pos, 0.));
+            g.animals[0].health = 1.;
+            g.update_worker(0, 0.05, &World::with_solids(vec![]));
+            assert_eq!(g.events.contains(&crate::game::Event::Hit), audible);
+            assert!(!g.animals[0].alive());
+            assert_eq!(g.food_today().gathered, 2);
+        }
+    }
     #[test]
     fn solo_kills_store_actual_food_and_leave_capacity_overflow_on_carcass() {
         for space in [1, 2] {

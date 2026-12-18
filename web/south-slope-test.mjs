@@ -68,14 +68,14 @@ try {
         JSON.stringify({ schema: 2, game, settings: { zh }, view: { yaw: 0, pitch: .38 } })), { game, zh });
       await resume();
       let s = await inspect();
-      check(`${label}: marking is required first`, s.chapter === 9 && s.objective_hint.startsWith("Y"), s.objective_hint);
+      check(`${label}: X marking is required first`, s.chapter === 9 && s.objective_hint.startsWith("X"), s.objective_hint);
       check(`${label}: chapter guidance has no departure step`, !/退开|退离|withdraw|Step back/u.test(s.chapter_context));
-      await tap(3);
-      s = await inspect();
-      check(`${label}: X cannot bypass marking`, s.chapter === 9 && !(s.game.campaign.steps & 1));
       await tap(2);
       s = await inspect();
-      check(`${label}: Y alone leaves inspection pending`, s.chapter === 9 && s.page === 1
+      check(`${label}: Y does not leave scent`, s.chapter === 9 && !(s.game.campaign.steps & 1));
+      await tap(3);
+      s = await inspect();
+      check(`${label}: X marking leaves inspection pending`, s.chapter === 9 && s.page === 1
         && s.game.campaign.steps === 1 && s.objective_hint.startsWith("X"), s.game.campaign.steps);
       check(`${label}: marker stays at the stone`, s.objective.x === -28 && s.objective.z === 6, s.objective);
       if (instinct === "Restraint" && zh) await shot("south-slope-inspection");

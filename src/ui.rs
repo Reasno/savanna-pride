@@ -2574,15 +2574,15 @@ impl Ui {
             (
                 Text("03  Bring it home", "03  带回家园"),
                 Text(
-                    "X collects, drinks or eats as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
-                    "X 收集、饮水或进食，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
+                    "X collects, drinks, eats or leaves scent as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
+                    "X 收集、饮水、进食或留下气味，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
                 ),
             ),
             (
                 Text("04  Leave your mark", "04  留下足迹"),
                 Text(
-                    "Y frightens enemies and exposes prey to double damage for 6s. Roar close while stalking to call a group ambush; roar at cleared stones to claim them.",
-                    "Y驱离敌人，让猎物6秒内受伤害翻倍；近距离潜行吼叫召集狮群合围，在领地石前吼叫宣示。",
+                    "Y interrupts all animals. Predators at 50 HP or less retreat, except the Ridge King; herbivores take double damage for 6s. Roar to call an ambush or claim cleared stones.",
+                    "Y打断所有动物；除赤岩之王外，生命不高于50的食肉动物撤离，食草动物6秒内受伤害翻倍。吼叫还可召集合围、宣示领地。",
                 ),
             ),
         ];

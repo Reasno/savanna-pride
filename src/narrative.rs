@@ -4,7 +4,7 @@ use crate::{
     content::*,
     game::Game,
     math::V2,
-    world::{Navigation, World},
+    world::{Body, Navigation, World},
 };
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy)]
@@ -1146,17 +1146,47 @@ impl Game {
         })
     }
     pub(crate) fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
-        if self.chapter == 15 && !self.mainline_enemies_clear(&[140, 141]) {
+        if self.chapter == 2 && role == FieldRole::Sena {
+            return Some(WATER + V2::new(-8., -5.));
+        }
+        if self.chapter != 15 || !self.mainline_enemies_clear(&[140, 141]) {
             return None;
         }
-        match (self.chapter, role) {
-            (2, FieldRole::Sena) => Some(WATER + V2::new(-8., -5.)),
-            (15, FieldRole::Sena) => Some(SPRING_BANK + V2::new(-3., 0.)),
-            (15, FieldRole::Nara) => Some(SPRING_BANK + V2::new(0., 1.)),
-            (15, FieldRole::Imani) => Some(SPRING_BANK + V2::new(-5., 2.)),
-            (15, FieldRole::Kora) => Some(SPRING_BANK + V2::new(3., 2.)),
-            _ => None,
+        let index = match role {
+            FieldRole::Sena => 0,
+            FieldRole::Nara => 1,
+            FieldRole::Imani => 2,
+            FieldRole::Kora => 3,
+            _ => return None,
+        };
+        let preferred = [
+            V2::new(-3., 0.),
+            V2::new(0., 1.),
+            V2::new(-5., 2.),
+            V2::new(3., 2.),
+        ]
+        .map(|offset| SPRING_BANK + offset);
+        let clear = |site: V2| {
+            Body::LION
+                .closest(self.player.pos, self.player.yaw, site)
+                .dist(site)
+                >= 2.25
+        };
+        if clear(preferred[index]) {
+            return Some(preferred[index]);
         }
+        // Each blocked station gets a different free spot on either shoulder
+        // of the bank. The player need not move to make room for the pride.
+        let rank = preferred[..index]
+            .iter()
+            .filter(|&&site| !clear(site))
+            .count();
+        [V2::new(6., 0.), V2::new(-8., 0.), V2::new(8., -3.)]
+            .into_iter()
+            .map(|offset| SPRING_BANK + offset)
+            .filter(|&site| clear(site))
+            .nth(rank)
+            .or(Some(preferred[index]))
     }
     pub(crate) fn field_destination(&self, role: FieldRole) -> Option<V2> {
         self.field_targets()

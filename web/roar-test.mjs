@@ -133,6 +133,48 @@ try {
   check("English controller roar shows localized ambush feedback",
     englishRoar.notices.some(n => n.includes("Surround the prey")),
     englishRoar.notices);
+  for (const species of ["Hyena", "Nomad", "Rival"]) {
+    const scenario = structuredClone(game);
+    Object.assign(scenario.player, { roar: 0, stamina: 100, invulnerable: 600 });
+    scenario.pride.pos = { x: 50, z: 30 };
+    scenario.pride.companions.forEach(c => { c.pos = { x: 50, z: 30 }; });
+    const enemy = structuredClone(prey);
+    Object.assign(enemy, { id: 80, species, health: 50, max_health: 0,
+      food: 0, pos: { x: 0, z: -35 }, home: { x: 0, z: -35 },
+      cooldown: 600, windup: 0, charge: 0, departure: null, arrival: null });
+    scenario.animals = [enemy];
+    await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
+      JSON.stringify({ schema: 2, settings: { zh: true }, game })), scenario);
+    await page.goto(`${url}/?playtest=1`);
+    await ready();
+    await page.locator("canvas").click();
+    await page.evaluate(() => { testPad.buttons = [1]; });
+    const before = (await inspect()).frame;
+    await page.waitForFunction(frame => savannaState.frame > frame + 3, before);
+    await page.evaluate(() => { testPad.buttons = [2]; });
+    await page.waitForFunction(() => savannaInspection.game.player.roar > 0);
+    await page.evaluate(() => { testPad.buttons = []; });
+    const result = await inspect();
+    const retreats = species !== "Rival";
+    check(`${species}: Y retreats low-health predators except the king`,
+      Boolean(result.game.animals[0].departure) === retreats, result.game.animals[0]);
+    check(`${species}: predators never receive doubled damage`,
+      result.game.animals[0].roar_exposure === 0);
+    if (retreats) {
+      check(`${species}: retreat counts as a defeat`,
+        result.game.stats.hunts === scenario.stats.hunts + 1);
+      check(`${species}: retreat moves continuously`,
+        Math.hypot(result.game.animals[0].pos.x, result.game.animals[0].pos.z + 35) < 3);
+      await page.evaluate(game => gizletInput.storage.setItem("savanna.journey",
+        JSON.stringify({ schema: 2, settings: { zh: true }, game })), result.game);
+      await page.goto(`${url}/?playtest=1`);
+      await ready();
+      const restored = await inspect();
+      check(`${species}: reload preserves defeat and departure`,
+        Boolean(restored.game.animals[0].departure)
+        && restored.game.stats.hunts === result.game.stats.hunts);
+    }
+  }
   check("no browser errors", errors.length === 0, errors);
   await writeFile(resolve(output, "roar-checks.json"), JSON.stringify({ checks, errors }, null, 2));
   console.log(JSON.stringify({ status: "passed", checks: checks.length, output }));

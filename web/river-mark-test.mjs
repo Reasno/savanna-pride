@@ -49,13 +49,13 @@ try {
     await page.locator("canvas").click(); await tap("Enter");
     await page.waitForFunction(() => savannaState.chapter === 2 && savannaState.page === 1);
     let state = await inspect();
-    assert.ok(state.objective_hint.includes("Y"));
+    assert.ok(state.objective_hint.includes("X"));
     assert.equal(state.game.stats.dodges, game.stats.dodges);
     const position = state.game.player.pos;
     await page.locator("canvas").screenshot({path:resolve(output,`river-before-mark-${zh ? "zh" : "en"}.png`)});
-    const roarKey = await page.evaluate(() => gizletInput.keysFor("y")[0]);
-    assert.ok(roarKey);
-    await tap(roarKey);
+    const scentKey = await page.evaluate(() => gizletInput.keysFor("x")[0]);
+    assert.ok(scentKey);
+    await tap(scentKey);
     await page.waitForFunction(() => savannaInspection.game.campaign.sena_drink_clock > 0.25);
     state = await inspect();
     assert.equal(state.chapter, 2);

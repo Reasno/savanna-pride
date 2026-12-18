@@ -17,6 +17,18 @@
   },
   "logic_tests": 329,
   "native_tests": 36,
+  "browser_gameplay_regression": {
+    "status": "timed_out",
+    "scenario": "Gazelle approaches the bank and remains in Drinking for more than 1.2 simulation seconds",
+    "suite_timeout_seconds": 45,
+    "targeted_recheck": {
+      "status": "passed",
+      "wall_seconds": 11.22,
+      "observed_drinking_seconds": 1.25,
+      "speed_at_bank": 0,
+      "errors": []
+    }
+  },
   "browser_scenes": {
     "resolution": [
       640,

@@ -53,7 +53,7 @@ const RAID_REACH: f32 = 90.;
 pub const CACHE_MEALS: u32 = 3;
 pub const CACHE_REMAINS_ID: u32 = 320;
 const CAMP_MARK_RADIUS: f32 = 6.;
-const GUARD_MORALE: f32 = 50.;
+const PREDATOR_MORALE: f32 = 50.;
 const SITE_GUARD_RADIUS: f32 = 15.;
 const SITE_ESCAPE_RADIUS: f32 = 18.;
 const ENCOUNTER_REACH: f32 = 6.;
@@ -72,7 +72,7 @@ pub(crate) fn encounter_guard_returning(a: &Animal, player: V2, site: Option<V2>
 }
 
 fn encounter_guard(a: &Animal) -> bool {
-    encounter_animal(a) && a.alive()
+    encounter_animal(a) && a.active()
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -243,23 +243,22 @@ impl Game {
             .map(|(i, _)| i)
     }
 
-    pub(crate) fn outpost_guard_can_flee(a: &Animal, player: V2) -> bool {
-        ((200..230).contains(&a.id)
-            || crate::campaign::FORD_GUARDS.contains(&a.id)
-            || THORN_GUARDS.contains(&a.id))
+    pub(crate) fn wounded_predator_can_flee(a: &Animal, player: V2) -> bool {
+        a.species.predator()
+            && a.species != Species::Rival
             && a.active()
-            && a.health <= GUARD_MORALE
+            && a.health <= PREDATOR_MORALE
             && a.pos.dist(player) < 16.
     }
-    pub(crate) fn can_scatter_guards(&self) -> bool {
+    pub(crate) fn can_scatter_predators(&self) -> bool {
         self.player.roar == 0.
             && self.player.stamina >= 20.
             && self
                 .animals
                 .iter()
-                .any(|a| Self::outpost_guard_can_flee(a, self.player.pos))
+                .any(|a| Self::wounded_predator_can_flee(a, self.player.pos))
     }
-    pub(crate) fn scatter_wounded_guards(&mut self) {
+    pub(crate) fn scatter_wounded_predators(&mut self) {
         let p = self.player.pos;
         let world = World::new();
         let mut retreated = false;
@@ -267,7 +266,7 @@ impl Game {
             .animals
             .iter()
             .filter(|a| {
-                Self::outpost_guard_can_flee(a, p) && self.thorn_guard_defeat_bit(a.id).is_some()
+                Self::wounded_predator_can_flee(a, p) && self.thorn_guard_defeat_bit(a.id).is_some()
             })
             .map(|a| a.id)
             .collect();
@@ -275,16 +274,39 @@ impl Game {
             self.retreat_thorn_guard(id);
             retreated = true;
         }
+        let sisters: Vec<_> = self
+            .animals
+            .iter()
+            .filter(|a| {
+                self.chapter == 10
+                    && crate::campaign::REUNION_SISTERS.contains(&a.id)
+                    && Self::wounded_predator_can_flee(a, p)
+            })
+            .map(|a| a.id)
+            .collect();
+        for id in sisters {
+            self.finish_reunion(id);
+            retreated = true;
+        }
+        let mut xp = 0;
         for a in self
             .animals
             .iter_mut()
-            .filter(|a| Self::outpost_guard_can_flee(a, p))
+            .filter(|a| Self::wounded_predator_can_flee(a, p))
         {
-            a.depart(&world, p, crate::continuity::Departure::Flee);
+            a.flee_defeated(&world, p);
+            self.stats.hunts += 1;
+            if a.species == Species::Hyena {
+                self.stats.hyenas += 1;
+            }
+            xp += a.species.xp();
             retreated = true;
         }
+        if xp > 0 {
+            self.gain_xp(xp);
+        }
         if retreated {
-            self.notice(Text("Wounded guards retreat.", "负伤的守卫撤离了。"));
+            self.notice(Text("Wounded predators retreat.", "负伤的食肉动物撤离了。"));
             self.save_due = true;
         }
     }
@@ -1146,6 +1168,53 @@ mod tests {
         let guard = g.animals.iter().find(|a| a.id == 200).unwrap();
         assert_eq!((guard.alert, guard.windup, guard.charge), (0., 0., 0.));
     }
+    #[test]
+    fn wounded_encounter_predators_count_as_defeated_before_they_leave_view() {
+        for kind in [
+            EncounterKind::Rescue,
+            EncounterKind::Carcass,
+            EncounterKind::Raid,
+            EncounterKind::LionRaid,
+        ] {
+            let w = world();
+            let mut g = Game::new(1);
+            g.chapter = 8;
+            g.update_wild(0.05, &w);
+            g.start_encounter(kind, DISCOVERIES[2].0, &w);
+            g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
+            for a in &mut g.animals {
+                if encounter_animal(a) {
+                    a.health = 50.;
+                    a.pos = g.player.pos + V2::new(3., 0.);
+                    a.arrival = None;
+                }
+            }
+            assert!(g.encounter_alive() > 0);
+            g.scatter_wounded_predators();
+            assert_eq!(g.encounter_alive(), 0);
+            assert!(
+                g.animals.iter().filter(|a| encounter_animal(a)).all(|a| {
+                    a.alive() && a.departure.is_some() && a.pos.dist(g.player.pos) < 16.
+                })
+            );
+            let mut g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            if kind.raid() {
+                g.update_wild(0.05, &w);
+            } else {
+                assert!(g.resolve_wild_encounter());
+            }
+            assert_eq!(g.wild.completed, 1, "{kind:?}");
+            let xp = g.player.xp;
+            let hunts = g.stats.hunts;
+            g.scatter_wounded_predators();
+            assert!(!g.resolve_wild_encounter());
+            assert_eq!(
+                (g.wild.completed, g.player.xp, g.stats.hunts),
+                (1, xp, hunts)
+            );
+        }
+    }
+
     #[test]
     fn clearing_an_encounter_pays_once() {
         for kind in [

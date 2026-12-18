@@ -89,6 +89,149 @@ mod roar_tests {
     }
 
     #[test]
+    fn roar_interrupts_every_species_in_range_including_large_animals() {
+        for species in [
+            Species::Gazelle,
+            Species::Zebra,
+            Species::Warthog,
+            Species::Buffalo,
+            Species::Giraffe,
+            Species::Elephant,
+            Species::Hyena,
+            Species::Nomad,
+            Species::Rival,
+        ] {
+            for distance in [5., 16.] {
+                let mut g = setup(species, distance);
+                g.animals[0].windup = 1.;
+                g.animals[0].charge = 1.;
+                g.roar();
+                let a = &g.animals[0];
+                if distance < 16. {
+                    assert_eq!((a.windup, a.charge), (0., 0.), "{species:?}");
+                    assert!(a.cooldown >= 2., "{species:?}");
+                } else {
+                    assert_eq!((a.windup, a.charge), (1., 1.), "{species:?}");
+                    assert_eq!(a.cooldown, 0.);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn low_health_predators_retreat_once_without_teleporting_or_becoming_food() {
+        for species in [
+            Species::Hyena,
+            Species::Nomad,
+            Species::Rival,
+            Species::Buffalo,
+        ] {
+            for (health, distance) in [(50., 5.), (50.1, 5.), (50., 16.)] {
+                let mut g = setup(species, distance);
+                g.animals[0].health = health;
+                let pos = g.animals[0].pos;
+                let xp = g.player.xp;
+                g.roar();
+                let retreats = matches!(species, Species::Hyena | Species::Nomad)
+                    && health <= 50.
+                    && distance < 16.;
+                assert_eq!(g.animals[0].departure.is_some(), retreats, "{species:?}");
+                assert_eq!(g.animals[0].pos, pos);
+                assert_eq!(g.animals[0].health, health);
+                if retreats {
+                    assert!(g.animals[0].final_departure);
+                    assert_eq!((g.animals[0].food, g.animals[0].corpse), (0, 0.));
+                    assert_eq!(g.stats.hunts, 1);
+                    assert_eq!(g.stats.hyenas, u32::from(species == Species::Hyena));
+                    assert_eq!(g.player.xp - xp, species.xp());
+                    assert!(g.mainline_enemies_clear(&[0]));
+                    let mut loaded: Game =
+                        serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                    loaded.player.roar = 0.;
+                    loaded.roar();
+                    assert_eq!(loaded.stats.hunts, 1);
+                    assert_eq!(loaded.player.xp, g.player.xp);
+                    assert!(loaded.mainline_enemies_clear(&[0]));
+                } else {
+                    assert_eq!(g.stats.hunts, 0);
+                    assert_eq!(g.player.xp, xp);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn roaring_cub_pursuers_allows_rescue_and_reload_does_not_restore_them() {
+        let mut g = Game::new(1);
+        g.chapter = CUB_RESCUE_CHAPTER;
+        g.player.pos = CUB;
+        g.sync_story();
+        for a in &mut g.animals {
+            if CUB_PURSUERS.contains(&a.id) {
+                a.pos = CUB + V2::new(2., 0.);
+                a.arrival = None;
+                a.health = 50.;
+            }
+        }
+        g.roar();
+        assert!(matches!(
+            g.cub_rescue(),
+            Some(crate::campaign::CubRescue::Ready)
+        ));
+        for a in &mut g.animals {
+            if CUB_PURSUERS.contains(&a.id) {
+                a.pos = V2::new(-65., -80.);
+            }
+        }
+        g.update_animals(0.05, &World::new());
+        let mut loaded: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+        loaded.sync_story();
+        assert!(loaded.mainline_enemies_clear(&CUB_PURSUERS));
+        assert!(matches!(
+            loaded.cub_rescue(),
+            Some(crate::campaign::CubRescue::Ready)
+        ));
+        loaded.interact();
+        assert!(loaded.pride.cub);
+        assert_ne!(loaded.campaign.steps & 1, 0);
+    }
+
+    #[test]
+    fn roaring_raid_wave_counts_as_defeat_and_finishes_the_story_raid() {
+        let mut g = Game::new(1);
+        g.chapter = 5;
+        g.player.pos = CAMP;
+        g.sync_story();
+        g.track_mainline(0.);
+        for a in &mut g.animals {
+            if a.id == 152 {
+                a.pos = CAMP + V2::new(3., 0.);
+                a.arrival = None;
+            }
+        }
+        g.roar();
+        assert!(!g.raid_lesson_pending());
+        assert_eq!(g.stats.hyenas, 1);
+        for a in &mut g.animals {
+            if matches!(a.id, 150 | 151) {
+                a.health = 50.;
+                a.pos = CAMP + V2::new(3., 0.);
+                a.arrival = None;
+            }
+        }
+        g.player.roar = 0.;
+        g.roar();
+        g.track_mainline(0.);
+        assert!(g.campaign.raid_done);
+        assert!(g.mainline_enemies_clear(&[150, 151, 152]));
+        assert_eq!(g.stats.hyenas, 3);
+        let mut loaded: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+        loaded.sync_story();
+        assert!(loaded.campaign.raid_done);
+        assert!(loaded.mainline_enemies_clear(&[150, 151, 152]));
+    }
+
+    #[test]
     fn roar_doubles_player_and_hunter_damage_without_stacking() {
         for species in [
             Species::Gazelle,
@@ -302,6 +445,9 @@ impl Species {
     }
     pub fn predator(self) -> bool {
         matches!(self, Self::Hyena | Self::Rival | Self::Nomad)
+    }
+    pub fn herbivore(self) -> bool {
+        !self.predator()
     }
     pub fn dangerous(self) -> bool {
         matches!(
@@ -1615,17 +1761,14 @@ impl Game {
         self.player.stamina -= 20.;
         self.stats.roars += 1;
         self.mainline_roar();
-        self.scatter_wounded_guards();
+        self.scatter_wounded_predators();
         self.emit(Event::Roar, self.player.pos);
         let p = self.player.pos;
         for a in &mut self.animals {
             if a.active() && a.pos.dist(p) < 16. {
                 a.alert = 5.;
-                if a.species.food() > 0 {
+                if a.species.herbivore() {
                     a.roar_exposure = 6.;
-                }
-                if a.species.large() {
-                    continue;
                 }
                 a.cooldown = a.cooldown.max(2.);
                 a.strike_path = None;
@@ -1704,7 +1847,7 @@ impl Game {
         } else {
             damage
         };
-        if a.species.food() > 0 && a.roar_exposure > 0. {
+        if a.species.herbivore() && a.roar_exposure > 0. {
             damage *= 2.;
         }
         if hunter && self.chapter == 4 && a.id == AMBUSH_ID {
@@ -2518,7 +2661,9 @@ impl Game {
         let mut pack_turn = [false; 7];
         // 动物走到远处后离场，倒下的动物留到倒计时结束。
         self.animals.retain(|a| {
-            (a.id == crate::final_hunt::FINAL_GAZELLE || !a.departure_finished(player))
+            (a.id == crate::final_hunt::FINAL_GAZELLE
+                || CUB_PURSUERS.contains(&a.id) && a.final_departure
+                || !a.departure_finished(player))
                 && (!(100..200).contains(&a.id)
                     || a.alive()
                     || a.corpse > 0.
@@ -4850,7 +4995,8 @@ mod tests {
             g.update_animals(0.02, &world);
             assert_eq!(g.animals[0].windup, 0.9);
             g.roar();
-            assert_eq!(g.animals[0].windup, 0.9);
+            assert_eq!(g.animals[0].windup, 0.);
+            assert!(g.animals[0].cooldown >= 2.);
             g.player.pos = V2::new(30., -40.);
             for _ in 0..300 {
                 g.update_animals(0.02, &world);
@@ -5702,6 +5848,8 @@ mod tests {
         g.player.roar = 0.;
         g.player.stamina = 100.;
         g.roar();
+        assert!(!g.territories[0]);
+        g.interact();
         assert!(g.territories[0]);
     }
     #[test]

@@ -1171,10 +1171,9 @@ impl Game {
                 .zip([V2::new(-4., -2.), V2::new(4., 2.)])
             {
                 if !self.animals.iter().any(|a| a.id == id)
-                    || self
-                        .animals
-                        .iter()
-                        .any(|a| a.id == id && a.alive() && a.departure.is_some())
+                    || self.animals.iter().any(|a| {
+                        a.id == id && a.alive() && a.departure.is_some() && !a.final_departure
+                    })
                 {
                     self.summon_animal(id, Species::Hyena, CUB + offset, id as f32);
                 }
@@ -1355,7 +1354,7 @@ impl Game {
         for a in self
             .animals
             .iter()
-            .filter(|a| a.alive() && CUB_PURSUERS.contains(&a.id))
+            .filter(|a| a.active() && CUB_PURSUERS.contains(&a.id))
         {
             if a.pos.dist(CUB) < 16. {
                 guards_near = true;

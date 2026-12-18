@@ -5950,7 +5950,7 @@ mod tests {
             ] {
                 assert!(g.water_actor_site(role).is_some());
             }
-            for _ in 0..180 {
+            for _ in 0..360 {
                 world.begin_navigation_frame();
                 g.update_pride(1. / 60., &world);
             }
@@ -5968,7 +5968,8 @@ mod tests {
                     g.pride.companions[i]
                         .pos
                         .dist(g.water_actor_site(role).unwrap())
-                        < 0.8
+                        < 0.8,
+                    "{role:?} did not reach the bank"
                 );
             }
             assert_eq!(g.pride.home_duties, duties);

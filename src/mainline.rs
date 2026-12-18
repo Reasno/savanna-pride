@@ -716,6 +716,10 @@ impl Game {
         }
         match self.chapter {
             23 if self.at_camp_summit() => self.mark_mainline(1),
+            2 if p.dist(WATER) < 12. => {
+                self.territories[0] = true;
+                self.mark_mainline(1);
+            }
             4 | 18 => {
                 if self
                     .animals
@@ -726,6 +730,10 @@ impl Game {
                 }
             }
             8 if p.dist(NARA_SHADE) < 20. && self.campaign.steps & 2 != 0 => self.mark_mainline(4),
+            9 if p.dist(WEST_BOUNDARY) < 6. => self.mark_mainline(1),
+            12 if p.dist(crate::west_threat::WEST_THREAT) < 8. && self.campaign.steps & 2 != 0 => {
+                self.mark_mainline(1)
+            }
             17 if self.border_claim_uncontested() && self.campaign.steps & 4 == 0 => {
                 let target = self.border_claim_site().unwrap();
                 if p.dist(target) < BORDER_CLAIM_RADIUS {
@@ -1083,11 +1091,11 @@ impl Game {
             1 if self.needs_dodge_practice() => None,
             1 if steps & 7 == 7 => at(
                 WATER + V2::new(-9., 0.),
-                Text("Go to the bank · X leave your scent", "到河边 · X 留下气味"),
+                Text("Go to the bank · Y leave your scent", "到河边 · Y 留下气味"),
             ),
             1 => fight(&[105], WATER + V2::new(-18., 8.))
                 .map(|(pos, _)| (pos, Text("A · Strike the hyena", "A 反击，击伤鬣狗"))),
-            2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · X", "X 留下气味")),
+            2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · Y", "Y 留下气味")),
             2 if !self.beside_sena() => at(
                 self.pride.pos,
                 Text("Return to Sena at the bank", "回到岸边的塞娜身边"),
@@ -1184,7 +1192,7 @@ impl Game {
             9 => at(
                 WEST_BOUNDARY,
                 if steps & 1 == 0 {
-                    Text("X · Mark the stone", "X 在领地石留下气味")
+                    Text("Y · Mark the stone", "Y 在领地石留下气味")
                 } else {
                     Text("X · Inspect the stone", "X 查看领地石")
                 },
@@ -1232,7 +1240,7 @@ impl Game {
                         "循血腥与雄狮气味 · X 查看尸体",
                     )
                 } else {
-                    Text("X · Leave your scent", "X 留下气味，守住猎场")
+                    Text("Y · Mark your hunting ground", "Y 留下气味，守住猎场")
                 },
             ),
             23 if self.campaign.flagged => {
@@ -2014,7 +2022,7 @@ mod tests {
             g.wild.raid_checked = true;
             g.player.pos = WEST_BOUNDARY;
             assert!(!g.story_interact(), "inspection alone cannot finish");
-            act(&mut g, &world, WEST_BOUNDARY, true, false);
+            act(&mut g, &world, WEST_BOUNDARY, false, true);
             assert_eq!(g.chapter, 9);
             assert_eq!(g.progress(), (0, 1));
             assert_eq!(g.objective_pos(), WEST_BOUNDARY);
@@ -2381,7 +2389,7 @@ mod tests {
         checkpoint(&mut g, 2);
         assert!(g.player.pos.dist(WATER + V2::new(-18., 8.)) < 12.);
         assert_eq!(g.objective_pos(), WATER + V2::new(-9., 0.));
-        assert!(g.objective_hint().1.contains("X"));
+        assert!(g.objective_hint().1.contains("Y"));
     }
     #[test]
     fn chapter_two_practises_the_dodge_before_the_hyena_may_strike() {
@@ -2470,7 +2478,7 @@ mod tests {
                 .find(|a| a.id == 105)
                 .is_none_or(|a| a.departure.is_some())
         );
-        act(&mut g, &world, WATER + V2::new(-9., 0.), true, false);
+        act(&mut g, &world, WATER + V2::new(-9., 0.), false, true);
         assert_eq!(g.chapter, 2, "marking must leave time for Sena to drink");
         g.player.invulnerable = 600.;
         g.wild.next_event = 600.;
@@ -2828,7 +2836,7 @@ mod tests {
                     act(&mut g, &world, site, false, false);
                     act(&mut g, &world, LOOKOUT, false, false);
                     checkpoint(&mut g, 2);
-                    act(&mut g, &world, WATER + V2::new(-9., 0.), true, false);
+                    act(&mut g, &world, WATER + V2::new(-9., 0.), false, true);
                     act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
                     checkpoint(&mut g, 3);
                     assert_eq!(g.members(), 1);
@@ -2872,7 +2880,7 @@ mod tests {
                     assert_eq!(g.members(), 3);
                     assert_eq!(g.duty(1), Duty::Hunt);
                     supply_pride(&mut g, &world);
-                    act(&mut g, &world, WEST_BOUNDARY, true, false);
+                    act(&mut g, &world, WEST_BOUNDARY, false, true);
                     act(&mut g, &world, WEST_BOUNDARY, true, false);
                     checkpoint(&mut g, 10);
                     g.update(0.01, Control::default(), &world);
@@ -2901,7 +2909,7 @@ mod tests {
                     act(&mut g, &world, STONES[1], false, true);
                     checkpoint(&mut g, 12);
                     act(&mut g, &world, crate::west_threat::WEST_THREAT, true, false);
-                    act(&mut g, &world, crate::west_threat::WEST_THREAT, true, false);
+                    act(&mut g, &world, crate::west_threat::WEST_THREAT, false, true);
                     checkpoint(&mut g, 13);
                     act(&mut g, &world, HERD_TRACKS[0], true, false);
                     follow(&mut g, &world);
@@ -3518,7 +3526,6 @@ mod tests {
         }
         g.campaign.steps = 3;
         g.campaign.group_drink_clock = 1.;
-        // Leave the party's stations open when returning to the bank.
         let return_site = SPRING_BANK + V2::new(0., 7.);
         g.player.pos = SPRING_BANK + V2::new(0., 12.);
         let saved = SaveData {

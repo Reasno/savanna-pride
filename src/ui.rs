@@ -2574,8 +2574,8 @@ impl Ui {
             (
                 Text("03  Bring it home", "03  带回家园"),
                 Text(
-                    "X collects, drinks, eats or leaves scent as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
-                    "X 收集、饮水、进食或留下气味，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
+                    "X collects, drinks or eats as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
+                    "X 收集、饮水或进食，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
                 ),
             ),
             (

@@ -99,7 +99,7 @@ export async function testWaterRelationships(browser,url,output) {
       check(`chapter three: not recruited (${zh})`,!s.game.pride.recruited);
       check(`chapter three: context describes the unfamiliar lioness (${zh})`,
         s.chapter_context.includes(zh?"雌狮":"lioness") && !/塞娜|Sena/.test(s.chapter_context));
-      await tap(3);
+      await tap(2);
       await page.waitForFunction(()=>savannaInspection.game.campaign.sena_drink_clock>0.25);
       s=await inspect();
       check(`chapter three: scent precedes the drinking performance (${zh})`,
@@ -108,7 +108,7 @@ export async function testWaterRelationships(browser,url,output) {
         s.chapter_context.includes(zh?"塞娜":"Sena"));
       await page.waitForFunction(()=>savannaState.chapter===3);
       s=await inspect();
-      check(`chapter three: X leaves scent and opens the meeting (${zh})`,
+      check(`chapter three: Y leaves scent and opens the meeting (${zh})`,
         s.game.territories[0] && s.game.chapter===3 && s.page===7);
       if(zh) await page.locator("canvas").screenshot({path:resolve(output,"sena-water-field.png")});
       check(`chapter three: no retreat is needed (${zh})`,!s.game.pride.recruited);

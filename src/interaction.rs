@@ -7,7 +7,6 @@ use crate::{
 
 #[derive(Clone, Copy)]
 enum FieldAction {
-    MarkScent,
     Story(Text),
     Encounter(Text),
     Collect(usize),
@@ -25,7 +24,6 @@ enum FieldAction {
 impl FieldAction {
     fn prompt(self) -> Text {
         match self {
-            Self::MarkScent => Text("X  Leave your scent", "X  留下气味"),
             Self::Story(text) | Self::Encounter(text) | Self::Blocked(text) | Self::Hint(text) => {
                 text
             }
@@ -44,20 +42,6 @@ impl FieldAction {
 }
 
 impl Game {
-    fn scent_mark_ready(&self) -> bool {
-        let p = self.player.pos;
-        match self.chapter {
-            2 => self.campaign.steps & 1 == 0 && p.dist(WATER) < 12.,
-            9 => self.campaign.steps & 1 == 0 && p.dist(WEST_BOUNDARY) < 6.,
-            12 => {
-                self.campaign.steps & 2 != 0
-                    && self.campaign.steps & 1 == 0
-                    && p.dist(crate::west_threat::WEST_THREAT) < 8.
-            }
-            _ => false,
-        }
-    }
-
     pub(crate) fn drinking_water(&self) -> Option<(crate::math::V2, f32)> {
         let levels = self.water_levels();
         [(WATER, 18., levels[0]), (SPRING, 11., levels[1])]
@@ -86,9 +70,6 @@ impl Game {
         }
         if self.needs_dodge_practice() {
             return FieldAction::Hint(self.objective_hint());
-        }
-        if self.scent_mark_ready() {
-            return FieldAction::MarkScent;
         }
         if self
             .border_claim_site()
@@ -183,8 +164,8 @@ impl Game {
         if self.drinking_water().is_some() {
             return FieldAction::Drink;
         }
-        for (i, point) in STONES[..2].iter().enumerate().skip(1) {
-            if self.chapter != 11 || self.territories[i] || p.dist(*point) >= 6. {
+        for (i, point) in STONES[..2].iter().enumerate() {
+            if self.chapter != [2, 10][i] || self.territories[i] || p.dist(*point) >= 6. {
                 continue;
             }
             return FieldAction::Hint(if self.animals.iter().any(|a| self.blocks_claim(a, i)) {
@@ -248,15 +229,6 @@ impl Game {
     pub fn interact(&mut self) {
         let p = self.player.pos;
         match self.field_action() {
-            FieldAction::MarkScent => {
-                if self.chapter == 2 {
-                    self.territories[0] = true;
-                }
-                self.mark_mainline(1);
-                self.emit(Event::Quest, p);
-                self.notice(Text("Your scent marks this place.", "这里留下了你的气味。"));
-                self.save_due = true;
-            }
             FieldAction::Story(_) => {
                 self.story_interact();
             }
@@ -331,40 +303,6 @@ mod tests {
         game::{Animal, Species},
         math::V2,
     };
-
-    #[test]
-    fn scent_marking_uses_x_without_roar_cost_and_survives_reload() {
-        for (chapter, site, steps) in [
-            (2, WATER + crate::math::V2::new(-9., 0.), 0),
-            (9, WEST_BOUNDARY, 0),
-            (12, crate::west_threat::WEST_THREAT, 2),
-        ] {
-            let mut g = Game::new(1);
-            g.chapter = chapter;
-            g.sync_story();
-            g.campaign.steps = steps;
-            g.campaign.food_missions_done = 7;
-            g.player.pos = site;
-            g.mainline_roar();
-            assert_eq!(g.campaign.steps & 1, 0, "chapter {chapter}");
-            g.player.stamina = 0.;
-            g.player.roar = 7.;
-            assert_eq!(g.context().1, "X  留下气味");
-            assert!(g.objective_hint().1.starts_with("X"));
-            g.interact();
-            assert_ne!(g.campaign.steps & 1, 0);
-            assert_eq!((g.player.stamina, g.player.roar), (0., 7.));
-            if chapter == 2 {
-                assert!(g.territories[0]);
-                assert_eq!(g.context().1, "X  饮水");
-            }
-            let mut loaded: Game =
-                serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
-            loaded.sync_story();
-            assert_ne!(loaded.campaign.steps & 1, 0);
-            assert!(!matches!(loaded.field_action(), FieldAction::MarkScent));
-        }
-    }
 
     #[test]
     fn eastern_water_drinking_follows_drought_and_rains_after_reload() {

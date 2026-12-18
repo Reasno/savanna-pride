@@ -113,11 +113,11 @@ try {
     check(`${label}: blood trail appears in the scene`, hoofPixels >= 20, hoofPixels);
     await tap(3); s = await inspect();
     check(`${label}: X inspects and offers scent marking`, s.chapter === 12
-      && (s.game.campaign.steps & 2) !== 0 && s.objective_hint.startsWith("X"), s.game.campaign.steps);
+      && (s.game.campaign.steps & 2) !== 0 && s.objective_hint.startsWith("Y"), s.game.campaign.steps);
     await tap(9); await resume(); s = await inspect();
     check(`${label}: reload retains inspected clue`, s.chapter === 12
-      && (s.game.campaign.steps & 2) !== 0 && s.objective_hint.startsWith("X"));
-    await tap(3); s = await inspect();
+      && (s.game.campaign.steps & 2) !== 0 && s.objective_hint.startsWith("Y"));
+    await tap(2); s = await inspect();
     check(`${label}: marking progresses to follow the tracks`, s.chapter === 13, s.chapter);
     await page.locator("canvas").screenshot({ path: resolve(output, `ridge-hoofprints-follow-${label}.png`) });
   }

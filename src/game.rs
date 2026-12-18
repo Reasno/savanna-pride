@@ -3353,13 +3353,14 @@ impl Game {
         }
         if let Some(site) = self.water_actor_site(crate::narrative::FieldRole::Sena) {
             let before = self.pride.pos;
+            let goal = self.water_actor_approach(before, site);
             (self.pride.pos, self.pride.yaw) = world.navigate(
                 self.access(),
                 &mut self.pride.navigation,
                 before,
                 self.pride.yaw,
-                site,
-                (dt * 4.2).min(before.dist(site)),
+                goal,
+                (dt * 4.2).min(before.dist(goal)),
                 Body::LION.scaled(0.86),
                 dt,
                 |_| true,
@@ -3558,16 +3559,17 @@ impl Game {
                 crate::narrative::FieldRole::Kora,
             ][member - 1];
             if let Some(site) = self.water_actor_site(role) {
+                let before = self.pride.companions[member - 1].pos;
+                let goal = self.water_actor_approach(before, site);
                 let c = &mut self.pride.companions[member - 1];
-                let before = c.pos;
                 (c.pos, c.yaw) = world.navigate(
                     access,
                     &mut c.navigation,
                     before,
                     c.yaw,
-                    site,
-                    (dt * 4.2).min(before.dist(site)),
-                    Body::LION.scaled(0.8),
+                    goal,
+                    (dt * 4.2).min(before.dist(goal)),
+                    Body::LION.scaled(Companion::scale(member)),
                     dt,
                     |_| true,
                 );

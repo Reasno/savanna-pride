@@ -140,6 +140,7 @@ impl Game {
 
     pub fn instinct_story(&self, chapter: usize, page: usize) -> Option<Text> {
         if (chapter, page) == (21, 0)
+            && self.campaign.pact == crate::campaign::WaterPact::Separate
             && self.animals.iter().any(|a| {
                 crate::final_hunt::THORN_REINFORCEMENTS.contains(&a.id)
                     && a.active()
@@ -148,8 +149,8 @@ impl Game {
             })
         {
             return Some(Text(
-                "The Ridge King blocks the valley. Lean lionesses emerge beside the rocks. Their old wounds and scent belong to the Thorn pride. They lift their heads and growl toward you.",
-                "赤岩之王堵在谷口。瘦削的雌狮从岩石旁走出，旧伤与气味让你认出了荆棘狮群。她们抬起头，向你发出低吼。",
+                "The Ridge King lifts his muzzle without taking a bite. Lean Thorn lionesses step out from the rocks. After losing their hunting ground by the spring, they sided with him. Now they guard the herd trail together. They are every bit as hungry as you.",
+                "赤岩之王抬起头，一口肉也没吃。瘦削的荆棘雌狮从岩石旁走出。失去泉边的猎场后，她们投靠了他，如今和他一起守住兽群过谷的路。她们和你一样饿。",
             ));
         }
         if (chapter, page) == (19, 3) {
@@ -179,21 +180,9 @@ impl Game {
                 "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
                 "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
             ),
-            (21, 0) => Text(
-                "The four lionesses remained at camp. You entered the valley alone. The Ridge King stood over the gazelle, ribs showing beneath his scarred flank. His scent filled the valley, but his belly was hollow.",
-                "四头雌狮留在营地。你独自进入窄谷，赤岩之王站在瞪羚旁，伤疤下的肋骨根根凸起。他的气味占满窄谷，腹中却仍空着。",
-            ),
             (21, 1) => Text(
-                "No familiar shape covered your flank. You kept an open strip of ground at your side and watched his shoulders tighten.",
-                "侧面没有熟悉的身影替你牵制。你留出身旁的空地，盯着他逐渐绷紧的肩背。",
-            ),
-            (21, 2) => Text(
-                "You had drawn back at the spring. Here he still turned from the catch to drive you off the trail. Behind you lay empty hunting grounds. You left room for his charge to pass, then readied your counter.",
-                "你曾在泉边退开。他在这里仍从猎获旁转身，要把你赶出兽道。身后只剩空猎场。你让开扑来的重量，等他的前爪收稳之前反击。",
-            ),
-            (21, 3) => Text(
-                "The water trail lay behind him; the resting ground waited beyond it. You lowered your shoulders. To pass him and return, you would have to face this fight alone.",
-                "通往泉岸的兽道就在他身后，更远处是等食的卧地。你压低肩背。要从他身前走过，再沿来路返回，这一战只能由你自己完成。",
+                "You face him alone. Your paws press into the loose stone. All you hear is your own breathing and the growl sinking deeper in his throat. You lower your shoulders and hold your ground.",
+                "你独自面对他，四只爪子压在碎石上。耳边只剩自己的喘息，和他喉咙里越压越低的吼声。你压低肩背，没有退。",
             ),
             _ => return None,
         })
@@ -443,7 +432,7 @@ mod tests {
         for page in 0..4 {
             assert!(g.instinct_story(22, page).is_none());
         }
-        for (chapter, pages) in [(7, 0..4), (21, 0..4)] {
+        for (chapter, pages) in [(7, 0..4), (21, 1..2)] {
             for page in pages {
                 let text = g.instinct_story(chapter, page).unwrap();
                 assert!(
@@ -455,6 +444,37 @@ mod tests {
                 assert!(!text.1.is_empty());
             }
         }
+        assert!(g.instinct_story(21, 1).unwrap().0.contains("alone"));
+        for page in [2, 3] {
+            assert!(g.instinct_story(21, page).is_none());
+        }
+    }
+
+    #[test]
+    fn boss_opening_reveals_thorn_allegiance_on_the_correct_route() {
+        let mut g = Game::new(1);
+        g.chapter = 21;
+        g.animals.clear();
+        g.campaign.pact = WaterPact::Separate;
+        assert!(g.instinct_story(21, 0).is_none());
+        let mut ally = crate::game::Animal::new(
+            crate::final_hunt::THORN_REINFORCEMENTS[0],
+            crate::game::Species::Nomad,
+            g.player.pos,
+            0.,
+        );
+        ally.arrival = Some(g.player.pos);
+        g.animals.push(ally);
+        assert!(g.instinct_story(21, 0).is_none());
+        g.animals[0].arrival = None;
+        assert!(
+            g.instinct_story(21, 0)
+                .unwrap()
+                .0
+                .contains("sided with him")
+        );
+        g.campaign.pact = WaterPact::Shared;
+        assert!(g.instinct_story(21, 0).is_none());
     }
 
     #[test]

@@ -37,6 +37,12 @@ impl Game {
     }
 
     pub fn west_threat_story(&self, chapter: usize, page: usize) -> Option<Text> {
+        if (chapter, page) == (21, 2) && self.intruder_kill_species() == Species::Elephant {
+            return Some(Text(
+                "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+                "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+            ));
+        }
         if chapter != 12 {
             return None;
         }
@@ -96,6 +102,22 @@ mod tests {
             assert_eq!(bodies[0].food, 0);
             assert_eq!(g.pride.stores, food);
             assert!(g.west_threat_story(12, 1).unwrap().1.contains(name));
+            let ridge_scene = STORY_SCENES
+                .iter()
+                .find(|scene| scene.chapter == 21)
+                .unwrap();
+            let callback = g.west_threat_story(21, 2).unwrap_or(ridge_scene.lines[2]);
+            assert!(callback.1.contains(&format!("西坡那头{name}，是他越界")));
+            let prey = if species == Species::Elephant {
+                "elephant"
+            } else {
+                "giraffe"
+            };
+            assert!(
+                callback
+                    .0
+                    .contains(&format!("killed that {prey} on the west slope"))
+            );
             assert!(!g.ridge_king_visible());
             for line in 0..6 {
                 assert_ne!(g.dialogue_speaker(12, line).1, "赤岩之王");

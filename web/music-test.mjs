@@ -124,7 +124,7 @@ export async function testMusic(browser, url) {
     const story = structuredClone(seed);
     story.chapter = 2; story.story.chapter = 2; story.campaign.screenplay = 2;
     await load(story); await settled("Wild");
-    await tap("KeyO"); await tap("KeyI");
+    await tap("KeyO"); await tap("KeyI"); await tap("Enter");
     check("journal opens an ordinary story", (await inspect()).page === 7);
     await frames(80); await settled("Wild");
     check("ordinary story keeps the exploration cue audible",
@@ -185,9 +185,9 @@ export async function testMusic(browser, url) {
       (await inspect()).story[0] === 12 && (await inspect()).music.scene === "Victory");
     await tap("KeyJ"); await settled("Wild");
     check("completed-story exploration returns to wild music", (await inspect()).page === 1);
-    await tap("KeyO");
+    await tap("KeyO"); await tap("KeyI");
     for (let i = 0; i < 14; i++) await tap("ArrowDown");
-    await tap("KeyI"); await settled("Victory");
+    await tap("Enter"); await settled("Victory");
     check("journal replay selects victory music for the ending",
       (await inspect()).page === 7 && (await inspect()).story[0] === 12);
     const openingStory = structuredClone(seed);

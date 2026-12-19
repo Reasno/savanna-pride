@@ -471,7 +471,6 @@ Narrator: The Ridge King springs from the rock wall and slams the gazelle down. 
 ### Chapter 22: The Ridge King
 Goal: Defeat the Ridge King
 Context: The gazelle lies beneath the rock wall. The Ridge King turns, blocking the narrow valley, his eyes fixed on you.
-Separate opening: The Ridge King blocks the valley. Beside him, three lean lionesses lift their heads. You recognize the Thorn pride by their old wounds and scent. You denied them the spring; now they defend his hunting ground. They advance together.
 Hint: B evade the charge · A counter · Keep room to dodge
 [Dialogue]
 Ridge King: Back away. There is no place for you here.
@@ -488,13 +487,13 @@ Narrator: Four lionesses remain on your flanks.
 Narrator: The roar has stopped. The valley mouth is open at last.
 [Pages]
 Page 1:
-The gazelle lay at the Ridge King's feet, its blood mingling with warm stone. An old scar lifted across his muzzle, one eye was clouded grey, and his ribs stood out. He held the water, then the valley mouth, yet his belly was no fuller than those of the Thorn lionesses.
+The gazelle lies at the Ridge King's feet. Its blood mingles with the smell of hot stone. He lifts his bloodied muzzle without taking a bite. An old scar crosses his nose, one eye is clouded grey, and every rib shows. He is hungry. So are you.
 Page 2:
-Sena closed from one flank, with Imani behind her. Nara and Kora held the other. Four lionesses growled in turn, pulling at his turns. He had to twist back again and again to watch every side.
+Sena closes from one side, Imani just behind her. Nara and Kora hold the other. All four are hollow-bellied and unsteady, but none backs away. Growls rise on both sides. The Ridge King has to keep turning his head.
 Page 3:
-You had drawn back at the spring, but his echo had followed you here. He turned from the catch, shoulders tight, still intent on driving you off the trail. Behind you lay empty hunting grounds and resting places waiting for food. You lowered your weight, left room to dodge and watched his forepaws.
+You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that giraffe on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.
 Page 4:
-Sena held your familiar flank. Nara, Imani and Kora stayed close. You left them room to turn; they left you room to counter. The Ridge King bore down. You needed to pass him and go home along the trail that still led to water and shelter.
+The Ridge King bears down on you. You lower your shoulders and leave yourself room to dodge. This meal won't feed you tomorrow. You have to get through the pass.
 
 ### Chapter 23: Words on the Way Home
 Goal: Return along the trail

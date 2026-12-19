@@ -391,7 +391,18 @@ impl App {
                 return;
             }
             self.save_clock += dt;
-            if self.maybe_story() {
+            let reunion_action = self.game.chapter == 10
+                && (c.movement.len() > 0.05
+                    || c.camera.len() > 0.05
+                    || turn.abs() > 0.05
+                    || [B::A, B::B, B::X, B::Y, B::L2, B::R2]
+                        .into_iter()
+                        .any(|button| c.down(button))
+                    || self.game.player.attack > 0.
+                    || self.game.player.jump > 0.
+                    || self.game.player.jump_prepare > 0.
+                    || self.game.player.evade > 0.);
+            if !reunion_action && self.maybe_story() {
                 self.save();
                 return;
             }
@@ -1004,6 +1015,43 @@ mod tests {
             assert!(app.settings_dirty && app.game.save_due);
         }
     }
+    #[test]
+    fn reunion_keeps_movement_and_camera_until_the_player_stops_for_the_illustration() {
+        let mut app = App::load();
+        app.game = Game::new(1);
+        app.world = World::with_solids(vec![]);
+        app.game.chapter = 10;
+        app.game.story.chapter = 10;
+        app.game.player.pos = DRY_POOL_BANK;
+        app.game.pride.recruited = true;
+        app.game.campaign.nara_joined = true;
+        app.game.campaign.sisters_joined = true;
+        app.game.campaign.mainline_hold = 3.2;
+        app.game.campaign.scenes_seen = 131071 & !(1 << 7);
+        app.game.campaign.food_missions_done = 3;
+        app.game.wild.next_event = 600.;
+        app.game.animals.clear();
+        app.page = Page::Play;
+        app.camera = Camera::new(app.game.player.pos);
+        let origin = app.game.player.pos;
+        let yaw = app.camera.yaw;
+        let mut controls = Controls {
+            movement: V2::new(0.8, 0.),
+            camera: V2::new(0.4, 0.),
+            ..Default::default()
+        };
+        for _ in 0..90 {
+            app.update(0.05, &mut controls);
+            assert_eq!(app.page, Page::Play);
+        }
+        assert!(app.game.player.pos.dist(origin) > 3.);
+        assert!((app.camera.yaw - yaw).abs() > 0.5);
+        assert_eq!(app.game.campaign.mainline_hold, 0.);
+        assert!(app.game.story_due(&STORY_SCENES[7]));
+        app.update(0.05, &mut Controls::default());
+        assert_eq!((app.page, app.story_scene), (Page::Story, 7));
+    }
+
     #[test]
     fn resume_explains_the_current_phase_and_menus_preserve_reading_time() {
         let mut app = App::load();

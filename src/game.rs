@@ -2118,7 +2118,7 @@ impl Game {
             self.advance_story();
             return;
         }
-        if self.campaign.mainline_hold > 0. {
+        if self.campaign.mainline_hold > 0. && self.chapter != 10 {
             self.tick_mainline_hold(dt, world);
             return;
         }
@@ -2470,7 +2470,7 @@ impl Game {
         {
             self.missed_hunt_line();
         }
-        if self.campaign.mainline_hold > 0. {
+        if self.campaign.mainline_hold > 0. && self.chapter != 10 {
             return;
         }
         if self.chapter == 10 && !self.campaign.sisters_joined {
@@ -2503,8 +2503,13 @@ impl Game {
         if self.retreat.is_some() {
             return;
         }
-        self.update_pride(dt, world);
-        if self.campaign.mainline_hold > 0. {
+        if self.chapter == 10 && self.campaign.mainline_hold > 0. {
+            self.stage_reunion(dt, world);
+            self.campaign.mainline_hold = (self.campaign.mainline_hold - dt).max(0.);
+        } else {
+            self.update_pride(dt, world);
+        }
+        if self.campaign.mainline_hold > 0. && self.chapter != 10 {
             return;
         }
         self.separate_bodies(world);
@@ -3921,7 +3926,7 @@ impl Game {
         }
     }
     fn advance_story(&mut self) {
-        if self.campaign.instinct_performance > 0. {
+        if self.campaign.instinct_performance > 0. || self.campaign.mainline_hold > 0. {
             return;
         }
         if self.food_mission().is_some() {

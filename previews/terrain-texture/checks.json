@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "logic_tests": 339,
+  "native_application_tests": 36,
+  "landscape_checks": 39,
+  "browser_rendering": {
+    "scenes_1024x768": 7,
+    "chinese_ui_640x480": true,
+    "wide_1280x720": true,
+    "texture_screenshots_640x480": [
+      "camp.png",
+      "camp-west.png",
+      "perimeter.png",
+      "ridge.png",
+      "ridge-wall.png",
+      "perimeter-close.png",
+      "ridge-close.png"
+    ],
+    "errors": []
+  },
+  "model_integrity": {
+    "cliff_models_with_uv_changes": 12,
+    "cliff_lods_checked": 36,
+    "cliff_vertices_checked": 6912,
+    "cliff_vertices_outside_sandstone": 0,
+    "unchanged_models": 181,
+    "positions_normals_colors_indices_and_actions_unchanged": true,
+    "all_cliff_lods_sample_padded_sandstone": true
+  },
+  "packages": {
+    "version": "1.2.2",
+    "handheld_files": 100,
+    "browser_files": 104,
+    "manifest_checksums_binary_headers_current_assets_and_sensitive_data_audit": "passed",
+    "published": false
+  },
+  "full_browser_gameplay_regression": {
+    "status": "passed",
+    "groups": 19,
+    "checks": 540,
+    "package_sha256": "f4b24e16a98436c9b73b672dd0493bd2c818fb07164ad0c427bb644470eb6f51",
+    "extra_modules": ["rare-wildlife", "pride-rest"],
+    "report": "browser-regression.json"
+  },
+  "r36s_visual_verification": "pending"
+}

@@ -145,6 +145,25 @@ class Builder:
         return obj
 
 
+def cliff_uv(obj):
+    """Project each cliff panel into the padded sandstone island."""
+    mesh = obj.data
+    uv = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        points = [mesh.vertices[mesh.loops[li].vertex_index].co for li in face.loop_indices]
+        origin = points[0]
+        along = (points[1] - origin).normalized()
+        across = face.normal.cross(along).normalized()
+        coordinates = [((p-origin).dot(along), (p-origin).dot(across)) for p in points]
+        lo = [min(p[i] for p in coordinates) for i in range(2)]
+        span = [max(p[i] for p in coordinates)-lo[i] for i in range(2)]
+        scale = max(12., *span)
+        for li, (u, v) in zip(face.loop_indices, coordinates):
+            # The authoring atlas is 2048x1024. Cell eight holds sandstone.
+            uv.data[li].uv = ((12+232*(u-lo[0])/scale)/2048,
+                             (268+232*(v-lo[1])/scale)/1024)
+
+
 def uv_material(obj):
     """Store editable UV islands in a shared padded material atlas."""
     bpy.ops.object.select_all(action="DESELECT")
@@ -248,6 +267,8 @@ def uv_material(obj):
                     u, v = (p.x*2048-12)/232, (p.y*1024-268)/232
                     p.x, p.y = (1048+u*976)/2048, (24+v*976)/1024
         obj["wide_atlas"] = True
+    if name.startswith(("perimeter_", "barrier_")):
+        cliff_uv(obj)
     image = bpy.data.images.get("surfaces.png")
     if image is None:
         image = bpy.data.images.load(str(ROOT/"assets/models/surfaces.png"))
@@ -646,7 +667,13 @@ def export():
     print("Exported",len(objs),"models;",len(out),"bytes",flush=True)
 
 
-if MODE=="golden":
+if MODE=="cliff-uv":
+    bpy.context.preferences.filepaths.save_version = 0
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.get("asset", "").startswith(("perimeter_", "barrier_")):
+            cliff_uv(obj)
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/blender/savanna.blend"))
+elif MODE=="golden":
     sys.path.insert(0,str(ROOT/"scripts"))
     import golden_meshes
     golden_meshes.paint(ROOT, json.loads(Path(INPUT[0]).read_text()))
@@ -701,5 +728,5 @@ elif MODE=="create":
     import savanna_dens
     savanna_dens.rebuild(Builder, uv_material, ROOT, json.loads(Path(INPUT[0]).read_text()))
 elif MODE!="export":
-    raise ValueError("Expected create, giraffe, drinking, camp, water, watershed, spring-ground, dens or export")
+    raise ValueError("Expected create, giraffe, drinking, camp, water, watershed, spring-ground, dens, cliff-uv or export")
 export()

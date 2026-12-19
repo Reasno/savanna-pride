@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "true: roar recognizes sisters without damage",
+    "true: movement and camera respond during reunion performance",
+    "true: dodge remains available and illustration waits through held movement",
+    "true: camera input alone defers the illustration",
+    "true: stopping opens the reunion illustration",
+    "true: mid-performance checkpoint keeps movement and the remaining timer",
+    "false: roar recognizes sisters without damage",
+    "false: movement and camera respond during reunion performance",
+    "false: dodge remains available and illustration waits through held movement",
+    "false: camera input alone defers the illustration",
+    "false: stopping opens the reunion illustration",
+    "false: mid-performance checkpoint keeps movement and the remaining timer"
+  ],
+  "errors": []
+}

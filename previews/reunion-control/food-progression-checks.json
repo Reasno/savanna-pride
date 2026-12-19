@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "pride food missions",
+      "checks": [
+        "5 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (zh): 5 existing completes without spending",
+        "5 portions (zh): 7 existing completes without spending",
+        "10 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (zh): 10 existing completes without spending",
+        "10 portions (zh): 12 existing completes without spending",
+        "reunion illustration hands off to the reserve goal (zh)",
+        "20 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (zh): 20 existing completes without spending",
+        "20 portions (zh): 22 existing completes without spending",
+        "5 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (en): 5 existing completes without spending",
+        "5 portions (en): 7 existing completes without spending",
+        "10 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (en): 10 existing completes without spending",
+        "10 portions (en): 12 existing completes without spending",
+        "reunion illustration hands off to the reserve goal (en)",
+        "20 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (en): 20 existing completes without spending",
+        "20 portions (en): 22 existing completes without spending"
+      ]
+    }
+  ]
+}

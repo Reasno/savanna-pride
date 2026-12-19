@@ -278,6 +278,28 @@ mod tests {
         );
     }
     #[test]
+    fn cliff_textures_stay_inside_the_sandstone_island() {
+        let mut checked = 0;
+        for (name, model) in &library().models {
+            if !name.starts_with("perimeter_") && !name.starts_with("barrier_") {
+                continue;
+            }
+            for mesh in &model.lods {
+                for vertex in &mesh.vertices {
+                    let [u, v] = vertex.uv;
+                    assert!(
+                        (12. / 4096. - 1e-7..=244. / 4096. + 1e-7).contains(&u)
+                            && (524. / 4096. - 1e-7..=756. / 4096. + 1e-7).contains(&v),
+                        "{name}: cliff samples outside sandstone: {u}, {v}"
+                    );
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked > 0);
+    }
+
+    #[test]
     fn camp_wall_texture_preserves_area_and_scale() {
         let mesh = get("den").mesh(2);
         let mut checked = 0;

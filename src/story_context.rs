@@ -70,7 +70,8 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{
-        campaign::Instinct, content::*, game::Control, pride::Duty, save::SaveData, world::World,
+        campaign::Instinct, content::*, game::Control, math::V2, pride::Duty, save::SaveData,
+        world::World,
     };
 
     #[test]
@@ -122,6 +123,67 @@ mod tests {
             g.begin_food_mission();
             assert!(g.food_mission().is_none());
         }
+    }
+
+    #[test]
+    fn reunion_performance_accepts_actions_and_resumes_from_a_mid_scene_save() {
+        let mut g = Game::new(1);
+        g.chapter = 10;
+        g.story.chapter = 10;
+        g.player.pos = DRY_POOL_BANK;
+        g.pride.recruited = true;
+        g.campaign.nara_joined = true;
+        g.campaign.sisters_joined = true;
+        g.campaign.mainline_hold = 3.2;
+        g.campaign.scenes_seen = 131071;
+        g.campaign.food_missions_done = 3;
+        g.wild.next_event = 600.;
+        g.animals.clear();
+        let world = World::with_solids(vec![]);
+        let origin = g.player.pos;
+        for _ in 0..20 {
+            g.update(
+                0.05,
+                Control {
+                    movement: V2::new(1., 0.),
+                    ..Default::default()
+                },
+                &world,
+            );
+        }
+        assert!(g.player.pos.dist(origin) > 1.);
+        assert!(
+            (g.campaign.mainline_hold - 2.2).abs() < 0.001,
+            "hold={}, chapter={}, joined={}",
+            g.campaign.mainline_hold,
+            g.chapter,
+            g.campaign.sisters_joined
+        );
+        assert_eq!(g.chapter, 10);
+        let save = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&save).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        g.update(
+            0.05,
+            Control {
+                movement: V2::new(1., 0.),
+                dodge: true,
+                ..Default::default()
+            },
+            &world,
+        );
+        assert!(g.player.evade > 0.);
+        for _ in 0..50 {
+            g.update(0.05, Control::default(), &world);
+        }
+        assert_eq!(g.campaign.mainline_hold, 0.);
+        assert!(g.campaign.sisters_joined);
+        assert_eq!(g.stats.hunts, 0);
     }
 
     #[test]

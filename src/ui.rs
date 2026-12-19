@@ -1131,29 +1131,15 @@ impl Ui {
                     if a.choice == i { INK } else { SOFT },
                 );
             }
-            if scene.chapter == 6 {
-                let end = self.chip("X", Text("Restrain claws", "收敛利爪"), x, 451.);
-                self.chip("Y", Text("Kill the cub", "杀死幼崽"), x + end + 14., 451.);
-            } else {
-                self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);
-                self.right(
-                    Text("Stick / arrows · Choose", "摇杆 / 方向键 · 选择").get(self.zh),
-                    w - x,
-                    455.,
-                    14.,
-                    SOFT,
-                );
-            }
-            self.chip(
-                "L2",
-                Text("View art", "看插画"),
-                if scene.chapter == 6 {
-                    w - 145.
-                } else {
-                    w * 0.5 - 40.
-                },
-                451.,
+            self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);
+            self.right(
+                Text("Left / Right · Choose", "左右 · 选择").get(self.zh),
+                w - x,
+                455.,
+                14.,
+                SOFT,
             );
+            self.chip("L2", Text("View art", "看插画"), w * 0.5 - 40., 451.);
             return;
         }
         if a.story_line + 1 == scene.lines.len() && text_end < 411. {
@@ -2207,10 +2193,14 @@ impl Ui {
             };
             let status = if !available {
                 Text("", "")
+            } else if g.hunter_on_mission(i) {
+                Text("Story action", "主线行动中")
             } else if g.hunter_recovering(i) {
                 Text("Recovering", "养伤中")
             } else if paused && matches!(role, Duty::Forage | Duty::Guard) {
                 Text("Paused · no food", "缺食暂停")
+            } else if role == Duty::Forage && g.pride.stores >= g.food_capacity() {
+                Text("Stores full", "库存已满")
             } else {
                 role.name()
             };
@@ -2225,22 +2215,13 @@ impl Ui {
             )
             .get(self.zh)
             .to_owned()
-        } else if g.hunter_recovering(a.choice) {
-            Text(
-                "This companion returns to her action after healing.",
-                "同伴伤好后会继续原来的行动。",
-            )
-            .get(self.zh)
-            .to_owned()
-        } else if paused {
-            Text(
-                "Collect food to resume solo hunting and watch.",
-                "补回食物后，同伴会继续独猎或放哨。",
-            )
-            .get(self.zh)
-            .to_owned()
         } else {
-            self.duty_effect(g, a.choice, g.duty(a.choice), false)
+            let duty = g.duty(a.choice);
+            let effect = g.duty_delay(a.choice, duty).map_or_else(
+                || self.duty_effect(g, a.choice, duty, false),
+                |reason| reason.get(self.zh).to_owned(),
+            );
+            format!("{} · {}", duty.name().get(self.zh), effect)
         };
         self.wrap(&details, x, 348., 15., left, PAPER_MUTED);
 
@@ -2339,6 +2320,11 @@ impl Ui {
         self.right(&day.closing().to_string(), edge, 390., 23., RUST);
     }
     fn duty_effect(&self, g: &Game, hunter: usize, duty: Duty, editing: bool) -> String {
+        if editing {
+            if let Some(reason) = g.duty_delay(hunter, duty) {
+                return reason.get(self.zh).to_owned();
+            }
+        }
         if editing && duty == Duty::Guard {
             if let Some(previous) = g.duty_holder(duty, None).filter(|&i| i != hunter) {
                 return format!(

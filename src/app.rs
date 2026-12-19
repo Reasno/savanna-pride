@@ -75,10 +75,15 @@ impl Controls {
     pub fn forward_jump(&self) -> bool {
         self.hit(B::B) && self.movement.z < -0.2 && -self.movement.z >= self.movement.x.abs()
     }
-    pub fn navigate(&mut self, dt: f32) -> i32 {
-        let dir = if self.movement.z > 0.4 {
+    pub fn navigate(&mut self, dt: f32, horizontal: bool) -> i32 {
+        let axis = if horizontal {
+            self.movement.x
+        } else {
+            self.movement.z
+        };
+        let dir = if axis > 0.4 {
             1
-        } else if self.movement.z < -0.4 {
+        } else if axis < -0.4 {
             -1
         } else {
             0
@@ -435,7 +440,8 @@ impl App {
         if self.story_art_only {
             return;
         }
-        let nav = c.navigate(dt);
+        let story_choice = self.story_choice_active();
+        let nav = c.navigate(dt, story_choice);
         if self.page == Page::Journal && self.tab == 1 {
             if self.replays_open && (c.hit(B::B) || c.hit(B::X)) {
                 self.replays_open = false;
@@ -483,6 +489,16 @@ impl App {
                     if let Some(duty) = self.game.duty_choices(self.choice).nth(selected) {
                         if self.game.assign_duty(self.choice, duty) {
                             self.save();
+                            self.toast(
+                                self.game
+                                    .duty_delay(self.choice, duty)
+                                    .unwrap_or(Text("Assignment saved.", "行动安排已保存。")),
+                            );
+                        } else {
+                            self.toast(Text(
+                                "Cannot change actions during this story battle.",
+                                "主线战斗中不能更改行动。",
+                            ));
                         }
                     }
                     self.duty_menu = None;
@@ -514,8 +530,14 @@ impl App {
             _ => 1,
         };
         if nav != 0 {
-            self.choice = (self.choice as i32 + nav).rem_euclid(count as i32) as usize;
-            self.menu_sound = true;
+            let next = self.choice as i32 + nav;
+            let choice = if story_choice {
+                next.clamp(0, count as i32 - 1) as usize
+            } else {
+                next.rem_euclid(count as i32) as usize
+            };
+            self.menu_sound = choice != self.choice;
+            self.choice = choice;
         }
         let back = c.hit(B::B) || c.hit(B::Start);
         let ok = c.hit(B::A);

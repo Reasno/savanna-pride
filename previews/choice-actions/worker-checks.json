@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "Guard kills an ordinary invader while player is far away",
+    "Offscreen solo kill adds the actual two portions",
+    "Empty-food solo worker returns and lies at camp",
+    "Confirming paused solo hunt saves assignment and explains missing food",
+    "Follow can be selected with zero food and does not inherit solo pause",
+    "Confirmed zero-food follower walks back to player"
+  ],
+  "errors": []
+}

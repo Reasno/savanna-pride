@@ -1235,3 +1235,22 @@ ARM64 ELF／WASM、当前素材、凭据与本机路径审计。
 见[包体审计](dist/journey-illustrations/PACKAGE-AUDIT.json)与
 [校验和](dist/journey-illustrations/SHA256SUMS.txt)。
 本轮未发布商店或部署到 R36S；实机屏幕效果与操作尚待验收。
+
+## 剧情选择与同伴行动
+
+剧情抉择的两个选项用摇杆左右、十字键左右或键盘左右选择，A 确认；
+长按方向停在对应一侧，上下输入不改变抉择。旅程及同伴行动列表保持上下选择。
+
+同伴行动确认后保存安排，并显示确认结果。主线行动、养伤、缺食及库存已满时，
+菜单显示当前等待原因，详情保留已安排的行动。健康成员的随行不受缺食暂停影响。
+
+342 项逻辑测试、38 项原生应用测试通过。中英文三处抉择的 12 组浏览器检查通过，
+覆盖左右摇杆、十字键、键盘、长按边界、上下输入、确认及存档恢复；
+旅程菜单的 20 项浏览器检查通过。同伴行动的 6 项浏览器检查通过，覆盖远处独猎入库、
+缺食时独猎暂停、确认保存与原因提示，以及改选随行后回到玩家身边。
+见[选择检查](previews/choice-actions/choice-checks.json)、
+[同伴检查](previews/choice-actions/worker-checks.json)、
+[独猎暂停画面](previews/choice-actions/paused-assignment.png)与
+[随行确认画面](previews/choice-actions/management.png)。
+双端包通过文件清单、内部校验和、
+ARM64 ELF／WASM、当前素材、凭据与本机路径审计。R36S 操作与屏幕效果待实机验收。

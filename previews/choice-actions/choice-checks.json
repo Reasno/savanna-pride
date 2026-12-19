@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "chapter 7, choice 1, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 7, choice 2, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 12, choice 1, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 12, choice 2, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 18, choice 1, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 18, choice 2, zh: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 7, choice 1, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 7, choice 2, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 12, choice 1, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 12, choice 2, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 18, choice 1, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload",
+    "chapter 18, choice 2, en: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload"
+  ],
+  "errors": []
+}

@@ -142,6 +142,16 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
             );
             data["jump_landing"] = serde_json::json!(app.game.player.landing);
             data["story_choice_active"] = serde_json::json!(app.story_choice_active());
+            data["duty_delay"] = serde_json::json!(
+                app.game
+                    .duty_delay(app.choice.min(3), app.game.duty(app.choice.min(3)))
+                    .map(|reason| reason.get(app.settings.zh))
+            );
+            data["toast"] = serde_json::json!(
+                app.toast
+                    .as_ref()
+                    .map(|(text, _)| text.get(app.settings.zh))
+            );
             data["water_offset"] =
                 serde_json::json!([app.game.water_offset(0), app.game.water_offset(1)]);
             data["water_levels"] = serde_json::json!(app.game.water_levels());

@@ -7,7 +7,9 @@ import { serve } from "./server.mjs";
 const output = resolve(process.env.SAVANNA_TEST_OUTPUT || "previews/worker-ai");
 await mkdir(output, { recursive: true });
 const server = await serve();
-const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ headless: true,
+  executablePath:process.env.SAVANNA_BROWSER_EXECUTABLE || undefined,
+  args: ["--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
 const errors = [], checks = [];
 page.on("pageerror", e => errors.push(e.message));
@@ -85,7 +87,33 @@ try {
   for (let i = 0; i < 2; i++) await tap("ArrowRight");
   s = await state();
   assert.equal(s.tab, 3);
+  assert.ok(s.duty_delay.includes("食物"));
+  await tap("Enter");
+  assert.equal((await state()).duty_menu,1);
+  await tap("Enter");
+  s=await state();
+  assert.equal(s.duty_menu,null);
+  assert.equal(s.game.pride.command,"Forage");
+  assert.ok(s.toast.includes("已保存") && s.toast.includes("食物"));
+  await page.locator("canvas").screenshot({path:resolve(output,"paused-assignment.png")});
+  checks.push("Confirming paused solo hunt saves assignment and explains missing food");
+  await tap("Enter");
+  await tap("ArrowUp");
+  await tap("Enter");
+  s=await state();
+  assert.equal(s.game.pride.command,"Hunt");
+  assert.equal(s.duty_delay,null);
+  assert.ok(s.toast.includes("已保存"));
+  checks.push("Follow can be selected with zero food and does not inherit solo pause");
   await page.locator("canvas").screenshot({ path: resolve(output, "management.png") });
+  await tap("KeyO");
+  assert.equal((await state()).page,1);
+  await page.waitForFunction(()=>Math.hypot(
+    savannaInspection.game.pride.pos.x-savannaState.x,
+    savannaInspection.game.pride.pos.z-savannaState.z)<8,null,{timeout:60000});
+  s=await state();
+  assert.ok(Math.hypot(s.game.pride.pos.x-s.x,s.game.pride.pos.z-s.z)<8);
+  checks.push("Confirmed zero-food follower walks back to player");
   assert.deepEqual(errors, []);
   await writeFile(resolve(output, "worker-ai-checks.json"), JSON.stringify({ checks, errors }, null, 2));
   console.log(`${checks.length} worker AI browser checks passed`);

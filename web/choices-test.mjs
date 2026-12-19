@@ -7,18 +7,21 @@ import { serve } from "./server.mjs";
 const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/choices";
 await mkdir(output, {recursive:true});
 const server = await serve();
-const browser = await chromium.launch({headless:true, args:["--enable-unsafe-swiftshader"]});
+const browser = await chromium.launch({headless:true,
+  executablePath:process.env.SAVANNA_BROWSER_EXECUTABLE || undefined,
+  args:["--enable-unsafe-swiftshader"]});
 const checks = [], errors = [];
 try {
   const context = await browser.newContext({viewport:{width:640,height:480}});
   await context.addInitScript(() => {
     window.testPad = {buttons:[],axes:[0,0,0,0]};
-    Object.defineProperty(navigator,"getGamepads",{value:()=>[{
+    window.testPadEnabled = true;
+    Object.defineProperty(navigator,"getGamepads",{value:()=>testPadEnabled?[{
       id:"Story choice controller",index:0,mapping:"standard",connected:true,
       timestamp:performance.now(),axes:testPad.axes,
       buttons:Array.from({length:17},(_,i)=>({pressed:testPad.buttons.includes(i),
         touched:false,value:+testPad.buttons.includes(i)})),
-    }]});
+    }]:[]});
   });
   const page = await context.newPage();
   page.on("pageerror",e=>errors.push(e.message));
@@ -31,6 +34,22 @@ try {
     await page.waitForFunction(n=>savannaState.frame>=n,start+3);
     await page.evaluate(()=>testPad.buttons=[]);
     await page.waitForFunction(n=>savannaState.frame>=n,start+6);
+  }
+  async function axis(x,y,frames=6) {
+    const start=(await inspect()).frame;
+    await page.evaluate(({x,y})=>testPad.axes=[x,y,0,0],{x,y});
+    await page.waitForFunction(n=>savannaState.frame>=n,start+frames);
+    await page.evaluate(()=>testPad.axes=[0,0,0,0]);
+    await page.waitForFunction(n=>savannaState.frame>=n,start+frames+3);
+  }
+  async function key(name) {
+    await page.evaluate(()=>window.testPadEnabled=false);
+    const start=(await inspect()).frame;
+    await page.keyboard.down(name);
+    await page.waitForFunction(n=>savannaState.frame>=n,start+3);
+    await page.keyboard.up(name);
+    await page.waitForFunction(n=>savannaState.frame>=n,start+6);
+    await page.evaluate(()=>window.testPadEnabled=true);
   }
   async function load(game, zh) {
     await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
@@ -77,7 +96,23 @@ try {
         assert.equal(s.story_choice_active,true);
         await tap(0);assert.equal((await inspect()).story_choice_active,true);
         assert.deepEqual((await inspect()).game,frozen,"B must not decide or resume the world");
-        if(choice===1)await tap(13);
+        for(const button of [12,13,14]) {
+          await tap(button);assert.equal((await inspect()).choice,0);
+        }
+        await tap(15);assert.equal((await inspect()).choice,1);
+        await tap(15);assert.equal((await inspect()).choice,1,"right edge must not wrap");
+        for(const button of [12,13]) {
+          await tap(button);assert.equal((await inspect()).choice,1);
+        }
+        await tap(14);assert.equal((await inspect()).choice,0);
+        await axis(1,0,45);assert.equal((await inspect()).choice,1,"held stick must stay right");
+        await axis(0,-1);assert.equal((await inspect()).choice,1);
+        await axis(-1,0,45);assert.equal((await inspect()).choice,0,"held stick must stay left");
+        await key("ArrowRight");assert.equal((await inspect()).choice,1);
+        await key("ArrowUp");assert.equal((await inspect()).choice,1);
+        await key("ArrowDown");assert.equal((await inspect()).choice,1);
+        await key("ArrowLeft");assert.equal((await inspect()).choice,0);
+        if(choice===1)await tap(15);
         assert.equal((await inspect()).choice,choice);
         await page.locator("canvas").screenshot({path:resolve(output,`choice-${chapter}-${choice}-${zh?"zh":"en"}.png`)});
         await tap(1);s=await inspect();assert.equal(s.page,1);
@@ -103,7 +138,7 @@ try {
         await load(saved,zh);
         assert.equal((await inspect()).page,1,"selected routes must not reopen the decision");
         assert.equal((await inspect()).game.campaign[field],value);
-        checks.push(`chapter ${chapter+1}, choice ${choice+1}, ${zh?"zh":"en"}: read/skip, explicit choice, save and reload`);
+        checks.push(`chapter ${chapter+1}, choice ${choice+1}, ${zh?"zh":"en"}: read/skip, horizontal D-pad/stick/keyboard, held edges, vertical ignored, confirm, save and reload`);
       }
     }
   }

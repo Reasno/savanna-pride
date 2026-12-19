@@ -161,6 +161,33 @@ impl Game {
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
         [Duty::Hunt, Duty::Forage, Duty::Guard, Duty::Idle].into_iter()
     }
+    pub fn duty_delay(&self, hunter: usize, duty: Duty) -> Option<Text> {
+        if !self.hunter_available(hunter) {
+            Some(Text("Not recruited yet", "尚未结识"))
+        } else if self.hunter_on_mission(hunter) {
+            Some(Text(
+                "Story action first; assignment resumes afterwards.",
+                "先完成主线行动，之后按安排行动。",
+            ))
+        } else if self.hunter_recovering(hunter) {
+            Some(Text(
+                "Assignment saved; resumes after healing.",
+                "安排已保存，伤好后按安排行动。",
+            ))
+        } else if self.pride.stores == 0 && matches!(duty, Duty::Forage | Duty::Guard) {
+            Some(Text(
+                "Assignment saved; collect food to resume.",
+                "安排已保存，补回食物后按安排行动。",
+            ))
+        } else if duty == Duty::Forage && self.pride.stores >= self.food_capacity() {
+            Some(Text(
+                "Stores full; solo hunting resumes when space opens.",
+                "库存已满，有空位后继续独猎。",
+            ))
+        } else {
+            None
+        }
+    }
     pub fn assign_duty(&mut self, hunter: usize, duty: Duty) -> bool {
         if self.final_hunt_active()
             || !self.hunter_available(hunter)
@@ -225,6 +252,31 @@ mod tests {
     use crate::save::SaveData;
     const OPEN_NORTH: usize = 24;
     const OPEN_SLOPE: usize = 8;
+
+    #[test]
+    fn assignment_feedback_explains_when_saved_actions_wait() {
+        let mut g = recruited();
+        g.pride.recruited = true;
+        g.chapter = 24;
+        g.pride.health = 120.;
+        g.pride.stores = 8;
+        for duty in [Duty::Hunt, Duty::Forage] {
+            assert!(g.assign_duty(0, duty));
+            assert!(g.duty_delay(0, duty).is_none());
+        }
+        g.pride.stores = 0;
+        assert!(g.duty_delay(0, Duty::Forage).unwrap().0.contains("food"));
+        assert!(g.duty_delay(0, Duty::Hunt).is_none());
+        g.pride.stores = g.food_capacity();
+        assert!(g.duty_delay(0, Duty::Forage).unwrap().0.contains("full"));
+        g.pride.health = 2.;
+        assert!(g.duty_delay(0, Duty::Hunt).unwrap().0.contains("healing"));
+        g.pride.health = 120.;
+        g.chapter = 11;
+        assert!(g.assign_duty(0, Duty::Forage));
+        assert!(g.duty_delay(0, Duty::Forage).unwrap().0.contains("Story"));
+        assert_eq!(g.duty(0), Duty::Forage);
+    }
 
     #[test]
     fn story_assignments_complete_without_food_or_menu_and_resume_after_a_catch() {

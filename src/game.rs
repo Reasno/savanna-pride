@@ -57,7 +57,7 @@ mod growth_tests {
         while g.player.skills.iter().sum::<u32>() < 15 {
             assert!(hunts < 200, "remaining growth must be reachable");
             g.animals = vec![Animal::new(2, Species::Buffalo, g.player.pos, 0.)];
-            g.hurt_animal(0, Species::Buffalo.health());
+            g.hurt_animal(0, 1000.);
             hunts += 1;
             while g.player.points > 0 {
                 let skill = g.player.skills.iter().position(|&rank| rank < 5).unwrap();
@@ -89,7 +89,7 @@ mod roar_tests {
     }
 
     #[test]
-    fn roar_interrupts_every_species_in_range_including_large_animals() {
+    fn roar_interrupts_only_wounded_animals_in_range_except_the_king() {
         for species in [
             Species::Gazelle,
             Species::Zebra,
@@ -101,15 +101,16 @@ mod roar_tests {
             Species::Nomad,
             Species::Rival,
         ] {
-            for distance in [5., 16.] {
+            for (distance, fraction) in [(5., 0.25), (5., 0.4), (13., 0.25)] {
                 let mut g = setup(species, distance);
+                g.animals[0].health *= fraction;
                 g.animals[0].windup = 1.;
                 g.animals[0].charge = 1.;
                 g.roar();
                 let a = &g.animals[0];
-                if distance < 16. {
+                if distance < 12. && fraction == 0.25 && species != Species::Rival {
                     assert_eq!((a.windup, a.charge), (0., 0.), "{species:?}");
-                    assert!(a.cooldown >= 2., "{species:?}");
+                    assert!(a.cooldown >= 2. || a.departure.is_some(), "{species:?}");
                 } else {
                     assert_eq!((a.windup, a.charge), (1., 1.), "{species:?}");
                     assert_eq!(a.cooldown, 0.);
@@ -126,15 +127,16 @@ mod roar_tests {
             Species::Rival,
             Species::Buffalo,
         ] {
-            for (health, distance) in [(50., 5.), (50.1, 5.), (50., 16.)] {
+            for (fraction, distance) in [(0.30, 5.), (0.301, 5.), (0.30, 13.)] {
                 let mut g = setup(species, distance);
+                let health = g.animals[0].health * fraction;
                 g.animals[0].health = health;
                 let pos = g.animals[0].pos;
                 let xp = g.player.xp;
                 g.roar();
                 let retreats = matches!(species, Species::Hyena | Species::Nomad)
-                    && health <= 50.
-                    && distance < 16.;
+                    && fraction <= 0.30
+                    && distance <= 12.;
                 assert_eq!(g.animals[0].departure.is_some(), retreats, "{species:?}");
                 assert_eq!(g.animals[0].pos, pos);
                 assert_eq!(g.animals[0].health, health);
@@ -170,7 +172,7 @@ mod roar_tests {
             if CUB_PURSUERS.contains(&a.id) {
                 a.pos = CUB + V2::new(2., 0.);
                 a.arrival = None;
-                a.health = 50.;
+                a.health = 28.;
             }
         }
         g.roar();
@@ -214,7 +216,7 @@ mod roar_tests {
         assert_eq!(g.stats.hyenas, 1);
         for a in &mut g.animals {
             if matches!(a.id, 150 | 151) {
-                a.health = 50.;
+                a.health = 28.;
                 a.pos = CAMP + V2::new(3., 0.);
                 a.arrival = None;
             }
@@ -232,59 +234,117 @@ mod roar_tests {
     }
 
     #[test]
-    fn roar_doubles_player_and_hunter_damage_without_stacking() {
-        for species in [
-            Species::Gazelle,
-            Species::Zebra,
-            Species::Warthog,
-            Species::Buffalo,
-            Species::Giraffe,
-            Species::Elephant,
+    fn roaring_off_the_wounded_patrol_satisfies_the_first_guard_objective() {
+        let world = World::with_solids(vec![]);
+        let mut g = setup(Species::Hyena, 5.);
+        g.chapter = 1;
+        g.animals[0].id = 105;
+        g.animals[0].health = 28.;
+        g.roar_in(&world);
+        g.track_mainline(0.);
+        assert_eq!(g.campaign.steps & 7, 7);
+        assert!(g.mainline_enemies_clear(&[105]));
+        assert!(g.animals[0].alive() && g.animals[0].food == 0);
+    }
+
+    #[test]
+    fn wounded_prey_turns_and_flees_without_gaining_a_damage_debuff() {
+        let world = World::with_solids(vec![]);
+        let mut g = setup(Species::Buffalo, 5.);
+        g.animals[0].health = 45.;
+        let mut plain = g.clone();
+        let start = g.animals[0].pos;
+        g.roar_in(&world);
+        g.roar_in(&world);
+        assert_eq!((g.player.stamina, g.stats.roars), (80., 1));
+        assert_eq!(g.animals[0].fright, 2.);
+        g.hurt_animal_from(0, 10., g.player.pos, true);
+        plain.hurt_animal_from(0, 10., plain.player.pos, true);
+        assert_eq!(g.animals[0].health, plain.animals[0].health);
+        g.animals[0].stun = 0.;
+        for _ in 0..70 {
+            g.update_animals(0.025, &world);
+            assert_eq!(g.animals[0].windup, 0.);
+        }
+        assert!(g.animals[0].active() && (g.animals[0].pos.x - start.x).abs() > 2.);
+        g.player.roar = 0.;
+        let before = g.animals[0].fright;
+        g.roar_in(&world);
+        assert_eq!(g.animals[0].fright, before);
+    }
+
+    #[test]
+    fn stealth_uses_prey_facing_and_latches_one_critical_at_bite_start() {
+        let world = World::with_solids(vec![]);
+        let mut g = setup(Species::Zebra, 0.);
+        let prey = g.animals[0].pos;
+        let detection = |offset, skill| g.animals[0].stalk_detection(prey + offset, skill);
+        assert_eq!(detection(V2::new(0., 4.), 0), 7.);
+        assert_eq!(detection(V2::new(4., 0.), 0), 3.);
+        assert!((detection(V2::new(0., -4.), 0) - 1.8).abs() < 0.001);
+        assert!((detection(V2::new(0., 4.), 5) - 5.6).abs() < 0.001);
+
+        g.player.stalking = true;
+        g.player.pos = prey + V2::new(-4., 0.);
+        g.player.yaw = std::f32::consts::FRAC_PI_2;
+        let mut missed = g.clone();
+        g.start_bite(&world);
+        assert_eq!(g.player.ambush_target, Some(g.animals[0].id));
+        g.player.pos.x += 1.5;
+        g.animals[0].alert = 6.;
+        g.player.stalking = false;
+        g.player.speed = 7.;
+        g.bite_contact(&world);
+        assert!((g.animals[0].health - (64. - 26. * 1.8 * 1.35)).abs() < 0.001);
+        assert_eq!(g.stats.ambushes, 1);
+
+        missed.start_bite(&world);
+        missed.player.pos.x -= 4.;
+        missed.bite_contact(&world);
+        missed.player.pos.x += 4.;
+        missed.player.attack = 0.;
+        missed.player.stalking = false;
+        missed.update_animals(0.016, &world);
+        missed.player.stalking = true;
+        missed.animals[0].alert = 0.;
+        missed.start_bite(&world);
+        assert_eq!(missed.player.ambush_target, None);
+        assert_eq!(missed.stats.ambushes, 0);
+    }
+
+    #[test]
+    fn player_front_flank_and_rear_adjust_attack_damage_but_not_dodges() {
+        for (source, expected) in [
+            (V2::new(0., 1.), 66.),
+            (V2::new(1., 0.), 54.1),
+            (V2::new(0., -1.), 60.9),
         ] {
-            let mut g = setup(species, 5.);
-            g.roar();
-            assert_eq!(g.animals[0].roar_exposure, 6.);
-            let before = g.animals[0].health;
-            g.hurt_animal(0, 3.);
-            g.hurt_animal_from(0, 4., g.player.pos, true);
-            assert_eq!(before - g.animals[0].health, 14.);
-            g.roar();
-            assert_eq!(g.player.stamina, 80.);
-            assert_eq!(g.stats.roars, 1);
-            g.player.roar = 0.;
-            g.roar();
-            let before = g.animals[0].health;
-            g.hurt_animal(0, 3.);
-            assert_eq!(before - g.animals[0].health, 6.);
+            let mut g = setup(Species::Rival, 5.);
+            g.hurt_player_from(34., source);
+            assert!((g.player.health - expected).abs() < 0.001);
+            g.player.health = 100.;
+            g.player.invulnerable = 0.;
+            g.player.evade = 0.1;
+            g.hurt_player_from(34., source);
+            assert_eq!(g.player.health, 100.);
+            assert_eq!(g.stats.dodges, 1);
         }
     }
 
     #[test]
-    fn exposure_expires_even_outside_active_region_and_does_not_buff_predators() {
-        let mut g = setup(Species::Buffalo, 5.);
-        g.roar();
-        g.player.pos = V2::new(0., -100.);
-        for _ in 0..361 {
-            g.update_animals(1. / 60., &World::with_solids(vec![]));
-        }
-        assert_eq!(g.animals[0].roar_exposure, 0.);
-        let before = g.animals[0].health;
-        g.hurt_animal(0, 10.);
-        assert_eq!(before - g.animals[0].health, 10.);
-        for species in [Species::Hyena, Species::Nomad, Species::Rival] {
-            let mut plain = setup(species, 5.);
-            let mut roaring = plain.clone();
-            roaring.roar();
-            assert_eq!(roaring.animals[0].roar_exposure, 0.);
-            // Match the roar's existing counter opening for the final rival.
-            plain.animals[0].cooldown = roaring.animals[0].cooldown;
-            plain.hurt_animal(0, 10.);
-            roaring.hurt_animal(0, 10.);
-            assert_eq!(plain.animals[0].health, roaring.animals[0].health);
-        }
-        let mut outside = setup(Species::Buffalo, 16.);
-        outside.roar();
-        assert_eq!(outside.animals[0].roar_exposure, 0.);
+    fn solid_cover_blocks_y_even_within_twelve_metres() {
+        let mut g = setup(Species::Elephant, 8.);
+        g.animals[0].health = 100.;
+        g.animals[0].windup = 0.5;
+        let world = World::with_solids(vec![crate::world::Solid {
+            pos: g.player.pos + V2::new(0., 4.),
+            radius: 1.5,
+            top: 4.,
+        }]);
+        assert!(!g.can_frighten_animals(&world));
+        g.roar_in(&world);
+        assert_eq!(g.animals[0].windup, 0.5);
+        assert_eq!(g.animals[0].fright, 0.);
     }
 
     #[test]
@@ -294,8 +354,7 @@ mod roar_tests {
             g.chapter = chapter;
             g.animals[0].id = AMBUSH_ID;
             g.animals[0].health = 10.;
-            g.animals[0].roar_exposure = 6.;
-            g.hurt_animal_from(0, 9., g.player.pos, true);
+            g.hurt_animal_from(0, 10., g.player.pos, true);
             if chapter == 18 {
                 assert_eq!(g.animals[0].health, 0.);
                 assert!(g.animals[0].food > 0);
@@ -310,27 +369,24 @@ mod roar_tests {
             assert_eq!(g.animals[0].health, 1.);
             g.hurt_animal(0, 1.);
             assert_eq!(g.animals[0].health, 0.);
-            assert_eq!(g.animals[0].roar_exposure, 0.);
         }
     }
 
     #[test]
-    fn exposure_is_saved_defaults_for_existing_saves_and_rejects_invalid_values() {
+    fn fright_is_saved_defaults_for_existing_saves_and_rejects_invalid_values() {
         let mut g = setup(Species::Buffalo, 5.);
+        g.animals[0].health = 45.;
         g.roar();
-        g.animals[0].roar_exposure = 2.5;
         let mut data = serde_json::to_value(&g).unwrap();
         let restored: Game = serde_json::from_value(data.clone()).unwrap();
-        assert_eq!(restored.animals[0].roar_exposure, 2.5);
-        data["animals"][0]
-            .as_object_mut()
-            .unwrap()
-            .remove("roar_exposure");
+        assert_eq!(restored.animals[0].fright, 2.);
+        assert!(restored.animals[0].fright_spent);
+        data["animals"][0].as_object_mut().unwrap().remove("fright");
         let restored: Game = serde_json::from_value(data).unwrap();
-        assert_eq!(restored.animals[0].roar_exposure, 0.);
+        assert_eq!(restored.animals[0].fright, 0.);
         assert!(g.validate());
-        for invalid in [-1., 6.1, f32::NAN] {
-            g.animals[0].roar_exposure = invalid;
+        for invalid in [-1., 2.1, f32::NAN] {
+            g.animals[0].fright = invalid;
             assert!(!g.validate());
         }
     }
@@ -412,8 +468,8 @@ impl Species {
             Self::Zebra => 64.,
             Self::Warthog => 86.,
             Self::Buffalo => 180.,
-            Self::Giraffe => 520.,
-            Self::Elephant => 780.,
+            Self::Giraffe => 450.,
+            Self::Elephant => 650.,
             Self::Hyena => 96.,
             Self::Rival => 360.,
             Self::Nomad => 155.,
@@ -498,7 +554,13 @@ pub struct Animal {
     pub health: f32,
     pub alert: f32,
     #[serde(default)]
-    pub roar_exposure: f32,
+    pub(crate) fright: f32,
+    #[serde(default)]
+    fright_heading: f32,
+    #[serde(default)]
+    fright_spent: bool,
+    #[serde(default)]
+    ambush_spent: bool,
     pub windup: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) strike_path: Option<(V2, V2)>,
@@ -572,7 +634,8 @@ impl Animal {
                 self.yaw,
                 self.health,
                 self.alert,
-                self.roar_exposure,
+                self.fright,
+                self.fright_heading,
                 self.windup,
                 self.charge,
                 self.stun,
@@ -591,7 +654,7 @@ impl Animal {
             && self.max_health >= 0.
             && self.health >= 0.
             && self.health <= self.health_cap() + 0.001
-            && (0. ..=6.).contains(&self.roar_exposure)
+            && (0. ..=2.).contains(&self.fright)
             && self.food <= 8
     }
     pub(crate) fn new(id: u32, species: Species, pos: V2, phase: f32) -> Self {
@@ -604,7 +667,10 @@ impl Animal {
             yaw: phase,
             health: species.health(),
             alert: 0.,
-            roar_exposure: 0.,
+            fright: 0.,
+            fright_heading: 0.,
+            fright_spent: false,
+            ambush_spent: false,
             windup: 0.,
             strike_path: None,
             charge: 0.,
@@ -656,6 +722,34 @@ impl Animal {
     }
     pub fn health_fraction(&self) -> f32 {
         (self.health / self.health_cap().max(1.)).clamp(0., 1.)
+    }
+    pub(crate) fn roar_vulnerable(&self, player: V2, world: &World) -> bool {
+        self.active()
+            && self.species != Species::Rival
+            && !self.fright_spent
+            && self.health_fraction()
+                <= if self.species.large() || self.species == Species::Buffalo {
+                    0.25
+                } else {
+                    0.30
+                }
+            && self.pos.dist(player) <= 12.
+            && world.melee_clear(player, self.pos)
+    }
+
+    fn stalk_detection(&self, player: V2, skill: u32) -> f32 {
+        let angle = heading_angle(self.yaw, player - self.pos);
+        let smooth = |low: f32, high: f32| {
+            let t = ((angle - low) / (high - low)).clamp(0., 1.);
+            t * t * (3. - 2. * t)
+        };
+        (7. - 4. * smooth(35., 65.) - 1.2 * smooth(115., 145.)) * (1. - 0.04 * skill.min(5) as f32)
+    }
+
+    pub(crate) fn reset_opportunities(&mut self) {
+        self.fright = 0.;
+        self.fright_spent = false;
+        self.ambush_spent = false;
     }
     fn recovery(&self) -> f32 {
         if self.species.large() {
@@ -1042,6 +1136,30 @@ pub fn bite_arc(remaining: f32) -> (f32, f32) {
     )
 }
 
+fn heading_angle(yaw: f32, toward: V2) -> f32 {
+    if toward.len() < 0.001 {
+        return 0.;
+    }
+    V2::from_angle(yaw)
+        .dot(toward.unit())
+        .clamp(-1., 1.)
+        .acos()
+        .to_degrees()
+}
+
+fn directional_damage(yaw: f32, toward_attacker: V2, species: Option<Species>) -> f32 {
+    match heading_angle(yaw, toward_attacker) {
+        angle if angle <= 50. => match species {
+            Some(Species::Buffalo) => 0.20,
+            Some(Species::Elephant) => 0.30,
+            Some(Species::Warthog) => 0.65,
+            _ => 1.,
+        },
+        angle if angle <= 130. => 1.35,
+        _ => 1.15,
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Player {
     pub pos: V2,
@@ -1069,6 +1187,8 @@ pub struct Player {
     pub attack: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bite_origin: Option<V2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ambush_target: Option<u32>,
     #[serde(skip)]
     bite_held: bool,
     pub roar: f32,
@@ -1105,6 +1225,7 @@ impl Default for Player {
             landing: 0.,
             attack: 0.,
             bite_origin: None,
+            ambush_target: None,
             bite_held: false,
             roar: 0.,
             invulnerable: 0.,
@@ -1561,7 +1682,8 @@ impl Game {
                         a.yaw,
                         a.health,
                         a.alert,
-                        a.roar_exposure,
+                        a.fright,
+                        a.fright_heading,
                         a.windup,
                         a.charge,
                         a.stun,
@@ -1579,7 +1701,7 @@ impl Game {
                     && a.max_health.is_finite()
                     && a.max_health >= 0.
                     && a.health >= 0.
-                    && (0. ..=6.).contains(&a.roar_exposure)
+                    && (0. ..=2.).contains(&a.fright)
                     && a.health <= a.health_cap() + 0.001
                     && a.food <= 8
             })
@@ -1761,7 +1883,12 @@ impl Game {
         }
         imminent.or(open).map(|(_, hint)| hint).or(lane_near)
     }
+    #[cfg(test)]
     fn roar(&mut self) {
+        self.roar_in(&World::new());
+    }
+
+    fn roar_in(&mut self, world: &World) {
         if self.player.roar > 0. || self.player.stamina < 20. {
             return;
         }
@@ -1773,33 +1900,48 @@ impl Game {
         }
         self.player.stamina -= 20.;
         self.stats.roars += 1;
-        self.mainline_roar();
-        self.scatter_wounded_predators();
+        self.mainline_roar_in(world);
+        self.scatter_wounded_predators_in(world);
         self.emit(Event::Roar, self.player.pos);
         let p = self.player.pos;
+        let access = self.access();
         for a in &mut self.animals {
-            if a.active() && a.pos.dist(p) < 16. {
+            if !a.species.predator() && a.roar_vulnerable(p, world) {
+                let away = (a.pos - p).angle();
+                // Turn across the hunter's line so the escape opens a flank.
+                a.fright_heading = [1.45, -1.45, 0.]
+                    .map(|turn| away + turn)
+                    .into_iter()
+                    .max_by(|&a_yaw, &b_yaw| {
+                        let clearance = |yaw| {
+                            let to = a.pos + V2::from_angle(yaw) * 3.;
+                            if !a.species.camp_step(a.pos, to) {
+                                return -1.;
+                            }
+                            let next = access
+                                .move_body(world, a.pos, a.yaw, to, yaw, a.species.body())
+                                .0;
+                            next.dist(a.pos) + if yaw == away { -0.3 } else { 0. }
+                        };
+                        clearance(a_yaw).total_cmp(&clearance(b_yaw))
+                    })
+                    .unwrap_or(away);
+                a.fright = 2.;
+                a.fright_spent = true;
+                a.arrival = None;
+                a.stop_drinking();
+                a.navigation = Navigation::default();
                 a.alert = 5.;
-                if a.species.herbivore() {
-                    a.roar_exposure = 6.;
-                }
                 a.cooldown = a.cooldown.max(2.);
                 a.strike_path = None;
                 a.windup = 0.;
                 a.charge = 0.;
+                a.stun = 0.;
+                a.knock = V2::default();
             }
         }
-        let called = self.call_ambush();
-        if called {
-            self.notice(Text(
-                "Surround the prey! Damage ×2 for 6 seconds.",
-                "狮群合围！猎物受伤害×2，持续6秒。",
-            ));
-        } else if self.animals.iter().any(|a| a.roar_exposure == 6.) {
-            self.notice(Text(
-                "Animals startled: damage ×2 for 6 seconds.",
-                "动物受惊：受伤害×2，持续6秒。",
-            ));
+        if self.call_ambush() {
+            self.notice(Text("The pride closes in.", "狮群正从两侧合围。"));
         }
         if self.chapter == 11 && !self.territories[1] && p.dist(STONES[1]) <= 6. {
             if self.campaign.steps & 1 == 0
@@ -1843,6 +1985,9 @@ impl Game {
         {
             return;
         }
+        let animal = &self.animals[index];
+        let damage =
+            damage * directional_damage(animal.yaw, attacker - animal.pos, Some(animal.species));
         if self.chapter == 10
             && crate::campaign::REUNION_SISTERS.contains(&self.animals[index].id)
             && self.animals[index].health - damage <= crate::campaign::REUNION_RETREAT_HEALTH
@@ -1860,9 +2005,6 @@ impl Game {
         } else {
             damage
         };
-        if a.species.herbivore() && a.roar_exposure > 0. {
-            damage *= 2.;
-        }
         if hunter && self.chapter == 4 && a.id == AMBUSH_ID {
             damage = damage.min((a.health - 1.).max(0.));
         }
@@ -1874,14 +2016,13 @@ impl Game {
             let id = a.id;
             self.retreat_thorn_guard(id);
             self.emit(Event::Hit, pos);
-            self.gain_xp(species.xp());
             return;
         }
         let killed = !a.alive();
         let assisted = a.sena_hit;
         let mission_hit = self.chapter == 1 && a.id == 105 && damage > 0.;
         if killed {
-            a.roar_exposure = 0.;
+            a.reset_opportunities();
             a.food = species.food();
             a.strike_path = None;
             a.corpse = if a.id == AMBUSH_ID && !assisted {
@@ -1903,7 +2044,8 @@ impl Game {
             a.stun = 0.;
             a.knock = V2::default();
             a.speed = 0.;
-        } else if a.stagger_resist == 0.
+        } else if a.fright == 0.
+            && a.stagger_resist == 0.
             && !species.large()
             && !(species == Species::Nomad && a.windup > 0.)
             && !(species == Species::Rival && (a.windup > 0. || a.charge > 0.))
@@ -1958,9 +2100,36 @@ impl Game {
             self.gain_xp(species.xp());
         }
     }
-    fn start_bite(&mut self) {
+    fn start_bite(&mut self, world: &World) {
         if self.player.attack > 0. || self.player.stamina < 6. {
             return;
+        }
+        self.player.ambush_target = None;
+        if self.player.stalking {
+            let p = self.player.pos;
+            let access = self.access();
+            let facing = V2::from_angle(self.player.yaw);
+            if let Some(a) = self
+                .animals
+                .iter_mut()
+                .filter(|a| {
+                    a.active()
+                        && access.contains(a.pos)
+                        && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER)
+                        && a.pos.dist(p) < 6. + if a.species.large() { 1.2 } else { 0. }
+                        && (a.pos - p).unit().dot(facing) > 0.1
+                        && world.melee_clear(p, a.pos)
+                })
+                .min_by(|a, b| a.pos.dist(p).total_cmp(&b.pos.dist(p)))
+            {
+                if !a.ambush_spent
+                    && a.alert == 0.
+                    && a.pos.dist(p) >= a.stalk_detection(p, self.player.skills[1])
+                {
+                    a.ambush_spent = true;
+                    self.player.ambush_target = Some(a.id);
+                }
+            }
         }
         self.player.attack = BITE_CYCLE;
         self.player.bite_origin = Some(self.player.pos);
@@ -1968,6 +2137,7 @@ impl Game {
         self.emit(Event::Attack, self.player.pos);
     }
     fn bite_contact(&mut self, world: &World) {
+        let ambush = self.player.ambush_target.take();
         let p = self.player.pos;
         let reach = if self.player.jump > 0.15 || self.player.speed > 5. {
             4.8
@@ -1994,22 +2164,24 @@ impl Game {
             .min_by(|(_, a), (_, b)| a.pos.dist(p).total_cmp(&b.pos.dist(p)))
             .map(|(i, _)| i);
         if let Some(i) = target {
-            let sneak = if self.player.stalking && self.animals[i].alert <= 0. {
-                1.7
-            } else {
-                1.
-            };
-            let pounce = if self.player.jump > 0.15 || self.player.speed > 5. {
+            let ambushed = ambush == Some(self.animals[i].id);
+            let multiplier = if ambushed {
+                1.8
+            } else if self.player.jump > 0.15 || self.player.speed > 5. {
                 1.3
             } else {
                 1.
             };
             self.target = Some(self.animals[i].id);
-            if sneak > 1. {
+            if ambushed {
                 self.stats.ambushes += 1;
             }
-            self.hurt_animal(i, self.player.damage() * sneak * pounce);
+            self.hurt_animal(i, self.player.damage() * multiplier);
         }
+    }
+
+    fn hurt_player_from(&mut self, damage: f32, toward_attacker: V2) {
+        self.hurt_player(damage * directional_damage(self.player.yaw, toward_attacker, None));
     }
     fn hurt_player(&mut self, damage: f32) {
         if self.retreat.is_some() {
@@ -2463,7 +2635,7 @@ impl Game {
             && !input.dodge
             && (!self.player.bite_held || !moving || aim.is_some())
         {
-            self.start_bite();
+            self.start_bite(world);
         }
         self.player.bite_held = input.attack;
         if input.attack
@@ -2499,10 +2671,10 @@ impl Game {
             }
         }
         if input.roar && !self.handle_spring_roar() {
-            self.roar();
+            self.roar_in(world);
         }
         if input.interact {
-            self.interact();
+            self.interact_in(Some(world));
         }
         if self.resolve_empty_stomach() {
             return;
@@ -2725,7 +2897,9 @@ impl Game {
             {
                 continue;
             }
-            a.roar_exposure = (a.roar_exposure - dt).max(0.);
+            if a.pos.dist(player) > 18. && a.alert == 0. {
+                a.reset_opportunities();
+            }
             if (200..210).contains(&a.id) && self.campaign.pact == WaterPact::Shared {
                 a.alert = 0.;
                 a.windup = 0.;
@@ -2986,6 +3160,8 @@ impl Game {
             a.alert = (a.alert - dt).max(0.);
             let detection = if defender.is_some() {
                 38.
+            } else if self.player.stalking && !a.species.predator() {
+                a.stalk_detection(human, self.player.skills[1])
             } else if self.player.stalking {
                 3.1 - self.player.skills[1] as f32 * 0.25
             } else if self.player.speed > 6. {
@@ -3036,7 +3212,13 @@ impl Game {
                 || ambush && a.ambush_returning
                 || dodge_lesson
                 || roar_lesson;
-            if distance < detection && !protected && !returning && !a.species.large() {
+            let stalking_prey = defender.is_none() && self.player.stalking && !a.species.predator();
+            if distance < detection
+                && !protected
+                && !returning
+                && (!a.species.large() || stalking_prey)
+                && (!stalking_prey || world.melee_clear(human, a.pos))
+            {
                 a.alert = 6.;
             }
             if a.species.large() && a.health < a.species.health() && !returning {
@@ -3101,10 +3283,10 @@ impl Game {
                     && !a.charge_hit
                     && charge_touches(a.pos, nose, forward, human, self.player.yaw, world)
                 {
-                    attacks.push((defender.map(|(member, _, _)| member), a.species.damage()));
+                    attacks.push((None, a.species.damage(), forward * -1.));
                     a.charge_hit = true;
                 } else if !protected && !a.charge_hit && ally_hit.is_some() {
-                    attacks.push((Some(ally_hit.unwrap().0), a.species.damage()));
+                    attacks.push((Some(ally_hit.unwrap().0), a.species.damage(), forward * -1.));
                     a.charge_hit = true;
                 }
                 if a.charge == 0. {
@@ -3151,7 +3333,12 @@ impl Game {
                         a.charge = CHARGE_TIME;
                         a.charge_hit = false;
                     } else if !protected && a.melee_at(a.pos).threatens(target_player, world) {
-                        attacks.push((defender.map(|(member, _, _)| member), a.species.damage()));
+                        let origin = a.strike_path.map_or(a.pos, |(origin, _)| origin);
+                        attacks.push((
+                            defender.map(|(member, _, _)| member),
+                            a.species.damage(),
+                            origin - player,
+                        ));
                     }
                     a.cooldown = a.recovery();
                     if a.species == Species::Rival && a.rage >= 2 && a.combo > 0 && !a.rush {
@@ -3190,7 +3377,12 @@ impl Game {
                 a.species.dangerous() && (a.species.predator() || a.health < a.species.health());
             let direction;
             let speed;
-            if a.alert > 0. && !protected && !returning {
+            if a.fright > 0. {
+                a.fright = (a.fright - dt).max(0.);
+                a.cooldown = a.cooldown.max(a.fright + 0.1);
+                direction = V2::from_angle(a.fright_heading) * 9.;
+                speed = a.species.speed();
+            } else if a.alert > 0. && !protected && !returning {
                 if aggressive {
                     let attack_range = if a.species == Species::Rival {
                         11.
@@ -3339,7 +3531,7 @@ impl Game {
         if warning {
             self.events.push(Event::Threat);
         }
-        for (defender, damage) in attacks {
+        for (defender, damage, toward_attacker) in attacks {
             if let Some(member) = defender {
                 let health = if member == 0 {
                     &mut self.pride.health
@@ -3349,7 +3541,7 @@ impl Game {
                 *health = (*health - damage).max(0.);
                 self.save_due = true;
             } else {
-                self.hurt_player(damage);
+                self.hurt_player_from(damage, toward_attacker);
             }
         }
     }
@@ -3423,7 +3615,10 @@ impl Game {
             strike.then_some(i)
         } else if first_hunt && with_player {
             ambush
-                .filter(|(_, a)| a.alert > 0. && a.pos.dist(self.player.pos) < 20.)
+                .filter(|(_, a)| {
+                    (a.alert > 0. || self.chapter == 4 && self.campaign.steps & 4 != 0)
+                        && a.pos.dist(self.player.pos) < 20.
+                })
                 .map(|(i, _)| i)
         } else if duty == Duty::Guard && !self.mission_hunt(0) {
             self.raid_target(self.pride.pos)
@@ -4553,7 +4748,7 @@ mod tests {
         let mut loaded: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         loaded.sync_story();
         let a = loaded.animals.iter().find(|a| a.id == HERD_ID).unwrap();
-        assert_eq!(a.health, 390.);
+        assert_eq!(a.health, 325.);
         assert_eq!(a.species, Species::Elephant);
         assert_eq!(a.pos, pos);
         assert_eq!(loaded.animals.iter().filter(|a| a.id == HERD_ID).count(), 1);
@@ -4713,12 +4908,19 @@ mod tests {
             g.player.pos = V2::new(0., -15.);
             g.player.yaw = std::f32::consts::PI;
             g.animals = vec![Animal::new(40, species, V2::new(0., -20.), 0.)];
-            let mut strikes = 0;
-            let mut kill = g.clone();
-            while kill.animals[0].alive() {
-                kill.hurt_animal(0, 26.);
-                strikes += 1;
-            }
+            let mut food = 0;
+            let strikes = [0., 90_f32.to_radians(), std::f32::consts::PI].map(|yaw| {
+                let mut kill = g.clone();
+                kill.animals[0].yaw = yaw;
+                let mut hits = 0;
+                while kill.animals[0].alive() {
+                    kill.hurt_animal(0, 26.);
+                    hits += 1;
+                    assert!(hits < 110);
+                }
+                food = kill.animals[0].food;
+                hits
+            });
             g.hurt_animal(0, 26.);
             g.update_animals(0.02, &world);
             // Buffalo first needs to approach; both attacks use the same
@@ -4737,17 +4939,14 @@ mod tests {
                 evaded.update_animals(0.02, &world);
             }
             assert_eq!(evaded.player.health, 100.);
-            results.push((
-                species,
-                strikes,
-                100. - g.player.health,
-                kill.animals[0].food,
-            ));
+            results.push((species, strikes, 100. - g.player.health, food));
         }
-        assert_eq!(results[0], (Species::Buffalo, 7, 25., 4));
-        assert_eq!(results[1], (Species::Elephant, 30, 48., 8));
-        assert_eq!(results[2], (Species::Giraffe, 20, 42., 6));
-        println!("combat pressure (species, 26-damage hits, unavoided hit, food): {results:?}");
+        assert_eq!(results[0], (Species::Buffalo, [35, 6, 7], 25., 4));
+        assert_eq!(results[1], (Species::Elephant, [84, 19, 22], 48., 8));
+        assert_eq!(results[2], (Species::Giraffe, [18, 13, 16], 42., 6));
+        println!(
+            "combat pressure (species, hits front/flank/rear, frontal unavoided hit, food): {results:?}"
+        );
     }
     #[test]
     fn rare_wildlife_is_scarce_safe_and_saved_without_duplicates() {
@@ -5023,7 +5222,11 @@ mod tests {
             assert_eq!(g.animals[0].stun, 0.);
             g.update_animals(0.02, &world);
             assert_eq!(g.animals[0].windup, 0.9);
-            g.roar();
+            g.roar_in(&world);
+            assert_eq!(g.animals[0].windup, 0.9);
+            g.player.roar = 0.;
+            g.animals[0].health = g.animals[0].health_cap() * 0.25;
+            g.roar_in(&world);
             assert_eq!(g.animals[0].windup, 0.);
             assert!(g.animals[0].cooldown >= 2.);
             g.player.pos = V2::new(30., -40.);
@@ -5131,7 +5334,11 @@ mod tests {
         for fps in [20, 30, 60] {
             let dt = 1. / fps as f32;
             let dodge_at = (0.56 / dt).ceil() as usize;
-            for yaw in [0., std::f32::consts::FRAC_PI_2, std::f32::consts::PI] {
+            for (yaw, health) in [
+                (0., 60.9),
+                (std::f32::consts::FRAC_PI_2, 54.1),
+                (std::f32::consts::PI, 66.),
+            ] {
                 let mut g = Game::showcase("combat-charge");
                 g.player.yaw = yaw;
                 assert_eq!(
@@ -5155,7 +5362,11 @@ mod tests {
                         &world,
                     );
                 }
-                assert_eq!(g.player.health, 66., "stationary yaw {yaw} at {fps} fps");
+                assert!(
+                    (g.player.health - health).abs() < 0.001,
+                    "stationary yaw {yaw} at {fps} fps: {}",
+                    g.player.health
+                );
                 assert!(g.animals[0].charge_hit);
                 assert_eq!(
                     dodged.player.health, 100.,
@@ -6061,7 +6272,7 @@ mod tests {
         g.sync_story();
         g.wild.dens_seen[1] = true;
         g.player.pos = STONES[1] + V2::new(-3., 0.);
-        g.animals = [(1., 50.), (4., 51.), (18., 35.)]
+        g.animals = [(1., 45.), (4., 51.), (18., 35.)]
             .into_iter()
             .enumerate()
             .map(|(i, (distance, hp))| {
@@ -6076,6 +6287,7 @@ mod tests {
             })
             .collect();
         assert!(g.objective_hint().0.contains("Y"));
+        let xp = g.player.xp;
         g.roar();
         assert_eq!(g.player.stamina, 80.);
         let retreating = &g.animals[0];
@@ -6083,6 +6295,7 @@ mod tests {
         assert!(retreating.alive() && retreating.departure.is_some());
         assert!(g.animals[1..].iter().all(Animal::active));
         assert_eq!(g.progress(), (1, 3));
+        assert_eq!(g.player.xp - xp, Species::Nomad.xp());
         assert!(!g.territories[1]);
         let mut g: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         let world = World::with_solids(vec![]);
@@ -6259,7 +6472,7 @@ mod tests {
             g.player.yaw = 0.;
             g.animals.clear();
             for _ in 0..3 {
-                g.start_bite();
+                g.start_bite(&world);
                 let mut farthest = 0.0_f32;
                 for _ in 0..32 {
                     g.update(1. / 60., Control::default(), &world);
@@ -6505,7 +6718,7 @@ mod tests {
         assert!(hungry.player.stamina < fed.player.stamina);
     }
     #[test]
-    fn boss_windup_survives_bite_but_roar_interrupts_it() {
+    fn boss_windup_survives_bite_and_roar_even_at_low_health() {
         let mut g = Game::default();
         g.chapter = BOSS_CHAPTER;
         g.player.pos = V2::new(0., -40.);
@@ -6515,9 +6728,12 @@ mod tests {
         assert_eq!(g.animals[0].windup, 0.8);
         assert_eq!(g.animals[0].stun, 0.);
         assert!(g.animals[0].health < Species::Rival.health());
+        g.animals[0].health = 30.;
+        let alert = g.animals[0].alert;
         g.roar();
-        assert_eq!(g.animals[0].windup, 0.);
-        assert!(g.animals[0].cooldown >= 2.);
+        assert_eq!(g.animals[0].windup, 0.8);
+        assert_eq!(g.animals[0].cooldown, 0.);
+        assert_eq!(g.animals[0].alert, alert);
     }
     #[test]
     fn immediate_dodge_protects_the_frame_the_button_is_pressed() {

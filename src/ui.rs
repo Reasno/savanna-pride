@@ -668,6 +668,9 @@ impl Ui {
         let p = &g.player;
         let rise = if a.settings.hud_controls { 33. } else { 0. };
         self.status_frame(g);
+        if a.settings.radar_map {
+            self.radar(a, rise);
+        }
         if a.saved > 0. {
             self.text(Text("Journey saved", "旅程已保存"), 226., 20., 12., SOFT);
         }
@@ -802,7 +805,7 @@ impl Ui {
         let cue = hint.map(|h| h.cue);
         let context = cue
             .map(|cue| cue.hud_prompt(p.stamina))
-            .or_else(|| g.field_hud_prompt());
+            .or_else(|| g.field_hud_prompt(&a.world));
         let color = match cue {
             Some(CombatCue::Dodge | CombatCue::Sidestep) => 0xffbc8c,
             Some(CombatCue::Counter) => GOLD,
@@ -865,13 +868,15 @@ impl Ui {
                 })
             });
         if let Some((speaker, words)) = spoken {
-            let rows = self.wrapped_lines(words.get(self.zh), 19., (w - 96.).min(720.));
+            let reserve = if a.settings.radar_map { 136. } else { 0. };
+            let middle = (w - reserve) * 0.5;
+            let rows = self.wrapped_lines(words.get(self.zh), 19., (w - reserve - 96.).min(720.));
             let y = subtitle_bottom - rows.len() as f32 * 26.;
             if let Some(speaker) = speaker {
                 let speaker = speaker.get(self.zh);
                 self.outlined(
                     speaker,
-                    (w - self.width(speaker, 17.)) / 2.,
+                    middle - self.width(speaker, 17.) * 0.5,
                     y - 25.,
                     17.,
                     GOLD,
@@ -881,7 +886,7 @@ impl Ui {
             for (i, line) in rows.iter().enumerate() {
                 self.outlined(
                     line,
-                    (w - self.width(line, 19.)) / 2.,
+                    middle - self.width(line, 19.) * 0.5,
                     y + i as f32 * 26.,
                     19.,
                     INK,
@@ -898,16 +903,6 @@ impl Ui {
             for (i, s) in rows.iter().enumerate() {
                 self.outlined(s, 16., 113. + i as f32 * 21., 17., GOLD, UMBER);
             }
-        }
-        if p.stalking {
-            self.outlined(
-                Text("Stalking", "潜行中").get(self.zh),
-                18.,
-                387. - rise,
-                16.,
-                GOLD,
-                UMBER,
-            );
         }
     }
     fn offscreen_threat(&self, a: &App, from: V2, color: u32) {
@@ -1234,13 +1229,9 @@ impl Ui {
             let max_health = if sister.is_some() {
                 a.max_health
             } else {
-                a.species.health()
+                a.health_cap()
             };
-            if a.health < max_health
-                || a.roar_exposure > 0.
-                || g.target == Some(a.id)
-                || a.windup > 0.
-                || a.species.large()
+            if a.health < max_health || g.target == Some(a.id) || a.windup > 0. || a.species.large()
             {
                 let label = match (sister, a.species) {
                     _ if THORN_GUARDS.contains(&a.id) => Text("Thorn pride", "荆棘狮群"),
@@ -1269,19 +1260,6 @@ impl Ui {
                         GREEN
                     },
                 );
-                if a.roar_exposure > 0. {
-                    self.center(
-                        &format!(
-                            "{} {:.0}s",
-                            Text("Damage ×2", "受伤害×2").get(self.zh),
-                            a.roar_exposure.ceil()
-                        ),
-                        p.x,
-                        p.y + 8.,
-                        15.,
-                        GOLD,
-                    );
-                }
             }
         }
     }
@@ -1539,7 +1517,7 @@ impl Ui {
             self.quest_mark(main.x, main.z, radius);
         }
     }
-    fn map_features(&self, g: &Game, x: f32, y: f32, s: f32) {
+    fn map_features(&self, g: &Game, x: f32, y: f32, s: f32, labels: bool) {
         let a = g.access();
         for (i, ridge) in a.ridges().into_iter().enumerate() {
             let Some(ridge) = ridge else {
@@ -1609,13 +1587,97 @@ impl Ui {
             } else {
                 diamond(dx, dy, 7., color);
             }
-            let title = label.get(self.zh);
-            if let DenState::Guarded(guards) = state {
-                self.center(&format!("{title} · {guards}"), dx, dy + 9., 12., color);
-            } else {
-                self.center(title, dx, dy + 9., 12., color);
+            if labels {
+                let title = label.get(self.zh);
+                if let DenState::Guarded(guards) = state {
+                    self.center(&format!("{title} · {guards}"), dx, dy + 9., 12., color);
+                } else {
+                    self.center(title, dx, dy + 9., 12., color);
+                }
             }
         }
+    }
+    fn radar(&self, a: &App, rise: f32) {
+        let g = &a.game;
+        let size = 124.;
+        let x = self.width - size - 12.;
+        let y = 480. - rise - size - 12.;
+        let center = V2::new(x + size * 0.5, y + size * 0.5);
+        let scale = 1.5;
+        let origin = center - g.player.pos * scale;
+        fill(x, y, size, size, UMBER, 220);
+        let pixels = unsafe { r::GetScreenHeight() } as f32 / 480.;
+        unsafe {
+            r::BeginScissorMode(
+                ((x + 1.) * pixels).ceil() as i32,
+                ((y + 1.) * pixels).ceil() as i32,
+                ((size - 2.) * pixels).floor() as i32,
+                ((size - 2.) * pixels).floor() as i32,
+            );
+        }
+        for step in -2..=2 {
+            let gap = step as f32 * 24.;
+            line(x, center.z + gap, x + size, center.z + gap, 0x514b35);
+            line(center.x + gap, y, center.x + gap, y + size, 0x514b35);
+        }
+        self.map_features(g, origin.x, origin.z, scale, false);
+        self.map_dot(CAMP, origin.x, origin.z, scale, INK, 4.);
+        for member in 0..HUNTERS.len() {
+            if g.hunter_available(member) {
+                let pos = if member == 0 {
+                    g.pride.pos
+                } else {
+                    g.pride.companions[member - 1].pos
+                };
+                self.map_dot(pos, origin.x, origin.z, scale, GREEN, 3.);
+            }
+        }
+        for animal in g.animals.iter().filter(|animal| {
+            animal.alive()
+                && animal.departure.is_none()
+                && g.access().contains(animal.pos)
+                && (animal.species != Species::Rival || !g.boss_dead && g.ridge_king_visible())
+        }) {
+            self.map_dot(
+                animal.pos,
+                origin.x,
+                origin.z,
+                scale,
+                if animal.species.dangerous() {
+                    0xf1a18a
+                } else {
+                    SOFT
+                },
+                2.,
+            );
+        }
+        let pin = |pos: V2| {
+            let delta = (pos - g.player.pos) * scale;
+            let limit = size * 0.5 - 10.;
+            center + delta * (limit / delta.x.abs().max(delta.z.abs()).max(limit))
+        };
+        if let Some(event) = &g.wild.encounter {
+            let pos = pin(event.pos);
+            self.exclamation(pos.x, pos.z, 6., EVENT_LILAC);
+        }
+        if let Some((pos, _)) = g.objective() {
+            let pos = pin(pos);
+            self.quest_mark(pos.x, pos.z, 7.);
+        }
+        let forward = V2::from_angle(g.player.yaw);
+        let side = V2::new(forward.z, -forward.x);
+        let project = |delta: V2| point(center.x + delta.x, center.z + delta.z);
+        unsafe {
+            r::DrawTriangle(
+                project(forward * 7.),
+                project(forward * -4. + side * 4.),
+                project(forward * -4. - side * 4.),
+                rgb(GOLD),
+            );
+            r::EndScissorMode();
+            r::DrawRectangleLinesEx(rect(x, y, size, size), 1., rgb(EDGE));
+        }
+        self.outlined("N", x + 5., y + 3., 12., INK, UMBER);
     }
     fn atlas(&self, g: &Game) {
         let w = self.width;
@@ -1641,7 +1703,7 @@ impl Ui {
             .min((h - 32.) / (world::PLAY_Z_POS - world::PLAY_Z_NEG));
         let cx = x + mw / 2.;
         let cy = y + h / 2.;
-        self.map_features(g, cx, cy, scale);
+        self.map_features(g, cx, cy, scale, true);
         for (i, (p, name)) in DISCOVERIES.into_iter().enumerate() {
             if !g.discoveries[i] || !g.access().contains(p) {
                 continue;
@@ -2422,6 +2484,7 @@ impl Ui {
                 .get(self.zh)
                 .into(),
             if a.settings.hud_controls { on } else { off }.into(),
+            if a.settings.radar_map { on } else { off }.into(),
         ];
         let labels = [
             Text("Language", "语言"),
@@ -2432,19 +2495,25 @@ impl Ui {
             Text("Invert camera vertical", "反转镜头纵向"),
             Text("Difficulty", "难度"),
             Text("Control hints", "底栏操作提示"),
+            Text("Radar map", "雷达地图"),
         ];
         for i in 0..labels.len() {
             self.paper_option(
                 labels[i],
                 Some(&values[i]),
                 34.,
-                67. + i as f32 * 39.,
+                67. + i as f32 * 36.,
                 self.width - 68.,
                 a.choice == i,
             );
         }
         self.text(
-            if a.choice == 7 {
+            if a.choice == 8 {
+                Text(
+                    "Shows a north-up map with nearby animals and objectives.",
+                    "右下角显示周边动物和任务方向，上方为北。",
+                )
+            } else if a.choice == 7 {
                 Text(
                     "Shows control hints while exploring and fighting.",
                     "在探索和战斗中显示通用按键。",
@@ -2478,15 +2547,15 @@ impl Ui {
             (
                 Text("01  Read the grass", "01  读懂草原"),
                 Text(
-                    "Left stick moves; right stick or L1/R1 turns the camera. L3 centers the view. L2 stalks.",
-                    "左摇杆移动；右摇杆或L1/R1转镜头，L3回正。按住L2潜行接近。",
+                    "Left stick moves; right stick or L1/R1 turns the camera. L3 centers it. Hold L2 to stalk from the side or rear. Biting unaware prey deals a critical hit.",
+                    "左摇杆移动，右摇杆或L1/R1转镜头，L3回正。按住L2从侧后方潜行，趁猎物未察觉时扑咬可造成暴击。",
                 ),
             ),
             (
                 Text("02  Make your move", "02  把握时机"),
                 Text(
-                    "Hold A to bite. Forward + B jumps. B alone or back + B dodges back; left/right + B sidesteps. Dodge, then counter.",
-                    "按住A连续扑咬。向前+B跳跃；单按B或向后+B后撤，左右+B侧闪。避开攻击，再趁收招反击。",
+                    "A bites. Forward + B jumps; back + B or B alone dodges back, left/right + B sidesteps. Flank hits do extra damage, even to you.",
+                    "A扑咬。向前+B跳跃；单按B或向后+B后撤，左右+B侧闪。侧翼受击更疼，主角也要护住侧翼。",
                 ),
             ),
             (
@@ -2499,8 +2568,8 @@ impl Ui {
             (
                 Text("04  Leave your mark", "04  留下足迹"),
                 Text(
-                    "Y interrupts all animals. Predators at 50 HP or less retreat, except the Ridge King; herbivores take double damage for 6s. Roar to call an ambush or claim cleared stones.",
-                    "Y打断所有动物；除赤岩之王外，生命不高于50的食肉动物撤离，食草动物6秒内受伤害翻倍。吼叫还可召集合围、宣示领地。",
+                    "Y scares nearby badly wounded animals. Predators that flee count as defeated. The Ridge King is immune. Y also calls hunters and claims territory.",
+                    "Y吼退附近无遮挡的重伤动物。食肉敌人退走即算击溃，赤岩之王免疫。Y也可召集猎手或宣示领地。",
                 ),
             ),
         ];

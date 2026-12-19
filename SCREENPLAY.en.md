@@ -16,7 +16,7 @@ the amount and gold exclamation marks guide hunting and collection.
 
 Goal: Find your first meal
 Context: Only your own footsteps sound in the dry river. Your belly is empty, and the wind carries the scent of prey.
-Hint: L2 stalk · A pounce · X collect and eat · Return to camp
+Hint: L2 stalk from the side or rear · A pounce before it notices · X collect and eat · Return to camp
 [Dialogue]
 Narrator: The males of your birth pride drove you to the dry river.
 Narrator: No familiar lioness is here.
@@ -96,14 +96,14 @@ As dusk fell, you walked toward the dry river. Sena followed, then paused to sce
 ### Chapter 5: Sena's Ambush
 Goal: Hunt with Sena
 Context: Sena crouches beside the grass, watching the zebra's far side. An open gap lies between you.
-Hint: L2 approach the marker · Y drive toward Sena · A pounce · X collect
+Hint: L2 approach the marker · Y call Sena to flank · A pounce · X collect
 [Dialogue]
 Narrator: Sena is assigned to hunt alongside you.
 Narrator: She circles to the zebra's other side and crouches in the grass.
-Sena: Follow the marker. Drive it toward me.
+Sena: Follow the marker. I'll come in from the other side.
 Narrator: Walk behind the zebra first.
-Narrator: Press Y. Let it smell and hear you.
-Narrator: It turns. Sena is still hidden.
+Narrator: Once close, press Y to call Sena in.
+Narrator: You approach from opposite sides.
 Narrator: Sena strikes its flank first.
 Narrator: Close now. Press A to pounce.
 Narrator: Press X to collect two portions.
@@ -120,7 +120,7 @@ Narrator: Close in and press Y.
 Narrator: The low roar crosses the dry river. In open country it can carry eight kilometers.
 Narrator: It backs off. More footsteps sound in the grass.
 Narrator: They attack in turns. Wait for recovery.
-Narrator: Wound one, then press Y to roar it away.
+Narrator: Once one is badly wounded, get close and press Y. Driving it off counts as a defeat.
 Narrator: Footsteps thin out beside the meat.
 Narrator: The hyenas retreat. No food was lost.
 Narrator: Sena stays beside the meat instead of chasing.
@@ -166,7 +166,7 @@ Context: Nara walks close to Sena. The hyenas behind you still scent blood. Rock
 Hint: Reach the painted stones · Drive off pursuers · X share the prey
 [Dialogue]
 Narrator: The trailing hyenas still smell blood.
-Narrator: Wound one, then press Y to drive it off.
+Narrator: Once one is badly wounded, get close and press Y to drive it off.
 Narrator: The painted rock blocks one approach.
 Narrator: Nara moves toward your flank.
 Nara: Your claws are held.
@@ -412,7 +412,7 @@ Sena: Wait a little longer.
 Nara: The hooves are closer.
 Narrator: Four lionesses crouch in the grass on either side.
 Narrator: The marker points to the zebra.
-Narrator: Chase it down or drive it with a roar.
+Narrator: Chase it down, or stalk close and press Y to call the hunters in.
 Narrator: Your companions can bring it down too.
 Narrator: Collect the food, then withdraw and leave the drinking approach clear.
 Narrator: One ambush has become a hunting ground the whole pride can hold together.
@@ -439,7 +439,7 @@ Narrator: He stops on the far bank. You retract your claws and meet his gaze acr
 Narrator: The gazelles flee. Only his echo remains on the empty bank.
 Narrator: Hunting time is over. You turn toward the path home.
 Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.
-Narrator: Wound it, then press Y nearby to drive it off.
+Narrator: Once it is badly wounded, press Y nearby to drive it off.
 Narrator: The hyenas retreat. You nose through the storage place. Not one scrap of meat remains.
 Narrator: Your empty belly cramps. The pride has yet to eat, and there is nothing left for the next meal.
 Narrator: You cannot stay here hungry. Search the familiar trails in Sungrass. You must bring food back soon.

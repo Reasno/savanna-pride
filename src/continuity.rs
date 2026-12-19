@@ -33,7 +33,7 @@ impl Animal {
         self.charge = 0.;
         self.stun = 0.;
         self.knock = V2::default();
-        self.roar_exposure = 0.;
+        self.reset_opportunities();
         self.strike_path = None;
         self.story_fleeing = false;
         self.story_returning = false;
@@ -226,7 +226,7 @@ mod tests {
             a.stun = 1.;
             a.knock = V2::new(4., 2.);
             a.strike_path = Some((a.pos, a.pos + V2::new(1., 0.)));
-            a.roar_exposure = 5.;
+            a.fright = 2.;
             a.story_returning = true;
             let identity = (a.id, a.pos, a.yaw, a.home, a.health, a.food);
             a.depart(&world, observer, intent);
@@ -234,7 +234,7 @@ mod tests {
             assert!(!a.active());
             assert!(a.arrival.is_none() && a.strike_path.is_none());
             assert_eq!(
-                (a.alert, a.windup, a.charge, a.stun, a.roar_exposure),
+                (a.alert, a.windup, a.charge, a.stun, a.fright),
                 (0., 0., 0., 0., 0.)
             );
             assert_eq!(a.knock, V2::default());

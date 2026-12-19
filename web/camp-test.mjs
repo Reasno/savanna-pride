@@ -28,7 +28,7 @@ export async function testCampAvoidance(browser, url, output) {
     const seed = structuredClone((await inspect()).game);
     for (const [species, health, radius] of [
       ["Gazelle", 34, 19.52], ["Zebra", 64, 19.52], ["Warthog", 86, 19.52],
-      ["Buffalo", 180, 19.8], ["Giraffe", 520, 20.62], ["Elephant", 780, 20.95],
+      ["Buffalo", 180, 19.8], ["Giraffe", 450, 20.62], ["Elephant", 650, 20.95],
     ]) {
       const game = structuredClone(seed);
       game.chapter = 24; game.story.chapter = 24;

@@ -524,7 +524,7 @@ impl App {
                 3 => 4,
                 _ => 10,
             },
-            Page::Settings => 8,
+            Page::Settings => 9,
             Page::Confirm => 2,
             Page::Story if self.story_choice_active() => 2,
             _ => 1,
@@ -731,7 +731,8 @@ impl App {
                                 (self.settings.difficulty as i32 + dir).rem_euclid(3) as u32;
                             self.game.set_difficulty(self.settings.difficulty);
                         }
-                        _ => self.settings.hud_controls = !self.settings.hud_controls,
+                        7 => self.settings.hud_controls = !self.settings.hud_controls,
+                        _ => self.settings.radar_map = !self.settings.radar_map,
                     }
                     self.settings_dirty = true;
                     self.menu_sound = true;

@@ -174,6 +174,7 @@ export async function testLifecycle(browser, url) {
       await tap("Enter"); // Change language without leaving the settings page.
       assert.notEqual((await observe()).zh, settings.zh);
       assert.equal((await observe()).hud_controls, false, "control hints default off for existing saves");
+      await tap("ArrowUp"); // Wrap to radar, then move to control hints.
       await tap("ArrowUp");
       assert.equal((await observe()).choice, 7);
       await tap("Enter");

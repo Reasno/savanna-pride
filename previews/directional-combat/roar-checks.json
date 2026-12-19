@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "name": "close stalking does not attack before Y",
+      "pass": true
+    },
+    {
+      "name": "Y does not frighten healthy prey",
+      "pass": true
+    },
+    {
+      "name": "roar displays group ambush feedback",
+      "pass": true,
+      "detail": [
+        "狮群正从两侧合围。"
+      ]
+    },
+    {
+      "name": "both hunters converge and deal damage",
+      "pass": true,
+      "detail": {
+        "health": 150.29998779296875,
+        "sena": {
+          "x": 3.9529075622558594,
+          "z": -32.56379699707031
+        },
+        "nara": {
+          "x": -3.9536569118499756,
+          "z": -32.5717658996582
+        }
+      }
+    },
+    {
+      "name": "forage and guard members do not attack",
+      "pass": true
+    },
+    {
+      "name": "Y frightens but does not injure or remove a wounded buffalo",
+      "pass": true
+    },
+    {
+      "name": "save reload retains fright and keeps the prey huntable",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

@@ -73,7 +73,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "mission_progress": app.game.progress(),
                 "food_today": app.game.food_today(),
                 "food_book_open": app.food_book_open,
-                "interaction": app.game.context().get(app.settings.zh),
+                "interaction": app.game.context_in(&app.world).get(app.settings.zh),
                 "combat_prompt": combat.map(|hint| hint.cue.prompt(app.game.player.stamina).get(app.settings.zh)),
                 "combat_bearing": combat.map(|hint| hint.bearing(app.game.player.pos, app.camera.yaw).get(app.settings.zh)),
                 "duty_menu": app.duty_menu,
@@ -114,11 +114,12 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "hud_controls": app.settings.hud_controls,
                 "photo": app.photo,
             });
+            data["radar_map"] = serde_json::json!(app.settings.radar_map);
             data["opening_elapsed"] = serde_json::json!(app.opening_elapsed);
             data["replays_open"] = serde_json::json!(app.replays_open);
             data["journey_art_scene"] = serde_json::json!(app.journey_art_index());
             data["camera"]["distance"] = serde_json::json!(app.camera.distance);
-            data["field_prompt"] = app.game.context().get(app.settings.zh).into();
+            data["field_prompt"] = app.game.context_in(&app.world).get(app.settings.zh).into();
             data["notices"] = serde_json::json!(
                 app.game
                     .notices

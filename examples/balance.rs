@@ -88,7 +88,7 @@ fn cub_rescue(world: &World, start_time: f64) {
         } else {
             game.objective_pos()
         };
-        let ready = game.context().0 == "X  Rescue the cub";
+        let ready = game.context_in(world).0 == "X  Rescue the cub";
         let delta = target - game.player.pos;
         seconds += 1. / 60.;
         game.update(
@@ -116,7 +116,7 @@ fn cub_rescue(world: &World, start_time: f64) {
         game.pride.cub,
         game.pride.stores,
         game.player.pos.dist(CUB),
-        game.context().0
+        game.context_in(world).0
     );
 }
 
@@ -572,7 +572,7 @@ fn thorn_outpost(world: &World, tactical: bool) {
             if to.len() > 3.4 || to.unit().dot(V2::from_angle(g.player.yaw)) < 0.68 {
                 c.movement = to.unit();
             }
-            if tactical && g.context().0 == "Y  Drive off wounded guards" {
+            if tactical && g.context_in(world).0 == "Y  Frighten wounded animals" {
                 c.roar = true;
             } else if let Some(strike) = enemies().find(|a| {
                 tactical && (0.0..0.22).contains(&a.windup) && a.windup > 0. && a.pos.dist(p) < 5.2
@@ -588,7 +588,7 @@ fn thorn_outpost(world: &World, tactical: bool) {
             if p.dist(camp) > 5. {
                 c.movement = (camp - p).unit();
             }
-            c.roar = g.context().0 == "Y  Secure the outpost";
+            c.roar = g.context_in(world).0 == "Y  Secure the outpost";
         }
         g.update(1. / 60., c, world);
         elapsed = (tick + 1) as f32 / 60.;

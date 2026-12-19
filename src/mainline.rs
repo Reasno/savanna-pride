@@ -406,14 +406,14 @@ impl Game {
             ),
             11 if self.campaign.hunt_target != crate::campaign::HuntTarget::Undecided => (
                 if self.hunt_species() == Species::Giraffe {
-                    Text("Hunt the giraffe together", "与同伴猎杀长颈鹿")
+                    Text("Hunt the giraffe", "猎杀长颈鹿")
                 } else {
-                    Text("Hunt the elephant together", "与同伴猎杀大象")
+                    Text("Hunt the elephant", "猎杀大象")
                 },
                 if self.hunt_species() == Species::Giraffe {
-                    Text("The giraffe turns between Sena and Nara. Its hind legs lift dust from the ground.", "长颈鹿在塞娜与纳拉之间转身，后腿带起尘土。")
+                    Text("The giraffe turns. Its hind legs lift dust from the ground.", "长颈鹿转过身，后腿带起尘土。")
                 } else {
-                    Text("The elephant turns between Sena and Nara. Its heavy steps shake the ground.", "大象在塞娜与纳拉之间转身，沉重的脚步震着地面。")
+                    Text("The elephant turns. Its heavy steps shake the ground.", "大象转过身，沉重的脚步震着地面。")
                 },
             ),
             2 if steps & 1 != 0 => (
@@ -708,7 +708,12 @@ impl Game {
             _ => {}
         }
     }
+    #[cfg(test)]
     pub(crate) fn mainline_roar(&mut self) {
+        self.mainline_roar_in(&World::new());
+    }
+
+    pub(crate) fn mainline_roar_in(&mut self, world: &World) {
         if self.food_mission().is_some() {
             return;
         }
@@ -726,11 +731,12 @@ impl Game {
                 self.mark_mainline(1);
             }
             4 | 18 => {
-                if self
-                    .animals
-                    .iter()
-                    .any(|a| a.id == AMBUSH_ID && a.active() && a.pos.dist(p) < 16.)
-                {
+                if self.animals.iter().any(|a| {
+                    a.id == AMBUSH_ID
+                        && a.active()
+                        && a.pos.dist(p) <= 8.
+                        && world.melee_clear(p, a.pos)
+                }) {
                     self.mark_mainline(4);
                 }
             }
@@ -769,9 +775,9 @@ impl Game {
                     && self
                         .animals
                         .iter()
-                        .any(|a| a.id == 152 && Self::wounded_predator_can_flee(a, p)) =>
+                        .any(|a| a.id == 152 && a.roar_vulnerable(p, world)) =>
             {
-                self.scatter_wounded_predators();
+                self.scatter_wounded_predators_in(world);
                 self.begin_raid_wave();
             }
             _ => {}
@@ -785,7 +791,7 @@ impl Game {
         if lesson {
             self.summon_animal(152, Species::Hyena, CAMP + V2::new(0., -14.), 0.);
             if let Some(a) = self.animals.iter_mut().find(|a| a.id == 152) {
-                a.health = 34.;
+                a.health = 28.;
                 a.cooldown = 2.;
             }
             return;
@@ -824,20 +830,11 @@ impl Game {
             if p.dist(site) < 12. {
                 self.mark_mainline(1);
             }
-            let wounded = self
-                .animals
-                .iter()
-                .find(|a| a.id == 105)
-                .is_some_and(|a| a.health < a.species.health());
-            let defeated = self.campaign.steps & 4 != 0
-                && self
-                    .animals
-                    .iter()
-                    .find(|a| a.id == 105)
-                    .is_none_or(|a| !a.active());
+            let guard = self.animals.iter().find(|a| a.id == 105);
+            let wounded = guard.is_some_and(|a| a.health < a.species.health());
+            let defeated = guard.map_or(self.campaign.steps & 4 != 0, |a| !a.active());
             if defeated {
-                self.mark_mainline(1);
-                self.mark_mainline(2);
+                self.mark_mainline(1 | 2 | 4);
             }
             if self.campaign.steps & 1 != 0 && self.stats.dodges > self.story.start.dodges {
                 self.mark_mainline(2);
@@ -1043,7 +1040,12 @@ impl Game {
                 .map(|a| {
                     (
                         a.pos,
-                        if a.alive() {
+                        if a.alive() && self.chapter == 0 {
+                            Text(
+                                "L2 · Stalk from the side or rear / A · Pounce",
+                                "L2 从侧后潜行 · A 扑击",
+                            )
+                        } else if a.alive() {
                             Text("L2 approach · A pounce", "L2 伏低接近 · A 扑击")
                         } else {
                             Text("Collect · X", "X 收集猎获")
@@ -1137,8 +1139,8 @@ impl Game {
                             a.pos + V2::new(0., -6.)
                         },
                         Text(
-                            "L2 approach the marker · Y drive toward Sena",
-                            "L2 沿标记接近 · Y 驱向塞娜",
+                            "L2 approach the marker · Y call Sena",
+                            "L2 沿标记接近 · Y 叫塞娜合围",
                         ),
                     )
                 })
@@ -1150,7 +1152,11 @@ impl Game {
             5 if self.raid_lesson_pending() => fight(&[152], CAMP).map(|(pos, _)| {
                 (
                     pos,
-                    Text("Y · Roar the wounded scout away", "Y 吼退重伤的探路鬣狗"),
+                    if p.dist(pos) <= 12. {
+                        Text("Y · Roar the wounded scout away", "Y 吼退重伤的探路鬣狗")
+                    } else {
+                        Text("Get closer to the wounded scout", "靠近重伤的探路鬣狗")
+                    },
                 )
             }),
             5 => fight(&[150, 151], CAMP),
@@ -1281,8 +1287,8 @@ impl Game {
                 (
                     pos,
                     Text(
-                        "B / A / Y · Drive off the Thorn pride",
-                        "B 闪避 / A 反击 / Y 吼退荆棘三狮",
+                        "B Dodge / A Counter / Y Roar at wounded guards",
+                        "B 闪避 · A 反击 · Y 吼退重伤守卫",
                     ),
                 )
             }),
@@ -1846,6 +1852,11 @@ mod tests {
             g.sync_story();
             if chapter == 11 {
                 assert!(g.choose_story_route(11, 0));
+                for member in 0..4 {
+                    if g.hunter_available(member) {
+                        assert!(g.assign_duty(member, crate::pride::Duty::Forage));
+                    }
+                }
             }
             g.campaign.steps = if matches!(chapter, 4 | 18) { 7 } else { 0 };
             let pos = CAMP + V2::new(25., -20.);
@@ -2206,7 +2217,7 @@ mod tests {
             a.health = 1.;
             a.arrival = None;
         }
-        g.scatter_wounded_predators();
+        g.scatter_wounded_predators_in(&World::with_solids(vec![]));
         g.track_mainline(0.016);
         assert_eq!(g.pride.stores, 8);
         assert_ne!(g.campaign.steps & 256, 0);
@@ -3197,7 +3208,7 @@ mod tests {
         );
         let scout_health = g.animals.iter().find(|a| a.id == 152).unwrap().health;
         assert!(
-            (scout_health - 34.).abs() < 0.01,
+            (scout_health - 28.).abs() < 0.01,
             "the scout arrives already wounded"
         );
         // The scout never strikes while the lesson is open.
@@ -3206,11 +3217,12 @@ mod tests {
         }
         assert_eq!(g.player.health, 100.);
         assert!(g.raid_lesson_pending());
-        assert_eq!(g.objective_hint().1, "Y 吼退重伤的探路鬣狗");
+        assert_eq!(g.objective_hint().1, "靠近重伤的探路鬣狗");
         // One roar sends it off; the pack takes over.
         g.player.pos = g.animals.iter().find(|a| a.id == 152).unwrap().pos + V2::new(3., 0.);
+        assert_eq!(g.objective_hint().1, "Y 吼退重伤的探路鬣狗");
         g.player.stamina = g.player.max_stamina();
-        g.mainline_roar();
+        g.mainline_roar_in(&world);
         assert!(!g.raid_lesson_pending());
         assert_eq!(
             g.animals
@@ -3232,7 +3244,7 @@ mod tests {
         g.track_mainline(0.);
         // Chapter five sends a lone scout first: roar it away to start the raid.
         g.player.pos = g.animals.iter().find(|a| a.id == 152).unwrap().pos;
-        g.mainline_roar();
+        g.mainline_roar_in(&world);
         assert_eq!(
             g.animals
                 .iter()

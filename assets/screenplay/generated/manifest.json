@@ -75,24 +75,24 @@
     "scene": 3,
     "chapter": 7,
     "name": "沟谷救援",
-    "source": "../art/golden-chapters-dawn.jpg",
+    "source": "../art/nara-ravine.jpg",
     "runtime": "3.png",
-    "method": "GenerateImage; framed sheet panel",
+    "method": "GenerateImage; full painting",
     "source_dimensions": [
-      4096,
-      2304
+      2560,
+      1440
     ],
     "runtime_dimensions": [
       1280,
       720
     ],
-    "sha256": "47aed16cc4f27d7ca995854bca7de60b967f9dfbfccaa392ec9c4ab342056f61",
-    "source_sha256": "7579e7edec647f4e7c9dc8a506271fd9f101a69a22e8399f63ae8ad459dd6082",
+    "sha256": "525439cb60129e77a9695f7bb55925bae56be3644e25910e510300da21a96c95",
+    "source_sha256": "ea623aad81082f4f5e551c6d53b53d5450ee589de7f4d22769256f5f421b6041",
     "crop_box": [
-      2080,
-      1187,
-      4066,
-      2274
+      0,
+      0,
+      2560,
+      1440
     ]
   },
   {

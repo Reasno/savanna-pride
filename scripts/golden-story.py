@@ -12,12 +12,12 @@ manifest = story/"generated/manifest.json"
 entries = [e for e in json.loads(manifest.read_text()) if "derived_from" not in e]
 # Insets exclude the hand-painted sheets' irregular central rules.
 sheets = {
-    "dawn": (("0","1","2","3"), (2048,1152)),
+    "dawn": (("0","1","2",None), (2048,1152)),
     "territory": (("4","west-boundary",None,"5"), (2032,1176)),
     "spring": ((None,"west-slope-elephant",None,None), (2030,1166)),
     "ridge": (("10","splitrock-standoff","12","14"), (2048,1152)),
 }
-individual = {"6":"golden-west-giraffe", "11":"golden-drinking",
+individual = {"3":"nara-ravine", "6":"golden-west-giraffe", "11":"golden-drinking",
               "7":"golden-reunion", "thorn-boundary":"golden-thorn-choice"}
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 boxes = {}

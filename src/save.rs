@@ -16,6 +16,7 @@ pub struct Settings {
     pub invert_y: bool,
     pub difficulty: u32,
     pub hud_controls: bool,
+    pub radar_map: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -32,6 +33,7 @@ impl Default for Settings {
             invert_y: false,
             difficulty: 1,
             hud_controls: false,
+            radar_map: false,
         }
     }
 }
@@ -127,6 +129,21 @@ impl SaveData {
         }
         if let Some(game) = &mut value.game {
             game.migrate_drought();
+            for a in &mut game.animals {
+                if a.max_health == 0. {
+                    let legacy_cap = match a.species {
+                        crate::game::Species::Elephant => 780.,
+                        crate::game::Species::Giraffe => 520.,
+                        _ => 0.,
+                    };
+                    if a.health > a.health_cap() && a.health <= legacy_cap {
+                        a.health = a.health_cap();
+                    }
+                }
+                if game.chapter == 5 && a.id == 152 && a.health > 28. && a.health <= 34. {
+                    a.health = 28.;
+                }
+            }
             if game.campaign.food_mission == Some(2) && game.chapter != 10 {
                 game.campaign.food_mission = None;
             }
@@ -324,6 +341,7 @@ mod tests {
             ..Default::default()
         };
         save.settings.zh = true;
+        save.settings.radar_map = true;
         let encoded = serde_json::to_vec(&save).unwrap();
         let decoded = SaveData::decode(&encoded).unwrap();
         let g = decoded.game.unwrap();
@@ -331,6 +349,12 @@ mod tests {
         assert!(g.pride.cub);
         assert_eq!(g.pride.cub_fed, 8);
         assert!(decoded.settings.zh);
+        assert!(decoded.settings.radar_map);
+    }
+    #[test]
+    fn saves_without_radar_setting_keep_it_disabled() {
+        let decoded = SaveData::decode(br#"{"schema":2,"settings":{},"game":null}"#).unwrap();
+        assert!(!decoded.settings.radar_map);
     }
     #[test]
     fn southern_den_save_migration_keeps_damage_rewards_and_ford_progress() {

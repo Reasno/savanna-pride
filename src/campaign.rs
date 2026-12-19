@@ -486,11 +486,16 @@ impl Game {
         let Some(bit) = self.thorn_guard_defeat_bit(id) else {
             return;
         };
+        if self.campaign.steps & bit != 0 {
+            return;
+        }
         let Some(a) = self.animals.iter_mut().find(|a| a.id == id) else {
             return;
         };
+        let xp = a.species.xp();
         a.flee_defeated(&World::new(), self.player.pos);
         self.mark_mainline(bit);
+        self.gain_xp(xp);
         self.mainline_guard_victory();
     }
 
@@ -1882,9 +1887,10 @@ mod tests {
                     let health = g.animals[index].health;
                     let hunts = g.stats.hunts;
                     let experience = g.player.xp;
-                    g.hurt_animal_from(index, health - 1., site, hunter);
+                    let front = origin + V2::from_angle(g.animals[index].yaw) * 4.;
+                    g.hurt_animal_from(index, health - 1., front, hunter);
                     assert!(g.animals[index].active());
-                    g.hurt_animal_from(index, 1., site, hunter);
+                    g.hurt_animal_from(index, 1., front, hunter);
                     let a = &g.animals[index];
                     assert!(a.alive() && !a.active());
                     assert_eq!(a.pos, origin);

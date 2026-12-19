@@ -221,7 +221,7 @@ mod tests {
         nearer.id = 1;
         nearer.pos = V2::new(0., -36.);
         nearer.home = nearer.pos;
-        nearer.roar_exposure = 6.;
+        g.player.roar = 7.;
         g.animals.push(nearer);
         assert!(g.call_ambush());
         g.update_hunt_plan();
@@ -235,7 +235,7 @@ mod tests {
     }
 
     #[test]
-    fn calling_requires_close_stalking_and_expires_with_exposure() {
+    fn calling_requires_close_stalking_and_expires_after_six_seconds() {
         let mut g = hunt();
         assert!(!g.call_ambush());
         g.animals[0].pos.z = -32.;
@@ -243,10 +243,10 @@ mod tests {
         g.player.stalking = false;
         assert!(!g.call_ambush());
         g.player.stalking = true;
-        g.animals[0].roar_exposure = 6.;
+        g.player.roar = 7.;
         assert!(g.call_ambush());
         assert!(g.hunt_called(0));
-        g.animals[0].roar_exposure = 0.;
+        g.player.roar = 1.;
         assert!(!g.hunt_called(0));
     }
 }
@@ -310,11 +310,9 @@ impl Game {
     pub(crate) fn hunt_called(&self, member: usize) -> bool {
         self.hunt_plan.as_ref().is_some_and(|p| {
             p.called
+                && self.player.roar > 1.
                 && p.members[member]
-                && self
-                    .animals
-                    .iter()
-                    .any(|a| a.id == p.target && a.active() && a.roar_exposure > 0.)
+                && self.animals.iter().any(|a| a.id == p.target && a.active())
         })
     }
 

@@ -53,7 +53,6 @@ const RAID_REACH: f32 = 90.;
 pub const CACHE_MEALS: u32 = 3;
 pub const CACHE_REMAINS_ID: u32 = 320;
 const CAMP_MARK_RADIUS: f32 = 6.;
-const PREDATOR_MORALE: f32 = 50.;
 const SITE_GUARD_RADIUS: f32 = 15.;
 const SITE_ESCAPE_RADIUS: f32 = 18.;
 const ENCOUNTER_REACH: f32 = 6.;
@@ -243,31 +242,22 @@ impl Game {
             .map(|(i, _)| i)
     }
 
-    pub(crate) fn wounded_predator_can_flee(a: &Animal, player: V2) -> bool {
-        a.species.predator()
-            && a.species != Species::Rival
-            && a.active()
-            && a.health <= PREDATOR_MORALE
-            && a.pos.dist(player) < 16.
-    }
-    pub(crate) fn can_scatter_predators(&self) -> bool {
+    pub(crate) fn can_frighten_animals(&self, world: &World) -> bool {
         self.player.roar == 0.
             && self.player.stamina >= 20.
             && self
                 .animals
                 .iter()
-                .any(|a| Self::wounded_predator_can_flee(a, self.player.pos))
+                .any(|a| a.roar_vulnerable(self.player.pos, world))
     }
-    pub(crate) fn scatter_wounded_predators(&mut self) {
+    pub(crate) fn scatter_wounded_predators_in(&mut self, world: &World) {
         let p = self.player.pos;
-        let world = World::new();
         let mut retreated = false;
+        let eligible = |a: &Animal| a.species.predator() && a.roar_vulnerable(p, world);
         let thorn: Vec<_> = self
             .animals
             .iter()
-            .filter(|a| {
-                Self::wounded_predator_can_flee(a, p) && self.thorn_guard_defeat_bit(a.id).is_some()
-            })
+            .filter(|a| eligible(a) && self.thorn_guard_defeat_bit(a.id).is_some())
             .map(|a| a.id)
             .collect();
         for id in thorn {
@@ -280,7 +270,7 @@ impl Game {
             .filter(|a| {
                 self.chapter == 10
                     && crate::campaign::REUNION_SISTERS.contains(&a.id)
-                    && Self::wounded_predator_can_flee(a, p)
+                    && eligible(a)
             })
             .map(|a| a.id)
             .collect();
@@ -289,12 +279,8 @@ impl Game {
             retreated = true;
         }
         let mut xp = 0;
-        for a in self
-            .animals
-            .iter_mut()
-            .filter(|a| Self::wounded_predator_can_flee(a, p))
-        {
-            a.flee_defeated(&world, p);
+        for a in self.animals.iter_mut().filter(|a| eligible(a)) {
+            a.flee_defeated(world, p);
             self.stats.hunts += 1;
             if a.species == Species::Hyena {
                 self.stats.hyenas += 1;
@@ -1184,13 +1170,13 @@ mod tests {
             g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
             for a in &mut g.animals {
                 if encounter_animal(a) {
-                    a.health = 50.;
+                    a.health = 28.;
                     a.pos = g.player.pos + V2::new(3., 0.);
                     a.arrival = None;
                 }
             }
             assert!(g.encounter_alive() > 0);
-            g.scatter_wounded_predators();
+            g.scatter_wounded_predators_in(&w);
             assert_eq!(g.encounter_alive(), 0);
             assert!(
                 g.animals.iter().filter(|a| encounter_animal(a)).all(|a| {
@@ -1206,7 +1192,7 @@ mod tests {
             assert_eq!(g.wild.completed, 1, "{kind:?}");
             let xp = g.player.xp;
             let hunts = g.stats.hunts;
-            g.scatter_wounded_predators();
+            g.scatter_wounded_predators_in(&w);
             assert!(!g.resolve_wild_encounter());
             assert_eq!(
                 (g.wild.completed, g.player.xp, g.stats.hunts),

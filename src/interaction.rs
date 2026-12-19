@@ -76,7 +76,12 @@ impl Game {
             })
     }
 
+    #[cfg(test)]
     fn field_action(&self) -> FieldAction {
+        self.field_action_in(None)
+    }
+
+    fn field_action_in(&self, world: Option<&crate::world::World>) -> FieldAction {
         if self.chapter == 23 && self.at_camp_summit() {
             return FieldAction::Hint(if self.campaign.steps & 1 != 0 {
                 Text("Your roar carries over home", "狮吼响彻家园")
@@ -210,11 +215,8 @@ impl Game {
                 Text("Y  Secure the outpost", "Y  宣示据点")
             });
         }
-        if self.can_scatter_predators() {
-            return FieldAction::Hint(Text(
-                "Y  Drive off wounded predators",
-                "Y  吼退负伤食肉动物",
-            ));
+        if world.is_some_and(|world| self.can_frighten_animals(world)) {
+            return FieldAction::Hint(Text("Y  Frighten wounded animals", "Y  吼退重伤动物"));
         }
         if let Some(hint) = self.wild_blocked_hint() {
             return FieldAction::Blocked(hint);
@@ -246,13 +248,18 @@ impl Game {
         }
     }
 
+    #[cfg(test)]
     pub fn context(&self) -> Text {
         self.field_action().prompt()
     }
 
+    pub fn context_in(&self, world: &crate::world::World) -> Text {
+        self.field_action_in(Some(world)).prompt()
+    }
+
     /// Keep the exploration HUD focused on an available action or nearby obstacle.
-    pub fn field_hud_prompt(&self) -> Option<Text> {
-        let action = self.field_action();
+    pub fn field_hud_prompt(&self, world: &crate::world::World) -> Option<Text> {
+        let action = self.field_action_in(Some(world));
         let prompt = action.prompt();
         match action {
             FieldAction::Eat if self.player.hunger >= 45. && self.chapter != 0 => None,
@@ -267,8 +274,12 @@ impl Game {
     }
 
     pub fn interact(&mut self) {
+        self.interact_in(None);
+    }
+
+    pub(crate) fn interact_in(&mut self, world: Option<&crate::world::World>) {
         let p = self.player.pos;
-        match self.field_action() {
+        match self.field_action_in(world) {
             FieldAction::Story(_) => {
                 self.story_interact();
             }

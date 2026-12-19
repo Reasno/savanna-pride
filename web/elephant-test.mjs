@@ -62,6 +62,7 @@ try {
   game.campaign.hunt_target="Elephant";
   game.campaign.nara_joined=true;game.campaign.sisters_joined=false;
   game.pride.recruited=true;game.pride.cub=true;game.pride.stores=18;
+  game.pride.command="Forage";game.pride.home_duties=["Forage","Forage","Forage"];
   game.player.pos={x:-35,z:27};game.player.yaw=Math.PI;
   game.player.hunger=100;game.player.level=4;game.player.skills=[2,1,1];
   game.player.health=122;game.player.stamina=118;
@@ -72,6 +73,8 @@ try {
   const elephant = s.game.animals.find(a=>a.id===118);
   check("mainline target is a single elephant",elephant?.species==="Elephant"
     && s.game.animals.filter(a=>a.id===118).length===1);
+  check("elephant chapter preserves solo assignments",s.game.pride.command==="Forage"
+    && s.game.pride.home_duties.every(duty=>duty==="Forage"));
   check("chapter goal describes elephant",s.chapter_goal.includes("大象"));
   check("prey visibly begin a saved exodus",s.game.animals.some(a=>a.final_departure && a.departure)
     && s.game.campaign.seasonal_prey.length>0);
@@ -132,6 +135,9 @@ try {
   });
   await frames(180);
   s=await inspect();
+  check("solo hunters do not attack the elephant",s.game.animals.find(a=>a.id===118).health===elephant.health);
+  check("solo hunters move away from the player",distance(s.game.pride.pos,s.game.player.pos)>8
+    && distance(s.game.pride.companions[0].pos,s.game.player.pos)>8);
   const trace=await page.evaluate(()=>({...exodusTrace,moving:[...exodusTrace.moving]}));
   const goals=Object.keys(trace.goals);
   // A published sample can cover several fixed updates after a slow frame, so
@@ -152,6 +158,8 @@ try {
   const saved=structuredClone(s.game);
   await load(saved);
   s=await inspect();
+  check("reloading preserves solo assignments",s.game.pride.command==="Forage"
+    && s.game.pride.home_duties.every(duty=>duty==="Forage"));
   const elapsed=s.time;
   const migrating=saved.animals.filter(a=>a.final_departure && a.departure);
   check("reload keeps every migrating animal on its route",migrating.every(a=>{
@@ -213,7 +221,7 @@ try {
   const standing=(await inspect()).game.player.health;
   await load(warning);
   await input([0],[1,0,0,0]);await frames(2);
-  check("controller B starts a directional dodge",(await inspect()).game.player.jump>0);
+  check("controller B starts a directional dodge",(await inspect()).game.player.dodge_remaining>0);
   await input();await finishHeavyStrike();
   const dodged=(await inspect()).game.player.health;
   assert.ok(standing<warning.player.health && dodged===warning.player.health,

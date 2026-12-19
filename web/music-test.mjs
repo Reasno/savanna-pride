@@ -186,8 +186,7 @@ export async function testMusic(browser, url) {
     await tap("KeyJ"); await settled("Wild");
     check("completed-story exploration returns to wild music", (await inspect()).page === 1);
     await tap("KeyO"); await tap("KeyI");
-    for (let i = 0; i < 14; i++) await tap("ArrowDown");
-    await tap("Enter"); await settled("Victory");
+    await tap("ArrowUp"); await tap("Enter"); await settled("Victory");
     check("journal replay selects victory music for the ending",
       (await inspect()).page === 7 && (await inspect()).story[0] === 12);
     const openingStory = structuredClone(seed);

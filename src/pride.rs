@@ -137,13 +137,10 @@ impl Game {
             return self.hunter_available(i);
         }
         match i {
-            0 => {
-                matches!(self.chapter, 4 | 6 | 7 | 11 | 14 | 15 | 18 | 20..=23)
-                    || self.spring_escort()
-            }
+            0 => matches!(self.chapter, 4 | 6 | 7 | 14 | 15 | 18 | 20..=23) || self.spring_escort(),
             1 => {
                 self.story_guide().is_some()
-                    || matches!(self.chapter, 11 | 14 | 15 | 18 | 20..=23)
+                    || matches!(self.chapter, 14 | 15 | 18 | 20..=23)
                     || self.spring_escort()
             }
             2 | 3 => matches!(self.chapter, 14 | 15 | 18 | 20..=23) || self.spring_escort(),
@@ -155,7 +152,7 @@ impl Game {
             return false;
         }
         self.hunter_available(i)
-            && (matches!(self.chapter, 11 | 14 | 15 | 18 | 20..=23) || self.spring_escort())
+            && (matches!(self.chapter, 14 | 15 | 18 | 20..=23) || self.spring_escort())
             || i == 0 && self.pride.recruited && self.chapter == 4
     }
     pub fn duty_choices(&self, _hunter: usize) -> impl Iterator<Item = Duty> + use<> {
@@ -272,10 +269,47 @@ mod tests {
         g.pride.health = 2.;
         assert!(g.duty_delay(0, Duty::Hunt).unwrap().0.contains("healing"));
         g.pride.health = 120.;
-        g.chapter = 11;
+        g.chapter = 14;
         assert!(g.assign_duty(0, Duty::Forage));
         assert!(g.duty_delay(0, Duty::Forage).unwrap().0.contains("Story"));
         assert_eq!(g.duty(0), Duty::Forage);
+    }
+
+    #[test]
+    fn elephant_hunt_respects_assignments_before_and_after_loading() {
+        for duty in [Duty::Forage, Duty::Hunt, Duty::Guard, Duty::Idle] {
+            let mut g = recruited();
+            g.chapter = 11;
+            g.pride.recruited = true;
+            g.pride.stores = 8;
+            g.sync_story();
+            for member in 0..4 {
+                assert!(g.assign_duty(member, duty));
+            }
+            let bytes = serde_json::to_vec(&SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap();
+            let mut g = SaveData::decode(&bytes).unwrap().game.unwrap();
+            let world = crate::world::World::with_solids(vec![]);
+            for member in 0..4 {
+                let expected = if duty == Duty::Guard && member < 3 {
+                    Duty::Idle
+                } else {
+                    duty
+                };
+                assert_eq!(g.duty(member), expected);
+                assert_eq!(g.active_duty(member), expected);
+                assert!(!g.hunter_on_mission(member));
+                assert!(!g.mission_hunt(member));
+                assert!(g.duty_delay(member, expected).is_none());
+                assert_eq!(
+                    g.update_worker(member, 1. / 60., &world),
+                    expected != Duty::Hunt
+                );
+            }
+        }
     }
 
     #[test]

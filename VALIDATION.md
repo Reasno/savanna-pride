@@ -1,5 +1,16 @@
 # 旷野狮群验证
 
+## 碧水潭与裂石泉水面
+
+两处水面的浅滩按当地水深渐隐，枯水期缩窄过渡带，远处波纹降低对比度。水位、碰撞和饮水规则沿用游戏世界的定义。348 项逻辑测试通过。
+
+39 项浏览器检查通过，覆盖季节水位、两处岸边饮水及着色器运行。
+640×480 画面：[碧水潭](previews/soft-water/landscape-jade-restored.png)、
+[裂石泉](previews/soft-water/landscape-spring-restored.png)、
+[裂石泉低水位](previews/soft-water/landscape-spring-dry.png)。
+掌机包与浏览器包分别通过 100 和 104 个文件的审计，[校验和](dist/soft-water/SHA256SUMS.txt)。
+R36S 真机显示与性能待复核。
+
 ## 同伴安排与雷达地图
 
 大象与长颈鹿狩猎章节按玩家设置的同伴安排行动，随行成员参与狩猎；

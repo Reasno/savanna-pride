@@ -724,8 +724,18 @@ impl Scene {
                 }
             }
         }
-        crate::model_render::prop(&mut water, "water_0", [1.; 3]);
-        crate::model_render::prop(&mut spring_water, "water_1", [1.; 3]);
+        for (surface, name) in [(&mut water, "water_0"), (&mut spring_water, "water_1")] {
+            crate::model_render::prop(surface, name, [1.; 3]);
+            // The water mesh follows the terrain triangles. Store the original
+            // depth in the unused U coordinate so it interpolates on each face.
+            for (p, uv) in surface
+                .vertices
+                .chunks_exact(3)
+                .zip(surface.texcoords.chunks_exact_mut(2))
+            {
+                uv[0] = (p[1] - terrain_height(V2::new(p[0], p[2]))).max(0.);
+            }
+        }
         let mut lakebed = Geometry::default();
         crate::model_render::prop(&mut lakebed, "lakebed_0", [1.; 3]);
         chunks.push(Chunk::new(&lakebed, WATER, 16., true));
@@ -896,7 +906,7 @@ impl Scene {
             IN vec2 vertexTexCoord;
             IN vec4 vertexColor;
             uniform mat4 mvp;
-            uniform float waterOffset;
+            uniform highp float waterOffset;
             OUT highp vec2 fragTexCoord;
             OUT highp vec2 worldXZ;
             OUT lowp vec4 fragColor;
@@ -918,6 +928,7 @@ impl Scene {
             uniform vec2 grassFade;
             uniform float terrainPass;
             uniform float waterPhase;
+            uniform highp float waterOffset;
             uniform float ditherPass;
             uniform vec2 recovery;
             uniform float verdant;
@@ -925,19 +936,22 @@ impl Scene {
                 float d = 1.0 / gl_FragCoord.w;
                 float fog = 0.91 * smoothstep(24.0, 112.0, d);
                 if (waterPhase > 0.0) {
-                    // Broad waves shade the same opaque surface. Their
-                    // contrast falls toward the bank and in the distance.
+                    // Fade into the wet bank before the terrain intersects the
+                    // surface. The same depth gradient follows seasonal water levels.
+                    float depth = fragTexCoord.x + waterOffset;
+                    float fade = mix(0.19, 0.082, clamp(-waterOffset / 0.40, 0.0, 1.0));
+                    float cover = smoothstep(0.004, fade, depth);
+                    if (cover <= 0.0) discard;
                     vec2 p = worldXZ;
-                    float wave = sin(dot(p, vec2(1.24, 0.85)) - waterPhase * 0.89)
-                        + 0.46 * sin(dot(p, vec2(-0.57, 1.70)) + waterPhase * 0.65);
-                    float band = smoothstep(0.76, 1.22, wave);
-                    float visible = (1.0 - smoothstep(15.0, 50.0, d));
-                    vec2 delta = worldXZ - (worldXZ.x > 10.0 ? vec2(48.0,-12.0) : SPRING_CENTER);
-                    float edge = smoothstep(0.28,1.0,length(delta*vec2(.17,.20)));
-                    vec3 c = mix(fragColor.rgb,vec3(0.66,0.82,0.64),edge*.45)
-                           + vec3(0.025,0.042,0.035)*wave*visible;
-                    c = mix(c, vec3(0.88,0.94,0.76), band*visible*0.40);
-                    OUTPUT = vec4(mix(c * daylight, fogColor, fog), 1.0);
+                    float drift = sin(dot(p, vec2(-0.49, 0.86)) + waterPhase * 0.34);
+                    float wave = sin(dot(p, vec2(1.24, 0.85)) + 1.25 * drift - waterPhase * 0.89);
+                    float sheen = smoothstep(0.45, 1.0, wave) * (0.58 + 0.42 * drift);
+                    float visible = 1.0 - smoothstep(14.0, 44.0, d);
+                    vec3 shallow = vec3(0.43, 0.69, 0.60);
+                    vec3 deep = p.x > 10.0 ? vec3(0.20, 0.57, 0.54) : vec3(0.23, 0.61, 0.57);
+                    vec3 c = mix(shallow, deep, smoothstep(0.02, fade * 2.4, depth));
+                    c += vec3(0.12, 0.15, 0.12) * sheen * visible * cover;
+                    OUTPUT = vec4(mix(c * daylight, fogColor, fog), cover);
                     return;
                 }
                 vec4 texel = SAMPLE(texture0, fragTexCoord, 0.85 * terrainPass);

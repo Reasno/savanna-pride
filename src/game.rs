@@ -898,6 +898,14 @@ impl CombatHint {
     }
 }
 impl CombatCue {
+    pub fn hud_prompt(self, stamina: f32) -> Text {
+        match self {
+            Self::Dodge | Self::Sidestep if stamina >= DODGE_STAMINA => Text("B  Dodge", "B  闪避"),
+            Self::Counter if stamina >= 6. => Text("A  Counter", "A  反击"),
+            _ => self.prompt(stamina),
+        }
+    }
+
     pub fn prompt(self, stamina: f32) -> Text {
         match self {
             Self::Sidestep if stamina < DODGE_STAMINA => {

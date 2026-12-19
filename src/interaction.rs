@@ -250,6 +250,22 @@ impl Game {
         self.field_action().prompt()
     }
 
+    /// Keep the exploration HUD focused on an available action or nearby obstacle.
+    pub fn field_hud_prompt(&self) -> Option<Text> {
+        let action = self.field_action();
+        let prompt = action.prompt();
+        match action {
+            FieldAction::Eat if self.player.hunger >= 45. && self.chapter != 0 => None,
+            FieldAction::Hint(_)
+                if !self.needs_dodge_practice()
+                    && !["X ", "Y "].iter().any(|key| prompt.0.starts_with(key)) =>
+            {
+                None
+            }
+            _ => Some(prompt),
+        }
+    }
+
     pub fn interact(&mut self) {
         let p = self.player.pos;
         match self.field_action() {

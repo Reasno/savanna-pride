@@ -127,6 +127,8 @@ pub struct App {
     pub retreat_clock: f32,
     pub retreat_card: Option<Retreat>,
     pub memories_open: bool,
+    pub journal_map_return: Option<usize>,
+    journal_story_choice: usize,
     pub dialogue_id: usize,
     pub dialogue_line: usize,
     dialogue_return: Page,
@@ -192,6 +194,8 @@ impl App {
             retreat_clock: 0.,
             retreat_card: None,
             memories_open: false,
+            journal_map_return: None,
+            journal_story_choice: 0,
             dialogue_id: 0,
             dialogue_line: 0,
             dialogue_return: Page::Play,
@@ -299,11 +303,7 @@ impl App {
                 return;
             }
             if c.hit(B::Select) {
-                self.page = Page::Journal;
-                self.choice = 0;
-                self.tab = 0;
-                self.duty_menu = None;
-                self.food_book_open = false;
+                self.open_journal();
                 self.save();
                 return;
             }
@@ -420,11 +420,26 @@ impl App {
             return;
         }
         let nav = c.navigate(dt);
-        if self.page == Page::Journal && self.tab == 1 && c.hit(B::X) {
-            self.memories_open = !self.memories_open;
-            self.choice = 0;
-            self.menu_sound = true;
-            return;
+        if self.page == Page::Journal && self.tab == 1 {
+            if c.hit(B::Y) || self.memories_open && c.hit(B::B) {
+                if self.memories_open {
+                    self.choice = self.journal_story_choice;
+                } else {
+                    self.journal_story_choice = self.choice;
+                    self.choice = 0;
+                }
+                self.memories_open = !self.memories_open;
+                self.menu_sound = true;
+                return;
+            }
+            if !self.memories_open && c.hit(B::X) {
+                if let Some(&index) = self.story_journal_indices().get(self.choice) {
+                    self.journal_story_choice = self.choice;
+                    self.open_story(index, Page::Journal);
+                    self.menu_sound = true;
+                }
+                return;
+            }
         }
         if self.page == Page::Journal && self.tab == 3 {
             if self.food_book_open {
@@ -471,7 +486,7 @@ impl App {
                 3 => 4,
                 _ => 10,
             },
-            Page::Settings => 7,
+            Page::Settings => 8,
             Page::Confirm => 2,
             Page::Story if self.story_choice_active() => 2,
             _ => 1,
@@ -527,11 +542,7 @@ impl App {
                     match self.choice {
                         0 => self.resume(),
                         1 => {
-                            self.page = Page::Journal;
-                            self.choice = 0;
-                            self.tab = 0;
-                            self.duty_menu = None;
-                            self.food_book_open = false;
+                            self.open_journal();
                         }
                         2 => {
                             if self.game.eat() {
@@ -566,6 +577,14 @@ impl App {
                 }
             }
             Page::Journal => {
+                if c.hit(B::B)
+                    && self.tab == 0
+                    && let Some(story) = self.journal_map_return.take()
+                {
+                    self.tab = 1;
+                    self.choice = story;
+                    return;
+                }
                 if back || c.hit(B::Select) {
                     self.resume();
                     return;
@@ -573,11 +592,15 @@ impl App {
                 if c.hit(B::L1) || c.hit(B::Left) {
                     self.tab = (self.tab + 4) % 5;
                     self.choice = 0;
+                    self.memories_open = false;
+                    self.journal_map_return = None;
                     self.menu_sound = true;
                 }
                 if c.hit(B::R1) || c.hit(B::Right) {
                     self.tab = (self.tab + 1) % 5;
                     self.choice = 0;
+                    self.memories_open = false;
+                    self.journal_map_return = None;
                     self.menu_sound = true;
                 }
                 if ok {
@@ -588,9 +611,9 @@ impl App {
                             }
                         }
                         1 => {
-                            if let Some(&index) = self.story_journal_indices().get(self.choice) {
-                                self.open_story(index, Page::Journal);
-                            }
+                            self.journal_map_return = Some(self.choice);
+                            self.tab = 0;
+                            self.choice = 0;
                         }
                         2 => {
                             if self.game.upgrade(self.choice) {
@@ -651,11 +674,12 @@ impl App {
                                 (self.settings.sensitivity + dir as f32 * 0.2).clamp(0.4, 2.4)
                         }
                         5 => self.settings.invert_y = !self.settings.invert_y,
-                        _ => {
+                        6 => {
                             self.settings.difficulty =
                                 (self.settings.difficulty as i32 + dir).rem_euclid(3) as u32;
                             self.game.set_difficulty(self.settings.difficulty);
                         }
+                        _ => self.settings.hud_controls = !self.settings.hud_controls,
                     }
                     self.settings_dirty = true;
                     self.menu_sound = true;
@@ -710,6 +734,9 @@ impl App {
                         self.save();
                     }
                     self.page = self.story_return;
+                    if self.page == Page::Journal {
+                        self.choice = self.journal_story_choice;
+                    }
                 } else if ok {
                     self.story_line += 1;
                     self.choice = 0;
@@ -750,6 +777,15 @@ impl App {
         self.page = Page::Dialogue;
         self.photo = false;
         self.game.narrative.subtitle = None;
+    }
+    fn open_journal(&mut self) {
+        self.page = Page::Journal;
+        self.tab = 1;
+        self.choice = 0;
+        self.memories_open = false;
+        self.duty_menu = None;
+        self.food_book_open = false;
+        self.journal_map_return = None;
     }
     pub fn resume(&mut self) {
         if self.game.retreat.is_some() {

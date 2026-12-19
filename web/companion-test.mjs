@@ -72,7 +72,7 @@ export async function testCompanions(browser, url, output) {
     await page.locator("canvas").click();
     await tap(1);
     await tap(8);
-    for (let i = 0; i < 3; i++) await tap(5);
+    for (let i = 0; i < 2; i++) await tap(5);
     check("roster opens", (await inspect()).tab === 3, { page: (await inspect()).page });
     for (let member = 1; member < 4; member++) {
       await tap(13);
@@ -115,7 +115,7 @@ export async function testCompanions(browser, url, output) {
       await page.waitForFunction(() => document.querySelector("canvas").width === 640);
       await tap(1);
       await tap(8);
-      for (let i = 0; i < 3; i++) await tap(5);
+      for (let i = 0; i < 2; i++) await tap(5);
       const state = await inspect();
       check(`empty food roster remains available in ${zh ? "Chinese" : "English"}`,
         state.tab === 3 && state.game.pride.stores === 0);

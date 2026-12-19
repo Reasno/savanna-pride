@@ -94,6 +94,7 @@ export async function testOutpost({ page, frame, output, schema, inspect, frames
     s.game.wild.secured[0] && s.game.wild.safe_for[0] === 0 && s.raid_chance === 20
       && s.game.pride.stores === before.game.pride.stores && s.chapter === before.chapter);
   await tap(8);
+  await tap(1);
   await capture("playtest-outpost-atlas.png");
   await tap(0);
   await page.reload();

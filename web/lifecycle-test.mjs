@@ -173,6 +173,11 @@ export async function testLifecycle(browser, url) {
       assert.equal(settings.page, 4);
       await tap("Enter"); // Change language without leaving the settings page.
       assert.notEqual((await observe()).zh, settings.zh);
+      assert.equal((await observe()).hud_controls, false, "control hints default off for existing saves");
+      await tap("ArrowUp");
+      assert.equal((await observe()).choice, 7);
+      await tap("Enter");
+      assert.equal((await observe()).hud_controls, true);
       await frame.evaluate(() => { window.holdGameFrames = true; });
       if (hosted) {
         await deactivate();
@@ -182,7 +187,7 @@ export async function testLifecycle(browser, url) {
       await page.reload();
       frame = await ready();
       check("an interruption in Settings keeps the latest choice on reload",
-        (await observe()).zh === !settings.zh);
+        (await observe()).zh === !settings.zh && (await observe()).hud_controls);
 
       if (!hosted) {
         const beforePreview = await recall();

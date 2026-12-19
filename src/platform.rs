@@ -111,6 +111,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
+                "hud_controls": app.settings.hud_controls,
                 "photo": app.photo,
             });
             data["opening_elapsed"] = serde_json::json!(app.opening_elapsed);

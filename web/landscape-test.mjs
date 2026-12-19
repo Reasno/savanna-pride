@@ -148,6 +148,7 @@ export async function testLandscape(browser, url, output) {
       game.player.pos = {x:0,z:3};
       await load(game,{yaw:0.8,pitch:0.52},zh);
       await tap("KeyO");
+      await tap("Enter");
       const atlas = await inspect();
       check(`${zh?"Chinese":"English"} atlas shows the whole map at the start`,
         atlas.page === 3 && atlas.tab === 0 && atlas.access_ridges.every(r => r == null));

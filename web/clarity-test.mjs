@@ -73,10 +73,17 @@ export async function testClarity(browser, url, output) {
         await tap("KeyO");
         const paused = await inspect();
         assert.equal(paused.page, 3);
+        assert.equal(paused.tab, 1);
+        await tap("Enter");
+        assert.equal((await inspect()).tab, 0);
         await page.locator("canvas").screenshot({
           path: resolve(output, `clarity-map-${chapter + 1}-${zh ? "zh" : "en"}.png`),
         });
-        await tap("ArrowRight");
+        if (chapter === 2) {
+          await tap("Enter");
+          assert.equal((await inspect()).tab, 0, "map has no A action");
+        }
+        await tap("KeyJ");
         assert.equal((await inspect()).tab, 1);
         await page.locator("canvas").screenshot({
           path: resolve(output, `clarity-journal-${chapter + 1}-${zh ? "zh" : "en"}.png`),
@@ -85,12 +92,16 @@ export async function testClarity(browser, url, output) {
         assert.equal(journal.briefing_remaining, paused.briefing_remaining);
         assert.equal(journal.chapter_context, initial.chapter_context);
         if (chapter === 2) {
-          await tap("Enter");
+          await tap("KeyI");
           const replay = await inspect();
           assert.equal(replay.page, 7);
           assert.match(replay.story_text.next, zh ? /回看.*日志/u : /replay.*journal/u);
           await tap("KeyJ");
           assert.equal((await inspect()).page, 3);
+          await tap("KeyU");
+          assert.equal((await inspect()).memories_open, true);
+          await tap("KeyJ");
+          assert.equal((await inspect()).memories_open, false);
         }
         await tap("KeyO");
         const resumed = await inspect();

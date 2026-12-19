@@ -121,7 +121,7 @@ try {
     check(`${tag}: first territory marker`, s.objective.x === -38 && s.objective.z === 20, s.objective);
     await shot(`${tag}-first-search`);
     await tap(8);
-    for (let i = 0; i < 3; i++) await tap(5);
+    for (let i = 0; i < 2; i++) await tap(5);
     await tap(1);
     s = await inspect();
     check(`${tag}: assignments remain stored but cannot be edited`, s.page === 3 && s.tab === 3 &&
@@ -207,7 +207,7 @@ try {
     check(`${tag}: reload does not duplicate restored food or prey`, (await inspect()).game.pride.stores === 24 &&
       (await inspect()).game.animals.filter(a => a.id === 0).length === 1);
     await tap(8);
-    for (let i = 0; i < 3; i++) await tap(5);
+    for (let i = 0; i < 2; i++) await tap(5);
     await tap(1);
     check(`${tag}: assignments can be edited after completion`, (await inspect()).page === 3 &&
       (await inspect()).duty_menu !== null);

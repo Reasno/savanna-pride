@@ -109,7 +109,6 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   if (s.game.player.points > 0) {
     await tap(8);
     await tap(5);
-    await tap(5);
     await tap(13);
     await tap(13);
     await tap(1);

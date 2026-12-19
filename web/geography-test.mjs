@@ -159,8 +159,9 @@ try {
   atlas.player.pos = {x:0,z:8};
   await load(atlas);
   await tap(8);
+  await tap(1);
   await page.locator("canvas").screenshot({path:resolve(output, "southern-dens-atlas.png")});
-  check("controller opens the map with southern den markers", (await inspect()).page === 3);
+  check("controller opens the map with southern den markers", (await inspect()).tab === 0);
   for (const pos of [{x:48,z:-12}, {x:42,z:20}]) {
     const game = stage(24); game.player.pos = pos;
     const s = await load(game);

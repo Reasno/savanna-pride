@@ -82,7 +82,7 @@ try {
   await page.locator("canvas").screenshot({ path: resolve(output, "paused-at-camp.png") });
   checks.push("Empty-food solo worker returns and lies at camp");
   await tap("KeyO");
-  for (let i = 0; i < 3; i++) await tap("ArrowRight");
+  for (let i = 0; i < 2; i++) await tap("ArrowRight");
   s = await state();
   assert.equal(s.tab, 3);
   await page.locator("canvas").screenshot({ path: resolve(output, "management.png") });

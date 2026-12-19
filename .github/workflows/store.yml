@@ -136,8 +136,9 @@ jobs:
   release:
     needs: packages
     if: >-
-      github.event_name == 'push' ||
-      (github.event_name == 'workflow_dispatch' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main'))
+      always() && needs.packages.result == 'success' &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')))
     permissions:
       contents: write
       id-token: write
@@ -146,7 +147,7 @@ jobs:
   regression:
     name: Regress published development release
     needs: release
-    if: needs.release.outputs.channel == 'dev'
+    if: always() && needs.release.result == 'success' && needs.release.outputs.channel == 'dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

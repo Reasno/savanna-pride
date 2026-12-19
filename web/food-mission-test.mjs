@@ -126,10 +126,13 @@ export async function testFoodMissions(browser, url, output) {
           });
           await tap(8);
           assert.equal((await inspect()).page, 3);
+          assert.equal((await inspect()).tab, 1);
+          await tap(1);
+          assert.equal((await inspect()).tab, 0);
           await page.locator("canvas").screenshot({
             path: resolve(output, `food-map-${target}-${zh ? "zh" : "en"}.png`),
           });
-          await tap(15);
+          await tap(0);
           assert.equal((await inspect()).tab, 1);
           await page.locator("canvas").screenshot({
             path: resolve(output, `food-journal-${target}-${zh ? "zh" : "en"}.png`),

@@ -19,10 +19,10 @@ pub enum Duty {
 impl Duty {
     pub fn name(self) -> Text {
         match self {
-            Self::Hunt => Text("Hunt together", "打猎"),
-            Self::Forage => Text("Solo hunting", "独自狩猎"),
-            Self::Guard => Text("Den guard", "营地守卫"),
-            Self::Idle => Text("Unassigned", "待命"),
+            Self::Hunt => Text("Follow", "随行"),
+            Self::Forage => Text("Hunt alone", "独猎"),
+            Self::Guard => Text("Keep watch", "放哨"),
+            Self::Idle => Text("Rest", "休息"),
         }
     }
 }

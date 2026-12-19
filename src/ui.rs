@@ -23,6 +23,13 @@ const TEAL: u32 = 0x213a36;
 const EDGE: u32 = 0x807b5b;
 const GREEN: u32 = 0xb4ce98;
 const MISSION_WIDTH: f32 = 214.;
+const PAPER: u32 = 0xf6ebce;
+const PAPER_INK: u32 = 0x352b1e;
+const PAPER_MUTED: u32 = 0x69583e;
+const RULE: u32 = 0xcbb895;
+const RUST: u32 = 0x884224;
+const UMBER: u32 = 0x30271e;
+const PAPER_HIGHLIGHT: u32 = 0xe6d7b2;
 
 #[derive(serde::Serialize)]
 pub(crate) struct ObjectiveMarker {
@@ -216,6 +223,7 @@ pub struct Ui {
     latin: r::Font,
     han: r::Font,
     cover: r::Texture2D,
+    hud_atlas: r::Texture2D,
     story: Option<(usize, r::Texture2D)>,
     pub width: f32,
     pub zh: bool,
@@ -253,6 +261,7 @@ impl Ui {
             latin,
             han,
             cover,
+            hud_atlas: png_texture(include_bytes!("../assets/hud.png")),
             story: None,
             width: 640.,
             zh: false,
@@ -285,6 +294,26 @@ impl Ui {
     }
     fn center(&self, s: &str, x: f32, y: f32, size: f32, c: u32) {
         self.txt(s, x - self.width(s, size) * 0.5, y, size, c);
+    }
+    fn outlined(&self, s: &str, x: f32, y: f32, size: f32, color: u32, edge: u32) {
+        for (dx, dy) in [(-1., 0.), (1., 0.), (0., -1.), (0., 1.)] {
+            self.txt(s, x + dx, y + dy, size, edge);
+        }
+        self.txt(s, x, y, size, color);
+    }
+    fn texture(&self, texture: r::Texture2D, source: r::Rectangle, dest: r::Rectangle) {
+        unsafe { r::DrawTexturePro(texture, source, dest, point(0., 0.), 0., rgb(0xffffff)) }
+    }
+    fn illustration(&self, texture: r::Texture2D, x: f32, y: f32, w: f32, h: f32) {
+        let tw = texture.width as f32;
+        let th = texture.height as f32;
+        let sw = tw.min(th * w / h);
+        let sh = th.min(tw * h / w);
+        self.texture(
+            texture,
+            rect((tw - sw) / 2., (th - sh) * 0.46, sw, sh),
+            rect(x, y, w, h),
+        );
     }
     fn wrapped_lines<'a>(&self, s: &'a str, size: f32, w: f32) -> Vec<std::borrow::Cow<'a, str>> {
         if self.width(s, size) <= w {
@@ -520,12 +549,13 @@ impl Ui {
                 rgba(0x102b2b, 0),
             );
         }
-        self.txt("A SAVANNA ADVENTURE", 35., 34., 15., GOLD);
-        self.txt("SAVANNA", 31., 57., 59., INK);
-        self.txt("PRIDE", 31., 110., 72., INK);
         if self.zh {
-            self.text(Text("", "狮群 · 旷野之心"), 36., 190., 22., GOLD);
+            self.txt("旷野狮群", 31., 75., 53., INK);
+            self.txt("狩猎 · 探索 · 相伴", 36., 154., 20., GOLD);
         } else {
+            self.txt("A SAVANNA ADVENTURE", 35., 34., 15., GOLD);
+            self.txt("SAVANNA", 31., 57., 59., INK);
+            self.txt("PRIDE", 31., 110., 72., INK);
             self.txt("A home beneath the endless sky.", 36., 190., 18., GOLD);
         }
         let choices = [
@@ -558,76 +588,75 @@ impl Ui {
             INK,
         );
     }
-    fn status_frame(&self, g: &Game) {
+    fn status_frame(&self, g: &Game, rise: f32) {
         let p = &g.player;
-        fill(14., 351., 215., 59., TEAL, 228);
-        let bronze = 0xa18455;
-        let bronze_light = 0xc4aa72;
-        fill(51., 355., 173., 19., bronze, 255);
-        fill(52., 356., 171., 17., bronze_light, 150);
-        let hp_width = 169. * (p.health / p.max_health()).clamp(0., 1.);
-        let hp_color = if p.health / p.max_health() < 0.25 {
-            0x985044
-        } else {
-            0x4b8150
-        };
-        fill(53., 357., hp_width, 15., hp_color, 255);
-        fill(53., 357., hp_width, 3., 0xcde0b1, 45);
-        fill(53., 370., hp_width, 2., 0x071e12, 65);
-        let health = format!("{:.0} / {:.0}", p.health, p.max_health());
-        self.center(&health, 138., 357., 14., 0x0d1712);
-        self.center(&health, 137., 356., 14., INK);
-        fill(51., 376., 173., 8., bronze, 255);
-        fill(52., 377., 171., 6., bronze_light, 150);
-        let stamina_width = 169. * (p.stamina / p.max_stamina()).clamp(0., 1.);
-        fill(53., 378., stamina_width, 4., 0xc7a461, 255);
-        fill(53., 378., stamina_width, 1., 0xf1d59c, 255);
-        line(51., 385., 224., 385., 0x60553a);
-
-        dot(32., 369., 17., bronze);
-        dot(32., 369., 15., bronze_light);
-        dot(32., 369., 13., 0x69815b);
-        self.center(&p.level.to_string(), 33., 360., 19., 0x0b1711);
-        self.center(&p.level.to_string(), 32., 359., 19., GOLD);
-
-        self.text(Text("Food", "食物"), 19., 391., 14., SOFT);
-        let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
-        let stock_x = 24. + self.width(Text("Food", "食物").get(self.zh), 14.);
-        self.txt(
-            &stock,
-            stock_x,
-            389.,
-            18.,
-            if g.work_paused() && g.pride.recruited && g.chapter != 3 {
-                0xf0ac85
-            } else {
-                GOLD
-            },
+        let top = 404. - rise;
+        self.texture(
+            self.hud_atlas,
+            rect(0., 0., 176., 144.),
+            rect(12., top, 78., 64.),
         );
-        let hunger_x = 96f32.max(stock_x + self.width(&stock, 18.) + 10.);
-        let hunger_label = Text("Fullness", "饱腹").get(self.zh);
-        self.txt(hunger_label, hunger_x, 391., 14., SOFT);
-        let hunger_bar_x = hunger_x + self.width(hunger_label, 14.) + 6.;
-        let hunger_width = (221. - hunger_bar_x).max(10.);
-        fill(hunger_bar_x, 394., hunger_width, 7., 0x665b40, 255);
-        bar(
-            hunger_bar_x + 1.,
-            395.,
-            hunger_width - 2.,
-            5.,
-            p.hunger / 100.,
-            if p.hunger < 25. { 0xee935e } else { 0xb5a375 },
+        self.center("LV.", 44., top + 23., 10., GOLD);
+        self.center(&p.level.to_string(), 44., top + 33., 22., INK);
+        let icon = |index: usize, x: f32, y: f32| {
+            self.texture(
+                self.hud_atlas,
+                rect(180., index as f32 * 36., 36., 36.),
+                rect(x, y, 16., 16.),
+            );
+        };
+        icon(0, 93., top + 7.);
+        icon(1, 93., top + 27.);
+        icon(2, 93., top + 43.);
+        let hp_width = 98. * (p.health / p.max_health()).clamp(0., 1.);
+        let hp_color = if p.health / p.max_health() < 0.25 {
+            0x8a3e31
+        } else {
+            0x576a45
+        };
+        fill(112., top + 7., 100., 17., GOLD, 220);
+        fill(113., top + 8., 98., 15., UMBER, 255);
+        fill(113., top + 8., hp_width, 15., hp_color, 255);
+        let health = format!("{:.0}/{:.0}", p.health, p.max_health());
+        self.center(&health, 162., top + 7., 15., INK);
+        fill(112., top + 31., 100., 6., UMBER, 225);
+        fill(
+            113.,
+            top + 32.,
+            98. * (p.stamina / p.max_stamina()).clamp(0., 1.),
+            4.,
+            GOLD,
+            255,
+        );
+        let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
+        self.outlined(
+            &stock,
+            112.,
+            top + 41.,
+            17.,
+            if g.work_paused() { 0xffbd97 } else { INK },
+            UMBER,
+        );
+        let belly = (118. + self.width(&stock, 17.)).max(153.);
+        icon(3, belly, top + 42.);
+        let start = belly + 19.;
+        let width = (212. - start).max(12.);
+        fill(start, top + 49., width, 6., UMBER, 225);
+        fill(
+            start + 1.,
+            top + 50.,
+            (width - 2.) * (p.hunger / 100.).clamp(0., 1.),
+            4.,
+            if p.hunger < 25. { 0xee935e } else { GOLD },
+            255,
         );
     }
     fn hud(&self, a: &App) {
         let w = self.width;
         let g = &a.game;
         let p = &g.player;
-        self.status_frame(g);
-        let region_name = REGION_NAMES[region(p.pos)].get(self.zh);
-        let region_width = self.width(region_name, 16.) + 14.;
-        fill(w - 14. - region_width, 2., region_width, 21., TEAL, 223);
-        self.right(region_name, w - 19., 5., 16., INK);
+        let rise = if a.settings.hud_controls { 33. } else { 0. };
+        self.status_frame(g, rise);
         if a.saved > 0. {
             self.text(Text("Journey saved", "旅程已保存"), 19., 7., 12., SOFT);
         }
@@ -652,11 +681,17 @@ impl Ui {
             } else {
                 marker.screen.z + 14.
             };
-            let label_width = self.width(&distance, 15.) + 7.;
-            fill(x - label_width * 0.5, y, label_width, 17., TEAL, 225);
-            self.center(&distance, x, y, 15., GOLD);
+            if !marker.overhead || marker.distance >= 8. {
+                self.outlined(
+                    &distance,
+                    x - self.width(&distance, 15.) / 2.,
+                    y,
+                    15.,
+                    PAPER_INK,
+                    PAPER,
+                );
+            }
         }
-        self.radar(g, objective.map(|(pos, _)| pos));
         if let Some(i) = g.danger_den() {
             if let Some(DenState::Guarded(guards)) = g.den_state(i) {
                 self.txt(
@@ -666,7 +701,7 @@ impl Ui {
                         Text("guards:", "守卫").get(self.zh)
                     ),
                     18.,
-                    207.,
+                    35.,
                     14.,
                     0xf1a18a,
                 );
@@ -700,7 +735,7 @@ impl Ui {
             let action_lines = self.wrapped_lines(action.get(self.zh), 13., MISSION_WIDTH - 20.);
             let action_y = top + 9. + title_lines.len() as f32 * 17.;
             let bottom = action_y + 16. * action_lines.len() as f32 + 6.;
-            panel(left, top, MISSION_WIDTH, bottom - top);
+            fill(left, top, MISSION_WIDTH, bottom - top, UMBER, 176);
             for (i, line) in title_lines.iter().enumerate() {
                 self.txt(
                     line,
@@ -730,7 +765,6 @@ impl Ui {
                     && (90.0..374.0).contains(&screen.y)
                     && (screen.y < 328. || screen.x > 238.)
                     && (screen.y > bottom + 12. || screen.x < left - 12.)
-                    && (screen.y < 291. || screen.x < w - 150.)
                 {
                     self.exclamation(screen.x, screen.y, 8., EVENT_LILAC);
                 }
@@ -738,46 +772,46 @@ impl Ui {
         }
         let hint = g.combat_hint(&a.world);
         let cue = hint.map(|h| h.cue);
-        let context = cue.map_or_else(|| g.context(), |hint| hint.prompt(p.stamina));
-        let context = context.get(self.zh);
-        let cw = self.width(context, 17.) + 28.;
-        let left = (w - cw) / 2.;
-        panel(left, 397., cw, 31.);
+        let context = cue
+            .map(|cue| cue.hud_prompt(p.stamina))
+            .or_else(|| g.field_hud_prompt());
         let color = match cue {
             Some(CombatCue::Dodge | CombatCue::Sidestep) => 0xffbc8c,
             Some(CombatCue::Counter) => GOLD,
             Some(CombatCue::WaitClear) | None => INK,
         };
-        if cue.is_some() {
-            fill(left + 1., 398., cw - 2., 2., color, 255);
+        if let Some(context) = context {
+            let y = 430. - rise;
+            let rows = self.wrapped_lines(context.get(self.zh), 17., (w - 450.).max(175.));
+            let line_h = 21.;
+            let h = rows.len() as f32 * line_h + 9.;
+            let cw = rows.iter().map(|s| self.width(s, 17.)).fold(0., f32::max) + 18.;
+            let left = (w - cw) * 0.5;
+            fill(left, y + 32. - h, cw, h, UMBER, 208);
+            fill(left, y + 30., cw, 1., color, 220);
+            for (i, s) in rows.iter().enumerate() {
+                self.center(s, w * 0.5, y + 35. - h + i as f32 * line_h, 17., color);
+            }
         }
         if let Some(threat) =
             hint.filter(|h| matches!(h.cue, CombatCue::Dodge | CombatCue::Sidestep))
         {
-            let bearing = threat.bearing(p.pos, a.camera.yaw).get(self.zh);
-            let bw = self.width(bearing, 15.) + 18.;
-            panel((w - bw) * 0.5, 371., bw, 24.);
-            self.center(bearing, w * 0.5, 374., 15., color);
+            self.offscreen_threat(a, threat.source, color);
         }
-        self.center(context, w / 2., 403., 17., color);
-        fill(0., 439., w, 41., 0x142b2a, 210);
-        let mut x = 18.;
-        for (key, text) in [
-            ("A", Text("Attack", "攻击")),
-            ("B", Text("Dodge", "闪避")),
-            ("Y", Text("Roar", "吼叫")),
-            ("R2", Text("Sprint", "冲刺")),
-            ("SEL", Text("Journal", "日志")),
-        ] {
-            x += self.chip(key, text, x, 449.) + 13.;
+        if a.settings.hud_controls {
+            fill(0., 447., w, 33., UMBER, 215);
+            let mut x = 14.;
+            for (key, text) in [
+                ("A", Text("Attack", "攻击")),
+                ("B", Text("Dodge", "闪避")),
+                ("Y", Text("Roar", "吼叫")),
+                ("R2", Text("Sprint", "冲刺")),
+                ("SEL", Text("Journal", "日志")),
+                ("START", Text("Menu", "菜单")),
+            ] {
+                x += self.chip(key, text, x, 453.) + 8.;
+            }
         }
-        self.right(
-            Text("START  Menu", "START  菜单").get(self.zh),
-            w - 18.,
-            452.,
-            13.,
-            SOFT,
-        );
         let briefing = g
             .instinct_performance_text()
             .or_else(|| g.instinct_camp_words())
@@ -801,150 +835,147 @@ impl Ui {
                 })
             });
         if let Some((speaker, words)) = spoken {
-            let sw = (w - 278.).min(520.);
-            let x = 20.;
-            let rows = self.wrapped_lines(words.get(self.zh), 17., sw - 24.);
-            let named = speaker.is_some();
-            let text_y = if named { 27. } else { 5. };
-            let h = text_y + 4. + rows.len() as f32 * 23.8;
-            let y = 343. - h;
+            let rows = self.wrapped_lines(words.get(self.zh), 17., (w - 270.).clamp(270., 550.));
+            let y = 387. - rise - rows.len() as f32 * 22.;
             if let Some(speaker) = speaker {
-                self.txt(speaker.get(self.zh), x + 13., y + 6., 15., 0x18211b);
-                self.text(speaker, x + 12., y + 5., 15., GOLD);
+                self.outlined(speaker.get(self.zh), 16., y - 21., 15., GOLD, UMBER);
             }
-            self.wrap(
-                words.get(self.zh),
-                x + 13.,
-                y + text_y + 1.,
-                17.,
-                sw - 24.,
-                0x18211b,
-            );
-            self.wrap(words.get(self.zh), x + 12., y + text_y, 17., sw - 24., INK);
+            for (i, line) in rows.iter().enumerate() {
+                self.outlined(line, 16., y + i as f32 * 22., 17., INK, UMBER);
+            }
         }
-        for (i, notice) in g
+        if let Some(notice) = g
             .notices
-            .iter()
-            .rev()
-            .take(1)
-            .filter(|_| spoken.is_none())
-            .enumerate()
+            .last()
+            .filter(|_| spoken.is_none() && cue.is_none())
         {
-            let tw = (self.width(notice.text.get(self.zh), 15.) + 28.).min(w - 40.);
-            let x = (w - tw) / 2.;
-            let y = 216. + i as f32 * 49.;
-            panel(x, y, tw, 43.);
-            self.wrap(
-                notice.text.get(self.zh),
-                x + 12.,
-                y + 5.,
-                15.,
-                tw - 24.,
-                GOLD,
-            );
+            let rows = self.wrapped_lines(notice.text.get(self.zh), 15., (w - 260.).min(420.));
+            for (i, s) in rows.iter().enumerate() {
+                self.outlined(s, 16., 71. + i as f32 * 19., 15., GOLD, UMBER);
+            }
         }
         if p.stalking {
-            self.text(Text("STALKING", "潜行中"), 18., 119., 13., GREEN);
-        }
-        if p.hunger < 25. {
-            self.text(
-                if g.pride.stores > 0 {
-                    Text("Hungry · eat to recover", "饥饿 · 进食恢复体力")
-                } else {
-                    Text("Hungry · hunt for food", "饥饿 · 尽快狩猎补充食物")
-                },
+            self.outlined(
+                Text("Stalking", "潜行中").get(self.zh),
                 18.,
-                139.,
-                15.,
+                387. - rise,
+                13.,
                 GOLD,
+                UMBER,
             );
         }
-        if g.target.is_some() {
-            self.text(
-                if p.stamina < 9. {
-                    Text("Rest to recover stamina", "体力不足，后撤恢复")
-                } else {
-                    Text("A Bite  ·  B Dodge", "A 扑咬 · B 闪避")
-                },
-                18.,
-                163.,
-                15.,
-                INK,
-            );
-            bar(18., 184., 105., 5., 1. - p.attack / 0.52, GOLD);
+    }
+    fn offscreen_threat(&self, a: &App, from: V2, color: u32) {
+        let (screen, depth) = a
+            .camera
+            .project([from.x, height(from) + 0.8, from.z], self.width);
+        if depth > 0.
+            && (12. ..self.width - 12.).contains(&screen.x)
+            && (12. ..460.).contains(&screen.z)
+        {
+            return;
+        }
+        let bearing = (from - a.game.player.pos).unit();
+        let forward = V2::from_angle(a.camera.yaw);
+        let side = bearing.dot(V2::new(forward.z, -forward.x));
+        let front = bearing.dot(forward);
+        let (x, y, dx, dy) = if side.abs() > front.abs() {
+            let right = side > 0.;
+            (
+                if right { self.width - 19. } else { 19. },
+                230.,
+                side.signum(),
+                0.,
+            )
+        } else if front < 0. {
+            (self.width / 2. + 98., 411., 0., 1.)
+        } else {
+            (self.width / 2., 20., 0., -1.)
+        };
+        // Draw a small chevron, separate from the action prompt.
+        for (size, ink) in [(7., UMBER), (5., color)] {
+            unsafe {
+                r::DrawLineEx(
+                    point(x - dx * size - dy * size, y - dy * size + dx * size),
+                    point(x + dx * size, y + dy * size),
+                    2.,
+                    rgb(ink),
+                );
+                r::DrawLineEx(
+                    point(x - dx * size + dy * size, y - dy * size - dx * size),
+                    point(x + dx * size, y + dy * size),
+                    2.,
+                    rgb(ink),
+                );
+            }
         }
     }
     fn mission(&self, game: &Game, hint: Option<Text>) -> f32 {
         let right = self.width - 15.;
-        let top = 65.;
+        let top = 14.;
         let Some(chapter) = CHAPTERS.get(game.chapter) else {
-            let caption = Text("The wild is yours", "旷野属于你").get(self.zh);
-            let width = self.width(caption, 20.) + 20.;
-            panel(right - width, top, width, 35.);
-            self.txt(caption, right - width + 10., top + 7., 20., INK);
-            return top + 35.;
+            return top;
         };
         let width = MISSION_WIDTH;
-        let left = right - width;
-        let number = if game.food_mission().is_some() {
-            Text("MAIN", "主线").get(self.zh).to_owned()
-        } else {
-            format!("{}/{}", game.chapter + 1, CHAPTERS.len())
-        };
         let (done, total) = game.progress();
         let progress = if game.food_mission().is_some() {
             format!("{done}/{total} {}", Text("food", "份").get(self.zh))
         } else {
             format!("{done}/{total}")
         };
-        let action_width = width - 24. - self.width(&progress, 14.);
+        let action_width = width - 9. - self.width(&progress, 14.);
         let title = self.wrapped_lines(
-            game.chapter_brief().0.get(self.zh),
-            18.,
-            width - 24. - self.width(&number, 13.),
+            game.food_mission()
+                .map_or(chapter.title, |m| m.title)
+                .get(self.zh),
+            19.,
+            width - 23.,
         );
         let action =
             self.wrapped_lines(hint.unwrap_or(chapter.hint).get(self.zh), 14., action_width);
-        let action_y = top + 8. + title.len() as f32 * 21.;
-        let bottom = action_y + action.len() as f32 * 18. + 9.;
-        panel(left, top, width, bottom - top);
+        let action_y = top + title.len() as f32 * 21. + 4.;
+        let bottom = action_y + action.len() as f32 * 18.;
+        self.quest_mark(right - 9., top + 9., 8.);
         for (i, line) in title.iter().enumerate() {
-            self.txt(line, left + 8., top + 7. + i as f32 * 21., 18., INK);
+            self.outlined(
+                line,
+                right - 24. - self.width(line, 19.),
+                top + i as f32 * 21.,
+                19.,
+                INK,
+                UMBER,
+            );
         }
-        self.right(&number, right - 8., top + 8., 13., SOFT);
         for (i, line) in action.iter().enumerate() {
-            self.txt(line, left + 8., action_y + i as f32 * 18., 14., GOLD);
+            self.outlined(
+                line,
+                right - 8. - self.width(&progress, 14.) - self.width(line, 14.),
+                action_y + i as f32 * 18.,
+                14.,
+                INK,
+                UMBER,
+            );
         }
-        self.right(
+        self.outlined(
             &progress,
-            right - 8.,
+            right - self.width(&progress, 14.),
             action_y + (action.len() - 1) as f32 * 18.,
             14.,
-            SOFT,
-        );
-        fill(left + 8., bottom - 5., width - 16., 2., EDGE, 200);
-        fill(
-            left + 8.,
-            bottom - 5.,
-            (width - 16.) * (done as f32 / total as f32).clamp(0., 1.),
-            2.,
             GOLD,
-            255,
+            UMBER,
         );
         bottom
     }
-    fn story(&mut self, a: &App) {
-        let w = self.width;
-        let scene = &STORY_SCENES[a.story_scene];
+    fn story_art(&mut self, g: &Game, scene: &StoryScene) -> r::Texture2D {
         let idx = if scene.chapter == 12 {
-            if a.game.intruder_kill_species() == Species::Elephant {
+            if g.intruder_kill_species() == Species::Elephant {
                 21
             } else {
                 6
             }
-        } else if a.game.cub_killed() && scene.chapter == 7 {
+        } else if g.cub_killed() && scene.chapter == 7 {
             15
-        } else if a.game.cub_killed() && scene.chapter == 23 {
+        } else if g.cub_killed() && scene.chapter == 23 {
             17
         } else {
             scene.illustration as usize
@@ -974,127 +1005,123 @@ impl Ui {
                 if let Some((_, texture)) = self.story.take() {
                     r::UnloadTexture(texture);
                 }
-                let img =
-                    r::LoadImageFromMemory(c".png".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
-                let tex = r::LoadTextureFromImage(img);
-                r::UnloadImage(img);
-                r::SetTextureFilter(tex, r::TextureFilter::TEXTURE_FILTER_BILINEAR as i32);
-                self.story = Some((idx, tex));
             }
+            self.story = Some((idx, png_texture(bytes)));
         }
-        fill(0., 0., w, 480., 0x263730, 255);
-        let imgw = (w - 44.).min(504.);
+        self.story.unwrap().1
+    }
+    fn story(&mut self, a: &App) {
+        let w = self.width;
+        let scene = &STORY_SCENES[a.story_scene];
+        let tex = self.story_art(&a.game, scene);
         let choosing = a.story_choice_active();
-        let picture_w = imgw.min(if choosing { 320. } else { 464. });
-        let imgh = picture_w * 9. / 16.;
-        let x = (w - imgw) / 2.;
-        let y = 45.;
-        let tex = self.story.unwrap().1;
-        unsafe {
-            r::DrawTexturePro(
-                tex,
-                rect(0., 0., tex.width as f32, tex.height as f32),
-                rect((w - picture_w) / 2., y, picture_w, imgh),
-                point(0., 0.),
-                0.,
-                rgb(0xffffff),
-            );
-        }
-        fill((w - picture_w) / 2., y - 2., picture_w, 2., GOLD, 255);
-        self.text(scene.title, x, 12., 25., GOLD);
+        let picture_h = if choosing { 167. } else { 247. };
+        let picture_w = w.min(tex.width as f32 / tex.height as f32 * picture_h * 1.65);
+        let x = 24.;
+        let body_w = w - x * 2.;
+        fill(0., 0., w, 480., PAPER, 255);
+        self.illustration(tex, (w - picture_w) * 0.5, 0., picture_w, picture_h);
+        fill(0., picture_h, w, 2., RUST, 255);
+        self.text(scene.title, x, picture_h + 13., 25., PAPER_INK);
         self.right(
             &format!("{}/{}", a.story_line + 1, scene.lines.len()),
-            x + imgw,
-            18.,
+            w - x,
+            picture_h + 18.,
             16.,
-            SOFT,
+            RUST,
         );
-        let text_y = if choosing { 234. } else { 310. };
-        panel(x, text_y, imgw, 98.);
-        self.wrap(
+        let text_end = self.wrap(
             a.story_words().get(self.zh),
-            x + 12.,
-            text_y + 7.,
-            17.,
-            imgw - 24.,
-            INK,
+            x,
+            picture_h + 47.,
+            18.,
+            body_w,
+            PAPER_INK,
         );
+        self.paper_footer();
         if choosing {
+            let box_w = (body_w - 12.) / 2.;
+            let top = (text_end + 8.).max(332.);
             for (i, (label, effect)) in Game::story_choices(scene.chapter)
                 .unwrap()
                 .into_iter()
                 .enumerate()
             {
-                let top = 337. + i as f32 * 53.;
-                panel(x, top, imgw, 48.);
+                let x = x + i as f32 * (box_w + 12.);
+                let tone = if a.choice == i {
+                    UMBER
+                } else {
+                    PAPER_HIGHLIGHT
+                };
+                fill(x, top, box_w, (433. - top).max(60.), tone, 255);
                 if a.choice == i {
-                    fill(x, top, 3., 48., GOLD, 255);
+                    fill(x, top, 3., (433. - top).max(60.), GOLD, 255);
                 }
                 self.text(
                     label,
                     x + 12.,
-                    top + 3.,
+                    top + 7.,
                     17.,
-                    if a.choice == i { GOLD } else { INK },
+                    if a.choice == i { GOLD } else { PAPER_INK },
                 );
                 self.wrap(
                     effect.get(self.zh),
                     x + 12.,
-                    top + 24.,
+                    top + 28.,
                     14.,
-                    imgw - 24.,
-                    SOFT,
+                    box_w - 24.,
+                    if a.choice == i { INK } else { PAPER_MUTED },
                 );
             }
             if scene.chapter == 6 {
-                let end = self.chip("X", Text("Restrain claws", "收敛利爪"), x, 451.);
-                self.chip("Y", Text("Kill the cub", "杀死幼崽"), x + end + 14., 451.);
+                let end = self.paper_chip("X", Text("Restrain claws", "收敛利爪"), x, 451.);
+                self.paper_chip("Y", Text("Kill the cub", "杀死幼崽"), x + end + 14., 451.);
             } else {
-                self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);
+                self.paper_chip("A", Text("Confirm choice", "确认选择"), x, 451.);
                 self.right(
                     Text("Stick / arrows · Choose", "摇杆 / 方向键 · 选择").get(self.zh),
-                    x + imgw,
+                    w - x,
                     455.,
                     14.,
-                    SOFT,
+                    PAPER_MUTED,
                 );
             }
             return;
         }
-        if a.story_line + 1 == scene.lines.len() {
+        if a.story_line + 1 == scene.lines.len() && text_end < 411. {
             let next = if a.story_replaying() {
-                a.game
-                    .story_choice_result(scene.chapter)
-                    .unwrap_or(a.story_next())
+                a.game.story_choice_result(scene.chapter)
             } else {
-                a.story_next()
+                Some(a.story_next())
             };
-            let next_rows = self.wrapped_lines(next.get(self.zh), 15., imgw - 25.);
-            let next_y = 447. - next_rows.len() as f32 * 18.;
-            self.quest_mark(x + 9., next_y + 8., 8.);
-            for (i, line) in next_rows.iter().enumerate() {
-                self.txt(line, x + 25., next_y + i as f32 * 18., 15., GOLD);
+            if let Some(next) = next {
+                let next_rows = self.wrapped_lines(next.get(self.zh), 15., body_w - 25.);
+                let next_y = 434. - next_rows.len() as f32 * 18.;
+                if next_y >= text_end {
+                    self.quest_mark(x + 9., next_y + 8., 8.);
+                    for (i, line) in next_rows.iter().enumerate() {
+                        self.txt(line, x + 25., next_y + i as f32 * 18., 15., RUST);
+                    }
+                }
             }
         }
-        self.chip(
+        self.paper_chip(
             "A",
             if a.story_line + 1 == scene.lines.len() {
                 Text("Continue", "继续")
             } else {
-                Text("Next", "下一句")
+                Text("Next page", "下一页")
             },
             x,
             451.,
         );
-        self.chip(
+        self.paper_back(
             "B",
             if a.story_replaying() {
-                Text("Back", "返回")
+                Text("Back to journey", "返回旅程")
             } else {
                 Text("Skip", "跳过")
             },
-            x + imgw - 75.,
-            451.,
         );
     }
     fn quest_mark(&self, x: f32, y: f32, radius: f32) {
@@ -1200,28 +1227,23 @@ impl Ui {
         }
     }
     fn pause(&self, a: &App) {
-        fill(0., 0., self.width, 480., 0x102a2c, 165);
-        let x = (self.width - 350.) / 2.;
-        panel(x, 61., 350., 351.);
-        self.center(
-            Text("A MOMENT OF STILLNESS", "片刻宁静").get(self.zh),
-            self.width / 2.,
-            82.,
-            27.,
-            GOLD,
-        );
-        for (i, o) in crate::app::PAUSE_OPTIONS.iter().enumerate() {
-            self.option(
-                *o,
-                None,
-                x + 20.,
-                131. + i as f32 * 41.,
-                310.,
-                a.choice == i,
-            );
+        let w = self.width;
+        self.cover_background();
+        unsafe {
+            r::DrawRectangleGradientH(0, 0, w as i32, 480, rgba(UMBER, 255), rgba(UMBER, 10));
         }
-        self.chip("START", Text("Resume", "继续"), x + 20., 423.);
-        self.chip("B", Text("Return", "返回"), x + 251., 423.);
+        self.text(Text("Journey paused", "旅程暂停"), 32., 46., 34., INK);
+        self.text(REGION_NAMES[region(a.game.player.pos)], 32., 91., 16., GOLD);
+        for (i, o) in crate::app::PAUSE_OPTIONS.iter().enumerate() {
+            let y = 123. + i as f32 * 45.;
+            if a.choice == i {
+                fill(32., y, 279., 38., 0x59432b, 230);
+                fill(32., y, 3., 38., GOLD, 255);
+            }
+            self.text(*o, 47., y + 7., 20., if a.choice == i { GOLD } else { INK });
+        }
+        self.chip("A", Text("Confirm", "确认"), 32., 444.);
+        self.chip("START", Text("Resume", "继续"), 124., 444.);
     }
     fn shell(&self, title: Text, sub: Text) {
         fill(0., 0., self.width, 480., 0x223630, 255);
@@ -1231,13 +1253,59 @@ impl Ui {
         self.right(sub.get(self.zh), self.width - 28., 34., 14., SOFT);
         line(28., 66., self.width - 28., 66., EDGE);
     }
-    fn journal(&self, a: &App) {
+    fn paper_shell(&self, title: Text) {
+        fill(0., 0., self.width, 480., PAPER, 255);
+        fill(0., 0., self.width, 3., RUST, 255);
+        unsafe {
+            r::DrawCircleLinesV(point(37., 26.), 14., rgb(RUST));
+            r::DrawEllipse(37, 22, 9., 3., rgb(RUST));
+        }
+        line(37., 23., 35., 34., RUST);
+        line(29., 34., 44., 34., RUST);
+        self.text(title, 61., 12., 25., PAPER_INK);
+        line(0., 49., self.width, 49., RULE);
+    }
+    fn paper_option(&self, label: Text, value: Option<&str>, x: f32, y: f32, w: f32, active: bool) {
+        if active {
+            fill(x, y, w, 34., PAPER_HIGHLIGHT, 255);
+            fill(x, y, 3., 34., RUST, 255);
+        }
+        self.text(label, x + 11., y + 7., 18., PAPER_INK);
+        if let Some(s) = value {
+            self.right(
+                s,
+                x + w - 11.,
+                y + 8.,
+                16.,
+                if active { RUST } else { PAPER_MUTED },
+            );
+        }
+    }
+    fn paper_chip(&self, key: &str, label: Text, x: f32, y: f32) -> f32 {
+        let w = (self.width(key, 14.) + 9.).max(21.);
+        unsafe {
+            if key.len() == 1 {
+                r::DrawCircleLinesV(point(x + w * 0.5, y + 10.), 10., rgb(RUST));
+            } else {
+                r::DrawRectangleLinesEx(rect(x, y, w, 20.), 1., rgb(RUST));
+            }
+        }
+        self.center(key, x + w * 0.5, y + 2., 14., RUST);
+        self.text(label, x + w + 6., y + 2., 15., PAPER_INK);
+        w + 6. + self.width(label.get(self.zh), 15.)
+    }
+    fn paper_back(&self, key: &str, label: Text) {
+        let w = (self.width(key, 14.) + 9.).max(21.) + 6. + self.width(label.get(self.zh), 15.);
+        self.paper_chip(key, label, self.width - 24. - w, 450.);
+    }
+    fn paper_footer(&self) {
+        fill(0., 439., self.width, 41., PAPER, 255);
+        line(0., 439., self.width, 439., RULE);
+    }
+    fn journal(&mut self, a: &App) {
         let w = self.width;
         let g = &a.game;
-        self.shell(
-            Text("FIELD JOURNAL", "旷野日志"),
-            Text("THE STORY OF YOUR PRIDE", "你的狮群故事"),
-        );
+        self.paper_shell(Text("Field Journal", "旷野日志"));
         let tabs = [
             Text("Atlas", "地图"),
             Text("Journey", "旅程"),
@@ -1245,21 +1313,23 @@ impl Ui {
             Text("Pride", "狮群"),
             Text("Deeds", "成就"),
         ];
-        let tw = (w - 56.) / 5.;
+        let tw = (w - 128.) / 5.;
+        self.paper_chip("L1", Text("", ""), 24., 57.);
+        self.paper_chip("R1", Text("", ""), w - 49., 57.);
         for (i, t) in tabs.iter().enumerate() {
-            let x = 28. + i as f32 * tw;
+            let x = 64. + i as f32 * tw;
             if a.tab == i {
-                fill(x, 77., tw - 6., 30., 0x435747, 255);
-                fill(x, 105., tw - 6., 2., GOLD, 255);
+                fill(x + tw * 0.24, 86., tw * 0.52, 2., RUST, 255);
             }
             self.center(
                 t.get(self.zh),
-                x + tw / 2. - 3.,
-                82.,
-                17.,
-                if a.tab == i { GOLD } else { SOFT },
+                x + tw / 2.,
+                58.,
+                18.,
+                if a.tab == i { RUST } else { PAPER_MUTED },
             );
         }
+        line(0., 88., w, 88., RULE);
         match a.tab {
             0 => self.atlas(g),
             1 => self.journey(a),
@@ -1268,160 +1338,42 @@ impl Ui {
             3 => self.pride(a),
             _ => self.deeds(a),
         }
-        line(28., 440., w - 28., 440., EDGE);
+        self.paper_footer();
         if a.tab == 3 && a.food_book_open {
-            self.chip("X / B", Text("Back to roster", "返回排班"), 28., 451.);
+            self.paper_back("B", Text("Back to companions", "返回同伴"));
             return;
         }
         if a.tab == 3 && a.duty_menu.is_some() {
-            self.chip("Up / Down", Text("Choose duty", "选择任务"), 28., 451.);
-            self.chip("A", Text("Assign", "派遣"), 190., 451.);
-            self.chip("B", Text("Cancel", "取消"), w - 113., 451.);
+            self.paper_chip("A", Text("Confirm", "确认"), 24., 450.);
+            self.paper_back("B", Text("Cancel", "取消"));
             return;
         }
-        self.chip("L1 / R1", Text("Pages", "翻页"), 28., 451.);
         if a.tab == 1 {
-            self.chip("A", Text("Replay", "回看"), 177., 451.);
-            self.chip("X", Text("Field memories", "旷野见闻"), 282., 451.);
+            if a.memories_open {
+                if g.memory_dialogue(a.choice).is_some() {
+                    self.paper_chip("A", Text("Read", "阅读"), 24., 450.);
+                }
+                self.paper_back("B", Text("Back to journey", "返回旅程"));
+                return;
+            }
+            self.paper_chip("Y", Text("Field memories", "旷野见闻"), 24., 450.);
+        } else if a.tab == 2 && g.player.points > 0 && g.player.skills[a.choice] < 5 {
+            self.paper_chip("A", Text("Upgrade · 1 point", "提升能力 · 1 点"), 24., 450.);
         } else if a.tab == 3 {
-            if !g.final_hunt_active() {
-                self.chip("A", Text("Set duty", "安排任务"), 190., 451.);
+            let mut x = 24.;
+            if !g.final_hunt_active() && g.hunter_available(a.choice) {
+                x += self.paper_chip("A", Text("Choose action", "选择行动"), x, 450.) + 18.;
             }
-            self.chip("X", Text("Food ledger", "食物账本"), 338., 451.);
-        } else {
-            self.chip("A", Text("Choose", "确认"), 190., 451.);
+            self.paper_chip("X", Text("Food ledger", "食物账本"), x, 450.);
         }
-        self.chip("B", Text("Return", "返回"), w - 113., 451.);
-    }
-    fn radar(&self, g: &Game, objective: Option<V2>) {
-        let center = V2::new(self.width - 76., 365.);
-        let radius = 60.;
-        let project = |p: V2| center + (p - g.player.pos) * 0.6;
-        let clamp_pin = |p: V2| {
-            let delta = project(p) - center;
-            center + delta.unit() * delta.len().min(radius - 12.)
-        };
-        unsafe {
-            r::DrawCircleV(point(center.x, center.z), radius, rgba(TEAL, 237));
-            for (size, color) in [(20., EDGE), (40., EDGE), (60., GOLD)] {
-                r::DrawCircleLines(center.x as i32, center.z as i32, size, rgba(color, 160));
-            }
-        }
-        let segment = |a: V2, b: V2, color| {
-            let a = project(a) - center;
-            let b = project(b) - center;
-            let d = b - a;
-            let aa = d.dot(d);
-            if aa < 0.0001 {
-                return;
-            }
-            let bb = 2. * a.dot(d);
-            let cc = a.dot(a) - (radius - 2.) * (radius - 2.);
-            let disc = bb * bb - 4. * aa * cc;
-            if disc < 0. {
-                return;
-            }
-            let low = ((-bb - disc.sqrt()) / (2. * aa)).max(0.);
-            let high = ((-bb + disc.sqrt()) / (2. * aa)).min(1.);
-            if low <= high {
-                let start = center + a + d * low;
-                let end = center + a + d * high;
-                line(start.x, start.z, end.x, end.z, color);
-            }
-        };
-        for (i, &p) in world::perimeter().iter().enumerate() {
-            segment(
-                p,
-                world::perimeter()[(i + 1) % world::perimeter().len()],
-                0xac9473,
-            );
-        }
-        let access = g.access();
-        for (a, b) in access.ridge_segments() {
-            segment(a, b, 0xac9473);
-        }
-        let mark = |p: V2, size, color, round| {
-            let at = project(p);
-            if at.dist(center) <= radius - size - 3. && access.contains(p) {
-                if round {
-                    dot(at.x, at.z, size, color);
-                } else {
-                    diamond(at.x, at.z, size, color);
-                }
-            }
-        };
-        mark(CAMP, 4., 0xeee1b3, false);
-        mark(
-            WEST_BOUNDARY,
-            3.,
-            if g.chapter > 9 || g.chapter == 9 && g.campaign.steps & 1 != 0 {
-                GREEN
+        self.paper_back(
+            "B",
+            if a.tab == 0 && a.journal_map_return.is_some() {
+                Text("Back to journey", "返回旅程")
             } else {
-                GOLD
+                Text("Return to wild", "返回旷野")
             },
-            false,
         );
-        for (i, &stone) in STONES.iter().enumerate() {
-            mark(
-                stone,
-                3.,
-                if g.territories[i] { GREEN } else { 0xbc9361 },
-                false,
-            );
-        }
-        for (i, p) in [WATER, SPRING].into_iter().enumerate() {
-            if i == 1 && !g.discoveries[4] {
-                continue;
-            }
-            mark(
-                p,
-                4.,
-                if g.waters() > i as u32 {
-                    0x9dd7bf
-                } else {
-                    0x69a6a2
-                },
-                true,
-            );
-        }
-        for (i, den) in RIVAL_DENS.iter().enumerate() {
-            if let Some(state) = g.den_state(i) {
-                let color = match state {
-                    DenState::Guarded(_) => 0xed9175,
-                    DenState::Clear => EVENT_LILAC,
-                    DenState::Secured | DenState::Ally => GREEN,
-                };
-                let at = project(den.pos);
-                if state == DenState::Clear && at.dist(center) < radius - 10. {
-                    self.exclamation(at.x, at.z, 5., color);
-                } else {
-                    mark(den.pos, 4., color, false);
-                }
-            }
-        }
-        if let Some((_, zebra, bend)) = g.herd_route() {
-            segment(zebra, bend, GOLD);
-            mark(bend, 3., GOLD, false);
-        }
-        let main = objective.map(clamp_pin);
-        if let Some(event) = &g.wild.encounter {
-            let mut at = clamp_pin(event.pos);
-            if let Some(main) = main.filter(|p| p.dist(at) < 21.) {
-                let delta = main - center;
-                let angle = delta.z.atan2(delta.x) + 0.48;
-                at = center
-                    + V2::new(angle.cos(), angle.sin()) * delta.len().max(24.).min(radius - 12.);
-            }
-            self.exclamation(at.x, at.z, 7., EVENT_LILAC);
-        }
-        if let Some(at) = main {
-            self.quest_mark(at.x, at.z, 7.);
-        }
-        let heading = V2::from_angle(g.player.yaw);
-        let tip = center + heading * 10.;
-        line(center.x, center.z, tip.x, tip.z, INK);
-        dot(center.x, center.z, 3., INK);
-        self.center("N", center.x, center.z - radius + 3., 12., SOFT);
     }
     fn map_dot(&self, p: V2, x: f32, y: f32, scale: f32, c: u32, radius: f32) {
         diamond(x + p.x * scale, y + p.z * scale, radius, c);
@@ -1512,7 +1464,7 @@ impl Ui {
             self.quest_mark(main.x, main.z, radius);
         }
     }
-    fn map_features(&self, g: &Game, x: f32, y: f32, s: f32, full: bool) {
+    fn map_features(&self, g: &Game, x: f32, y: f32, s: f32) {
         let a = g.access();
         for (i, ridge) in a.ridges().into_iter().enumerate() {
             let Some(ridge) = ridge else {
@@ -1535,11 +1487,11 @@ impl Ui {
                         p,
                     ]
                 };
-                self.map_patch(V2::new(x, y), s, patch, TEAL, 210);
+                self.map_patch(V2::new(x, y), s, patch, 0xaa9371, 100);
             }
         }
         for (p, q) in a.ridge_segments() {
-            self.map_segment(V2::new(x, y), s, p, q, 0xac9473);
+            self.map_segment(V2::new(x, y), s, p, q, 0x8b7350);
         }
         for (i, p) in world::perimeter().iter().enumerate() {
             let next = world::perimeter()[(i + 1) % world::perimeter().len()];
@@ -1548,7 +1500,7 @@ impl Ui {
                 y + p.z * s,
                 x + next.x * s,
                 y + next.z * s,
-                0xac9473,
+                0x8b7350,
             );
         }
         for (i, p) in [WATER, SPRING].into_iter().enumerate() {
@@ -1556,11 +1508,11 @@ impl Ui {
                 dot(
                     x + p.x * s,
                     y + p.z * s,
-                    if full { 8. } else { 4. },
+                    8.,
                     if g.waters() > i as u32 {
-                        0x9dd7bf
+                        0x598476
                     } else {
-                        0x69a6a2
+                        0x78998b
                     },
                 );
             }
@@ -1572,64 +1524,70 @@ impl Ui {
             let pos = g.den_pos(i);
             let (dx, dy) = (x + pos.x * s, y + pos.z * s);
             let (label, color) = match state {
-                DenState::Guarded(_) => (d.name, 0xed9175),
-                DenState::Clear => (Text("Y · Secure outpost", "Y · 宣示据点"), EVENT_LILAC),
-                DenState::Secured => (Text("Trail secured", "通道已守住"), GREEN),
-                DenState::Ally => (Text("Thorn allies", "荆棘盟友"), GREEN),
+                DenState::Guarded(_) => (d.name, 0x91462e),
+                DenState::Clear => (Text("Y · Secure outpost", "Y · 宣示据点"), 0x69427b),
+                DenState::Secured => (Text("Trail secured", "通道已守住"), 0x416b62),
+                DenState::Ally => (Text("Thorn allies", "荆棘盟友"), 0x416b62),
             };
             if state == DenState::Clear {
-                self.exclamation(dx, dy, if full { 7. } else { 5. }, color);
+                self.exclamation(dx, dy, 7., EVENT_LILAC);
             } else {
-                diamond(dx, dy, if full { 7. } else { 4. }, color);
+                diamond(dx, dy, 7., color);
             }
-            if full {
-                let title = label.get(self.zh);
-                if let DenState::Guarded(guards) = state {
-                    self.center(&format!("{title} · {guards}"), dx, dy + 9., 12., color);
-                } else {
-                    self.center(title, dx, dy + 9., 12., color);
-                }
+            let title = label.get(self.zh);
+            if let DenState::Guarded(guards) = state {
+                self.center(&format!("{title} · {guards}"), dx, dy + 9., 12., color);
+            } else {
+                self.center(title, dx, dy + 9., 12., color);
             }
         }
     }
     fn atlas(&self, g: &Game) {
         let w = self.width;
         let mw = w - 270.;
-        let x = 34.;
-        let y = 121.;
-        let h = 299.;
-        fill(x, y, mw, h, 0x34463a, 255);
-        for i in 0..12 {
-            line(x, y + i as f32 * 27., x + mw, y + i as f32 * 27., 0x40523f);
+        let x = 24.;
+        let y = 140.;
+        let h = 263.;
+        let place = REGION_NAMES[region(g.player.pos)];
+        self.text(place, x, 101., 27., PAPER_INK);
+        fill(x, y, mw, h, 0xe8d8b0, 255);
+        unsafe {
+            r::DrawRectangleLinesEx(rect(x, y, mw, h), 1., rgb(RULE));
         }
-        for i in 0..14 {
-            line(x + i as f32 * 27., y, x + i as f32 * 27., y + h, 0x40523f);
+        for i in 0..(mw / 22.) as i32 {
+            for j in 0..11 {
+                let px = x + 13. + i as f32 * 22.;
+                let py = y + 13. + j as f32 * 22.;
+                line(px, py, px + 3., py, 0xc5ad80);
+                line(px, py, px, py + 3., 0xc5ad80);
+            }
         }
         let scale = ((mw - 28.) / (2. * world::PLAY_X))
             .min((h - 32.) / (world::PLAY_Z_POS - world::PLAY_Z_NEG));
         let cx = x + mw / 2.;
-        let cy = y + 157.;
-        self.map_features(g, cx, cy, scale, true);
-        for (p, name) in [
-            (CAMP, Text("DEN", "营地")),
-            (LOOKOUT, Text("ACACIA", "古树")),
-            (BOSS, Text("RIDGE", "赤岩")),
-            (CUB, Text("RAVINE", "沟谷")),
-            (WEST_BOUNDARY, Text("WEST BORDER", "西坡")),
-            (THORN_HUNT_GROUND, Text("THORN HUNT", "荆棘猎场")),
-        ] {
-            if !g.access().contains(p) {
+        let cy = y + h / 2.;
+        self.map_features(g, cx, cy, scale);
+        for (i, (p, name)) in DISCOVERIES.into_iter().enumerate() {
+            if !g.discoveries[i] || !g.access().contains(p) {
                 continue;
             }
-            self.map_dot(p, cx, cy, scale, INK, 4.);
+            self.map_dot(p, cx, cy, scale, PAPER_MUTED, 3.);
             self.center(
                 name.get(self.zh),
                 cx + p.x * scale,
-                cy + p.z * scale + 7.,
-                12.,
-                SOFT,
+                cy + p.z * scale - 18.,
+                13.,
+                PAPER_INK,
             );
         }
+        self.map_dot(CAMP, cx, cy, scale, PAPER_MUTED, 4.);
+        self.center(
+            Text("Camp", "营地").get(self.zh),
+            cx + CAMP.x * scale,
+            cy + CAMP.z * scale + 5.,
+            13.,
+            PAPER_INK,
+        );
         for (i, s) in STONES.iter().enumerate() {
             if !g.access().contains(*s) {
                 continue;
@@ -1639,7 +1597,7 @@ impl Ui {
                 cx,
                 cy,
                 scale,
-                if g.territories[i] { GREEN } else { GOLD },
+                if g.territories[i] { 0x416b62 } else { 0xb08b4a },
                 6.,
             );
         }
@@ -1649,15 +1607,15 @@ impl Ui {
             cy,
             scale,
             if g.chapter > 9 || g.chapter == 9 && g.campaign.steps & 1 != 0 {
-                GREEN
+                0x416b62
             } else {
-                GOLD
+                0xb08b4a
             },
             6.,
         );
         for (i, (p, _)) in DISCOVERIES.iter().enumerate() {
             if g.discoveries[i] && g.access().contains(*p) {
-                dot(cx + p.x * scale, cy + p.z * scale, 2., GREEN);
+                dot(cx + p.x * scale, cy + p.z * scale, 2., 0x416b62);
             }
         }
         for hunter in 0..HUNTERS.len() {
@@ -1667,26 +1625,52 @@ impl Ui {
                 } else {
                     g.pride.companions[hunter - 1].pos
                 };
-                self.map_dot(site, cx, cy, scale, GREEN, 4.);
+                self.map_dot(site, cx, cy, scale, 0x416b62, 4.);
                 self.txt(
                     HUNTERS[hunter].get(self.zh),
                     cx + site.x * scale + 5.,
                     cy + site.z * scale + if hunter % 2 == 0 { -15. } else { 4. },
                     12.,
-                    INK,
+                    PAPER_INK,
                 );
             }
         }
         let p = g.player.pos;
-        dot(cx + p.x * scale, cy + p.z * scale, 6., 0x193933);
-        self.map_dot(p, cx, cy, scale, INK, 5.);
+        let pos = point(cx + p.x * scale, cy + p.z * scale);
+        let f = V2::from_angle(g.player.yaw);
+        let side = V2::new(f.z, -f.x);
+        let v = |p: V2| point(pos.x + p.x, pos.y + p.z);
+        unsafe {
+            r::DrawTriangle(
+                v(f * 8.),
+                v(f * -5. + side * 5.),
+                v(f * -5. - side * 5.),
+                rgb(PAPER_INK),
+            );
+        }
         let objective = g.objective().map(|(pos, _)| pos);
         self.map_objectives(g, objective, V2::new(cx, cy), scale, 10.);
-        self.txt("N", cx, y + 8., 15., INK);
+        self.txt(
+            Text("N", "北").get(self.zh),
+            x + mw - 29.,
+            y + 9.,
+            14.,
+            PAPER_MUTED,
+        );
+        self.text(
+            Text(
+                "Pointer: you    ·    ! Main objective",
+                "箭头：你的位置  ·  ! 主线目标",
+            ),
+            x,
+            412.,
+            14.,
+            PAPER_MUTED,
+        );
         let tx = w - 218.;
-        self.text(Text("NEXT FOOTSTEPS", "下一段足迹"), tx, 126., 15., GOLD);
+        self.text(Text("Next step", "下一步"), tx, 144., 15., RUST);
         let title = g.chapter_brief().0;
-        let title_bottom = self.wrap(title.get(self.zh), tx, 151., 23., 180., INK);
+        let title_bottom = self.wrap(title.get(self.zh), tx, 171., 21., 184., PAPER_INK);
         let hint = if g.chapter >= CHAPTERS.len()
             && (0..RIVAL_DENS.len())
                 .any(|i| matches!(g.den_state(i), Some(DenState::Guarded(_) | DenState::Clear)))
@@ -1698,7 +1682,14 @@ impl Ui {
         } else {
             g.objective_hint()
         };
-        let hint_bottom = self.wrap(hint.get(self.zh), tx, title_bottom + 8., 16., 180., SOFT);
+        let hint_bottom = self.wrap(
+            hint.get(self.zh),
+            tx,
+            title_bottom + 8.,
+            16.,
+            184.,
+            PAPER_MUTED,
+        );
         if g.food_mission().is_some() {
             let (done, total) = g.progress();
             self.txt(
@@ -1706,7 +1697,7 @@ impl Ui {
                 tx,
                 hint_bottom + 8.,
                 16.,
-                GOLD,
+                RUST,
             );
         }
         if g.chapter >= OPEN_NORTH {
@@ -1726,7 +1717,7 @@ impl Ui {
                 tx,
                 310.,
                 14.,
-                GREEN,
+                0x416b62,
             );
         }
         self.txt(
@@ -1738,7 +1729,7 @@ impl Ui {
             tx,
             340.,
             18.,
-            INK,
+            PAPER_INK,
         );
         self.txt(
             &format!(
@@ -1749,14 +1740,14 @@ impl Ui {
             tx,
             369.,
             18.,
-            INK,
+            PAPER_INK,
         );
         if let Some(event) = &g.wild.encounter {
             self.exclamation(tx + 7., 409., 7., EVENT_LILAC);
-            self.text(event.kind.title(), tx + 22., 401., 14., EVENT_LILAC);
+            self.text(event.kind.title(), tx + 22., 401., 14., 0x69427b);
         }
     }
-    fn journey(&self, a: &App) {
+    fn journey(&mut self, a: &App) {
         if a.memories_open {
             self.memories(a);
             return;
@@ -1764,103 +1755,136 @@ impl Ui {
         let g = &a.game;
         let w = self.width;
         let chapter = CHAPTERS.get(g.chapter);
-        self.text(
-            g.food_mission()
-                .map(|m| m.title)
-                .or_else(|| chapter.map(|c| c.title))
-                .unwrap_or(Text("Heart of the wild", "旷野之心")),
-            34.,
-            121.,
-            26.,
-            GOLD,
-        );
-        let (goal, context) = g.chapter_brief();
-        let goal_bottom = if g.food_mission().is_some() {
-            let (done, total) = g.progress();
-            self.wrap(
-                &format!(
-                    "{}  {done}/{total} {}",
-                    Text("Food reserves", "食物储备").get(self.zh),
-                    Text("portions", "份").get(self.zh),
-                ),
-                34.,
-                155.,
-                18.,
-                w - 68.,
-                GOLD,
-            )
+        let unlocked = a.story_journal_indices();
+        let hero = if let Some(&i) = unlocked.last() {
+            self.story_art(g, &STORY_SCENES[i])
         } else {
-            self.wrap(goal.get(self.zh), 34., 155., 18., w - 68., GOLD)
+            self.cover
         };
-        let context_bottom = self.wrap(
-            context.get(self.zh),
-            34.,
-            goal_bottom + 6.,
-            17.,
-            w - 68.,
-            INK,
-        );
-        let hint_bottom = self.wrap(
+        let x = 24.;
+        let image_x = (w * 0.29).min(300.);
+        let hero_h = 190.;
+        self.illustration(hero, image_x, 89., w - image_x, hero_h);
+        fill(0., 89., image_x + 12., hero_h, PAPER, 255);
+        unsafe {
+            r::DrawRectangleGradientH(
+                (image_x + 12.) as i32,
+                89,
+                148,
+                hero_h as i32,
+                rgb(PAPER),
+                rgba(PAPER, 0),
+            );
+        }
+        if let Some(chapter) = chapter {
+            self.txt(
+                &format!(
+                    "{} {}   ·   {}",
+                    Text("Chapter", "章节").get(self.zh),
+                    g.chapter + 1,
+                    REGION_NAMES[region(g.player.pos)].get(self.zh)
+                ),
+                x,
+                106.,
+                15.,
+                RUST,
+            );
+            let title = g.food_mission().map_or(chapter.title, |m| m.title);
+            let title_end = self.wrap(
+                title.get(self.zh),
+                x,
+                129.,
+                30.,
+                (w * 0.51).min(480.),
+                PAPER_INK,
+            );
+            let context = g.chapter_brief().1.get(self.zh);
+            self.wrap(
+                context,
+                x,
+                title_end + 7.,
+                17.,
+                (w * 0.47).min(460.),
+                PAPER_INK,
+            );
+        } else {
+            self.text(
+                Text("Journey complete", "旅程完成"),
+                x,
+                126.,
+                30.,
+                PAPER_INK,
+            );
+            self.wrap(
+                g.chapter_brief().1.get(self.zh),
+                x,
+                179.,
+                17.,
+                (w * 0.47).min(460.),
+                PAPER_INK,
+            );
+        }
+        self.text(Text("Next step", "下一步"), x, 291., 14., RUST);
+        let map = Text("View map", "查看地图");
+        let button_w = self.width(map.get(self.zh), 16.) + 55.;
+        let button_x = w - x - button_w;
+        let hint_end = self.wrap(
             g.objective_hint().get(self.zh),
-            34.,
-            context_bottom + 6.,
+            x,
+            314.,
+            19.,
+            button_x - x - 16.,
+            PAPER_INK,
+        );
+        fill(button_x, 302., button_w, 35., PAPER_HIGHLIGHT, 255);
+        self.paper_chip("A", map, button_x + 9., 309.);
+        let sep = (hint_end + 5.).max(352.).min(377.);
+        line(x, sep, w - x, sep, RULE);
+        self.txt(
+            &format!(
+                "{}   {} / {}",
+                Text("Illustrations", "已解锁的插画").get(self.zh),
+                unlocked.len(),
+                STORY_SCENES.len()
+            ),
+            x,
+            sep + 7.,
             14.,
-            w - 68.,
-            SOFT,
+            RUST,
         );
-        let heading_y = hint_bottom + 10.;
-        self.text(
-            Text("ILLUSTRATED STORY", "插画故事"),
-            34.,
-            heading_y,
-            15.,
-            GOLD,
-        );
-        let reached = STORY_SCENES.iter().filter(|s| g.story_unlocked(s)).count();
-        self.right(
-            &format!("{reached} / {}", STORY_SCENES.len()),
-            w - 34.,
-            heading_y,
-            15.,
-            SOFT,
-        );
-        let list_y = heading_y + 26.;
-        let visible = ((429. - list_y) / 43.).floor().max(1.) as usize;
-        let start = a.choice.saturating_sub(visible - 1);
-        for (i, index) in a
-            .story_journal_indices()
-            .into_iter()
-            .enumerate()
-            .skip(start)
-            .take(visible)
-        {
+        if let Some(&index) = unlocked.get(a.choice) {
             let scene = &STORY_SCENES[index];
-            let y = list_y + (i - start) as f32 * 43.;
-            let unlocked = g.story_unlocked(scene);
-            self.option(
-                if unlocked {
-                    scene.title
-                } else {
-                    Text("Scene not reached", "尚未到达的章节")
-                },
-                if unlocked {
-                    Some(Text("Replay", "回看").get(self.zh))
-                } else {
-                    None
-                },
-                34.,
-                y,
-                w - 68.,
-                unlocked && a.choice == i,
+            self.text(scene.title, x, sep + 28., 20., PAPER_INK);
+            if unlocked.len() > 1 {
+                self.txt(
+                    &format!("<  {} / {}  >", a.choice + 1, unlocked.len()),
+                    w - 178.,
+                    sep + 9.,
+                    14.,
+                    PAPER_MUTED,
+                );
+            }
+            let replay = Text("Replay", "回看");
+            self.paper_chip(
+                "X",
+                replay,
+                w - x - self.width(replay.get(self.zh), 15.) - 27.,
+                sep + 23.,
             );
         }
     }
     fn memories(&self, a: &App) {
         let memories = a.game.field_memories();
-        self.text(Text("FIELD MEMORIES", "旷野见闻"), 34., 121., 26., GOLD);
+        self.text(
+            Text("Field memories", "旷野见闻"),
+            24.,
+            109.,
+            27.,
+            PAPER_INK,
+        );
         let start = a.choice.saturating_sub(2);
         for (i, (title, _)) in memories.iter().enumerate().skip(start).take(3) {
-            self.option(
+            self.paper_option(
                 *title,
                 None,
                 34.,
@@ -1870,7 +1894,15 @@ impl Ui {
             );
         }
         if let Some((_, text)) = memories.get(a.choice) {
-            self.wrap(text.get(self.zh), 46., 291., 17., self.width - 92., INK);
+            line(34., 277., self.width - 34., 277., RULE);
+            self.wrap(
+                text.get(self.zh),
+                46.,
+                293.,
+                17.,
+                self.width - 92.,
+                PAPER_INK,
+            );
         } else {
             self.wrap(
                 Text(
@@ -1882,7 +1914,7 @@ impl Ui {
                 175.,
                 17.,
                 self.width - 92.,
-                SOFT,
+                PAPER_MUTED,
             );
         }
     }
@@ -1919,59 +1951,58 @@ impl Ui {
     fn growth(&self, a: &App) {
         let g = &a.game;
         let w = self.width;
-        self.text(
-            Text("BECOME WHO YOU ARE", "成为旷野的主人"),
-            34.,
-            124.,
-            23.,
-            GOLD,
-        );
+        self.text(Text("Growth", "成长"), 24., 105., 27., PAPER_INK);
         self.right(
             &format!(
                 "{} {}",
                 g.player.points,
                 Text("points to spend", "可用点数").get(self.zh)
             ),
-            w - 35.,
-            131.,
+            w - 24.,
+            110.,
             17.,
-            INK,
+            RUST,
         );
         bar(
-            34.,
-            167.,
-            w - 68.,
+            24.,
+            145.,
+            w - 48.,
             5.,
             g.player.xp as f32 / g.player.next_xp() as f32,
-            GOLD,
+            RUST,
         );
         self.txt(
             &format!(
-                "LEVEL {}   ·   {} / {} XP",
+                "{} {}   ·   {} / {}",
+                Text("Level", "等级").get(self.zh),
                 g.player.level,
                 g.player.xp,
                 g.player.next_xp()
             ),
-            34.,
-            180.,
+            24.,
+            157.,
             14.,
-            SOFT,
+            PAPER_MUTED,
         );
         for (i, (name, desc)) in SKILLS.iter().enumerate() {
-            let y = 222. + i as f32 * 66.;
-            self.option(*name, None, 34., y, w - 68., a.choice == i);
-            self.text(*desc, 59., y + 37., 14., SOFT);
-            for j in 0..5 {
-                diamond(
-                    w - 157. + j as f32 * 23.,
-                    y + 18.,
-                    5.,
-                    if j < g.player.skills[i] { GOLD } else { EDGE },
-                );
+            let y = 190. + i as f32 * 64.;
+            if a.choice == i {
+                fill(24., y, w - 48., 60., PAPER_HIGHLIGHT, 255);
+                fill(24., y, 3., 60., RUST, 255);
             }
+            self.text(*name, 36., y + 7., 20., PAPER_INK);
+            self.text(*desc, 36., y + 34., 15., PAPER_MUTED);
+            self.right(
+                &format!("{} / 5", g.player.skills[i]),
+                w - 36.,
+                y + 17.,
+                17.,
+                RUST,
+            );
+            line(24., y + 60., w - 24., y + 60., RULE);
         }
     }
-    fn pride(&self, a: &App) {
+    fn pride(&mut self, a: &App) {
         let g = &a.game;
         let w = self.width;
         if g.final_hunt_active() {
@@ -1980,7 +2011,7 @@ impl Ui {
                 34.,
                 120.,
                 25.,
-                GOLD,
+                PAPER_INK,
             );
             self.wrap(
                 Text(
@@ -1992,7 +2023,7 @@ impl Ui {
                 168.,
                 18.,
                 w - 68.,
-                SOFT,
+                PAPER_MUTED,
             );
             self.text(
                 if g.solo_final_battle() {
@@ -2014,279 +2045,179 @@ impl Ui {
                 34.,
                 255.,
                 18.,
-                GOLD,
+                RUST,
             );
             self.text(
                 Text(
-                    "Stored assignments resume after the final roar.",
-                    "岩顶狮吼、主线结束后恢复排班。",
+                    "Companions resume these actions after the final roar.",
+                    "在岩顶完成狮吼后，同伴会继续各自的行动。",
                 ),
                 34.,
                 305.,
                 18.,
-                SOFT,
+                PAPER_MUTED,
             );
             return;
         }
         let editing = a.duty_menu.and_then(|i| g.duty_choices(a.choice).nth(i));
         let proposed = editing.map(|d| (a.choice, d));
         let paused = g.work_paused() && (0..HUNTERS.len()).any(|i| g.hunter_available(i));
-        let caught = g.food_today().gathered;
-        let x = 34.;
-        let left = ((w - 82.) * 0.42).clamp(166., 286.);
-        let right = x + left + 16.;
+        let x = 24.;
+        let left = (w - 68.) * 0.62;
+        let right = x + left + 20.;
         let lane = w - x - right;
         let raid = g.raid_chance(proposed);
         let guard = g.duty_holder(Duty::Guard, proposed);
-        if paused {
-            fill(x, 112., w - 2. * x, 44., 0x553327, 255);
-            fill(x, 112., 4., 44., 0xffbc8c, 255);
-            self.text(
-                Text("NO FOOD · DEN WORK PAUSED", "食物耗尽 · 独猎守卫暂停"),
-                x + 12.,
-                114.,
-                25.,
-                0xffd099,
-            );
-            self.text(
-                Text(
-                    "Hunters still follow. Collect food to resume den work.",
-                    "打猎同伴继续随行，拾取食物后恢复独猎守卫",
-                ),
-                x + 12.,
-                141.,
-                14.,
-                INK,
-            );
-        } else {
-            self.text(Text("DEN MANAGEMENT", "营地调度"), x, 120., 25., GOLD);
-            self.right(
-                &format!(
-                    "{} {}   ·   {} {}",
-                    g.members(),
-                    Text("lions", "只狮子").get(self.zh),
-                    g.waters(),
-                    Text("water sources", "处水源").get(self.zh),
-                ),
-                w - x,
-                128.,
-                15.,
-                SOFT,
-            );
-            self.text(
-                Text(
-                    "Food is consumed as the pride feeds",
-                    "狮群进食时扣除食物，收获依实际击杀",
-                ),
-                x,
-                144.,
-                12.,
-                SOFT,
-            );
-        }
-        panel(x, 158., left, 109.);
-        for (i, (label, number)) in [
-            (
-                Text("Food", "食物"),
-                format!("{} / {}", g.pride.stores, g.food_capacity()),
-            ),
-            (Text("Solo hunting catch", "独猎收获"), format!("+{caught}")),
-            (
-                Text("Pride members", "狮群成员"),
-                format!("{}", g.members()),
-            ),
-            (
-                Text("Next catch", "后续收获"),
-                Text("Depends on kills", "依实际击杀")
-                    .get(self.zh)
-                    .to_owned(),
-            ),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let y = 165. + i as f32 * 24.;
-            self.text(label, x + 11., y + 1., 14., SOFT);
-            self.right(
-                &number,
-                x + left - 11.,
-                y,
-                19.,
-                if paused && i <= 1 {
-                    0xf0ac85
-                } else if i == 3 {
-                    GREEN
-                } else {
-                    INK
-                },
-            );
-        }
-        panel(x, 275., left, 105.);
-        self.text(Text("DEN GUARD", "营地守卫"), x + 11., 283., 16., GOLD);
+        self.text(
+            Text("Companion actions", "同伴行动"),
+            x,
+            104.,
+            27.,
+            PAPER_INK,
+        );
         self.right(
-            if guard.is_some() && !paused {
-                "1/1"
-            } else {
-                "0/1"
-            },
-            x + left - 11.,
-            283.,
+            &format!(
+                "{} / {} {}",
+                (0..HUNTERS.len())
+                    .filter(|&i| g.hunter_available(i))
+                    .count(),
+                HUNTERS.len(),
+                Text("companions", "位同伴").get(self.zh)
+            ),
+            w - x,
+            113.,
             15.,
-            SOFT,
+            PAPER_MUTED,
+        );
+        line(right - 10., 146., right - 10., 352., RULE);
+        if let Some(&i) = a.story_journal_indices().last() {
+            let art = self.story_art(g, &STORY_SCENES[i]);
+            self.illustration(art, right, 146., lane, 78.);
+        } else {
+            self.illustration(self.cover, right, 146., lane, 78.);
+        }
+        self.text(Text("Food reserves", "食物储备"), right, 235., 15., RUST);
+        self.txt(
+            &format!("{} / {}", g.pride.stores, g.food_capacity()),
+            right,
+            256.,
+            23.,
+            PAPER_INK,
         );
         let guard_name = if paused && guard.is_some() {
-            Text("Out of food · off duty", "缺食 · 暂停值守")
+            Text("Paused", "暂停")
         } else {
-            guard.map_or(Text("Vacant", "无人值守"), |i| HUNTERS[i])
+            guard.map_or(Text("None", "暂无"), |i| HUNTERS[i])
         };
-        self.text(guard_name, x + 11., 306., 16., INK);
+        self.txt(
+            &format!(
+                "{}: {}",
+                Duty::Guard.name().get(self.zh),
+                guard_name.get(self.zh)
+            ),
+            right,
+            288.,
+            16.,
+            PAPER_MUTED,
+        );
         let current_raid = g.raid_chance(None);
         let risk = if editing.is_some() && current_raid != raid {
             format!("{current_raid}% > {raid}%")
         } else {
             format!("{raid}%")
         };
-        self.text(
-            Text("Camp raid risk", "营地遇袭概率"),
-            x + 11.,
-            333.,
-            14.,
-            SOFT,
+        self.txt(
+            &format!("{}: {risk}", Text("Raid risk", "遇袭概率").get(self.zh)),
+            right,
+            310.,
+            16.,
+            PAPER_MUTED,
         );
-        self.right(
-            &risk,
-            x + left - 11.,
-            329.,
-            19.,
-            if raid == 30 { 0xf0ac85 } else { GREEN },
-        );
-        let warning = if g.wild.encounter.as_ref().is_some_and(|e| e.kind.raid()) {
-            if g.raid_defender().is_some() {
-                Text("Guard fighting · check the map", "守卫迎战中 · 查看地图")
-            } else {
-                Text("Raid active · check the map", "突袭进行中 · 查看地图")
-            }
-        } else if g.wild.raid_checked && editing.is_some() {
-            Text(
-                "Next raid check uses these duties",
-                "下次袭击判定按当前排班守卫",
-            )
-        } else if raid == 0 {
-            Text("No nearby rivals", "附近没有敌对狮群")
-        } else {
-            Text("If missed: up to 2 meals lost", "超时最多损失 2 份")
-        };
-        self.text(warning, x + 11., 355., 13., SOFT);
-
-        if g.pride.cub {
-            self.text(Text("Nara's cub", "纳拉的幼狮"), x + 11., 392., 15., SOFT);
-            self.right(
-                &format!("{}/18", g.pride.cub_fed.min(18)),
-                x + left - 11.,
-                392.,
-                15.,
-                SOFT,
-            );
-            bar(
-                x + 11.,
-                417.,
-                left - 22.,
-                5.,
-                (g.pride.cub_fed as f32 / 18.).min(1.),
-                GREEN,
+        if g.wild.encounter.as_ref().is_some_and(|e| e.kind.raid()) {
+            self.wrap(
+                Text("Raid underway · check the map", "营地遇袭 · 查看地图").get(self.zh),
+                right,
+                333.,
+                14.,
+                lane,
+                RUST,
             );
         }
+        for (i, name) in HUNTERS.into_iter().enumerate() {
+            let available = g.hunter_available(i);
+            let role = g.duty(i);
+            let name = if !available {
+                Text("Unknown companion", "尚未结识")
+            } else {
+                name
+            };
+            let status = if !available {
+                Text("", "")
+            } else if g.hunter_recovering(i) {
+                Text("Recovering", "养伤中")
+            } else if paused && matches!(role, Duty::Forage | Duty::Guard) {
+                Text("Paused · no food", "缺食暂停")
+            } else {
+                role.name()
+            };
+            let y = 146. + i as f32 * 46.;
+            self.paper_option(name, Some(status.get(self.zh)), x, y, left, a.choice == i);
+            line(x, y + 37., x + left, y + 37., RULE);
+        }
+        let details = if !g.hunter_available(a.choice) {
+            Text(
+                "Meet this companion during the journey.",
+                "继续旅程就能结识这位同伴。",
+            )
+            .get(self.zh)
+            .to_owned()
+        } else if g.hunter_recovering(a.choice) {
+            Text(
+                "This companion returns to her action after healing.",
+                "同伴伤好后会继续原来的行动。",
+            )
+            .get(self.zh)
+            .to_owned()
+        } else if paused {
+            Text(
+                "Collect food to resume solo hunting and watch.",
+                "补回食物后，同伴会继续独猎或放哨。",
+            )
+            .get(self.zh)
+            .to_owned()
+        } else {
+            self.duty_effect(g, a.choice, g.duty(a.choice), false)
+        };
+        self.wrap(&details, x, 348., 15., left, PAPER_MUTED);
 
         if editing.is_some() {
+            fill(0., 89., w, 350., UMBER, 95);
+            let pop_w = 388.;
+            let pop_x = (w - pop_w) * 0.5;
+            fill(pop_x, 111., pop_w, 300., PAPER, 255);
+            fill(pop_x, 111., pop_w, 3., RUST, 255);
             self.txt(
                 &format!(
                     "{} · {}",
                     HUNTERS[a.choice].get(self.zh),
-                    Text("Assign duty", "安排任务").get(self.zh)
+                    Text("Choose action", "选择行动").get(self.zh)
                 ),
-                right,
-                158.,
-                20.,
-                GOLD,
+                pop_x + 16.,
+                128.,
+                23.,
+                PAPER_INK,
             );
             for (i, role) in g.duty_choices(a.choice).enumerate() {
                 let effect = self.duty_effect(g, a.choice, role, true);
-                self.duty_card(
-                    role.name(),
-                    &effect,
-                    right,
-                    186. + i as f32 * 48.,
-                    lane,
-                    a.duty_menu == Some(i),
-                    true,
-                    false,
-                );
+                let y = 167. + i as f32 * 55.;
+                if a.duty_menu == Some(i) {
+                    fill(pop_x + 12., y, pop_w - 24., 48., PAPER_HIGHLIGHT, 255);
+                    fill(pop_x + 12., y, 3., 48., RUST, 255);
+                }
+                self.text(role.name(), pop_x + 25., y + 4., 18., PAPER_INK);
+                self.wrap(&effect, pop_x + 25., y + 25., 14., pop_w - 43., PAPER_MUTED);
+                line(pop_x + 12., y + 49., pop_x + pop_w - 12., y + 49., RULE);
             }
-        } else {
-            self.text(Text("HUNTER ROSTER", "成年狮排班"), right, 158., 20., GOLD);
-            for (i, name) in HUNTERS.into_iter().enumerate() {
-                let role = g.duty(i);
-                let available = g.hunter_available(i);
-                let name = if i >= 2 && !available {
-                    Text("Unknown hunter", "尚未结识的猎手")
-                } else {
-                    name
-                };
-                let value = if g.hunter_recovering(i) {
-                    format!(
-                        "{} · {}",
-                        role.name().get(self.zh),
-                        Text("Resting until healed", "养伤中 · 恢复后归队").get(self.zh)
-                    )
-                } else if paused && available && matches!(role, Duty::Forage | Duty::Guard) {
-                    format!(
-                        "{} · {}",
-                        role.name().get(self.zh),
-                        Text("Paused", "缺食暂停").get(self.zh)
-                    )
-                } else if available {
-                    let effect = self.duty_effect(g, i, role, false);
-                    format!("{} · {effect}", role.name().get(self.zh))
-                } else {
-                    match i {
-                        0 => Text("Befriend Sena at the old acacia", "在古金合欢树下结伴"),
-                        1 => Text(
-                            "Help Nara feel safe by the painted stones",
-                            "在彩绘岩旁安抚后加入",
-                        ),
-                        _ => Text("Meet on your journey", "在旅途中结识"),
-                    }
-                    .get(self.zh)
-                    .to_owned()
-                };
-                self.duty_card(
-                    name,
-                    &value,
-                    right,
-                    186. + i as f32 * 48.,
-                    lane,
-                    a.choice == i,
-                    available,
-                    paused && available && role != Duty::Idle,
-                );
-            }
-            self.text(
-                if paused {
-                    Text(
-                        "Collect food to resume duties",
-                        "先狩猎补充食物，原排班随即恢复",
-                    )
-                } else {
-                    Text(
-                        "One duty per member · Changes are saved",
-                        "每位成年狮只承担一项任务 · 派遣后自动保存",
-                    )
-                },
-                right,
-                395.,
-                13.,
-                if paused { 0xf0ac85 } else { SOFT },
-            );
         }
     }
     fn food_book(&self, g: &Game) {
@@ -2299,14 +2230,14 @@ impl Ui {
             14.,
             SOFT,
         );
-        self.food_balance(g.food_balance(), 34., width, true);
+        self.food_balance(g.food_balance(), 34., width);
     }
-    fn food_balance(&self, day: FoodBalance, x: f32, width: f32, current: bool) {
-        panel(x, 159., width, 262.);
+    fn food_balance(&self, day: FoodBalance, x: f32, width: f32) {
+        line(x, 159., x + width, 159., RULE);
         let indent = x + 13.;
         let edge = x + width - 13.;
         let title = Text("Food balance", "食物收支");
-        self.text(title, indent, 169., 18., GOLD);
+        self.text(title, indent, 169., 18., RUST);
         let opening = if day.partial {
             Text("Stock when logging began", "开始记账时库存")
         } else {
@@ -2334,80 +2265,24 @@ impl Ui {
             } else {
                 format!("{count:+}")
             };
-            self.text(label, indent, y, 15., SOFT);
+            self.text(label, indent, y, 15., PAPER_MUTED);
             self.right(
                 &value,
                 edge,
                 y - 1.,
                 17.,
                 if i == 0 || count == 0 {
-                    INK
+                    PAPER_INK
                 } else if count > 0 {
-                    GREEN
+                    0x416b62
                 } else {
-                    0xf0ac85
+                    RUST
                 },
             );
         }
-        line(indent, 386., edge, 386., EDGE);
-        self.text(
-            if current {
-                Text("In store", "当前库存")
-            } else {
-                Text("Closing stock", "结余库存")
-            },
-            indent,
-            395.,
-            17.,
-            GOLD,
-        );
-        self.right(&day.closing().to_string(), edge, 390., 23., GOLD);
-    }
-    fn duty_card(
-        &self,
-        label: Text,
-        details: &str,
-        x: f32,
-        y: f32,
-        w: f32,
-        selected: bool,
-        available: bool,
-        paused: bool,
-    ) {
-        fill(
-            x,
-            y,
-            w,
-            44.,
-            if selected { 0x3b4f41 } else { 0x1c3839 },
-            255,
-        );
-        if selected {
-            fill(x, y, 3., 44., GOLD, 255);
-        }
-        self.text(
-            label,
-            x + 12.,
-            y + 4.,
-            17.,
-            if selected {
-                GOLD
-            } else if available {
-                INK
-            } else {
-                SOFT
-            },
-        );
-        if paused {
-            fill(x + w - 5., y + 5., 3., 34., 0xffbc8c, 255);
-        }
-        self.txt(
-            details,
-            x + 12.,
-            y + 25.,
-            13.,
-            if paused { 0xffbc8c } else { SOFT },
-        );
+        line(indent, 386., edge, 386., RULE);
+        self.text(Text("In store", "当前库存"), indent, 395., 17., PAPER_INK);
+        self.right(&day.closing().to_string(), edge, 390., 23., RUST);
     }
     fn duty_effect(&self, g: &Game, hunter: usize, duty: Duty, editing: bool) -> String {
         if editing && duty == Duty::Guard {
@@ -2430,12 +2305,11 @@ impl Ui {
         }
         match duty {
             Duty::Hunt => Text("Flanks prey beside you", "随行围猎"),
-            Duty::Guard if g.pride.cub && g.pride.cub_fed < 18 => Text(
-                "Defends · lowers raid risk · auto meals: 2 growth",
-                "迎战降遇袭 · 自动用餐成长2点",
+            Duty::Guard => Text(
+                "Watches camp and lowers the risk of raids",
+                "在营地警戒 · 降低遇袭概率",
             ),
-            Duty::Guard => Text("Defends raids · lowers risk", "自主迎战 · 降低遇袭概率"),
-            Duty::Idle => Text("Available for assignment", "可随时改派"),
+            Duty::Idle => Text("Rests at camp", "在营地歇息"),
             Duty::Forage => unreachable!(),
         }
         .get(self.zh)
@@ -2445,11 +2319,11 @@ impl Ui {
         let w = self.width;
         let start = a.choice.saturating_sub(4).min(5);
         self.text(
-            Text("MARKS LEFT ON THE WILD", "留在旷野的印记"),
+            Text("Marks on the wild", "旷野印记"),
             34.,
             123.,
             23.,
-            GOLD,
+            PAPER_INK,
         );
         self.right(
             &format!(
@@ -2459,12 +2333,12 @@ impl Ui {
             w - 35.,
             130.,
             18.,
-            INK,
+            RUST,
         );
         for i in start..(start + 5).min(10) {
             let y = 167. + (i - start) as f32 * 51.;
             let (name, desc) = ACHIEVEMENTS[i];
-            self.option(
+            self.paper_option(
                 name,
                 Some(if a.game.achievements[i] {
                     Text("EARNED", "已获得").get(self.zh)
@@ -2476,14 +2350,11 @@ impl Ui {
                 w - 68.,
                 a.choice == i,
             );
-            self.text(desc, 59., y + 32., 13., SOFT);
+            self.text(desc, 45., y + 32., 14., PAPER_MUTED);
         }
     }
     fn settings(&self, a: &App) {
-        self.shell(
-            Text("SETTINGS", "设置"),
-            Text("MAKE YOURSELF AT HOME", "按你的方式探索"),
-        );
+        self.paper_shell(Text("Settings", "游戏设置"));
         let on = Text("On", "开启").get(self.zh);
         let off = Text("Off", "关闭").get(self.zh);
         let quality = [
@@ -2510,6 +2381,7 @@ impl Ui {
             difficulty[a.settings.difficulty as usize]
                 .get(self.zh)
                 .into(),
+            if a.settings.hud_controls { on } else { off }.into(),
         ];
         let labels = [
             Text("Language", "语言"),
@@ -2519,34 +2391,40 @@ impl Ui {
             Text("Camera sensitivity", "镜头灵敏度"),
             Text("Invert camera vertical", "反转镜头纵向"),
             Text("Difficulty", "难度"),
+            Text("Control hints", "底栏操作提示"),
         ];
-        for i in 0..7 {
-            self.option(
+        for i in 0..labels.len() {
+            self.paper_option(
                 labels[i],
                 Some(&values[i]),
                 34.,
-                92. + i as f32 * 43.,
+                67. + i as f32 * 39.,
                 self.width - 68.,
                 a.choice == i,
             );
         }
         self.text(
-            Text(
-                "Story: gentler damage. Wild: tougher encounters.",
-                "故事：降低伤害。荒野：更艰难的遭遇。",
-            ),
+            if a.choice == 7 {
+                Text(
+                    "Shows control hints while exploring and fighting.",
+                    "在探索和战斗中显示通用按键。",
+                )
+            } else if a.choice == 6 {
+                Text(
+                    "Story: gentler damage. Wild: tougher encounters.",
+                    "故事：降低伤害。荒野：更艰难的遭遇。",
+                )
+            } else {
+                Text("", "")
+            },
             34.,
-            401.,
+            399.,
             14.,
-            SOFT,
+            PAPER_MUTED,
         );
-        self.chip("A", Text("Change", "切换"), 34., 450.);
-        self.chip(
-            "B",
-            Text("Save & return", "保存并返回"),
-            self.width - 178.,
-            450.,
-        );
+        self.paper_footer();
+        self.paper_chip("A", Text("Change", "切换"), 24., 450.);
+        self.paper_back("B", Text("Save & return", "保存并返回"));
     }
     fn guide(&self) {
         self.shell(
@@ -2574,8 +2452,8 @@ impl Ui {
             (
                 Text("03  Bring it home", "03  带回家园"),
                 Text(
-                    "X collects, drinks or eats as prompted. Cubs eat shared food automatically. Assign hunters in the Pride journal.",
-                    "X 收集、饮水或进食，以现场提示为准。幼崽自动消耗共享食物。在狮群页给猎手排班。",
+                    "X collects, drinks or eats as prompted. Choose companion actions in the Pride journal.",
+                    "X 收集、饮水或进食，以现场提示为准。在狮群页选择同伴的行动。",
                 ),
             ),
             (
@@ -2612,12 +2490,22 @@ fn load_font(bytes: &[u8], chars: &[i32], size: i32) -> r::Font {
         font
     }
 }
+fn png_texture(bytes: &[u8]) -> r::Texture2D {
+    unsafe {
+        let img = r::LoadImageFromMemory(c".png".as_ptr(), bytes.as_ptr(), bytes.len() as i32);
+        let tex = r::LoadTextureFromImage(img);
+        r::UnloadImage(img);
+        r::SetTextureFilter(tex, r::TextureFilter::TEXTURE_FILTER_BILINEAR as i32);
+        tex
+    }
+}
 impl Drop for Ui {
     fn drop(&mut self) {
         unsafe {
             r::UnloadFont(self.latin);
             r::UnloadFont(self.han);
             r::UnloadTexture(self.cover);
+            r::UnloadTexture(self.hud_atlas);
             if let Some((_, tex)) = self.story {
                 r::UnloadTexture(tex);
             }

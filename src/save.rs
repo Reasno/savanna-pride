@@ -15,6 +15,7 @@ pub struct Settings {
     pub sensitivity: f32,
     pub invert_y: bool,
     pub difficulty: u32,
+    pub hud_controls: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -30,6 +31,7 @@ impl Default for Settings {
             sensitivity: 1.,
             invert_y: false,
             difficulty: 1,
+            hud_controls: false,
         }
     }
 }

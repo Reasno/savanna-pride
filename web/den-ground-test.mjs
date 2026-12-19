@@ -73,7 +73,7 @@ try{
     await tap(2);s=await inspect();
     assert.equal(s.game.wild.secured[index],true,"Y secures the den");
     await shot(`den-ground-${index}-secured`);
-    await tap(8);await shot(`den-ground-${index}-map`);await tap(0);
+    await tap(8);await tap(1);await shot(`den-ground-${index}-map`);await tap(8);
     await page.reload();await ready();await tap(1);s=await inspect();
     assert.equal(s.game.wild.secured[index],true,"secured state persists");
     const gl=await frame.locator("canvas").evaluate(c=>(c.getContext("webgl2")??c.getContext("webgl")).getError());

@@ -1,0 +1,46 @@
+{
+  "three-quarter": {
+    "changed_pixels": 40878,
+    "mean_absolute_rgb_difference": 0.4044379340277778
+  },
+  "lioness": {
+    "changed_pixels": 54617,
+    "mean_absolute_rgb_difference": 0.1995236545138889
+  },
+  "cub": {
+    "changed_pixels": 17654,
+    "mean_absolute_rgb_difference": 0.055390625
+  },
+  "rival": {
+    "changed_pixels": 47104,
+    "mean_absolute_rgb_difference": 0.47864474826388886
+  },
+  "animal-gazelle": {
+    "changed_pixels": 12015,
+    "mean_absolute_rgb_difference": 0.039593098958333336
+  },
+  "animal-zebra": {
+    "changed_pixels": 9307,
+    "mean_absolute_rgb_difference": 0.030333116319444443
+  },
+  "animal-warthog": {
+    "changed_pixels": 14709,
+    "mean_absolute_rgb_difference": 0.026124131944444445
+  },
+  "animal-buffalo": {
+    "changed_pixels": 39292,
+    "mean_absolute_rgb_difference": 0.8254730902777778
+  },
+  "animal-hyena": {
+    "changed_pixels": 30951,
+    "mean_absolute_rgb_difference": 0.2292654079861111
+  },
+  "animal-giraffe": {
+    "changed_pixels": 256,
+    "mean_absolute_rgb_difference": 0.00043294270833333336
+  },
+  "animal-elephant": {
+    "changed_pixels": 62809,
+    "mean_absolute_rgb_difference": 0.4462619357638889
+  }
+}

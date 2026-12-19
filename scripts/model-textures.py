@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter, ImageStat, ImageOps
 from material_atlas import SIZE, LIONS, WILDLIFE, LIONESS
 from prey_atlas import PREY, PREY_MARGIN
+from animal_palette import grade
 
 root = Path(__file__).resolve().parents[1]
 source = root/"assets/art/blender-material-atlas.jpg"
@@ -33,7 +34,7 @@ for index in range(16):
     mean = ImageStat.Stat(tile).mean[0]
     if index < 4:
         # Feline fur and facial islands retain their sculpted material detail.
-        strength = .70 if index==1 else .55 if index in (0,2) else .34
+        strength = .70 if index==1 else .48 if index==0 else .55 if index==2 else .34
         brightness = 222
     else:
         strength = .93 if index==8 else .72 if index in (4,5,7) else .27
@@ -56,6 +57,10 @@ for index in range(16):
             j=x.astype(int); i=y.astype(int); a=(x-j)[...,None]; b=(y-i)[...,None]
             return ((1-b)*((1-a)*art[i,j]+a*art[i,j+1])+b*((1-a)*art[i+1,j]+a*art[i+1,j+1]))
         pigment=sample(sx,sy)
+        # The cub's frontal pigment keeps its landmarks with gentler broad
+        # forehead bands. Adult felines use their dedicated color islands.
+        forehead = np.clip((y-.16)/.20,0,1)
+        pigment += (np.array([204,155,99])-pigment)*forehead[...,None]*.10
         base=(np.asarray(tile)[:,:,:1]/222)*np.array([204,155,99])
         # Skull silhouettes merge into the surrounding short fur.
         falloff=np.clip((.415-np.abs(x))/.106,0,1)*np.clip((.44-y)/.115,0,1)
@@ -116,7 +121,7 @@ atlas.paste(wide, (0, 0))
 lion_sources = []
 for name, (x, y, width, height) in LIONS.items():
     path = root/"assets/models/lions"/f"{name}.png"
-    tile = Image.open(path).convert("RGB")
+    tile = grade(name, Image.open(path).convert("RGB"))
     assert tile.size == (width, height), (name, tile.size)
     if width < 2048:
         # Face and eye islands reach the UV boundary; extrude for mip filtering.
@@ -132,7 +137,7 @@ for name, (x, y, width, height) in LIONS.items():
 wildlife_sources = []
 for name, (x, y, width, height) in WILDLIFE.items():
     path = root/"assets/models/wildlife"/f"{name}.png"
-    tile = Image.open(path).convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+    tile = grade(name, Image.open(path).convert("RGB").resize((width, height), Image.Resampling.LANCZOS))
     atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
                 ((16, 16), (16, 16), (0, 0)), mode="edge")), (x-16, y-16))
     wildlife_sources.append({
@@ -143,7 +148,7 @@ for name, (x, y, width, height) in WILDLIFE.items():
 lioness_sources = []
 for name, (x, y, width, height) in LIONESS.items():
     path = root/"assets/models/lioness"/f"{name}.png"
-    tile = Image.open(path).convert("RGB")
+    tile = grade(name, Image.open(path).convert("RGB"))
     assert tile.size == (width, height), (name, tile.size)
     atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
                 ((16, 16), (16, 16), (0, 0)), mode="edge")), (x-16, y-16))
@@ -155,7 +160,7 @@ for name, (x, y, width, height) in LIONESS.items():
 prey_sources = []
 for name, (x, y, width, height) in PREY.items():
     path = root/"assets/models/prey"/f"{name}.png"
-    tile = Image.open(path).convert("RGB")
+    tile = grade(name, Image.open(path).convert("RGB"))
     assert tile.size == (width, height), (name, tile.size)
     pad = PREY_MARGIN
     atlas.paste(Image.fromarray(np.pad(np.asarray(tile),
@@ -176,6 +181,11 @@ record = {
     "sandstone_source":str(stone_source.relative_to(root)),
     "sandstone_sha256":hashlib.sha256(stone_source.read_bytes()).hexdigest(),
     "texture_sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
+    "animal_palette": {
+        "script": "scripts/animal_palette.py",
+        "sha256": hashlib.sha256((root/"scripts/animal_palette.py").read_bytes()).hexdigest(),
+        "production": "Species-specific broad pigment grading with unfiltered fine-detail residual; luminance masks preserve markings",
+    },
     "camp_rock_source":str(camp_source.relative_to(root)),
     "camp_rock_production":"GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
     "camp_rock_source_sha256":hashlib.sha256(camp_source.read_bytes()).hexdigest(),

@@ -69,7 +69,7 @@ try {
     game.animals = [];
     return game;
   }
-  for (const [bank, pos] of [["east", {x: 37, z: -12}], ["spring", {x: -52, z: -33}]]) {
+  for (const [bank, pos] of [["east", {x: 44, z: -12}], ["spring", {x: -52, z: -38}]]) {
     for (const stamina of [50, 100]) {
       const initial = await load(stage(pos, stamina));
       check(`${bank}/${stamina}: loaded shore offers drinking`, initial.interaction === "X  饮水", initial.interaction);
@@ -88,15 +88,23 @@ try {
       }
     }
   }
+  for (const pos of [{x: 31, z: -12}, {x: -52, z: -30}]) {
+    let s = await load(stage(pos, 50));
+    check("distant bank offers no drinking", s.interaction !== "X  饮水", s.interaction);
+    const drinks = s.game.stats.drinks;
+    await tap(3);
+    s = await inspect();
+    check("distant bank X does not drink", s.game.stats.drinks === drinks, s.game.stats.drinks);
+  }
   let s = await load(stage({x: 28, z: -12}, 100));
   check("away from shore X offers eating", s.interaction === "X  进食", s.interaction);
   await tap(3);
   s = await inspect();
   check("away from shore X consumes one meal", s.game.pride.stores === 3 && s.game.player.hunger > 60, s.interaction);
 
-  const pickup = stage({x: 37, z: -12}, 100);
+  const pickup = stage({x: 44, z: -12}, 100);
   const prey = structuredClone(seed.animals.find(a => a.species === "Gazelle"));
-  Object.assign(prey, {id: 82, pos: {x: 38, z: -12}, home: {x: 38, z: -12}, health: 0, corpse: 30, food: 1});
+  Object.assign(prey, {id: 82, pos: {x: 45, z: -12}, home: {x: 45, z: -12}, health: 0, corpse: 30, food: 1});
   pickup.animals = [prey];
   s = await load(pickup);
   check("nearby catch can still be collected at the shore", s.interaction === "X  收集食物", s.interaction);
@@ -104,7 +112,7 @@ try {
   s = await inspect();
   check("after collection X returns to drinking", s.game.pride.stores === 5 && s.interaction === "X  饮水", s.interaction);
 
-  s = await load(stage({x: 37, z: -12}, 50, 14));
+  s = await load(stage({x: 44, z: -12}, 50, 14));
   check("dry eastern riverbed offers no drinking", s.interaction !== "X  饮水", s.interaction);
   check("no browser errors", errors.length === 0, errors);
   await writeFile(resolve(output, "checks.json"), JSON.stringify({checks, errors}, null, 2));

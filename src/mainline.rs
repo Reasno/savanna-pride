@@ -1503,8 +1503,8 @@ mod tests {
     use crate::{campaign::CUB_PURSUERS, game::Control, pride::Duty, save::SaveData, world::World};
     #[test]
     fn opening_meal_leaves_the_drinking_area_before_offering_x_to_eat() {
-        for (center, reach) in [(WATER, 18.), (SPRING, 11.)] {
-            for offset in [V2::default(), V2::new(-reach + 0.1, 0.)] {
+        for center in [WATER, SPRING] {
+            for offset in [V2::default(), V2::new(-2., 0.)] {
                 let mut g = Game::new(1);
                 g.animals.clear();
                 g.campaign.steps = 1;
@@ -1519,6 +1519,7 @@ mod tests {
                     .unwrap()
                     .game
                     .unwrap();
+                let (_, reach) = g.drinking_water().unwrap();
                 let target = g.objective_pos();
                 assert!(target.dist(center) > reach);
                 assert_eq!(g.objective_hint().1, "离开水边，再按 X 进食");

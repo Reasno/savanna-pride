@@ -370,17 +370,50 @@ impl Game {
     }
 
     pub(crate) fn sync_thorn_reinforcements(&mut self) {
+        let world = (self.thorn_final_battle()
+            && THORN_REINFORCEMENTS.iter().enumerate().any(|(i, id)| {
+                self.campaign.thorn_defeated & (1 << i) == 0
+                    && !self.animals.iter().any(|a| a.id == *id)
+            }))
+        .then(World::new);
+        let center = self
+            .animals
+            .iter()
+            .find(|a| a.id == 40 && a.alive() && a.arrival.is_none())
+            .map_or(self.boss_clue(), |a| a.pos);
         for (i, id) in THORN_REINFORCEMENTS.into_iter().enumerate() {
             if !self.thorn_final_battle() {
                 self.disperse_thorn_lioness(id, i);
                 continue;
             }
-            if self.animals.iter().any(|a| a.id == id && !a.alive()) {
+            if self
+                .animals
+                .iter()
+                .any(|a| a.id == id && (!a.alive() || a.final_departure))
+            {
                 self.campaign.thorn_defeated |= 1 << i;
             }
-            if self.campaign.thorn_defeated & (1 << i) == 0 {
-                let home = self.boss_clue() + V2::from_angle(i as f32 * 2.1) * 7.;
-                self.summon_animal(id, crate::game::Species::Nomad, home, 3.);
+            if self.campaign.thorn_defeated & (1 << i) == 0
+                && !self.animals.iter().any(|a| a.id == id)
+            {
+                let world = world.as_ref().unwrap();
+                let species = crate::game::Species::Nomad;
+                let position = (0..24).find_map(|step| {
+                    let angle = i as f32 * 2.1 + step as f32 * std::f32::consts::TAU / 24.;
+                    let p = center + V2::from_angle(angle) * 7.;
+                    let yaw = (self.player.pos - p).angle();
+                    (world.body_clear(p, yaw, species.body())
+                        && p.dist(self.player.pos) > 3.5
+                        && self
+                            .animals
+                            .iter()
+                            .all(|a| !a.alive() || p.dist(a.pos) > 3.5))
+                    .then_some((p, yaw))
+                });
+                if let Some((pos, yaw)) = position {
+                    self.animals.push(Animal::new(id, species, pos, yaw));
+                    self.save_due = true;
+                }
             }
         }
     }
@@ -569,6 +602,48 @@ mod tests {
     }
 
     #[test]
+    fn thorn_lionesses_start_beside_the_king_and_keep_their_positions_on_reload() {
+        let world = World::new();
+        let mut g = setup();
+        g.chapter = 21;
+        g.story.chapter = 21;
+        g.campaign.pact = crate::campaign::WaterPact::Separate;
+        g.player.pos = BOSS + V2::new(10., 10.);
+        g.animals.clear();
+        let king_pos = world.resolve_body(g.boss_clue(), 3., Species::Rival.body());
+        g.animals
+            .push(Animal::new(40, Species::Rival, king_pos, 3.));
+        g.sync_thorn_reinforcements();
+        let initial: Vec<_> = g
+            .animals
+            .iter()
+            .filter(|a| THORN_REINFORCEMENTS.contains(&a.id))
+            .map(|a| {
+                assert!(a.pos.dist(king_pos) < 8.);
+                assert!(a.arrival.is_none());
+                assert!(world.body_clear(a.pos, a.yaw, a.species.body()));
+                (a.id, a.pos)
+            })
+            .collect();
+        assert_eq!(initial.len(), 3);
+        let mut loaded = load(g);
+        loaded.sync_thorn_reinforcements();
+        for (id, pos) in initial {
+            assert_eq!(loaded.animals.iter().find(|a| a.id == id).unwrap().pos, pos);
+        }
+        let guard = loaded.animals.iter().find(|a| a.id == 170).unwrap();
+        loaded.player.pos = guard.pos + V2::new(1., 1.);
+        loaded.update_animals(0.05, &world);
+        assert!(
+            loaded
+                .animals
+                .iter()
+                .any(|a| THORN_REINFORCEMENTS.contains(&a.id) && a.windup > 0.),
+            "nearby reinforcements must fight without an arrival phase"
+        );
+    }
+
+    #[test]
     fn thorn_support_is_exclusive_to_separate_and_dead_support_never_respawns() {
         let world = World::new();
         for pact in [
@@ -607,7 +682,9 @@ mod tests {
                 g.animals
                     .iter()
                     .filter(|a| THORN_REINFORCEMENTS.contains(&a.id))
-                    .all(|a| a.pos.dist(g.player.pos) > 66.)
+                    .all(|a| a.pos.dist(g.boss_clue()) < 8.
+                        && a.arrival.is_none()
+                        && world.body_clear(a.pos, a.yaw, a.species.body()))
             );
             g.chapter = 21;
             assert!(g.objective_hint().1.contains("荆棘"));
@@ -618,6 +695,13 @@ mod tests {
             let mut g = load(g);
             g.sync_thorn_reinforcements();
             assert!(!g.animals.iter().any(|a| a.id == 170));
+            let a = g.animals.iter_mut().find(|a| a.id == 171).unwrap();
+            a.flee_defeated(&world, g.player.pos);
+            g.sync_thorn_reinforcements();
+            g.animals.retain(|a| a.id != 171);
+            g = load(g);
+            g.sync_thorn_reinforcements();
+            assert!(!g.animals.iter().any(|a| a.id == 171));
             g.boss_dead = true;
             let positions = g.animals.iter().map(|a| (a.id, a.pos)).collect::<Vec<_>>();
             g.sync_thorn_reinforcements();

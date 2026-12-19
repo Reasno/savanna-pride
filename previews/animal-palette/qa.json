@@ -1,0 +1,17 @@
+{
+  "result": "SHIP WITH NOTES",
+  "scope": "Golden Wilderness animal color atlas",
+  "atlas_size": [4096, 4096],
+  "geometry_and_animation": "unchanged",
+  "reviewed": [
+    "11 animal portraits at 640x480 in the game renderer",
+    "Lion close-up and rear views at 1024x768",
+    "Lioness facial pigmentation, buffalo shadow readability and elephant ear color",
+    "Gazelle flank band, zebra stripe edges and giraffe patch edges",
+    "Elephant and hyena coat continuity in running poses"
+  ],
+  "blockers": [],
+  "notes": ["R36S visual verification is pending"],
+  "evidence": ["animal-skins.jpg", "asset-audit.json", "angles/captures.json",
+               "elephant-running.png", "hyena-running.png"]
+}

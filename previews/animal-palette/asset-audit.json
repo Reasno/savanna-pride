@@ -1,0 +1,77 @@
+{
+  "atlas_size": [
+    4096,
+    4096
+  ],
+  "source_maps_unchanged": true,
+  "geometry_and_animation_unchanged": true,
+  "environment_pixels_unchanged": true,
+  "detail": {
+    "hero-basecolor": {
+      "fine_detail_correlation": 0.9998273490710935,
+      "max_rgb_adjustment": 7
+    },
+    "king-basecolor": {
+      "fine_detail_correlation": 0.9998040863014592,
+      "max_rgb_adjustment": 7
+    },
+    "hero-face": {
+      "fine_detail_correlation": 1.0,
+      "max_rgb_adjustment": 0
+    },
+    "hero-eyes": {
+      "fine_detail_correlation": 1.0,
+      "max_rgb_adjustment": 0
+    },
+    "king-eyes": {
+      "fine_detail_correlation": 1.0,
+      "max_rgb_adjustment": 0
+    },
+    "lioness-head": {
+      "fine_detail_correlation": 0.9984772724531124,
+      "max_rgb_adjustment": 28
+    },
+    "lioness-coat": {
+      "fine_detail_correlation": 0.9985109257141115,
+      "max_rgb_adjustment": 7
+    },
+    "hyena": {
+      "fine_detail_correlation": 0.999745944961782,
+      "max_rgb_adjustment": 5
+    },
+    "gazelle": {
+      "fine_detail_correlation": 0.9984508163615159,
+      "max_rgb_adjustment": 8
+    },
+    "zebra": {
+      "fine_detail_correlation": 0.9999501718599886,
+      "max_rgb_adjustment": 2
+    },
+    "warthog": {
+      "fine_detail_correlation": 0.9986944207367072,
+      "max_rgb_adjustment": 2
+    },
+    "buffalo": {
+      "fine_detail_correlation": 0.9921397506082443,
+      "max_rgb_adjustment": 12
+    },
+    "giraffe": {
+      "fine_detail_correlation": 0.9999831534020993,
+      "max_rgb_adjustment": 2
+    },
+    "elephant": {
+      "fine_detail_correlation": 0.9970056791014348,
+      "max_rgb_adjustment": 11
+    }
+  },
+  "packages": {
+    "com.reasno.savanna-pride-1.2.1-aarch64-unknown-linux-gnu-lite.gzl": {
+      "files": 100,
+      "sha256": "b86c28d86f3515670f0563ffc36247ccd3653cd229340a1037917585e3aa236f"
+    },
+    "com.reasno.savanna-pride-1.2.1-wasm32-unknown-emscripten-full.gzl": {
+      "files": 104,
+      "sha256": "652ecb5753d95bf3a5d765418959d14ea3ba579a0b865ef9b56772d03ecb912a"
+    }
+  }
+}

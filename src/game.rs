@@ -4115,7 +4115,7 @@ impl Game {
                 g.territories = [true, g.chapter == 17, false];
                 g.pride.stores = 2;
                 g.player.pos = if scene == "field-water" {
-                    WATER + V2::new(-11., 0.)
+                    WATER + V2::new(-4., 0.)
                 } else {
                     SIDE_SPRING + V2::new(-5.5, 0.)
                 };

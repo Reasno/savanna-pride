@@ -7,7 +7,12 @@
   "texture": "assets/models/materials.png",
   "sandstone_source": "assets/art/golden-stone.jpg",
   "sandstone_sha256": "bae523ae55db97e7d5394338e6770880bc340aac58cbc065dfb7750d9f4addbc",
-  "texture_sha256": "edc1a7550e698f87380baa7c49b5369237a22626d94842ce18ffa4d6dcbdf61d",
+  "texture_sha256": "8f3e4fcca9fdc3312fec09d7862e43cc06ea7afa64a1403d1aaaea6d90c550ba",
+  "animal_palette": {
+    "script": "scripts/animal_palette.py",
+    "sha256": "d0a9c460992e49efa0b00ff03a375da4f02ad3d041527c92d4daa0074acf0706",
+    "production": "Species-specific broad pigment grading with unfiltered fine-detail residual; luminance masks preserve markings"
+  },
   "camp_rock_source": "assets/models/camp-rock-generated.jpg",
   "camp_rock_production": "GenerateImage; warm weathered sandstone, neutral luminance, padded dedicated material",
   "camp_rock_source_sha256": "7e079a83310851610fca4e54a088f4990a99b5894ff095962467a76313e37df5",

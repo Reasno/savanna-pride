@@ -44,12 +44,36 @@ impl FieldAction {
 impl Game {
     pub(crate) fn drinking_water(&self) -> Option<(crate::math::V2, f32)> {
         let levels = self.water_levels();
-        [(WATER, 18., levels[0]), (SPRING, 11., levels[1])]
+        [(WATER, 14., levels[0]), (SPRING, 9., levels[1])]
             .into_iter()
-            .find(|(center, reach, level)| {
-                level.is_some() && self.player.pos.dist(*center) < *reach
+            .find_map(|(center, radius, level)| {
+                let level = level?;
+                let offset = self.player.pos - center;
+                if offset.len() > radius + 1.2 || crate::world::height(center) >= level {
+                    return None;
+                }
+                let outward = if offset.len() > 0.001 {
+                    offset.unit()
+                } else {
+                    crate::math::V2::new(1., 0.)
+                };
+                let mut hi = (1..=(radius * 4.) as u32)
+                    .map(|step| step as f32 * 0.25)
+                    .find(|distance| crate::world::height(center + outward * *distance) >= level)?;
+                let mut lo = hi - 0.25;
+                // Match the rendered water's intersection with the terrain;
+                // allow the lion to drink with its feet on the dry bank.
+                for _ in 0..16 {
+                    let mid = (lo + hi) * 0.5;
+                    if crate::world::height(center + outward * mid) < level {
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                let reach = hi + 1.2;
+                (offset.len() <= reach).then_some((center, reach))
             })
-            .map(|(center, reach, _)| (center, reach))
     }
 
     fn field_action(&self) -> FieldAction {
@@ -329,7 +353,7 @@ mod tests {
     fn water_keeps_x_for_drinking_at_every_stamina_level() {
         let mut g = Game::new(1);
         g.chapter = 7;
-        g.player.pos = WATER + V2::new(-11., 0.);
+        g.player.pos = WATER + V2::new(-4., 0.);
         g.pride.stores = 2;
         let hunger = g.player.hunger;
         for (i, stamina) in [0., 80., 98.9, 99., 99.5, 100., 100.]
@@ -351,7 +375,7 @@ mod tests {
     #[test]
     fn early_spring_drinking_restores_stamina_without_completing_the_jade_task() {
         let mut g = Game::new(1);
-        g.player.pos = SPRING + V2::new(0., 5.);
+        g.player.pos = SPRING + V2::new(0., 2.);
         g.player.stamina = 70.;
         g.interact();
         assert_eq!(
@@ -373,7 +397,7 @@ mod tests {
             .game
             .unwrap();
         assert_eq!(g.progress(), (0, 1));
-        g.player.pos = WATER + V2::new(-11., 0.);
+        g.player.pos = WATER + V2::new(-4., 0.);
         g.interact();
         assert_eq!(g.progress(), (0, 1));
     }
@@ -381,8 +405,8 @@ mod tests {
     #[test]
     fn banks_share_drinking_prompts_and_preserve_nearby_food_priority() {
         for (center, bank, inland) in [
-            (WATER, V2::new(-17., 0.), V2::new(-20., 0.)),
-            (SPRING, V2::new(0., 10.), V2::new(0., 13.)),
+            (WATER, V2::new(-4., 0.), V2::new(-17., 0.)),
+            (SPRING, V2::new(0., 2.), V2::new(0., 10.)),
         ] {
             let mut g = Game::new(1);
             g.chapter = 24;
@@ -421,6 +445,38 @@ mod tests {
             assert_eq!(g.context().1, "X  进食");
             g.interact();
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 2));
+        }
+    }
+
+    #[test]
+    fn drinking_tracks_the_visible_shore_and_current_water_level() {
+        for chapter in [7, 24] {
+            let mut g = Game::new(1);
+            g.chapter = chapter;
+            g.animals.clear();
+            g.pride.stores = 2;
+            for (center, level) in [WATER, SPRING].into_iter().zip(g.water_levels()) {
+                let level = level.unwrap();
+                for i in 0..16 {
+                    let outward = V2::from_angle(i as f32 * std::f32::consts::TAU / 16.);
+                    let shore = (1..1400)
+                        .map(|step| step as f32 * 0.01)
+                        .find(|r| crate::world::height(center + outward * *r) >= level)
+                        .expect("water must have a dry bank");
+                    g.player.pos = center + outward * (shore + 0.9);
+                    assert!(g.drinking_water().is_some(), "{center:?} angle {i}");
+                    assert_eq!(g.context().1, "X  饮水");
+                    g.player.stamina = 50.;
+                    let drinks = g.stats.drinks;
+                    g.interact();
+                    assert_eq!(g.stats.drinks, drinks + 1);
+                    g.player.pos = center + outward * (shore + 1.4);
+                    assert!(g.drinking_water().is_none(), "{center:?} angle {i}");
+                    assert_ne!(g.context().1, "X  饮水");
+                    g.interact();
+                    assert_eq!(g.stats.drinks, drinks + 1);
+                }
+            }
         }
     }
 

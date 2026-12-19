@@ -1,0 +1,15 @@
+{
+  "status": "captured",
+  "browser": "159.0.8154.108",
+  "scenes": [
+    "three-quarter",
+    "front",
+    "side",
+    "rear",
+    "face",
+    "lioness",
+    "jump-12"
+  ],
+  "errors": [],
+  "output": "previews/animal-palette/angles"
+}

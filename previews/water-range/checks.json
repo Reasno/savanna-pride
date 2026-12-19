@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "name": "east/50: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "east/50: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "east/50: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "east/50: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "east/100: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "east/100: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "east/100: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "east/100: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/50: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: loaded shore offers drinking",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 1 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 2 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "spring/100: X press 3 drinks without eating",
+      "pass": true
+    },
+    {
+      "name": "distant bank offers no drinking",
+      "pass": true
+    },
+    {
+      "name": "distant bank X does not drink",
+      "pass": true
+    },
+    {
+      "name": "distant bank offers no drinking",
+      "pass": true
+    },
+    {
+      "name": "distant bank X does not drink",
+      "pass": true
+    },
+    {
+      "name": "away from shore X offers eating",
+      "pass": true
+    },
+    {
+      "name": "away from shore X consumes one meal",
+      "pass": true
+    },
+    {
+      "name": "nearby catch can still be collected at the shore",
+      "pass": true
+    },
+    {
+      "name": "after collection X returns to drinking",
+      "pass": true
+    },
+    {
+      "name": "dry eastern riverbed offers no drinking",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

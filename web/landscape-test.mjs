@@ -117,7 +117,7 @@ export async function testLandscape(browser, url, output) {
       resumed.chapter === 18 && resumed.game.narrative.spring_herd_released);
     await page.locator("canvas").screenshot({path:resolve(output,"splitrock-gazelles.png")});
     for (const [site,position,chapter] of [
-      ["spring",{x:-52,z:-35},6], ["jade",{x:37,z:-12},6],
+      ["spring",{x:-52,z:-41},6], ["jade",{x:47,z:-12},6],
     ]) {
       const game = structuredClone(seed);
       game.chapter = 6; game.story.chapter = 6;

@@ -14,7 +14,7 @@ pattern = "store/pattern.png"
 screenshots = ["store/screenshots/pride.png", "store/screenshots/water.png", "store/screenshots/giraffe.png", "store/screenshots/combat.png", "store/screenshots/story.png", "store/screenshots/den.png"]
 
 [names]
-zh-CN = "狮群：旷野起源"
+zh-CN = "狮群：旷野之心"
 
 [descriptions]
 zh-CN = "从独自伏击第一只瞪羚，到与四头雌狮并肩狩猎。走过金色旷野的二十四章旅程，在旱季最后的泉眼前，决定是否给另一群狮子留下饮水的位置。"

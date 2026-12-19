@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.108",
+  "results": [
+    {
+      "mode": "rendering",
+      "checks": [
+        "seven 1024×768 scenes",
+        "Chinese story, combat cues, encounters and den pages at 640×480",
+        "wide 1280×720"
+      ]
+    }
+  ]
+}

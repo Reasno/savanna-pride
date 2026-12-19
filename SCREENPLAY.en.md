@@ -440,9 +440,9 @@ Narrator: The gazelles flee. Only his echo remains on the empty bank.
 Narrator: Hunting time is over. You turn toward the path home.
 Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.
 Narrator: Wound it, then press Y nearby to drive it off.
-Narrator: The hyenas retreat, but only drag marks remain where the food was stored.
-Narrator: They stole every portion while you were away.
-Narrator: Search the familiar hunting ground in Sungrass first, then the eastern territory.
+Narrator: The hyenas retreat. You nose through the storage place. Not one scrap of meat remains.
+Narrator: Your empty belly cramps. The pride has yet to eat, and there is nothing left for the next meal.
+Narrator: You cannot stay here hungry. Search the familiar trails in Sungrass. You must bring food back soon.
 [Pages]
 Page 1:
 The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.
@@ -456,17 +456,17 @@ Not today. Hunting time is over. The cub at camp could be in danger.
 
 ### Chapter 21: The Way into the Valley
 Goal: Follow fresh tracks to find prey
-Context: Hyenas stole all the food. Start by searching for fresh tracks in the Sungrass hunting ground.
+Context: Not a scrap of food remains, and hunger is catching up. Search Sungrass for prey and bring back the next meal.
 Hint: Search the Sungrass hunting ground for fresh tracks
 [Dialogue]
-Narrator: Sungrass held only dry grass and scattered hoofprints, all pointing outward. You crouch in the wind and wait, but no fresh steps approach.
-Narrator: The eastern mud holds only hardened old tracks; its hunting ground is empty too. Search the spring hunting ground next, the last hope.
-Narrator: A single gazelle remains in the grass by the spring. As you approach, it raises its head and races toward Ember Ridge.
-Sena: Follow it! The camp is still waiting for food.
+Narrator: The familiar trails are empty. Every hoofprint leads away. You scent the wind again and again: only dry grass. Your belly cramps once more. There is no meal to be found in Sungrass.
+Narrator: No prey in the east, either. The old tracks have hardened; even the herd's scent is gone. Both territories are empty. How much farther can you go without eating? Try the spring. Something may remain there.
+Narrator: Only one gazelle remains by the spring. As you approach, it races toward Ember Ridge. After all this searching, something alive at last. You cannot lose this meal too.
+Sena: Follow it! It is the only one we have found!
 Nara: It is heading into the valley. That familiar scent is there.
 Imani: It is too fast. I will follow on the flank.
 Kora: I will watch behind. Stay together.
-Narrator: A male springs from the rock wall, and the gazelle falls beneath his claws. He lifts his head and meets your eyes.
+Narrator: The Ridge King springs from the rock wall and slams the gazelle down. Its hooves fall silent. He does not bend to eat. He lifts his bloodied muzzle and fixes his eyes on you.
 
 ### Chapter 22: The Ridge King
 Goal: Defeat the Ridge King

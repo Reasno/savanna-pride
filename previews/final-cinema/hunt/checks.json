@@ -1,0 +1,222 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "family: stores empty and saved for restoration",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "family: first territory marker",
+      "pass": true,
+      "detail": {
+        "label": "在日辉草原寻找猎物",
+        "x": -38,
+        "z": 20
+      }
+    },
+    {
+      "name": "family: assignments remain stored but cannot be edited",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "family: first search fails and points east",
+      "pass": true,
+      "detail": {
+        "label": "在东岸领地寻找猎物",
+        "x": 57,
+        "z": 31
+      }
+    },
+    {
+      "name": "family: reload retains first search and empty stores",
+      "pass": true
+    },
+    {
+      "name": "family: eastern search points to the last gazelle",
+      "pass": true,
+      "detail": {
+        "label": "在泉边猎场寻找猎物",
+        "x": -56,
+        "z": -8
+      }
+    },
+    {
+      "name": "family: last gazelle leads to Ember Ridge",
+      "pass": true,
+      "detail": {
+        "label": "追随逃走的瞪羚",
+        "x": -62.560325622558594,
+        "z": -84.93399047851562
+      }
+    },
+    {
+      "name": "family: reload retains all three searches",
+      "pass": true
+    },
+    {
+      "name": "family: the kill scene precedes battle",
+      "pass": true
+    },
+    {
+      "name": "family: the king kills the gazelle and switches to battle",
+      "pass": true,
+      "detail": {
+        "label": "战胜赤岩之王",
+        "x": -62.10139846801758,
+        "z": -86.82040405273438
+      }
+    },
+    {
+      "name": "family: food remains absent before summit roar",
+      "pass": true
+    },
+    {
+      "name": "family: completed roar restores stolen food",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "family: completed story restores prey and increases population",
+      "pass": true,
+      "detail": [
+        40,
+        950,
+        210,
+        211,
+        212,
+        220,
+        221,
+        222,
+        96,
+        97,
+        0,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ]
+    },
+    {
+      "name": "family: reload does not duplicate restored food or prey",
+      "pass": true
+    },
+    {
+      "name": "family: assignments can be edited after completion",
+      "pass": true
+    },
+    {
+      "name": "solo: stores empty and saved for restoration",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "solo: first territory marker",
+      "pass": true,
+      "detail": {
+        "label": "Search Sungrass for prey",
+        "x": -38,
+        "z": 20
+      }
+    },
+    {
+      "name": "solo: assignments remain stored but cannot be edited",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "solo: first search fails and points east",
+      "pass": true,
+      "detail": {
+        "label": "Search the eastern territory for prey",
+        "x": 57,
+        "z": 31
+      }
+    },
+    {
+      "name": "solo: reload retains first search and empty stores",
+      "pass": true
+    },
+    {
+      "name": "solo: prey disappears only outside sight",
+      "pass": true,
+      "detail": {
+        "previous": null,
+        "steps": 410,
+        "jumps": [],
+        "removals": [
+          66.00693559774196
+        ]
+      }
+    },
+    {
+      "name": "solo: four lionesses stay at camp",
+      "pass": true,
+      "detail": [
+        {
+          "x": -8,
+          "z": 4
+        },
+        {
+          "x": -2.217918634414673,
+          "z": 3.608959674835205
+        },
+        {
+          "x": 1.9711142778396606,
+          "z": 3.9650330543518066
+        },
+        {
+          "x": 7,
+          "z": 4
+        }
+      ]
+    },
+    {
+      "name": "solo: food remains absent before summit roar",
+      "pass": true
+    },
+    {
+      "name": "solo: completed roar restores stolen food",
+      "pass": true,
+      "detail": 24
+    },
+    {
+      "name": "solo: completed story restores prey and increases population",
+      "pass": true,
+      "detail": [
+        40,
+        210,
+        211,
+        212,
+        220,
+        221,
+        222,
+        96,
+        97,
+        0,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ]
+    },
+    {
+      "name": "solo: reload does not duplicate restored food or prey",
+      "pass": true
+    },
+    {
+      "name": "solo: assignments can be edited after completion",
+      "pass": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

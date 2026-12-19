@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "pact": "Shared",
+      "instinct": "Restraint",
+      "chase": true,
+      "saved": true,
+      "kill": true,
+      "battle": true
+    },
+    {
+      "pact": "Separate",
+      "instinct": "Threat",
+      "chase": true,
+      "saved": true,
+      "kill": true,
+      "battle": true
+    }
+  ],
+  "errors": []
+}

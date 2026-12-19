@@ -5,6 +5,16 @@ export async function testStories(browser, url, output) {
   const chapters = [0,2,3,6,7,9,12,10,15,17,18,21,23,11,19];
   const savedScenes = [0,1,2,3,4,5,6,7,8,10,11,12,14,15,16];
   const context = await browser.newContext({ viewport: { width:640, height:480 } });
+  await context.addInitScript(() => {
+    window.artViewButtons = [];
+    Object.defineProperty(navigator, "getGamepads", { value: () => artViewButtons.length ? [{
+      id: "Story artwork controller", index: 0, mapping: "standard", connected: true,
+      timestamp: performance.now(), axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => ({
+        pressed: artViewButtons.includes(i), touched: false, value: +artViewButtons.includes(i),
+      })),
+    }] : [] });
+  });
   const page = await context.newPage();
   const errors = [], checks = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -62,6 +72,20 @@ export async function testStories(browser, url, output) {
         const initial = await inspect();
         assert.equal(initial.page, 7);
         assert.deepEqual(initial.story, [scene,0]);
+        if (scene === 0) {
+          await page.evaluate(() => { artViewButtons = [6, 1]; });
+          await page.waitForFunction(n => savannaState.frame > n + 8, initial.frame);
+          const viewing = await inspect();
+          assert.deepEqual(viewing.story, initial.story, "artwork view does not advance a page");
+          assert.deepEqual(viewing.game, initial.game, "artwork view freezes game state");
+          await page.locator("canvas").screenshot({
+            path: resolve(output, `artwork-only-${zh ? "zh" : "en"}.png`),
+          });
+          await page.evaluate(() => { artViewButtons = []; });
+          await page.waitForFunction(n => savannaState.frame > n + 8, viewing.frame);
+          assert.deepEqual((await inspect()).story, initial.story, "release returns to the same page");
+          checks.push(`artwork view: hold, freeze and release (${zh ? "zh" : "en"})`);
+        }
         for (let line = 0; line < 4; line++) {
           const current = await inspect();
           assert.deepEqual(current.story, [scene,line]);

@@ -8,7 +8,8 @@ const output = resolve(process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-bu
 await mkdir(output, { recursive: true });
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.SAVANNA_BROWSER_EXECUTABLE,
+  args: ["--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
 const checks = [], errors = [];
 page.on("pageerror", e => errors.push(e.message));

@@ -452,7 +452,7 @@ impl Campaign {
                 .all(|a| !a.species.predator() && a.valid())
             && self.searches <= 3
             && self.final_chase <= 3
-            && (0.0..=2.).contains(&self.final_kill_clock)
+            && (0.0..=crate::final_hunt::FINAL_KILL_DURATION).contains(&self.final_kill_clock)
             && (0.0..=3.).contains(&self.search_clock)
             && (0.0..=180.0).contains(&self.raid_time)
             && self.return_talks < 16

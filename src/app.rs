@@ -122,11 +122,13 @@ pub struct App {
     pub menu_sound: bool,
     pub story_scene: usize,
     pub story_line: usize,
+    pub story_art_only: bool,
     pub duty_menu: Option<usize>,
     pub food_book_open: bool,
     pub retreat_clock: f32,
     pub retreat_card: Option<Retreat>,
     pub memories_open: bool,
+    pub replays_open: bool,
     pub journal_map_return: Option<usize>,
     journal_story_choice: usize,
     pub dialogue_id: usize,
@@ -189,11 +191,13 @@ impl App {
             menu_sound: false,
             story_scene: 0,
             story_line: 0,
+            story_art_only: false,
             duty_menu: None,
             food_book_open: false,
             retreat_clock: 0.,
             retreat_card: None,
             memories_open: false,
+            replays_open: false,
             journal_map_return: None,
             journal_story_choice: 0,
             dialogue_id: 0,
@@ -343,9 +347,17 @@ impl App {
                     .iter()
                     .find(|a| a.id == 40)
                     .map_or(prey, |king| king.pos);
-                self.camera
-                    .final_kill(prey, king, &self.world, self.game.access());
+                self.camera.final_kill(
+                    prey,
+                    king,
+                    self.game.player.pos,
+                    self.game.campaign.final_kill_clock,
+                    &self.world,
+                    self.game.access(),
+                );
             } else if let Some(distance) = self.camera.story_distance {
+                self.camera
+                    .end_final_kill(dt, turn.abs() > 0.05 || c.camera.z.abs() > 0.05);
                 self.camera.distance += (distance - self.camera.distance) * (dt * 6.).min(1.);
                 if (self.camera.distance - distance).abs() < 0.01 {
                     self.camera.distance = distance;
@@ -419,8 +431,18 @@ impl App {
             }
             return;
         }
+        self.story_art_only = self.page == Page::Story && c.down(B::L2);
+        if self.story_art_only {
+            return;
+        }
         let nav = c.navigate(dt);
         if self.page == Page::Journal && self.tab == 1 {
+            if self.replays_open && (c.hit(B::B) || c.hit(B::X)) {
+                self.replays_open = false;
+                self.choice = 0;
+                self.menu_sound = true;
+                return;
+            }
             if c.hit(B::Y) || self.memories_open && c.hit(B::B) {
                 if self.memories_open {
                     self.choice = self.journal_story_choice;
@@ -429,15 +451,14 @@ impl App {
                     self.choice = 0;
                 }
                 self.memories_open = !self.memories_open;
+                self.replays_open = false;
                 self.menu_sound = true;
                 return;
             }
             if !self.memories_open && c.hit(B::X) {
-                if let Some(&index) = self.story_journal_indices().get(self.choice) {
-                    self.journal_story_choice = self.choice;
-                    self.open_story(index, Page::Journal);
-                    self.menu_sound = true;
-                }
+                self.replays_open = true;
+                self.choice = 0;
+                self.menu_sound = true;
                 return;
             }
         }
@@ -481,7 +502,8 @@ impl App {
             Page::Journal => match self.tab {
                 0 => 1,
                 1 if self.memories_open => self.game.field_memories().len().max(1),
-                1 => self.story_journal_indices().len().max(1),
+                1 if self.replays_open => self.story_journal_indices().len().max(1),
+                1 => 1,
                 2 => 3,
                 3 => 4,
                 _ => 10,
@@ -593,6 +615,7 @@ impl App {
                     self.tab = (self.tab + 4) % 5;
                     self.choice = 0;
                     self.memories_open = false;
+                    self.replays_open = false;
                     self.journal_map_return = None;
                     self.menu_sound = true;
                 }
@@ -600,6 +623,7 @@ impl App {
                     self.tab = (self.tab + 1) % 5;
                     self.choice = 0;
                     self.memories_open = false;
+                    self.replays_open = false;
                     self.journal_map_return = None;
                     self.menu_sound = true;
                 }
@@ -608,6 +632,12 @@ impl App {
                         1 if self.memories_open => {
                             if let Some(id) = self.game.memory_dialogue(self.choice) {
                                 self.open_dialogue(id, Page::Journal);
+                            }
+                        }
+                        1 if self.replays_open => {
+                            if let Some(&index) = self.story_journal_indices().get(self.choice) {
+                                self.journal_story_choice = self.choice;
+                                self.open_story(index, Page::Journal);
                             }
                         }
                         1 => {
@@ -783,6 +813,7 @@ impl App {
         self.tab = 1;
         self.choice = 0;
         self.memories_open = false;
+        self.replays_open = false;
         self.duty_menu = None;
         self.food_book_open = false;
         self.journal_map_return = None;
@@ -857,6 +888,14 @@ impl App {
             .collect();
         indices.sort_by_key(|&index| STORY_SCENES[index].chapter);
         indices
+    }
+    pub fn journey_art_index(&self) -> usize {
+        STORY_SCENES
+            .iter()
+            .enumerate()
+            .filter(|(_, scene)| scene.chapter <= self.game.chapter)
+            .max_by_key(|(_, scene)| scene.chapter)
+            .map_or(0, |(index, _)| index)
     }
     pub fn story_words(&self) -> Text {
         self.game

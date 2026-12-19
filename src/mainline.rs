@@ -68,15 +68,20 @@ impl Game {
         if self.final_kill_scene() {
             return Some((
                 None,
-                if self.campaign.final_kill_clock < 0.35 {
+                if self.campaign.final_kill_clock < 1.25 {
                     Text(
-                        "The Ridge King springs toward the gazelle.",
-                        "赤岩之王扑向瞪羚。",
+                        "The last gazelle stops at the rocks. The Ridge King closes in.",
+                        "最后一只瞪羚停在岩壁前。赤岩之王压了上来。",
+                    )
+                } else if self.campaign.final_kill_clock < 2.2 {
+                    Text(
+                        "He slams the gazelle down. Its hooves fall silent.",
+                        "他把瞪羚重重压倒。蹄声一下断了。",
                     )
                 } else {
                     Text(
-                        "The gazelle falls beneath his claws. Defeat the Ridge King.",
-                        "瞪羚倒在他的利爪下。战胜赤岩之王。",
+                        "The last meal lies beneath him. He turns from the gazelle and stares at you.",
+                        "最后的一餐倒在他脚下。他丢开瞪羚，盯住了你。",
                     )
                 },
             ));
@@ -362,20 +367,20 @@ impl Game {
                 },
                 match self.campaign.searches {
                     0 => Text(
-                        "The food at camp is gone. The familiar Sungrass hunting ground lies ahead.",
-                        "营地储食已经被偷空。日辉草原那片熟悉的猎场就在前面。",
+                        "Not a scrap remains at camp. Hunger is catching up. Find prey in Sungrass before the pride goes without another meal.",
+                        "储食一口不剩，腹中一阵抽紧。大家都还饿着，得赶快去日辉草原找下一餐。",
                     ),
                     1 => Text(
-                        "No fresh steps came to Sungrass. The trail bends toward the eastern territory.",
-                        "日辉草原没有新的脚步靠近。兽道转向东岸领地。",
+                        "Sungrass is empty. Every track leads away, and the wind carries no prey scent. Try the east. You cannot return empty.",
+                        "日辉草原空了，蹄印全都朝外，风里只有干草味。去东岸找，不能就这样空着肚子回去。",
                     ),
                     2 => Text(
-                        "Only old tracks remain in the east. The spring's grass lies beyond the next bend.",
-                        "东岸只留下干硬的旧印。转过前面的坡，就是泉边的草丛。",
+                        "The east is empty too. Two territories, no prey. How much farther can you go hungry? Try the spring.",
+                        "东岸也只剩干硬的旧印。两片领地都没有猎物，再饿着走下去，还能撑多久？去泉边找找。",
                     ),
                     _ => Text(
-                        "The gazelle flees along the rocks. Its hooves scatter dust on the trail ahead.",
-                        "瞪羚沿岩石间的兽道疾奔，前面的蹄声带起尘土。",
+                        "One gazelle, after all that searching. Follow its hooves into the rocks. You cannot lose the only meal you have found.",
+                        "找了这么远，终于找到这一只瞪羚。它正沿岩石间的兽道逃走，不能再让这一餐消失。",
                     ),
                 },
             );
@@ -520,8 +525,8 @@ impl Game {
             19 if self.campaign.raid_done => (
                 Text("The food is gone", "食物被偷空了"),
                 Text(
-                    "The storage place is bare. Drag marks run outward toward the hyena tracks.",
-                    "储食的地方空了，拖拽的痕迹一直伸向外侧的鬣狗脚印。",
+                    "You nose through the storage place. Not one scrap remains. The pride is hungry; you must find the next meal now.",
+                    "你低头翻找，连一口残肉也没留下。大家都还饿着，下一餐必须马上去找。",
                 ),
             ),
             15 if steps & 2 != 0 && steps & 4 == 0 => (

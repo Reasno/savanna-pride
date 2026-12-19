@@ -1,9 +1,60 @@
 # 旷野狮群验证
 
+## 失粮寻猎与赤岩扑杀
+
+失粮叙述交代储食一口不剩、狮群尚未进食、必须尽快寻找下一餐。
+日辉草原与东岸的空猎场逐次加重焦虑，泉边发现瞪羚后转为紧迫追猎。
+中英文任务缘由、现场对白和旅程日志使用对应内容。
+
+赤岩之王的扑杀演出暂停行动，以宽幅画面呈现。
+镜头先同时交代两只动物，再降低并跟随扑击；瞪羚倒下后推近赤岩之王，
+他抬头转向主角并低吼。字幕在下方居中显示，任务与状态界面隐藏。
+接触后的演出时长为 4.6 秒，结束后平滑恢复游玩镜头。
+
+341 项逻辑测试和 38 项原生应用测试通过。
+镜头验证覆盖 16 个接近方向、完整推进轨迹、两只动物的可见范围、
+岩壁遮挡及中途恢复；搜寻、追逐、击杀前后读档和主线衔接通过。
+两条路线的扑杀都在赤岩战场开阔处发生，赤岩之王能在岩石外站定。
+28 项浏览器流程检查通过，覆盖两次空猎场、存档恢复、追逐与扑杀、
+终章食物及猎物恢复；20 项中英文任务、地图、旅程与回看检查通过。
+共饮与独占两条路线均通过追逐、读档、扑杀、推近镜头、
+转身威胁及进入决战的浏览器检查。
+见[扑杀运镜](previews/final-cinema/ridge-king-cinematic.gif)、
+[失粮后的引导](previews/final-cinema/clarity/clarity-21-zh.png)与
+[泉边追猎](previews/final-cinema/hunt/family-gazelle-chase.png)。
+掌机 ARM64 lite 与浏览器 WASM full 包通过 100、104 个文件的清单、
+逐文件校验和、ELF／WASM、内嵌素材、凭据与本机路径检查。
+双端包位于 `dist/final-cinema/`。R36S 真机画面与运镜流畅度待复核。
+
+## 小屏幕界面文字
+
+所有界面文字统一增加 2 像素，绘制与宽度测量使用同一字号。
+菜单、日志与剧情正文按实际文字宽度换行，正文行距为字号的 1.4 倍。
+剧情字幕与姓名在画面下方居中显示，多行以 26 像素行距向上展开。
+字幕字号为 21，姓名为 19，保持透明背景与深色描边。
+底部操作提示出现时，字幕与提示之间留出至少 12 像素；
+开启底栏操作提示时，字幕整体上移 33 像素。
+
+生命数字为 20、任务标题为 24、任务动作与进度为 19、现场操作提示为 22。
+状态区位于左上角，第一排显示生命，第二排显示体力，
+第三排并列显示等级与共享食物，等级位于食物左侧。
+
+20 项中英文任务、地图、旅程和插画回看操作检查通过。
+119 张取帧覆盖 640×480 的中英文界面，以及 1024×768、1280×720 画面；
+浏览器与 WebGL 检查通过。小屏幕外观复核覆盖 HUD、字幕、设置、
+旷野指南、旅程日志和剧情正文。
+见[下方字幕](previews/readable-type/clarity/clarity-3-zh.png)、
+[旅程日志](previews/readable-type/clarity/clarity-journal-17-zh.png)与
+[设置](previews/readable-type/menus/settings-zh-640.png)。
+
+掌机 ARM64 lite 与浏览器 WASM full 包分别通过 100、104 个文件的清单、
+逐文件校验和、ELF／WASM、当前素材、凭据与本机路径审计。
+包体与校验和位于 `dist/readable-type/`。R36S 真机可读性和操作待复核。
+
 ## 旷野界面与旅程日志
 
 掌机 ARM64 lite 和浏览器 WASM full 构建通过。两包分别检查了 100 和 104 个文件，
-包含文件清单、逐文件校验和、ELF / WASM 头、雄狮剪影贴图、中英文界面字体、
+包含文件清单、逐文件校验和、ELF / WASM 头、状态图标、中英文界面字体、
 凭据与本机路径。Gizlet 商店资料检查为 0 错误、0 警告。
 
 浏览器回归覆盖旅程、地图返回、插画回看、见闻、同伴行动和操作提示设置保存；
@@ -1150,3 +1201,37 @@ R36S 的画面、帧率、碰撞与实际操作体验尚未验收。
 340项逻辑测试、37项原生应用测试通过。中英文手柄浏览器验证共12项，覆盖相认、演出中移动和转镜头、闪避、持续操作时等待插画、停止后展示及中途存档恢复；后续食物任务的20项浏览器检查通过，包含团聚插画、储粮目标、拾取与读档。见[游玩画面](previews/reunion-control/reunion-moving-zh.png)与[操作检查](previews/reunion-control/checks.json)。
 
 当前本地双端包位于 `dist/reunion-control/`，清单版本为1.2.2，包含岩壁贴图和相认操作修正。掌机包100个文件、浏览器包104个文件通过包内清单、逐文件校验和、ARM64 ELF／WASM、当前素材、凭据与本机路径审计；校验和见[SHA256SUMS.txt](dist/reunion-control/SHA256SUMS.txt)。本次构建未发布或部署到R36S，未运行全量浏览器回归。
+
+## 日志与插画界面
+
+日志采用暖白偏黄的纸色（`#F2E2B9`）。旅程页显示当前章节的插画、标题与下一步，
+底部保留 A 地图、X 故事回看、Y 见闻、B 返回的操作提示。
+X 展开独立回看列表，上下选择已解锁故事，A 阅读，B 返回旅程页；
+从插画返回时保留列表中的选择。章节插画按当前章节选取对应的最近剧情节点。
+
+紫色野外任务与主线任务采用相同的右对齐、字号和行距，
+标题旁显示感叹号，动作与倒计时位于下一行。
+插画过场使用铺满画面的背景，正文使用暖色文字与下方渐暗衬底。
+抉择页在下方并列显示两种选择。按住 L2 可查看无文字的完整插画，
+按原图比例显示，查看期间暂停翻页与选择，松开后返回同一页。
+
+341 项逻辑测试、38 项原生应用测试通过。中英文 640×480 浏览器检查共 66 项通过：
+34 项覆盖十五场四页阅读、查看插画与存档状态；
+20 项覆盖章节插画、回看子菜单、各阶段的旅程、地图与返回操作；
+12 项覆盖三处抉择的阅读、跳过、选择确认与读档。
+见[阅读检查](previews/journey-illustrations/story-checks.json)、
+[旅程检查](previews/journey-illustrations/journey-checks.json)与
+[选择检查](previews/journey-illustrations/choice-checks.json)。
+
+画面复核见[旅程页](previews/journey-illustrations/journey-zh.png)、
+[回看子菜单](previews/journey-illustrations/replays-zh.png)、
+[紫色任务](previews/journey-illustrations/main-and-purple-zh.png)、
+[插画正文](previews/journey-illustrations/story-zh.png)、
+[抉择页](previews/journey-illustrations/choice-zh.png)与
+[完整插画](previews/journey-illustrations/artwork-only.png)。
+当前双端包位于 `dist/journey-illustrations/`，清单版本为 1.2.4。
+掌机包 100 个文件、浏览器包 104 个文件通过文件清单、内部校验和、
+ARM64 ELF／WASM、当前素材、凭据与本机路径审计。
+见[包体审计](dist/journey-illustrations/PACKAGE-AUDIT.json)与
+[校验和](dist/journey-illustrations/SHA256SUMS.txt)。
+本轮未发布商店或部署到 R36S；实机屏幕效果与操作尚待验收。

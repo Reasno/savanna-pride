@@ -89,15 +89,29 @@ export async function testClarity(browser, url, output) {
           path: resolve(output, `clarity-journal-${chapter + 1}-${zh ? "zh" : "en"}.png`),
         });
         const journal = await inspect();
+        assert.equal(journal.replays_open, false);
+        if ([0, 2, 23].includes(chapter)) {
+          assert.equal(journal.journey_art_scene, { 0: 0, 2: 1, 23: 12 }[chapter],
+            "journey illustration follows the current chapter");
+        }
         assert.equal(journal.briefing_remaining, paused.briefing_remaining);
         assert.equal(journal.chapter_context, initial.chapter_context);
         if (chapter === 2) {
           await tap("KeyI");
+          assert.equal((await inspect()).page, 3);
+          assert.equal((await inspect()).replays_open, true);
+          await page.locator("canvas").screenshot({
+            path: resolve(output, `clarity-replays-${zh ? "zh" : "en"}.png`),
+          });
+          await tap("Enter");
           const replay = await inspect();
           assert.equal(replay.page, 7);
           assert.match(replay.story_text.next, zh ? /回看.*日志/u : /replay.*journal/u);
           await tap("KeyJ");
           assert.equal((await inspect()).page, 3);
+          assert.equal((await inspect()).replays_open, true);
+          await tap("KeyJ");
+          assert.equal((await inspect()).replays_open, false);
           await tap("KeyU");
           assert.equal((await inspect()).memories_open, true);
           await tap("KeyJ");

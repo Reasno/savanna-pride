@@ -11,8 +11,10 @@ pub(crate) const EMPTY_HUNT_SITES: [V2; 3] = [V2::new(-38., 20.), V2::new(57., 3
 pub(crate) const THORN_REINFORCEMENTS: [u32; 3] = [170, 171, 172];
 pub const FINAL_GAZELLE: u32 = 950;
 pub(crate) const FINAL_ESCAPE_SPEED: f32 = 16.;
+pub const FINAL_KILL_DURATION: f32 = 4.6;
 
 impl Game {
+    pub const FINAL_KILL_DURATION: f32 = FINAL_KILL_DURATION;
     #[cfg(test)]
     pub(crate) fn finish_final_chase_for_test(&mut self, world: &World) {
         for _ in 0..2400 {
@@ -80,7 +82,8 @@ impl Game {
                 0.,
             );
         }
-        let clue = self.boss_clue();
+        // The open center gives the killing blow and its camera room on both routes.
+        let clue = BOSS;
         let stop = world.resolve_body(
             clue + (EMPTY_HUNT_SITES[2] - clue).unit() * 7.,
             0.,
@@ -139,16 +142,18 @@ impl Game {
                 .iter()
                 .any(|a| a.id == 40 && a.pos.dist(prey) < 2.4);
             if contact {
-                self.campaign.final_kill_clock = (self.campaign.final_kill_clock + dt).min(2.);
+                self.campaign.final_kill_clock =
+                    (self.campaign.final_kill_clock + dt).min(FINAL_KILL_DURATION);
                 let clock = self.campaign.final_kill_clock;
                 for a in &mut self.animals {
                     if a.id == 40 {
-                        a.yaw = (prey - a.pos).angle();
-                        a.strike_path = (clock < 0.55).then_some((a.pos, prey));
-                        a.cooldown = if clock < 0.55 { 0.7 } else { 0. };
+                        let toward = if clock < 2.2 { prey } else { self.player.pos };
+                        a.yaw = crate::math::angle_lerp(a.yaw, (toward - a.pos).angle(), dt * 5.);
+                        a.strike_path = (0.95..1.65).contains(&clock).then_some((a.pos, prey));
+                        a.cooldown = if a.strike_path.is_some() { 0.7 } else { 0. };
                         a.speed = 0.;
                     }
-                    if a.id == FINAL_GAZELLE && clock >= 0.35 {
+                    if a.id == FINAL_GAZELLE && clock >= 1.25 {
                         a.health = 0.;
                         a.food = 0;
                         a.corpse = 12.;
@@ -156,7 +161,13 @@ impl Game {
                         a.arrival = None;
                     }
                 }
-                if clock >= 2. {
+                if clock >= 1.25 && clock - dt < 1.25 {
+                    self.emit(crate::game::Event::Hit, prey);
+                }
+                if clock >= 2.5 && clock - dt < 2.5 {
+                    self.emit(crate::game::Event::Roar, prey);
+                }
+                if clock >= FINAL_KILL_DURATION {
                     self.campaign.final_chase = 3;
                     if let Some(king) = self.animals.iter_mut().find(|a| a.id == 40) {
                         king.arrival = None;
@@ -208,8 +219,8 @@ impl Game {
             self.campaign.steps &= !1;
         }
         self.notice(Text(
-            "The hyenas stole all the food. Search Sungrass.",
-            "鬣狗偷走了全部食物。前往日辉草原寻找猎物。",
+            "Not one scrap remains. Find the next meal in Sungrass.",
+            "连一口残肉也没留下。去日辉草原，尽快找回下一餐。",
         ));
         self.save_due = true;
     }
@@ -280,13 +291,13 @@ impl Game {
                     self.campaign.search_clock = 0.;
                     self.notice(if search == 0 {
                         Text(
-                            "No prey here. Search the eastern territory.",
-                            "这里没有猎物。去东岸领地继续寻找。",
+                            "No prey, only tracks leading away. Try the eastern territory.",
+                            "蹄印全都朝外，这里找不到食物。去东岸领地。",
                         )
                     } else {
                         Text(
-                            "The eastern territory is empty. Search the spring hunting ground.",
-                            "东岸领地没有猎物。去泉边猎场继续寻找。",
+                            "Both territories are empty. The spring is your last hope for food.",
+                            "两片领地都空了。去泉边，那里是这一餐最后的希望。",
                         )
                     });
                     self.save_due = true;
@@ -867,6 +878,33 @@ mod tests {
         assert_eq!(g.campaign.searches, 3);
         assert_eq!(g.progress(), (1, 1));
     }
+    #[test]
+    fn separate_route_king_reaches_a_body_clear_cinematic_position() {
+        let world = World::new();
+        let mut g = setup();
+        g.campaign.pact = crate::campaign::WaterPact::Separate;
+        g.campaign.instinct = Instinct::Threat;
+        g.steal_final_food();
+        g.campaign.searches = 3;
+        g.campaign.final_chase = 1;
+        g.player.pos = EMPTY_HUNT_SITES[2];
+        g.animals.clear();
+        g.summon_animal(FINAL_GAZELLE, Species::Gazelle, EMPTY_HUNT_SITES[2], 0.);
+        g.summon_animal(40, Species::Rival, g.boss_clue(), 3.);
+        for _ in 0..1200 {
+            g.move_final_actors(0.05, &world);
+            if g.animals.iter().any(|a| a.id == 40 && a.arrival.is_none()) {
+                let king = g.animals.iter().find(|a| a.id == 40).unwrap();
+                assert!(world.body_clear(king.pos, king.yaw, king.species.body()));
+                assert!(king.pos.dist(BOSS) < 0.6);
+                return;
+            }
+        }
+        panic!(
+            "king cannot finish the arrival: {:?}",
+            g.animals.iter().find(|a| a.id == 40)
+        );
+    }
 
     #[test]
     fn chase_is_continuous_invulnerable_and_kill_scene_resumes_without_rewards() {
@@ -888,6 +926,7 @@ mod tests {
                 assert!(a.pos.dist(g.player.pos) > 55.);
                 let mut reloaded_chase = false;
                 let mut reloaded_kill = false;
+                let mut reloaded_threat = false;
                 let mut fastest = 0_f32;
                 for _ in 0..2400 {
                     let before = g.final_chase_target();
@@ -943,12 +982,20 @@ mod tests {
                         g = resumed;
                         reloaded_kill = true;
                     }
+                    if !reloaded_threat && g.campaign.final_kill_clock >= 2.8 {
+                        let clock = g.campaign.final_kill_clock;
+                        g = load(g);
+                        assert_eq!(g.campaign.final_kill_clock, clock);
+                        assert!(g.final_kill_scene());
+                        assert_eq!(g.final_gazelle().unwrap().health, 0.);
+                        reloaded_threat = true;
+                    }
                     if g.campaign.final_chase == 3 {
                         break;
                     }
                 }
                 assert!(
-                    reloaded_chase && reloaded_kill,
+                    reloaded_chase && reloaded_kill && reloaded_threat,
                     "pact={pact:?}, instinct={instinct:?}, phase={}, clock={}, prey={:?}, king={:?}",
                     g.campaign.final_chase,
                     g.campaign.final_kill_clock,

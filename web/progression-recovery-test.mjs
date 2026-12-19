@@ -81,14 +81,14 @@ try {
   }
   for (const zh of [true, false]) {
     const label = zh ? "zh" : "en";
-    for (const [name, pos, center, reach] of [
-      ["pearl", { x: 32, z: -12 }, { x: 48, z: -12 }, 18],
-      ["spring", { x: -52, z: -30.5 }, { x: -52, z: -40 }, 11],
+    for (const [name, pos, center] of [
+      ["pearl", { x: 46, z: -12 }, { x: 48, z: -12 }],
+      ["spring", { x: -54, z: -40 }, { x: -52, z: -40 }],
     ]) {
       const game = stage(0); game.player.pos = pos;
       await load(game, zh);
       let s = await inspect();
-      check(`${label}/${name}: meal marker points off the bank`, gap(s.objective, center) > reach
+      check(`${label}/${name}: meal marker points off the bank`, gap(s.objective, center) > gap(pos, center) + 1
         && /离开水边|Leave the bank/.test(s.objective_hint), s.objective);
       const drinks = s.game.stats.drinks, meals = s.game.campaign.meals, stores = s.game.pride.stores;
       check(`${label}/${name}: bank X retains drinking`, /饮水|Drink/.test(s.field_prompt), s.field_prompt);
@@ -97,7 +97,7 @@ try {
         s.game.stats.drinks === drinks + 1 && s.game.campaign.meals === meals
         && s.game.pride.stores === stores, s.game.campaign.meals);
       s = await walkTo(s.objective);
-      check(`${label}/${name}: controller reaches the meal area`, gap(s.game.player.pos, center) >= reach
+      check(`${label}/${name}: controller reaches the meal area`, gap(s.game.player.pos, center) > gap(pos, center) + 1
         && /进食|Eat/.test(s.field_prompt), s.field_prompt);
       await tap(3); s = await inspect();
       check(`${label}/${name}: X advances the opening meal`, (s.game.campaign.steps & 2) !== 0

@@ -25,6 +25,8 @@ pub struct Camera {
     pub y: f32,
     pub distance: f32,
     pub story_distance: Option<f32>,
+    kill_view: Option<(f32, f32)>,
+    kill_return: Option<(f32, f32)>,
     clearance: f32,
     lift: f32,
     recenter: Option<f32>,
@@ -57,6 +59,8 @@ impl Camera {
             y: height(p) + 1.1,
             distance: 10.5,
             story_distance: None,
+            kill_view: None,
+            kill_return: None,
             clearance: 10.5,
             lift: 0.,
             recenter: None,
@@ -84,15 +88,22 @@ impl Camera {
     pub fn recenter(&mut self, yaw: f32) {
         self.recenter = Some(yaw);
     }
-    pub fn final_kill(&mut self, prey: V2, king: V2, world: &World, access: Access) {
-        let entering = self.story_distance.is_none();
+    pub fn final_kill(
+        &mut self,
+        prey: V2,
+        king: V2,
+        player: V2,
+        elapsed: f32,
+        world: &World,
+        access: Access,
+    ) {
+        if self.story_distance.is_none() {
+            self.kill_return = Some((self.yaw, self.pitch));
+        }
         self.story_distance.get_or_insert(self.distance);
-        self.focus = (prey + king) * 0.5;
-        self.y = height(prey).max(height(king)) + 1.1;
-        self.distance = 13.5;
         self.recenter = None;
         self.lift = 0.;
-        let clear_view = |camera: &Self| {
+        let clear_view = |camera: &Self, king: V2| {
             let eye = camera.raylib().position;
             [prey, king].into_iter().all(|subject| {
                 (1..=96).all(|step| {
@@ -106,25 +117,73 @@ impl Camera {
                 })
             })
         };
-        self.clearance = self.distance;
-        if entering || !clear_view(self) {
-            let side = (prey - king).angle() + PI * 0.5;
-            let mut best = (self.yaw, 0.95, 0.);
-            for pitch in [0.42, 0.62, 0.82, 1.02] {
+        if self.kill_view.is_none() {
+            let facing = (king - player).angle();
+            let mut best = (self.yaw, 0.82);
+            let contact = prey + (king - prey).unit() * king.dist(prey).min(2.);
+            // Check the entire dolly path before committing to an angle.
+            'views: for pitch in [0.32, 0.48, 0.64, 0.82, 1.02] {
                 for offset in 0..32 {
-                    self.yaw = side + offset as f32 * TAU / 32.;
-                    self.pitch = pitch;
-                    let clear = self.clear_distance(world, access, pitch, self.distance);
-                    self.clearance = clear;
-                    let score = clear - pitch * 0.8;
-                    if clear >= 9.5 && clear_view(self) && score > best.2 {
-                        best = (self.yaw, pitch, score);
+                    let signed = if offset % 2 == 0 {
+                        offset / 2
+                    } else {
+                        -(offset + 1) / 2
+                    };
+                    let yaw = facing + 0.45 + signed as f32 * TAU / 32.;
+                    let mut clear_path = true;
+                    'path: for advance in 0..=8 {
+                        let subject = king + (contact - king) * (advance as f32 / 8.);
+                        for beat in 0..=8 {
+                            self.kill_pose(
+                                prey,
+                                subject,
+                                yaw,
+                                pitch,
+                                beat as f32 * Game::FINAL_KILL_DURATION / 8.,
+                            );
+                            self.clearance = self.distance;
+                            if self.clear_distance(world, access, self.pitch, self.distance)
+                                < self.distance - 0.1
+                                || !clear_view(self, subject)
+                            {
+                                clear_path = false;
+                                break 'path;
+                            }
+                        }
+                    }
+                    if clear_path {
+                        best = (yaw, pitch);
+                        break 'views;
                     }
                 }
             }
-            self.yaw = best.0;
-            self.pitch = best.1;
-            self.clearance = self.clear_distance(world, access, self.pitch, self.distance);
+            self.kill_view = Some((best.0, best.1));
+        }
+        let (yaw, pitch) = self.kill_view.unwrap();
+        self.kill_pose(prey, king, yaw, pitch, elapsed);
+        self.clearance = self.clear_distance(world, access, self.pitch, self.distance);
+    }
+    fn kill_pose(&mut self, prey: V2, king: V2, yaw: f32, pitch: f32, elapsed: f32) {
+        let ease = |a: f32, b: f32| {
+            let t = ((elapsed - a) / (b - a)).clamp(0., 1.);
+            t * t * (3. - 2. * t)
+        };
+        let strike = ease(0., 1.65);
+        let threat = ease(1.65, Game::FINAL_KILL_DURATION);
+        self.focus = (prey + king) * 0.5 + (king - prey) * (0.35 * threat);
+        self.y = height(prey).max(height(king)) + 1.1 + 0.25 * threat;
+        self.distance = 13.5 - 3.3 * strike - 3. * threat;
+        self.yaw = yaw + 0.16 * strike + 0.12 * threat;
+        self.pitch = (pitch - 0.14 * strike).max(0.18);
+    }
+    pub fn end_final_kill(&mut self, dt: f32, interrupted: bool) {
+        self.kill_view = None;
+        if interrupted {
+            self.kill_return = None;
+        }
+        if let Some((yaw, pitch)) = self.kill_return {
+            self.yaw = angle_lerp(self.yaw, yaw, (dt * 6.).min(1.));
+            self.pitch += (pitch - self.pitch) * (dt * 6.).min(1.);
         }
     }
     pub fn raylib(&self) -> r::Camera3D {
@@ -367,7 +426,7 @@ mod camera_tests {
             camera.yaw = (prey - observer).angle();
             for advance in 0..31 {
                 let king = prey + (BOSS - prey).unit() * (7. - advance as f32 * 0.17);
-                camera.final_kill(prey, king, &world, access);
+                camera.final_kill(prey, king, observer, 0., &world, access);
                 camera.avoid_obstacles(&world, access, 1. / 30.);
                 let eye = camera.raylib().position;
                 assert!(
@@ -398,6 +457,50 @@ mod camera_tests {
                     }
                 }
             }
+        }
+    }
+    #[test]
+    fn final_kill_dolly_keeps_actors_visible_and_resumes_mid_scene() {
+        let world = World::new();
+        let access = Access::for_chapter(20);
+        let prey = world.resolve_body(
+            BOSS + (STONES[2] - BOSS).unit() * 7.,
+            0.,
+            Species::Gazelle.body(),
+        );
+        let king = prey + (BOSS - prey).unit() * 2.;
+        for approach in 0..16 {
+            let player = prey + V2::from_angle(approach as f32 * TAU / 16.) * 14.;
+            let mut camera = Camera::new(player);
+            let mut previous = None;
+            for step in 0..=92 {
+                let elapsed = step as f32 * 0.05;
+                camera.final_kill(prey, king, player, elapsed, &world, access);
+                let eye = camera.raylib().position;
+                assert!(camera.clearance >= camera.distance - 0.1);
+                if let Some(before) = previous {
+                    assert!((V2::new(eye.x, eye.z) - before).len() < 0.25);
+                }
+                previous = Some(V2::new(eye.x, eye.z));
+                for subject in [prey, king] {
+                    let (screen, depth) =
+                        camera.project([subject.x, height(subject) + 0.9, subject.z], 640.);
+                    assert!(
+                        depth > 0.
+                            && (32.0..608.).contains(&screen.x)
+                            && (40.0..408.).contains(&screen.z),
+                        "{approach}/{step}: {screen:?}"
+                    );
+                }
+                if step == 60 {
+                    let mut resumed = Camera::new(player);
+                    resumed.final_kill(prey, king, player, elapsed, &world, access);
+                    assert!((resumed.yaw - camera.yaw).abs() < 0.001);
+                    assert!((resumed.distance - camera.distance).abs() < 0.001);
+                }
+            }
+            assert!(camera.distance < 7.3);
+            assert!(camera.pitch <= 0.88);
         }
     }
     #[test]
@@ -1275,7 +1378,10 @@ impl Scene {
             {
                 continue;
             }
-            if let Some(strike) = a.melee_telegraph(world, game.access()) {
+            if let Some(strike) = a
+                .melee_telegraph(world, game.access())
+                .filter(|_| !game.final_kill_scene())
+            {
                 melee_marks(g, strike, world, game.access());
             }
             // Include feet, horns, tail, shadows and pickup markers so effects
@@ -1291,11 +1397,27 @@ impl Scene {
                 2
             };
             let mut p = Pose::animal(a, detail);
+            if a.id == 40 && game.final_kill_scene() {
+                let t = ((game.campaign.final_kill_clock - 0.95) / 0.7).clamp(0., 1.);
+                p.attack = if (0.95..1.65).contains(&game.campaign.final_kill_clock) {
+                    savanna_pride::game::BITE_CYCLE * (1. - t)
+                } else {
+                    0.
+                };
+                p.jump = (t * PI).sin().max(0.) * 0.42;
+            }
             if matches!(a.id, 162 | 122) && a.departure.is_some() {
                 p.phase += 0.38 * p.phase.sin();
             }
-            p.roar = a.id == 40 && game.spring_king_roaring();
-            p.roar_phase = 0.5;
+            let final_roar = a.id == 40
+                && game.final_kill_scene()
+                && (2.5..3.7).contains(&game.campaign.final_kill_clock);
+            p.roar = a.id == 40 && game.spring_king_roaring() || final_roar;
+            p.roar_phase = if final_roar {
+                (game.campaign.final_kill_clock - 2.5) / 1.2
+            } else {
+                0.5
+            };
             let shadow_start = shadows.colors.len();
             animals::shadow(shadows, &p, d);
             let g = if opacity < 1. {

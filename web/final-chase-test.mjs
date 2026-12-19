@@ -4,12 +4,19 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { serve } from "./server.mjs";
 
-const output = "/tmp/savanna-pride-build/final-chase-browser";
+const output = process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/final-chase-browser";
 await mkdir(output, { recursive: true });
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] });
-const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.SAVANNA_BROWSER_EXECUTABLE,
+  args: ["--enable-unsafe-swiftshader"] });
+const videoEpoch = Date.now();
+const page = await browser.newPage({ viewport: { width: 640, height: 480 },
+  ...(process.env.SAVANNA_RECORD_VIDEO ? { recordVideo: {
+    dir: process.env.SAVANNA_RECORD_VIDEO, size: { width: 640, height: 480 },
+  } } : {}),
+});
+const takes = [];
 const errors = [], checks = [];
 page.on("pageerror", e => errors.push(e.message));
 const state = () => page.evaluate(() => ({ ...savannaState, ...savannaInspection }));
@@ -82,9 +89,11 @@ try {
     assert.equal(prey.health, 34);
     assert.equal(s.chapter, 20);
     const approach = structuredClone(s.game);
-    approach.player.pos = { x: prey.pos.x + 9, z: prey.pos.z };
+    // Stand inside the open arena rather than across its ring of boulders.
+    approach.player.pos = { x: prey.pos.x + 3.5, z: prey.pos.z };
     await load(approach);
     await page.waitForFunction(() => savannaInspection.game.campaign.final_chase === 2);
+    const takeStart = (Date.now() - videoEpoch) / 1000;
     await shot(`${tag}-pounce`);
     const pos = (await state()).game.player.pos;
     await page.keyboard.down("ArrowUp");
@@ -98,10 +107,26 @@ try {
     assert.ok(s.camera_clear, "the kill camera stays outside rocks");
     assert.ok(Math.hypot(...s.camera.position.map((v,i)=>v-s.camera.target[i])) >= 9.5,
       "the kill camera keeps enough room to frame both animals");
+    assert.equal(s.game.animals.find(a => a.id === 950).health, 34,
+      "the establishing shot precedes the killing blow");
+    const wideDistance = s.camera.distance;
+    await page.waitForFunction(() => savannaInspection.game.campaign.final_kill_clock >= 1.3);
+    s = await state();
     assert.equal(s.game.animals.find(a => a.id === 950).health, 0);
     assert.ok(s.mainline_scene_caption[1].includes("瞪羚"));
     await shot(`${tag}-kill`);
+    await page.waitForFunction(() => savannaInspection.game.campaign.final_kill_clock >= 3.2);
+    s = await state();
+    assert.ok(s.camera_clear);
+    assert.ok(s.camera.distance < wideDistance - 3, "the camera pushes in after the kill");
+    assert.ok(s.mainline_scene_caption[1].includes("盯住"));
+    const king = s.game.animals.find(a => a.id === 40);
+    const heading = Math.atan2(s.game.player.pos.x - king.pos.x, s.game.player.pos.z - king.pos.z);
+    assert.ok(Math.abs(Math.atan2(Math.sin(king.yaw - heading), Math.cos(king.yaw - heading))) < .3,
+      "the king turns toward the player after killing the gazelle");
+    await shot(`${tag}-threat`);
     await page.waitForFunction(() => savannaInspection.game.chapter === 21);
+    takes.push({ tag, start: takeStart, end: (Date.now() - videoEpoch) / 1000 });
     s = await state();
     assert.equal(s.game.campaign.final_chase, 3);
     assert.equal(s.game.pride.stores, 0);
@@ -114,5 +139,11 @@ try {
   console.log(JSON.stringify({ status: "passed", checks: checks.length, output }));
 } finally {
   await writeFile(resolve(output, "partial.json"), JSON.stringify({ checks, errors }, null, 2));
+  await writeFile("/tmp/savanna-final-chase-last-state.json", JSON.stringify(await state(), null, 2));
+  const video = page.video();
+  await page.close();
+  if (video) await writeFile(resolve(output, "video.json"), JSON.stringify({
+    file: await video.path(), takes,
+  }, null, 2));
   await browser.close(); server.close();
 }

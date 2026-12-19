@@ -78,6 +78,8 @@ try {
     results.push(await testFieldScenes(browser, url, output));
   } else if (process.argv.includes("--landscape")) {
     results.push(await testLandscape(browser, url, output));
+  } else if (process.argv.includes("--music")) {
+    results.push(await testMusic(browser, url));
   } else if (process.argv.includes("--narrative")) {
     results.push(await testNarrative(browser, url, output));
   } else if (process.argv.includes("--companions")) {

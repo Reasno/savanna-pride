@@ -62,6 +62,8 @@ impl MusicState {
 pub struct Audio {
     sounds: Vec<r::Sound>,
     tracks: Vec<Track>,
+    narration: Option<r::Music>,
+    narration_key: Option<(usize, usize, bool, u8)>,
     state: MusicState,
     ready: bool,
     variant: [usize; 2],
@@ -94,6 +96,8 @@ impl Audio {
         let mut a = Self {
             sounds: vec![],
             tracks: vec![],
+            narration: None,
+            narration_key: None,
             state: MusicState::new(),
             ready,
             variant: [0; 2],
@@ -227,6 +231,55 @@ impl Audio {
             }
         }
     }
+
+    pub fn play_story(&mut self, scene: usize, page: usize, zh: bool, variant: u8) {
+        if !self.ready {
+            return;
+        }
+        let key = (scene, page, zh, variant);
+        if self.narration_key == Some(key) {
+            return;
+        }
+        self.stop_story();
+        let bytes = crate::narration_assets::bytes(scene, page, zh, variant).or_else(|| {
+            if variant > 0 {
+                crate::narration_assets::bytes(scene, page, zh, 0)
+            } else {
+                None
+            }
+        });
+        let Some(bytes) = bytes else {
+            return;
+        };
+        let music = unsafe {
+            r::LoadMusicStreamFromMemory(
+                c".ogg".as_ptr(),
+                bytes.as_ptr(),
+                bytes.len() as i32,
+            )
+        };
+        if !unsafe { r::IsMusicValid(music) } {
+            return;
+        }
+        unsafe {
+            music.looping = false;
+            r::SetMusicVolume(music, 0.65);
+            r::PlayMusicStream(music);
+        }
+        self.narration = Some(music);
+        self.narration_key = Some(key);
+    }
+
+    pub fn stop_story(&mut self) {
+        if let Some(music) = self.narration {
+            unsafe {
+                r::StopMusicStream(music);
+                r::UnloadMusicStream(music);
+            }
+        }
+        self.narration = None;
+        self.narration_key = None;
+    }
     #[cfg(target_os = "emscripten")]
     pub fn inspection(&self) -> serde_json::Value {
         serde_json::json!({
@@ -275,6 +328,11 @@ impl Audio {
                     r::StopMusicStream(track.music);
                     track.playing = false;
                 }
+            }
+        }
+        if let Some(music) = self.narration {
+            unsafe {
+                r::UpdateMusicStream(music);
             }
         }
     }
@@ -337,6 +395,19 @@ mod tests {
     }
 
     #[test]
+    fn narration_assets_cover_each_scene_page_and_language() {
+        for scene in 0..15 {
+            for page in 0..4 {
+                for zh in [true, false] {
+                    let bytes = crate::narration_assets::bytes(scene, page, zh, 0)
+                        .expect("embedded narration clip");
+                    assert!(bytes.len() > 10_000);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn all_scene_scores_decode_with_runtime_vorbis_decoder() {
         let scores: [&[u8]; 4] = [
             include_bytes!("../assets/audio/score-wild.ogg"),
@@ -360,6 +431,7 @@ mod tests {
 impl Drop for Audio {
     fn drop(&mut self) {
         if self.ready {
+            self.stop_story();
             unsafe {
                 for s in &self.sounds {
                     r::UnloadSound(*s);

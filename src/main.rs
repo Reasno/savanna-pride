@@ -2,6 +2,7 @@ mod animals;
 mod app;
 mod audio;
 mod combat_sound;
+mod narration_assets;
 mod geometry;
 mod lion;
 mod model_render;
@@ -150,6 +151,18 @@ impl Runtime {
             if self.app.menu_sound {
                 self.audio.play(7);
             }
+            if self.app.page == Page::Story {
+                self.audio.play_story(
+                    self.app.story_scene,
+                    self.app.story_line,
+                    self.app.settings.zh,
+                    self.app.story_narration_variant(),
+                );
+            } else {
+                self.audio.stop_story();
+            }
+        } else {
+            self.audio.stop_story();
         }
         self.app.game.events.clear();
         self.app.menu_sound = false;

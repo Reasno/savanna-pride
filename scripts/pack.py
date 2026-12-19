@@ -166,6 +166,9 @@ def verify(path):
             asset = f"score-{scene}.ogg"
             if (ROOT / "assets/audio" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current soundtrack: {asset}")
+        for asset in sorted((ROOT / "assets/audio/narration").glob("*.ogg")):
+            if asset.read_bytes() not in executable:
+                raise ValueError(f"Executable does not embed the current narration clip: {asset.name}")
         for name, data in raw.items():
             match = SECRET.search(data) or (None if name.startswith("licenses/") else LOCAL.search(data))
             if match:

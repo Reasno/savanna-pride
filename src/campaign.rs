@@ -754,6 +754,30 @@ impl Game {
     pub fn cub_killed(&self) -> bool {
         self.campaign.instinct == Instinct::Threat
     }
+    #[allow(dead_code)] // Called from the main binary; lib-only analysis does not see it.
+    pub(crate) fn story_narration_variant(&self, chapter: usize, page: usize) -> u8 {
+        match (chapter, page) {
+            (7, _) if self.cub_killed() => 1,
+            (10, 2) if self.cub_killed() => 1,
+            (12, 1) if self.intruder_kill_species() == Species::Elephant => 1,
+            (12, 3) if self.discoveries[4] => 1,
+            (21, 0)
+                if self.campaign.pact == WaterPact::Separate
+                    && self.animals.iter().any(|a| {
+                        crate::final_hunt::THORN_REINFORCEMENTS.contains(&a.id)
+                            && a.active()
+                            && a.arrival.is_none()
+                            && a.pos.dist(self.player.pos) < 18.
+                    }) =>
+            {
+                1
+            }
+            (21, 1) if self.cub_killed() => 1,
+            (21, 2) if self.intruder_kill_species() == Species::Elephant => 1,
+            (19, 3) if self.cub_killed() => 1,
+            _ => 0,
+        }
+    }
     pub fn finding_own_way(&self) -> bool {
         matches!(self.chapter, 22 | 23)
     }
@@ -1801,6 +1825,24 @@ impl Game {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn narration_variant_matches_branch_conditions() {
+        let mut g = Game::new(1);
+        g.campaign.instinct = Instinct::Threat;
+        assert_eq!(g.story_narration_variant(7, 0), 1);
+        assert_eq!(g.story_narration_variant(10, 2), 1);
+        assert_eq!(g.story_narration_variant(21, 1), 1);
+        assert_eq!(g.story_narration_variant(19, 3), 1);
+
+        g.discoveries[4] = true;
+        assert_eq!(g.story_narration_variant(12, 3), 1);
+
+        g.campaign.hunt_target = HuntTarget::Giraffe;
+        assert_eq!(g.story_narration_variant(12, 1), 1);
+        assert_eq!(g.story_narration_variant(21, 2), 1);
+        assert_eq!(g.story_narration_variant(0, 0), 0);
+    }
+
     #[test]
     fn old_reunion_checkpoint_keeps_wounds_and_walks_to_the_painted_stones_once() {
         let mut g = super::Game::new(1);

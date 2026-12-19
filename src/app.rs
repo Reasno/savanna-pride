@@ -934,10 +934,8 @@ impl App {
             .unwrap_or(STORY_SCENES[self.story_scene].lines[self.story_line])
     }
     pub fn story_narration_variant(&self) -> u8 {
-        self.game.story_narration_variant(
-            STORY_SCENES[self.story_scene].chapter,
-            self.story_line,
-        )
+        self.game
+            .story_narration_variant(STORY_SCENES[self.story_scene].chapter, self.story_line)
     }
     fn start_retreat(&mut self) {
         self.page = Page::Retreat;

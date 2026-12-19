@@ -14,7 +14,8 @@ mkdir -p "$cache" dist/web
 cargo metadata --locked --filter-platform wasm32-unknown-emscripten --format-version 1 > "$cache/metadata-web.json"
 input=$(python3 -c 'import json,sys,pathlib; p=next(p for p in json.load(open(sys.argv[1]))["packages"] if p["name"]=="gizlet-device-input"); print(pathlib.Path(p["manifest_path"]).parent/"web/src/emscripten.js")' "$cache/metadata-web.json")
 sysroot=$(rustc --print sysroot)
-export CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_RUSTFLAGS="--remap-path-prefix=$project=/src --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$sysroot=/rust --remap-path-prefix=$cache=/build -C link-arg=-sUSE_GLFW=3 -C link-arg=-sALLOW_MEMORY_GROWTH=1 -C link-arg=-sINITIAL_MEMORY=83886080 -C link-arg=-sSTACK_SIZE=4194304 -C link-arg=-sFILESYSTEM=1 -C link-arg=-sASSERTIONS=1 -C link-arg=--js-library -C link-arg=$input -C link-arg=--js-library -C link-arg=$project/web/library.js"
+# The bundled bilingual narration needs additional static memory.
+export CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_RUSTFLAGS="--remap-path-prefix=$project=/src --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$sysroot=/rust --remap-path-prefix=$cache=/build -C link-arg=-sUSE_GLFW=3 -C link-arg=-sALLOW_MEMORY_GROWTH=1 -C link-arg=-sINITIAL_MEMORY=100663296 -C link-arg=-sSTACK_SIZE=4194304 -C link-arg=-sFILESYSTEM=1 -C link-arg=-sASSERTIONS=1 -C link-arg=--js-library -C link-arg=$input -C link-arg=--js-library -C link-arg=$project/web/library.js"
 cargo build --release --locked --target wasm32-unknown-emscripten
 cp "$CARGO_TARGET_DIR/wasm32-unknown-emscripten/release/savanna-pride.js" dist/web/game.js
 cp "$CARGO_TARGET_DIR/wasm32-unknown-emscripten/release/savanna_pride.wasm" dist/web/savanna_pride.wasm

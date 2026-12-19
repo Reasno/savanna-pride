@@ -251,12 +251,8 @@ impl Audio {
         let Some(bytes) = bytes else {
             return;
         };
-        let music = unsafe {
-            r::LoadMusicStreamFromMemory(
-                c".ogg".as_ptr(),
-                bytes.as_ptr(),
-                bytes.len() as i32,
-            )
+        let mut music = unsafe {
+            r::LoadMusicStreamFromMemory(c".ogg".as_ptr(), bytes.as_ptr(), bytes.len() as i32)
         };
         if !unsafe { r::IsMusicValid(music) } {
             return;

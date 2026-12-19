@@ -6,7 +6,8 @@ No artwork, model, animation, music, level or source code from Tiger Simulator
 
 | Material | Production and source | Notice |
 | --- | --- | --- |
-| Cover | Golden Wilderness title painting, generated with GenerateImage; lettering and export via `scripts/store-art.py`. | Project LICENSE |
+| Main menu | Low-poly lion family painting from `assets/art/savanna-cover.jpg`, exported by `scripts/prepare-art.py`. | Project LICENSE |
+| Cover | Golden Wilderness painting for in-game backgrounds and the store cover; store lettering and export via `scripts/store-art.py`. | Project LICENSE |
 | Icon | Original stylized lion portrait `assets/art/lion-icon.jpg`, generated with GenerateImage and resized by `scripts/store-art.py`. | Project LICENSE |
 | Earth and sky | GenerateImage paintings `assets/art/golden-wilderness-soil.jpg` and `golden-wilderness-sky.jpg`. Soil is baked to a neutral 512-pixel brush texture. The mirrored 2048×512 sky strip follows the camera heading. | Project LICENSE |
 | Facial pigmentation | Original generated painting in `assets/art/lion-anatomy-reference.jpg`. Eyelid, bridge and whisker-pad pigmentation is fitted to the modeled feline skull and blended into the fur. | Project LICENSE |

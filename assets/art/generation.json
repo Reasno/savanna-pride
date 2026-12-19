@@ -26,8 +26,19 @@
       "sha256": "f4addc25af2cae7aa510fd41c0ab18b888182af150c3ae8cf8bda9f54edb7474"
     },
     {
+      "file": "savanna-cover.jpg",
+      "purpose": "Main menu illustration",
+      "generator": "TRAE GenerateImage",
+      "generated_on": "2026-12-12",
+      "sha256": "d7f809e4c413a39621734a2ddfaa4d0762038a2b63f4e3a1ee321def222ebce2",
+      "size": [
+        2560,
+        1440
+      ]
+    },
+    {
       "file": "golden-wilderness-cover.jpg",
-      "purpose": "Title painting and store cover",
+      "purpose": "In-game background and store cover",
       "generator": "TRAE GenerateImage",
       "generated_on": "2026-12-18",
       "sha256": "97fa6e37f74ffd971bd31e036c532073a03c15e808aea3b05bcb0bfcffcdfb3d",

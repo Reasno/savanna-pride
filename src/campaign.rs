@@ -755,7 +755,7 @@ impl Game {
         self.campaign.instinct == Instinct::Threat
     }
     #[allow(dead_code)] // Called from the main binary; lib-only analysis does not see it.
-    pub(crate) fn story_narration_variant(&self, chapter: usize, page: usize) -> u8 {
+    pub fn story_narration_variant(&self, chapter: usize, page: usize) -> u8 {
         match (chapter, page) {
             (7, _) if self.cub_killed() => 1,
             (10, 2) if self.cub_killed() => 1,

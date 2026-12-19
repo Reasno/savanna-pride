@@ -224,6 +224,7 @@ pub struct Ui {
     latin: r::Font,
     han: r::Font,
     cover: r::Texture2D,
+    title_cover: r::Texture2D,
     hud_atlas: r::Texture2D,
     story: Option<(usize, r::Texture2D)>,
     pub width: f32,
@@ -262,6 +263,7 @@ impl Ui {
             latin,
             han,
             cover,
+            title_cover: png_texture(include_bytes!("../assets/title-cover.png")),
             hud_atlas: png_texture(include_bytes!("../assets/hud.png")),
             story: None,
             width: 640.,
@@ -544,16 +546,19 @@ impl Ui {
         self.center(penalty.get(self.zh), x, 271., 15., SOFT);
     }
     fn cover_background(&self) {
+        self.draw_cover(self.cover);
+    }
+    fn draw_cover(&self, cover: r::Texture2D) {
         let w = self.width;
-        let scale = (w / self.cover.width as f32).max(480. / self.cover.height as f32);
+        let scale = (w / cover.width as f32).max(480. / cover.height as f32);
         let sw = w / scale;
         let sh = 480. / scale;
         unsafe {
             r::DrawTexturePro(
-                self.cover,
+                cover,
                 rect(
-                    (self.cover.width as f32 - sw) * 0.5,
-                    (self.cover.height as f32 - sh) * 0.5,
+                    (cover.width as f32 - sw) * 0.5,
+                    (cover.height as f32 - sh) * 0.5,
                     sw,
                     sh,
                 ),
@@ -566,7 +571,7 @@ impl Ui {
     }
     fn title(&self, a: &App) {
         let w = self.width;
-        self.cover_background();
+        self.draw_cover(self.title_cover);
         unsafe {
             r::DrawRectangleGradientH(
                 0,
@@ -579,7 +584,7 @@ impl Ui {
         }
         if self.zh {
             self.txt("旷野狮群", 31., 75., 53., INK);
-            self.txt("狩猎 · 探索 · 相伴", 36., 154., 20., GOLD);
+            self.txt("SAVANNA PRIDE", 36., 154., 20., GOLD);
         } else {
             self.txt("A SAVANNA ADVENTURE", 35., 34., 15., GOLD);
             self.txt("SAVANNA", 31., 57., 59., INK);
@@ -606,13 +611,6 @@ impl Ui {
             w - 22.,
             450.,
             13.,
-            INK,
-        );
-        self.right(
-            Text("HUNT · EXPLORE · BELONG", "狩猎 · 探索 · 相伴").get(self.zh),
-            w - 25.,
-            30.,
-            14.,
             INK,
         );
     }
@@ -649,18 +647,11 @@ impl Ui {
             255,
         );
         let level = format!("LV. {}", p.level);
-        self.outlined(&level, 18., top + 46., 18., GOLD, UMBER);
-        let food_x = 30. + self.width(&level, 18.);
-        icon(2, food_x, top + 47.);
+        icon(2, 18., top + 45.);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
-        self.outlined(
-            &stock,
-            food_x + 20.,
-            top + 46.,
-            20.,
-            if g.work_paused() { 0xffbd97 } else { INK },
-            UMBER,
-        );
+        self.outlined(&stock, 38., top + 45., 18., GOLD, UMBER);
+        let level_x = 50. + self.width(&stock, 18.);
+        self.outlined(&level, level_x, top + 45., 18., GOLD, UMBER);
     }
     fn hud(&self, a: &App) {
         let w = self.width;
@@ -670,9 +661,6 @@ impl Ui {
         self.status_frame(g);
         if a.settings.radar_map {
             self.radar(a, rise);
-        }
-        if a.saved > 0. {
-            self.text(Text("Journey saved", "旅程已保存"), 226., 20., 12., SOFT);
         }
         let objective = g.objective();
         let mission_bottom = self.mission(g, Some(g.objective_hint()));
@@ -867,12 +855,26 @@ impl Ui {
                     )
                 })
             });
-        if let Some((speaker, words)) = spoken {
+        let message = spoken.or_else(|| {
+            g.notices
+                .last()
+                .filter(|_| cue.is_none())
+                .map(|notice| (None, notice.text))
+        });
+        let saved = a.saved > 0.;
+        if message.is_some() || saved {
             let reserve = if a.settings.radar_map { 136. } else { 0. };
             let middle = (w - reserve) * 0.5;
-            let rows = self.wrapped_lines(words.get(self.zh), 19., (w - reserve - 96.).min(720.));
-            let y = subtitle_bottom - rows.len() as f32 * 26.;
-            if let Some(speaker) = speaker {
+            let size = 19.;
+            let line_h = 26.;
+            let mut rows = message.map_or_else(Vec::new, |(_, words)| {
+                self.wrapped_lines(words.get(self.zh), size, (w - reserve - 96.).min(720.))
+            });
+            if saved {
+                rows.push(Text("Journey saved", "旅程已保存").get(self.zh).into());
+            }
+            let y = subtitle_bottom - rows.len() as f32 * line_h;
+            if let Some((Some(speaker), _)) = message {
                 let speaker = speaker.get(self.zh);
                 self.outlined(
                     speaker,
@@ -887,21 +889,11 @@ impl Ui {
                 self.outlined(
                     line,
                     middle - self.width(line, 19.) * 0.5,
-                    y + i as f32 * 26.,
-                    19.,
+                    y + i as f32 * line_h,
+                    size,
                     INK,
                     UMBER,
                 );
-            }
-        }
-        if let Some(notice) = g
-            .notices
-            .last()
-            .filter(|_| spoken.is_none() && cue.is_none())
-        {
-            let rows = self.wrapped_lines(notice.text.get(self.zh), 17., (w - 260.).min(420.));
-            for (i, s) in rows.iter().enumerate() {
-                self.outlined(s, 16., 113. + i as f32 * 21., 17., GOLD, UMBER);
             }
         }
     }
@@ -2614,6 +2606,7 @@ impl Drop for Ui {
             r::UnloadFont(self.latin);
             r::UnloadFont(self.han);
             r::UnloadTexture(self.cover);
+            r::UnloadTexture(self.title_cover);
             r::UnloadTexture(self.hud_atlas);
             if let Some((_, tex)) = self.story {
                 r::UnloadTexture(tex);

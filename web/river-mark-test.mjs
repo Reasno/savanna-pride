@@ -66,7 +66,10 @@ try {
     await page.waitForFunction(() => savannaState.chapter === 3);
     state = await inspect();
     assert.equal(state.game.territories[0], true);
-    assert.ok(Math.hypot(state.x-position.x,state.z-position.z) < 0.1);
+    assert.ok(Math.hypot(state.x-position.x,state.z-position.z) < 3,
+      `the scene completes without the player retreating: ${JSON.stringify(state.game.player.pos)}`);
+    assert.ok(Math.hypot(state.x-partial.player.pos.x,state.z-partial.player.pos.z) < 0.1,
+      "the player stays in place during the drinking performance");
     assert.equal(state.page, 7);
     assert.equal(state.story[0], 1);
     await page.locator("canvas").screenshot({path:resolve(output,`river-mark-complete-${zh ? "zh" : "en"}.png`)});

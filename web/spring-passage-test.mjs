@@ -68,7 +68,7 @@ async function walkTo(goal, label) {
   let s = await inspect();
   const origin = s.game.player.pos;
   let walked = 0, maxJump = 0;
-  for (let i = 0; i < 240 && s.page === 1 && gap(s.game.player.pos, goal) > 1.25; i++) {
+  for (let i = 0; i < 240 && s.page === 1 && gap(s.game.player.pos, goal) > 1; i++) {
     const p = s.camera.position, t = s.camera.target, pos = s.game.player.pos;
     const l = Math.hypot(t[0] - p[0], t[2] - p[2]), d = gap(pos, goal);
     const fx = (t[0] - p[0]) / l, fz = (t[2] - p[2]) / l;
@@ -108,8 +108,10 @@ try {
   await shot("painted-stones");
   await walkTo(bank, "painted stones to the bank along the hoofprints");
   const before = await inspect();
-  check("spring drinking objective stays at the bank",
-    before.chapter === 15 && gap(before.objective, bank) < .1 && before.objective_hint.includes("X"), before.objective);
+  check("spring drinking objective points to the shoreline",
+    before.chapter === 15 && gap(before.objective, { x: -52, z: -40 }) < 5
+      && before.objective_hint.includes("X"), before.objective);
+  await walkTo(before.objective, "bank to the drinking spot on foot");
   await tap(3);
   const after = await inspect();
   check("X starts the chapter drinking sequence", (after.game.campaign.steps & 2) !== 0, after.game.campaign.steps);

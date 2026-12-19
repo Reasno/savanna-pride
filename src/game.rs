@@ -2383,6 +2383,8 @@ impl Game {
         let threatened = self.animals.iter().any(|a| {
             a.alive() && a.species.dangerous() && a.alert > 0. && a.pos.dist(self.player.pos) < 18.
         });
+        let drinking_at_spring =
+            self.chapter == 15 && self.campaign.steps & 6 == 2 && self.at_spring_drink_site();
         let access = self.access();
         let p = &mut self.player;
         p.landing = (p.landing - dt).max(0.);
@@ -2517,6 +2519,8 @@ impl Game {
         } else if input.attack {
             aim.map(|a| angle_lerp(p.yaw, a.1, dt * 10.))
                 .unwrap_or(p.yaw)
+        } else if drinking_at_spring {
+            angle_lerp(p.yaw, (SPRING - p.pos).angle(), (dt * 8.).min(1.))
         } else {
             p.yaw
         };
@@ -3572,18 +3576,34 @@ impl Game {
         }
         if let Some(site) = self.water_actor_site(crate::narrative::FieldRole::Sena) {
             let before = self.pride.pos;
-            let goal = self.water_actor_approach(before, site);
+            let body = Body::LION.scaled(0.86);
+            let center = if self.chapter == 2 { WATER } else { SPRING };
+            let access = self.access();
             (self.pride.pos, self.pride.yaw) = world.navigate(
-                self.access(),
+                access,
                 &mut self.pride.navigation,
                 before,
                 self.pride.yaw,
-                goal,
-                (dt * 4.2).min(before.dist(goal)),
-                Body::LION.scaled(0.86),
+                site,
+                (dt * 4.2).min(before.dist(site)),
+                body,
                 dt,
                 |_| true,
             );
+            if self.pride.pos.dist(site) < 0.2 {
+                let pos = self.pride.pos;
+                let yaw = self.pride.yaw;
+                self.pride.yaw = access
+                    .move_body(
+                        world,
+                        pos,
+                        yaw,
+                        pos,
+                        angle_lerp(yaw, (center - pos).angle(), (dt * 8.).min(1.)),
+                        body,
+                    )
+                    .1;
+            }
             self.pride.speed = self.pride.pos.dist(before) / dt;
             self.pride.stride_phase += self.pride.speed * dt * 2.;
             return;
@@ -3782,19 +3802,23 @@ impl Game {
             ][member - 1];
             if let Some(site) = self.water_actor_site(role) {
                 let before = self.pride.companions[member - 1].pos;
-                let goal = self.water_actor_approach(before, site);
                 let c = &mut self.pride.companions[member - 1];
+                let body = Body::LION.scaled(Companion::scale(member));
                 (c.pos, c.yaw) = world.navigate(
                     access,
                     &mut c.navigation,
                     before,
                     c.yaw,
-                    goal,
-                    (dt * 4.2).min(before.dist(goal)),
-                    Body::LION.scaled(Companion::scale(member)),
+                    site,
+                    (dt * 4.2).min(before.dist(site)),
+                    body,
                     dt,
                     |_| true,
                 );
+                if c.pos.dist(site) < 0.2 {
+                    let yaw = angle_lerp(c.yaw, (SPRING - c.pos).angle(), (dt * 8.).min(1.));
+                    c.yaw = access.move_body(world, c.pos, c.yaw, c.pos, yaw, body).1;
+                }
                 c.speed = c.pos.dist(before) / dt;
                 c.stride_phase += c.speed * dt * 2.;
                 continue;

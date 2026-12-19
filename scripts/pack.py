@@ -153,7 +153,7 @@ def verify(path):
         for asset in ("savanna-han.ttf", "barlow-condensed.ttf"):
             if (ROOT / "assets" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current UI font: {asset}")
-        for asset in ("cover.png", "terrain.png", "sky.png", "hud.png"):
+        for asset in ("cover.png", "title-cover.png", "terrain.png", "sky.png", "hud.png"):
             if (ROOT / "assets" / asset).read_bytes() not in executable:
                 raise ValueError(f"Executable does not embed the current painting: {asset}")
         for asset in ("savanna.spm", "materials.png"):

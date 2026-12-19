@@ -4,7 +4,7 @@ use crate::{
     content::*,
     game::Game,
     math::V2,
-    world::{Body, Navigation, World},
+    world::{Body, Navigation, World, body_contact, terrain_height},
 };
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy)]
@@ -1145,9 +1145,30 @@ impl Game {
                 .map(|_| hint)
         })
     }
-    pub(crate) fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
+    fn shore_site(&self, pool: usize, angle: f32, setback: f32) -> V2 {
+        let (center, radius) = [(WATER, 14.), (SPRING, 9.)][pool];
+        let level = self.water_levels()[pool].expect("story pool has water");
+        let outward = V2::from_angle(angle);
+        let (mut wet, mut dry) = (0., radius);
+        for _ in 0..11 {
+            let mid = (wet + dry) * 0.5;
+            if terrain_height(center + outward * mid) < level {
+                wet = mid;
+            } else {
+                dry = mid;
+            }
+        }
+        center + outward * (dry + setback)
+    }
+    pub fn spring_drink_site(&self) -> V2 {
+        self.shore_site(1, 0.08, 1.0)
+    }
+    pub fn at_spring_drink_site(&self) -> bool {
+        self.player.pos.dist(self.spring_drink_site()) < 1.25
+    }
+    pub fn water_actor_site(&self, role: FieldRole) -> Option<V2> {
         if self.chapter == 2 && role == FieldRole::Sena {
-            return Some(WATER + V2::new(-8., -5.));
+            return Some(self.shore_site(0, -2.08, 0.85));
         }
         if self.chapter != 15 || !self.mainline_enemies_clear(&[140, 141]) {
             return None;
@@ -1157,20 +1178,21 @@ impl Game {
             FieldRole::Nara => 1,
             FieldRole::Imani => 2,
             FieldRole::Kora => 3,
+            FieldRole::Cub => return Some(self.shore_site(1, 2.85, 0.36)),
             _ => return None,
         };
         let preferred = [
-            V2::new(-3., 0.),
-            V2::new(0., 1.),
-            V2::new(-5., 2.),
-            V2::new(3., 2.),
-        ]
-        .map(|offset| SPRING_BANK + offset);
+            self.shore_site(1, -0.83, 0.82),
+            self.shore_site(1, 0.95, 0.78),
+            self.shore_site(1, -1.90, 0.78),
+            self.shore_site(1, 2.02, 0.95),
+        ];
         let clear = |site: V2| {
-            Body::LION
-                .closest(self.player.pos, self.player.yaw, site)
-                .dist(site)
-                >= 2.25
+            body_contact(
+                (self.player.pos, self.player.yaw, Body::LION),
+                (site, (SPRING - site).angle(), Body::LION.scaled(0.9)),
+            )
+            .1 <= 0.
         };
         if clear(preferred[index]) {
             return Some(preferred[index]);
@@ -1181,26 +1203,12 @@ impl Game {
             .iter()
             .filter(|&&site| !clear(site))
             .count();
-        [V2::new(6., 0.), V2::new(-8., 0.), V2::new(8., -3.)]
+        [-2.78, 0.08]
             .into_iter()
-            .map(|offset| SPRING_BANK + offset)
+            .map(|angle| self.shore_site(1, angle, 0.9))
             .filter(|&site| clear(site))
             .nth(rank)
             .or(Some(preferred[index]))
-    }
-    pub(crate) fn water_actor_approach(&self, from: V2, site: V2) -> V2 {
-        let offset = site.x - SPRING_BANK.x;
-        if self.chapter != 15 || offset.abs() <= 5. || (site.x - from.x) * offset.signum() < 0.5 {
-            return site;
-        }
-        // Reach an outside station from the dry bank, behind the other
-        // lionesses, so their bodies do not block the last few steps.
-        let approach_z = SPRING_BANK.z + 7.;
-        if from.z < approach_z - 0.75 {
-            V2::new(from.x, approach_z)
-        } else {
-            V2::new(site.x + offset.signum() * 0.6, approach_z)
-        }
     }
     pub(crate) fn field_destination(&self, role: FieldRole) -> Option<V2> {
         self.field_targets()
@@ -1296,7 +1304,10 @@ impl Game {
         }
         if self.chapter == 15 && self.pride.cub && !self.cub_killed() {
             let mother = self.pride.companions[0].pos;
-            add(FieldRole::Cub, mother + V2::new(1.4, -1.), mother, 0.);
+            let site = self
+                .water_actor_site(FieldRole::Cub)
+                .unwrap_or(mother + V2::new(1.4, -1.));
+            add(FieldRole::Cub, site, mother, 0.);
         }
         if matches!(self.chapter, 6 | 7) {
             let mother = if self.chapter == 6 {

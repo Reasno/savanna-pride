@@ -1524,7 +1524,7 @@ impl Scene {
             && game.campaign.steps & 2 != 0
             && game.campaign.steps & 4 == 0
             && lion.speed < 0.1
-            && lion.pos.dist(savanna_pride::content::SPRING_BANK) < 8.
+            && game.at_spring_drink_site()
         {
             pose.drinking = 1.;
             pose.drink_phase = clock / 1.8;
@@ -1606,7 +1606,10 @@ impl Scene {
                             | FieldRole::Kora
                             | FieldRole::Cub
                     )
-                    && game.campaign.steps & 2 != 0)
+                    && game.campaign.steps & 6 == 2
+                    && game
+                        .water_actor_site(actor.role)
+                        .is_some_and(|site| actor.pos.dist(site) < 0.55))
                 && actor.speed < 0.1
             {
                 p.drinking = 1.;

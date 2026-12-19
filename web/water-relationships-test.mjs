@@ -130,6 +130,15 @@ export async function testWaterRelationships(browser,url,output) {
           ["Sena","Nara","Imani","Kora"].every(role=>s.field_actors.some(a=>a.role===role)));
         check(`drought: exact existing cub count (${alive},${zh})`,
           s.field_actors.filter(a=>a.role==="Cub").length===Number(alive));
+        const site=s.objective;
+        for(let i=0;i<120;i++) {
+          const p=s.game.player.pos, yaw=s.camera.yaw, dx=site.x-p.x,dz=site.z-p.z;
+          const d=Math.hypot(dx,dz);
+          if(d<1) break;
+          await input([(-dx*Math.cos(yaw)+dz*Math.sin(yaw))/d,(-dx*Math.sin(yaw)-dz*Math.cos(yaw))/d,0,0]);
+          await frames(6);s=await inspect();
+        }
+        await input();await frames();s=await inspect();
         check(`drought: X is collective drinking (${alive},${zh})`,
           s.interaction.includes(zh?"一起饮水":"Drink together"));
         check(`drought: discovered spring context guides the whole pride (${alive},${zh})`,
@@ -146,18 +155,15 @@ export async function testWaterRelationships(browser,url,output) {
         check(`drought: drinking context describes approaching companions (${alive},${zh})`,
           s.chapter_context.includes(zh?"同伴":"companions"));
         await page.waitForFunction(()=>savannaInspection.game.campaign.group_drink_clock>0.5);
+        const settled=(await inspect()).field_actors.filter(a=>["Sena","Nara","Imani","Kora"].includes(a.role));
         if(zh) await page.locator("canvas").screenshot({path:resolve(output,
           alive?"drought-pride-cub.png":"drought-pride-adults.png")});
         await page.waitForFunction(()=>savannaInspection.game.chapter===16);
         s=await inspect();
-        const drinkSites = {
-          Sena:{x:-53.5,z:-34}, Nara:{x:-44.5,z:-34},
-          Imani:{x:-55.5,z:-32}, Kora:{x:-47.5,z:-32},
-        };
         check(`drought: all arrive before completion (${alive},${zh})`,
-          Object.entries(drinkSites).every(([role,site])=>{
-            const actor=s.field_actors.find(a=>a.role===role);
-            return actor && Math.hypot(actor.pos.x-site.x,actor.pos.z-site.z)<0.8;
+          settled.length===4 && settled.every(({role,pos})=>{
+            const actor=s.field_actors.find(a=>a.role===role), radius=Math.hypot(pos.x+52,pos.z+40);
+            return radius>1 && radius<8 && actor && Math.hypot(actor.pos.x-pos.x,actor.pos.z-pos.z)<0.8;
           }));
         check(`drought: collective drink opens withdrawal (${alive},${zh})`,s.game.chapter===16);
         game=stage(15,alive);game.chapter=16;game.story.chapter=16;

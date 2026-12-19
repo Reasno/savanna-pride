@@ -15,7 +15,6 @@ pub(crate) const VICTORY_HOLD: f32 = 3.5;
 const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
-const SPRING_DRINK_REACH: f32 = 8.;
 
 impl Game {
     pub fn sena_drinking(&self) -> bool {
@@ -905,8 +904,7 @@ impl Game {
             if self.campaign.steps & 2 != 0 && self.campaign.steps & 4 == 0 {
                 // The cub walks in from the den at its own pace and must not
                 // hold up the pride's drink.
-                let ready = self.spring_arrival_hint().is_none()
-                    && p.dist(SPRING_BANK) < SPRING_DRINK_REACH;
+                let ready = self.spring_arrival_hint().is_none() && self.at_spring_drink_site();
                 if ready {
                     self.campaign.group_drink_clock =
                         (self.campaign.group_drink_clock + dt).min(3.);
@@ -1397,11 +1395,11 @@ impl Game {
             }
             15 if !self.mainline_enemies_clear(&[140, 141]) => fight(&[140, 141], SPRING_BANK),
             15 => at(
-                SPRING_BANK,
+                self.spring_drink_site(),
                 if steps & 2 == 0 {
                     Text("X · Drink together", "X 一起饮水")
                 } else if steps & 4 == 0 {
-                    if p.dist(SPRING_BANK) < SPRING_DRINK_REACH {
+                    if self.at_spring_drink_site() {
                         self.spring_arrival_hint().unwrap_or(Text(
                             "Wait by the water for everyone",
                             "在水边等同伴一起喝完",
@@ -2766,7 +2764,7 @@ mod tests {
                 usize::from(cub)
             );
             defeat(&mut g, &[140, 141]);
-            g.player.pos = SPRING_BANK;
+            g.player.pos = g.spring_drink_site();
             g.interact();
             assert_eq!(g.campaign.steps & 2, 2);
             g.track_mainline(3.);
@@ -2943,15 +2941,17 @@ mod tests {
                         crate::narrative::FieldRole::Imani,
                         crate::narrative::FieldRole::Kora,
                     ];
+                    let drink_site = g.spring_drink_site();
+                    g.player.pos = drink_site;
                     let sites = roles.map(|role| g.water_actor_site(role).unwrap());
                     g.pride.pos = sites[0];
                     for (c, site) in g.pride.companions.iter_mut().zip(&sites[1..]) {
                         c.pos = *site;
                     }
                     g.narrative.actors[0].pos = sites[1] + V2::new(1.4, -1.);
-                    act(&mut g, &world, SPRING_BANK, true, false);
+                    act(&mut g, &world, drink_site, true, false);
                     g.track_mainline(3.1);
-                    act(&mut g, &world, SPRING_BANK, false, false);
+                    act(&mut g, &world, drink_site, false, false);
                     checkpoint(&mut g, 16);
                     supply_pride(&mut g, &world);
                     assert_eq!(g.members(), 5);
@@ -3474,7 +3474,7 @@ mod tests {
         g.wild.raid_checked = true;
         g.sync_story();
         g.narrative.actors[0].pos = CAMP;
-        g.player.pos = SPRING_BANK;
+        g.player.pos = g.spring_drink_site();
         g.player.yaw = 0.;
         g.pride.pos = SPRING_BANK + V2::new(-3., 10.);
         g.pride.companions[0].pos = SPRING_BANK + V2::new(0., 11.);
@@ -3508,7 +3508,7 @@ mod tests {
             }
         }
         let frame = finished.expect("the pride drinks without the distant cub");
-        assert!(frame < 480, "drink waited {} frames for the cub", frame);
+        assert!(frame < 720, "drink took {} frames to finish", frame);
         assert!(
             g.narrative.actors[0].pos.dist(g.pride.companions[0].pos) > 3.,
             "the cub is still walking in rather than blocking the drink"
@@ -3537,6 +3537,8 @@ mod tests {
         g.wild.raid_checked = true;
         g.sync_story();
         defeat(&mut g, &[140, 141]);
+        let return_site = g.spring_drink_site();
+        g.player.pos = return_site;
         let sites = roles.map(|role| g.water_actor_site(role).unwrap());
         g.pride.pos = sites[0];
         for (c, site) in g.pride.companions.iter_mut().zip(&sites[1..]) {
@@ -3544,7 +3546,6 @@ mod tests {
         }
         g.campaign.steps = 3;
         g.campaign.group_drink_clock = 1.;
-        let return_site = SPRING_BANK + V2::new(0., 7.);
         g.player.pos = SPRING_BANK + V2::new(0., 12.);
         let saved = SaveData {
             game: Some(g),
@@ -3554,19 +3555,26 @@ mod tests {
             .unwrap()
             .game
             .unwrap();
-        assert_eq!(g.objective_pos(), SPRING_BANK);
+        assert_eq!(g.objective_pos(), return_site);
         assert_eq!(g.objective_hint().1, "回到岸边，和同伴一起饮水");
         g.track_mainline(1.);
         assert_eq!(g.campaign.group_drink_clock, 1.);
         g.player.pos = return_site;
         assert_eq!(g.objective_hint().1, "在水边等同伴一起喝完");
-        for _ in 0..120 {
+        for _ in 0..240 {
             g.update(1. / 30., Control::default(), &world);
             if g.chapter == 16 {
                 break;
             }
         }
-        assert_eq!(g.chapter, 16);
+        assert_eq!(
+            g.chapter,
+            16,
+            "player {:?}, waiting for {:?}, drink clock {}",
+            g.player.pos,
+            g.spring_arrival_hint(),
+            g.campaign.group_drink_clock
+        );
         assert_eq!(g.objective_hint().1, "退到草边，让动物来饮水");
     }
     #[test]

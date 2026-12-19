@@ -140,6 +140,8 @@ try {
     }
     await load(stageSpring(1, { x: -50.5, z: -34 }, { x: 0, z: 8 }), zh);
     let spring = await inspect();
+    const drinkSite = spring.objective;
+    spring = await walkTo(drinkSite, 1);
     check(`${label}: spring drink offers X together`,
       /一起饮水|Drink together/.test(spring.field_prompt), spring.field_prompt);
     await tap(3); spring = await inspect();
@@ -161,13 +163,13 @@ try {
     await load(stageSpring(3, { x: -50.5, z: -25 }, { x: -49.1, z: -33 }), zh);
     spring = await inspect();
     check(`${label}: strayed spring waiter points back to the bank`,
-      gap(spring.objective, { x: -50.5, z: -34 }) < .1
+      gap(spring.objective, drinkSite) < .1
       && /回到岸边|Return to the bank/.test(spring.objective_hint), spring.objective_hint);
     const drinkClock = spring.game.campaign.group_drink_clock;
     await frames(30); spring = await inspect();
     check(`${label}: waiting away from the bank claims no progress`,
       spring.game.campaign.group_drink_clock === drinkClock, spring.game.campaign.group_drink_clock);
-    await walkTo(spring.objective);
+    await walkTo(spring.objective, 1);
     await page.waitForFunction(() => savannaState.chapter === 16,
       null, { timeout: 45000 });
     spring = await inspect();

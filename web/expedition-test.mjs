@@ -16,7 +16,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
 
   async function invertSetting() {
     await tap(9);
-    for (let i = 0; i < 3; i++) await tap(13);
+    for (let i = 0; i < 2; i++) await tap(13);
     await tap(1);
     check("controller opens settings", (await inspect()).page === 4);
     for (let i = 0; i < 5; i++) await tap(13);

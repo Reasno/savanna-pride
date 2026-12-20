@@ -21,7 +21,6 @@ pub enum Page {
 pub const PAUSE_OPTIONS: &[Text] = &[
     Text("Return to the wild", "返回旷野"),
     Text("Open journal", "打开日志"),
-    Text("Eat one food", "吃一份食物"),
     Text("Settings", "设置"),
     Text("Save & return to title", "保存并返回标题"),
     #[cfg(not(target_os = "emscripten"))]
@@ -589,22 +588,11 @@ impl App {
                             self.open_journal();
                         }
                         2 => {
-                            if self.game.eat() {
-                                self.toast(Text(
-                                    "A meal restores fullness and health",
-                                    "已进食，恢复饱腹和生命",
-                                ));
-                                self.save();
-                            } else if let Some(notice) = self.game.notices.last() {
-                                self.toast(notice.text);
-                            }
-                        }
-                        3 => {
                             self.page = Page::Settings;
                             self.previous = Page::Pause;
                             self.choice = 0;
                         }
-                        4 => {
+                        3 => {
                             self.save();
                             if !self.save_error {
                                 self.page = Page::Title;
@@ -612,7 +600,7 @@ impl App {
                             }
                         }
                         #[cfg(not(target_os = "emscripten"))]
-                        5 => {
+                        4 => {
                             self.save();
                             self.quit = !self.save_error;
                         }

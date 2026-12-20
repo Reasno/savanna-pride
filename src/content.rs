@@ -66,7 +66,6 @@ mod localization_tests {
         for dialogue in crate::narrative::DIALOGUES {
             check(dialogue.title);
             for line in dialogue.lines {
-                check(line.speaker);
                 check(line.words);
             }
         }

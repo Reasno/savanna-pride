@@ -9,7 +9,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy)]
 pub struct Line {
-    pub speaker: Text,
+    pub anchor: Option<&'static str>,
     pub words: Text,
     pub gate: u8,
 }
@@ -727,13 +727,13 @@ impl Game {
         if id == 12 && line == 1 {
             return if self.intruder_kill_species() == crate::game::Species::Elephant {
                 Text(
-                    "An elephant. The male's scent is on its wounds, too.",
-                    "大象。伤口上也有那头雄狮的气味。",
+                    "Nara examines the elephant. The male's scent is on its wounds, too.",
+                    "纳拉低头查看大象。伤口上也留着那头雄狮的气味。",
                 )
             } else {
                 Text(
-                    "A giraffe. The male's scent is on its wounds, too.",
-                    "长颈鹿。伤口上也有那头雄狮的气味。",
+                    "Nara examines the giraffe. The male's scent is on its wounds, too.",
+                    "纳拉低头查看长颈鹿。伤口上也留着那头雄狮的气味。",
                 )
             };
         }
@@ -848,7 +848,7 @@ impl Game {
         None
     }
     fn redundant_field_narration(chapter: usize, index: usize, line: &Line) -> bool {
-        line.speaker.1 == "旁白"
+        line.anchor.is_none()
             && matches!(
                 (chapter, index),
                 (0, 3..=6)
@@ -930,7 +930,7 @@ impl Game {
         if matches!(id, 4 | 18) && line == 0 {
             return self.campaign.steps & 1 != 0;
         }
-        let Some(_row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
+        let Some(row) = DIALOGUES.get(id).and_then(|d| d.lines.get(line)) else {
             return false;
         };
         if !self
@@ -939,12 +939,16 @@ impl Game {
         {
             return false;
         }
-        let role = match self.dialogue_speaker(id, line).1 {
-            "塞娜" => FieldRole::Sena,
-            "纳拉" => FieldRole::Nara,
-            "伊玛妮" => FieldRole::Imani,
-            "科拉" => FieldRole::Kora,
-            "赤岩之王" => {
+        // The solo route substitutes observations by the lone protagonist.
+        if self.cub_killed() && matches!(id, 20 | 21) && line != 0 {
+            return true;
+        }
+        let role = match row.anchor {
+            Some("塞娜") => FieldRole::Sena,
+            Some("纳拉") => FieldRole::Nara,
+            Some("伊玛妮") => FieldRole::Imani,
+            Some("科拉") => FieldRole::Kora,
+            Some("赤岩之王") => {
                 return self.animals.iter().any(|a| {
                     a.id == 40 && self.ridge_king_visible() && a.pos.dist(self.player.pos) <= 18.
                 });

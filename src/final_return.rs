@@ -1,4 +1,4 @@
-use crate::{content::*, game::Game, math::V2, pride::HUNTERS};
+use crate::{content::*, game::Game, math::V2};
 
 pub(crate) const RETURN_ORDER: [usize; 4] = [3, 2, 1, 0];
 pub(crate) const RETURN_RUN_SPEED: f32 = 18.;
@@ -188,16 +188,16 @@ impl Game {
         if self.cub_killed() {
             [
                 Text(
-                    "Sena brushes your mane. She says nothing of the ravine. You won alone, and a home still waits to be guarded.",
-                    "塞娜轻蹭你的鬃毛，没有提沟谷里的事。你独自赢了，还有一个家要守住。",
+                    "Sena brushes your mane and follows you back toward camp.",
+                    "塞娜轻蹭你的鬃毛，随后跟你走上回营的路。",
                 ),
                 Text(
                     "Nara lets your cheek touch hers once, then returns to her sisters.",
                     "纳拉只让你碰了碰脸颊，就退回姊妹身旁。",
                 ),
                 Text(
-                    "Imani meets your cheek without questions. Tomorrow the spring will still feed the pride.",
-                    "伊玛妮迎上你的脸颊，没有多问。明天，泉边仍会养活全群。",
+                    "Imani meets your cheek, then turns toward the trail to camp.",
+                    "伊玛妮迎上你的脸颊，随后转向回营的兽道。",
                 ),
                 Text(
                     "Kora rubs your neck, then turns at once to watch the trail behind.",
@@ -207,20 +207,20 @@ impl Game {
         } else {
             [
                 Text(
-                    "Sena rubs your mane as at your first shared meal. After all this distance, you go home together.",
-                    "塞娜蹭过你的鬃毛，像第一次分食时那样。走了这么远，你们终于一起回家。",
+                    "Sena brushes your mane as she did after your first shared meal. You follow the dry river home together.",
+                    "塞娜蹭过你的鬃毛，像第一次分食时那样。你们沿干河一起回营。",
                 ),
                 Text(
-                    "Nara presses her cheek to your neck. The cub saved in the ravine can sleep safely tonight.",
-                    "纳拉把脸颊贴在你的颈侧。沟谷里救下的幼崽，今晚能安心睡了。",
+                    "Nara presses her cheek to your neck. The cub saved in the ravine is on its way home too.",
+                    "纳拉把脸颊贴在你的颈侧。沟谷里救下的幼崽也踏上了归途。",
                 ),
                 Text(
-                    "Imani meets your cheek. Tomorrow on the hunting ground, you will strike together for the whole pride.",
-                    "伊玛妮迎上你的脸颊。明天的猎场，你们仍要一同为全群出击。",
+                    "Imani meets your cheek, then turns toward the trail to camp.",
+                    "伊玛妮迎上你的脸颊，随后转向回营的兽道。",
                 ),
                 Text(
-                    "Kora rubs your neck, then turns to guard the trail behind. You lead everyone home; she holds the rear.",
-                    "科拉蹭过你的颈侧，转身守住身后的兽道。你带大家回家，她守着退路。",
+                    "Kora brushes your neck and turns to watch the trail behind.",
+                    "科拉蹭过你的颈侧，转身看向身后的兽道。",
                 ),
             ][member]
         }
@@ -347,8 +347,7 @@ impl Game {
 
     pub(crate) fn return_caption(&self) -> Option<(Option<Text>, Text)> {
         let member = self.campaign.return_speaker? as usize;
-        (self.chapter == 22 && member < 4)
-            .then(|| (Some(HUNTERS[member]), self.return_talk_words(member)))
+        (self.chapter == 22 && member < 4).then(|| (None, self.return_talk_words(member)))
     }
 }
 
@@ -359,6 +358,7 @@ mod tests {
         campaign::{Instinct, WaterPact},
         game::{Animal, Control, Species},
         pride::Duty,
+        pride::HUNTERS,
         world::World,
     };
 
@@ -589,7 +589,9 @@ mod tests {
                 assert_eq!(g.context().1, g.return_talk_prompt(member).1);
                 g.interact();
                 assert_eq!(g.campaign.return_speaker, Some(member as u8));
-                assert_eq!(g.mainline_scene_caption().unwrap().0, Some(HUNTERS[member]));
+                let (speaker, words) = g.mainline_scene_caption().unwrap();
+                assert_eq!(speaker, None);
+                assert!(words.1.starts_with(HUNTERS[member].1));
                 g.interact();
                 assert_eq!(g.campaign.return_talks.count_ones() as usize, n);
                 g = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();

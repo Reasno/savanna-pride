@@ -104,16 +104,6 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
         pose.speed = g.pride.speed;
         pose.attack = g.pride.strike_timer();
         pose.stalk = g.sneaking_to_cub();
-        if g.narrative.subtitle.as_ref().is_some_and(|s| {
-            savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
-                .speaker
-                .0
-                == "塞娜"
-        }) && pos.dist(g.player.pos) < 12.
-            && pose.speed < 0.2
-        {
-            pose.yaw = (g.player.pos - pos).angle();
-        }
         world = crate::model_render::head_anchor(&pose, "lioness");
     } else if let Some((i, companion)) = g
         .pride
@@ -134,6 +124,16 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
         pose.stalk = g.sneaking_to_cub();
         world = crate::model_render::head_anchor(&pose, "lioness");
     }
+    Some(project_marker(a, width, pos, world, animal.map(|a| a.id)))
+}
+
+fn project_marker(
+    a: &App,
+    width: f32,
+    pos: V2,
+    world: [f32; 3],
+    animal: Option<u32>,
+) -> ObjectiveMarker {
     let (projected, depth) = a.camera.project(world, width);
     let overhead = depth > 0.01
         && (24.0..=width - 24.).contains(&projected.x)
@@ -158,14 +158,33 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
     if screen.x < 245. && screen.z < 125. {
         screen.z = 125.;
     }
-    Some(ObjectiveMarker {
+    ObjectiveMarker {
         world,
         screen,
         overhead,
         behind: depth <= 0.01,
-        distance: pos.dist(g.player.pos),
-        animal: animal.map(|a| a.id),
-    })
+        distance: pos.dist(a.game.player.pos),
+        animal,
+    }
+}
+
+pub(crate) fn purple_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
+    let pos = a.game.purple_target()?;
+    let world = if let Some(actor) = a.game.wild.rescue_lioness.as_ref().filter(|_| {
+        a.game
+            .wild
+            .encounter
+            .as_ref()
+            .is_some_and(|e| e.kind == EncounterKind::Rescue)
+    }) {
+        crate::model_render::head_anchor(
+            &crate::animals::Pose::still(actor.pos, actor.yaw, 0.84),
+            "lioness",
+        )
+    } else {
+        [pos.x, height(pos) + 2.4, pos.z]
+    };
+    Some(project_marker(a, width, pos, world, None))
 }
 pub fn rect(x: f32, y: f32, w: f32, h: f32) -> r::Rectangle {
     r::Rectangle {
@@ -680,7 +699,6 @@ impl Ui {
         if a.settings.radar_map {
             self.radar(a, rise);
         }
-        let objective = g.objective();
         let mission_bottom = self.mission(g, Some(g.objective_hint()));
         let marker = objective_marker(a, w);
         self.world_labels(g, &a.camera, marker.as_ref());
@@ -731,13 +749,12 @@ impl Ui {
             let s = e.seconds.ceil() as u32;
             let top = mission_bottom + 5.;
             let right = w - 15.;
-            let left = right - MISSION_WIDTH;
             let guards = g.encounter_alive();
-            let distance = e.pos.dist(p.pos);
+            let distance = g.encounter_pos().unwrap_or(e.pos).dist(p.pos);
             let ready = !e.kind.raid() && guards == 0;
             let title = e.kind.title().get(self.zh);
-            let status = if ready && distance < 14. {
-                Text("Safe", "已安全").get(self.zh).to_owned()
+            let status = if !e.kind.raid() {
+                format!("{distance:.0}m")
             } else {
                 format!("{}:{:02}", s / 60, s % 60)
             };
@@ -756,7 +773,6 @@ impl Ui {
             let action_lines =
                 self.wrapped_lines(action.get(self.zh), 17., MISSION_WIDTH - 9. - status_width);
             let action_y = top + title_lines.len() as f32 * 25. + 4.;
-            let bottom = action_y + 21. * action_lines.len() as f32;
             self.exclamation(right - 9., top + 9., 8., EVENT_LILAC);
             for (i, line) in title_lines.iter().enumerate() {
                 self.outlined(
@@ -786,25 +802,64 @@ impl Ui {
                 EVENT_LILAC,
                 UMBER,
             );
-            if distance < 35.
-                && objective.is_none_or(|(target, _)| target.dist(e.pos) > 5.)
-                && (e.pos - a.camera.focus).dot(V2::from_angle(a.camera.yaw)) > -2.
+        } else if let Some(index) = g.wild.active_den {
+            let right = w - 15.;
+            let top = mission_bottom + 5.;
+            self.exclamation(right - 9., top + 9., 8., EVENT_LILAC);
+            self.outlined(
+                Text("Secure outpost", "据点宣示").get(self.zh),
+                right - 24. - self.width(Text("Secure outpost", "据点宣示").get(self.zh), 22.),
+                top,
+                22.,
+                EVENT_LILAC,
+                UMBER,
+            );
+            let action = match g.den_state(index) {
+                Some(DenState::Guarded(n)) => format!(
+                    "{} {n} · {:.0}m",
+                    Text("Guards left", "剩余守卫").get(self.zh),
+                    p.pos.dist(g.den_pos(index))
+                ),
+                _ => format!(
+                    "{} · {:.0}m",
+                    Text("Y · Secure outpost", "Y · 宣示据点").get(self.zh),
+                    p.pos.dist(g.den_pos(index))
+                ),
+            };
+            for (i, row) in self
+                .wrapped_lines(&action, 17., MISSION_WIDTH)
+                .iter()
+                .enumerate()
             {
-                let screen = unsafe {
-                    r::GetWorldToScreenEx(
-                        crate::geometry::v([e.pos.x, height(e.pos) + 2.4, e.pos.z]),
-                        a.camera.raylib(),
-                        w as i32,
-                        480,
+                self.outlined(
+                    row,
+                    right - self.width(row, 17.),
+                    top + 29. + i as f32 * 21.,
+                    17.,
+                    INK,
+                    UMBER,
+                );
+            }
+        }
+        if let Some(marker) = purple_marker(a, w) {
+            self.exclamation(marker.screen.x, marker.screen.z, 8., EVENT_LILAC);
+            if !marker.overhead {
+                let label = if marker.behind {
+                    format!(
+                        "{} · {:.0}m",
+                        Text("Behind", "身后").get(self.zh),
+                        marker.distance
                     )
+                } else {
+                    format!("{:.0}m", marker.distance)
                 };
-                if (37.0..w - 37.).contains(&screen.x)
-                    && (90.0..374.0).contains(&screen.y)
-                    && (screen.y > 112. || screen.x > 230.)
-                    && (screen.y > bottom + 12. || screen.x < left - 12.)
-                {
-                    self.exclamation(screen.x, screen.y, 8., EVENT_LILAC);
-                }
+                self.center(
+                    &label,
+                    marker.screen.x.clamp(60., w - 60.),
+                    marker.screen.z + 12.,
+                    14.,
+                    EVENT_LILAC,
+                );
             }
         }
         let hint = g.combat_hint(&a.world);
@@ -863,40 +918,24 @@ impl Ui {
         let spoken = (!a.photo)
             .then(|| g.mainline_scene_caption())
             .flatten()
-            .or_else(|| briefing.map(|words| (None, words)))
+            .map(|(_, words)| words)
+            .or(briefing)
             .or_else(|| {
-                field_line.map(|subtitle| {
-                    let speaker = g.dialogue_speaker(subtitle.dialogue, subtitle.line);
-                    (
-                        (speaker.1 != "旁白").then_some(speaker),
-                        g.dialogue_words(subtitle.dialogue, subtitle.line),
-                    )
-                })
+                field_line.map(|subtitle| g.dialogue_words(subtitle.dialogue, subtitle.line))
             });
         let message = spoken.or_else(|| {
             g.notices
                 .last()
                 .filter(|_| cue.is_none())
-                .map(|notice| (None, notice.text))
+                .map(|notice| notice.text)
         });
-        if let Some((speaker, words)) = message {
+        if let Some(words) = message {
             let reserve = if a.settings.radar_map { 136. } else { 0. };
             let middle = (w - reserve) * 0.5;
             let size = 19.;
             let line_h = 26.;
             let rows = self.wrapped_lines(words.get(self.zh), size, (w - reserve - 96.).min(720.));
             let y = subtitle_bottom - rows.len() as f32 * line_h;
-            if let Some(speaker) = speaker {
-                let speaker = speaker.get(self.zh);
-                self.outlined(
-                    speaker,
-                    middle - self.width(speaker, 17.) * 0.5,
-                    y - 25.,
-                    17.,
-                    GOLD,
-                    UMBER,
-                );
-            }
             for (i, line) in rows.iter().enumerate() {
                 self.outlined(
                     line,
@@ -1504,8 +1543,8 @@ impl Ui {
             line(start.x, start.z, finish.x, finish.z, GOLD);
             diamond(finish.x, finish.z, 3., GOLD);
         }
-        if let Some(encounter) = &g.wild.encounter {
-            let site = project(encounter.pos);
+        if let Some(target) = g.purple_target() {
+            let site = project(target);
             let spacing = radius * 2. + 5.;
             let mut pin = site;
             if let Some(main) = main.filter(|p| p.dist(site) < spacing) {
@@ -1582,15 +1621,11 @@ impl Ui {
             let (dx, dy) = (x + pos.x * s, y + pos.z * s);
             let (label, color) = match state {
                 DenState::Guarded(_) => (d.name, 0x91462e),
-                DenState::Clear => (Text("Y · Secure outpost", "Y · 宣示据点"), 0x69427b),
+                DenState::Clear => (Text("Unguarded outpost", "据点守卫已退"), 0x69427b),
                 DenState::Secured => (Text("Trail secured", "通道已守住"), 0x416b62),
                 DenState::Ally => (Text("Thorn allies", "荆棘盟友"), 0x416b62),
             };
-            if state == DenState::Clear {
-                self.exclamation(dx, dy, 7., EVENT_LILAC);
-            } else {
-                diamond(dx, dy, 7., color);
-            }
+            diamond(dx, dy, 7., color);
             if labels {
                 let title = label.get(self.zh);
                 if let DenState::Guarded(guards) = state {
@@ -1660,8 +1695,8 @@ impl Ui {
             let limit = size * 0.5 - 10.;
             center + delta * (limit / delta.x.abs().max(delta.z.abs()).max(limit))
         };
-        if let Some(event) = &g.wild.encounter {
-            let pos = pin(event.pos);
+        if let Some(target) = g.purple_target() {
+            let pos = pin(target);
             self.exclamation(pos.x, pos.z, 6., EVENT_LILAC);
         }
         if let Some((pos, _)) = g.objective() {
@@ -2036,23 +2071,18 @@ impl Ui {
             15.,
             SOFT,
         );
-        let speaker = a.game.dialogue_speaker(a.dialogue_id, a.dialogue_line);
-        let named = speaker.1 != "旁白";
-        if named {
-            self.text(speaker, 40., 309., 21., GOLD);
-        }
         self.wrap(
             a.game
                 .dialogue_words(a.dialogue_id, a.dialogue_line)
                 .get(self.zh),
             40.,
-            if named { 345. } else { 309. },
+            309.,
             19.,
             self.width - 80.,
             INK,
         );
         self.chip("A / X", Text("Continue", "继续"), 40., 424.);
-        self.chip("B", Text("Close", "结束交谈"), self.width - 161., 424.);
+        self.chip("B", Text("Close", "关闭"), self.width - 161., 424.);
     }
     fn growth(&self, a: &App) {
         let g = &a.game;

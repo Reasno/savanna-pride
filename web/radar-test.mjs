@@ -56,7 +56,7 @@ try {
   async function settings() {
     await tap(9);
     check("Start opens game menu", (await inspect()).page === 2);
-    for (let i = 0; i < 3; i++) await tap(13);
+    for (let i = 0; i < 2; i++) await tap(13);
     await tap(1);
     check("controller opens settings", (await inspect()).page === 4);
     for (let i = 0; i < 8; i++) await tap(13);

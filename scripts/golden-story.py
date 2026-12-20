@@ -17,7 +17,7 @@ sheets = {
     "spring": ((None,"west-slope-elephant",None,None), (2030,1166)),
     "ridge": (("10","splitrock-standoff","12","14"), (2048,1152)),
 }
-individual = {"3":"nara-ravine", "6":"golden-west-giraffe", "11":"golden-drinking",
+individual = {"3":"nara-ravine", "6":"golden-west-giraffe", "11":"golden-drinking-five-lions",
               "7":"golden-reunion", "thorn-boundary":"golden-thorn-choice"}
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 boxes = {}

@@ -101,8 +101,11 @@ impl Game {
                 ),
             )),
             10 if self.campaign.mainline_hold > 0. => Some((
-                Some(Text("Sena", "塞娜")),
-                Text("Imani, Kora. It's us.", "伊玛妮，科拉。是我们。"),
+                None,
+                Text(
+                    "Sena recognizes Imani and Kora and moves closer.",
+                    "塞娜认出了伊玛妮和科拉，向她们走近。",
+                ),
             )),
             19 if self.spring_standoff_active()
                 && self.campaign.steps & SPRING_ROAR_REPLY == 0
@@ -110,10 +113,10 @@ impl Game {
                 && self.watching_spring_standoff() =>
             {
                 Some((
-                    Some(Text("Ridge King", "赤岩之王")),
+                    None,
                     Text(
-                        "Back away. This water carries my scent.",
-                        "退开。这水边有我的气味。",
+                        "The Ridge King lowers his head on the far bank and growls at you.",
+                        "赤岩之王在对岸压低头，朝你发出低吼。",
                     ),
                 ))
             }

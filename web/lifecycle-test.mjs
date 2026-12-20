@@ -167,7 +167,7 @@ export async function testLifecycle(browser, url) {
       }
       assert.equal((await observe()).page, 1);
       await tap("KeyP");
-      for (let i = 0; i < 3; i++) await tap("ArrowDown");
+      for (let i = 0; i < 2; i++) await tap("ArrowDown");
       await tap("Enter");
       const settings = await observe();
       assert.equal(settings.page, 4);

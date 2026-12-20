@@ -20,7 +20,7 @@ export async function testEncounters({ page, frame, output, schema, inspect, fra
     await page.goto(`${origin}/?playtest=1&scene=encounter-${scene}`);
     await ready();
     const {game, food_capacity} = await inspect();
-    game.campaign.scenes_seen = 255;
+    game.campaign.scenes_seen = 131071;
     game.wild.dens_seen = [true, true, true];
     game.wild.safe_for = [600, 600, 600];
     game.discoveries = [true, true, true, true, true, true];
@@ -40,7 +40,8 @@ export async function testEncounters({ page, frame, output, schema, inspect, fra
     await ready();
     await tap(1);
     const s = await inspect();
-    check(`${scene} is active after resuming`, s.page === 1 && guards(s).length === 2);
+    check(`${scene} is active after resuming`, s.page === 1 && guards(s).length === 2,
+      {page:s.page,guards:guards(s).length,encounter:s.game.wild.encounter,notices:s.notices});
     return s;
   }
   let s = await load("rescue");
@@ -53,9 +54,14 @@ export async function testEncounters({ page, frame, output, schema, inspect, fra
   await input([0,0,0,0], [6]);
   await frames(3);
   s = await inspect();
+  for (let i = 0; i < 90 && s.interaction !== "X  救援雌狮"; i++) {
+    await frames(12);
+    s = await inspect();
+  }
   check("L2 approach offers rescue while the two hyenas are alive and unaware",
     s.interaction === "X  救援雌狮" && guards(s).length === 2 && guards(s).every(a => a.alert === 0),
-    { distance: distance(s, site), prompt: s.interaction, guards: guards(s).map(a => a.alert) });
+    { distance: distance(s, site), prompt: s.interaction, guards: guards(s).map(a => a.alert),
+      lioness:s.game.wild.rescue_lioness, marker:s.purple_marker });
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-rescue-stealth.png") });
   const rescued = s.game.wild.completed;
   await input([0,0,0,0], [6,3]);
@@ -90,10 +96,11 @@ export async function testEncounters({ page, frame, output, schema, inspect, fra
     { distance: distance(s, site), prompt: s.interaction, health: s.game.player.health });
   await frame.locator("canvas").screenshot({ path: resolve(output, "playtest-carcass-ready.png") });
   const food = s.game.pride.stores;
+  const expectedMeals = Math.min(3, s.food_capacity - food);
   await tap(3);
   s = await inspect();
-  check("X collects the one meal that fits and completes the hunt",
-    !s.game.wild.encounter && s.game.pride.stores === food + 1
-    && s.game.pride.stores === s.food_capacity && s.game.wild.completed === completed + 1,
+  check("X collects up to three meals within the current capacity and completes the hunt",
+    !s.game.wild.encounter && s.game.pride.stores === food + expectedMeals
+    && s.game.pride.stores <= s.food_capacity && s.game.wild.completed === completed + 1,
     { food, stores: s.game.pride.stores, capacity: s.food_capacity });
 }

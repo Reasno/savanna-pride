@@ -79,7 +79,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        module: [controls, story, companions, narrative, landscape, music, field-scenes, clarity, food-missions, drinking, water-relationships, camp, thorn-retreat, lifecycle, integration, screenshots, rare-wildlife, pride-rest]
+        module: [controls, story, companions, narrative, landscape, music, field-scenes, clarity, food-missions, drinking, water-relationships, camp, thorn-retreat, lifecycle, integration, screenshots, rare-wildlife, pride-rest, local-task]
     env:
       SAVANNA_WEB_ROOT: ${{ github.workspace }}/dist/web
       SAVANNA_TEST_OUTPUT: ${{ github.workspace }}/reports/browser-regression
@@ -101,7 +101,7 @@ jobs:
         run: |
           echo "Running browser checks: $MODULE"
           case "$MODULE" in
-            rare-wildlife|pride-rest) node "web/$MODULE-test.mjs" ;;
+            rare-wildlife|pride-rest|local-task) node "web/$MODULE-test.mjs" ;;
             *) ./scripts/dev.sh test-web "--$MODULE" ;;
           esac
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

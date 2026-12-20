@@ -193,7 +193,10 @@ impl Game {
             return None;
         }
         Some(match (chapter, line) {
-            (7, 7) => Text("Do not come close.", "别靠近。"),
+            (7, 7) => Text(
+                "Nara keeps her eyes on you. Give her room.",
+                "纳拉仍盯着你。给她留出距离。",
+            ),
             (7, 10) => Text(
                 "Only after you withdraw does Nara lower her head.",
                 "你退开，她才低头。",
@@ -207,8 +210,11 @@ impl Game {
                 "Leaving the painted stones, she follows behind Sena.",
                 "离开彩绘岩时，她跟在塞娜身后。",
             ),
-            (8, 2) => Text("Crouch. Do not press toward her.", "伏低些。别逼近她。"),
-            (8, 3) => Text("Stay on that side.", "留在那边。"),
+            (8, 2) => Text(
+                "Crouch where you are. Let Nara keep her distance.",
+                "原地伏低，给纳拉留出距离。",
+            ),
+            (8, 3) => Text("Nara keeps to Sena's side.", "纳拉仍留在塞娜身旁。"),
             (8, 4) => Text(
                 "You crouch and call softly. Nara still watches you.",
                 "你收低身体，轻吼了一声。纳拉仍盯着你。",
@@ -222,8 +228,8 @@ impl Game {
                 "下一步，要替狮群守住西坡的边界。",
             ),
             (13, 3) => Text(
-                "The herd still uses this trail. Sena, follow the hoofprints.",
-                "兽群还在走这条路。塞娜，跟着蹄印。",
+                "The herd still uses this trail. Sena follows the hoofprints.",
+                "兽群还在走这条路。塞娜沿着蹄印往前走。",
             ),
             (20, 1) => Text(
                 "The eastern hunting ground is empty too. Search the spring ground while the four lionesses guard camp.",
@@ -259,16 +265,6 @@ impl Game {
             ),
             _ => return None,
         })
-    }
-
-    pub fn dialogue_speaker(&self, chapter: usize, line: usize) -> Text {
-        if chapter == 22 && (7..=10).contains(&line) {
-            crate::pride::HUNTERS[line - 7]
-        } else if self.cub_killed() && matches!(chapter, 20 | 21) && line != 0 {
-            Text("Narrator", "旁白")
-        } else {
-            crate::narrative::DIALOGUES[chapter].lines[line].speaker
-        }
     }
 }
 
@@ -428,7 +424,7 @@ mod tests {
             g.campaign.food_mission = Some(id);
             assert!(!g.food_mission().unwrap().context.1.contains("幼崽"));
         }
-        assert_eq!(g.dialogue_speaker(22, 7).1, "塞娜");
+        assert!(g.dialogue_words(22, 7).1.starts_with("塞娜"));
         for page in 0..4 {
             assert!(g.instinct_story(22, page).is_none());
         }

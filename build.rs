@@ -129,7 +129,7 @@ fn screenplay() {
         let english_description = field_value(english[chapter], "Context: ");
         writeln!(output, "Chapter {{ title: Text({english_title:?}, {title:?}), goal: Text({english_goal:?}, {goal:?}), description: Text({english_description:?}, {description:?}), hint: Text({english_hint:?}, {hint:?}), xp: 30 }},", hint=hints[chapter]).unwrap();
         let field = section
-            .split("【现场台词】")
+            .split("【现场旁白】")
             .nth(1)
             .unwrap()
             .split("【演出】")
@@ -164,9 +164,18 @@ fn screenplay() {
             if line.contains("汇合") || line.contains("共同收束") {
                 gate = 0;
             }
-            if let Some((speaker, words)) = line.split_once('：') {
-                if ["旁白", "塞娜", "纳拉", "伊玛妮", "科拉", "赤岩之王"].contains(&speaker)
-                {
+            if let Some((label, words)) = line.split_once('：') {
+                if let Some(anchor) = label.strip_prefix("旁白") {
+                    let anchor = if anchor.is_empty() {
+                        None
+                    } else {
+                        Some(
+                            anchor
+                                .strip_prefix(" [")
+                                .and_then(|s| s.strip_suffix(']'))
+                                .expect("Narration presence cue"),
+                        )
+                    };
                     let gate = if line.contains("残肉守住了") {
                         6
                     } else if line.contains("鬣狗叼走残肉") {
@@ -174,12 +183,12 @@ fn screenplay() {
                     } else {
                         gate
                     };
-                    lines.push((speaker, words, gate));
+                    lines.push((anchor, words, gate));
                 }
             }
         }
         let english_lines: Vec<_> = english[chapter]
-            .split("[Dialogue]\n")
+            .split("[Field narration]\n")
             .nth(1)
             .unwrap()
             .split("[Pages]")
@@ -187,7 +196,7 @@ fn screenplay() {
             .unwrap()
             .lines()
             .filter(|line| !line.trim().is_empty())
-            .map(|line| line.split_once(": ").expect("English dialogue speaker"))
+            .map(|line| line.split_once(": ").expect("English narration label"))
             .collect();
         assert_eq!(
             lines.len(),
@@ -198,29 +207,29 @@ fn screenplay() {
         let translated: Vec<_> = lines
             .into_iter()
             .zip(english_lines)
-            .map(|((speaker, words, gate), (en_speaker, en_words))| {
-                let expected = match speaker {
-                    "旁白" => "Narrator",
-                    "塞娜" => "Sena",
-                    "纳拉" => "Nara",
-                    "伊玛妮" => "Imani",
-                    "科拉" => "Kora",
-                    "赤岩之王" => "Ridge King",
-                    _ => unreachable!(),
+            .map(|((anchor, words, gate), (en_label, en_words))| {
+                let expected = match anchor {
+                    None => "Narrator",
+                    Some("塞娜") => "Narrator [Sena]",
+                    Some("纳拉") => "Narrator [Nara]",
+                    Some("伊玛妮") => "Narrator [Imani]",
+                    Some("科拉") => "Narrator [Kora]",
+                    Some("赤岩之王") => "Narrator [Ridge King]",
+                    _ => panic!("Unknown narration presence cue: {anchor:?}"),
                 };
                 assert_eq!(
-                    en_speaker,
+                    en_label,
                     expected,
                     "Dialogue order in chapter {}",
                     chapter + 1
                 );
                 assert!(!en_words.is_empty());
-                (speaker, words, gate, en_speaker, en_words)
+                (anchor, words, gate, en_words)
             })
             .collect();
         dialogues.push(translated);
         if let Some((_, pages)) = section.split_once("【插画剧情") {
-            let pages = pages.split("【现场台词】").next().unwrap();
+            let pages = pages.split("【现场旁白】").next().unwrap();
             let mut lines = Vec::new();
             for page in pages.split("\n第 ").skip(1) {
                 let body = page.split_once("页：").unwrap().1.trim();
@@ -349,8 +358,8 @@ fn screenplay() {
             "Dialogue {{ title: Text({english_title:?}, {title:?}), lines: &["
         )
         .unwrap();
-        for (speaker, words, gate, english_speaker, english_words) in lines {
-            writeln!(output, "Line {{ speaker: Text({english_speaker:?}, {speaker:?}), words: Text({english_words:?}, {words:?}), gate: {gate} }},").unwrap();
+        for (anchor, words, gate, english_words) in lines {
+            writeln!(output, "Line {{ anchor: {anchor:?}, words: Text({english_words:?}, {words:?}), gate: {gate} }},").unwrap();
         }
         output.push_str("]},\n");
     }

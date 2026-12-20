@@ -1557,16 +1557,6 @@ impl Scene {
             p.attack = pride.strike_timer();
             p.head_rub = game.return_head_rub(0);
             p.stalk = game.sneaking_to_cub();
-            if game.narrative.subtitle.as_ref().is_some_and(|s| {
-                savanna_pride::narrative::DIALOGUES[s.dialogue].lines[s.line]
-                    .speaker
-                    .0
-                    == "塞娜"
-            }) && pride.pos.dist(lion.pos) < 12.
-                && pride.speed < 0.2
-            {
-                p.yaw = (lion.pos - pride.pos).angle();
-            }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             if game.hunter_resting(0) && world.rest_ground(p.pos, Body::LION.scaled(p.scale)) {

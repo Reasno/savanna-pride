@@ -57,6 +57,8 @@ const SITE_GUARD_RADIUS: f32 = 15.;
 const SITE_ESCAPE_RADIUS: f32 = 18.;
 const ENCOUNTER_REACH: f32 = 6.;
 const ENCOUNTER_STEALTH_GAP: f32 = 3.4;
+pub const FIELD_TASK_ENTER: f32 = 26.;
+pub const FIELD_TASK_EXIT: f32 = 38.;
 
 fn encounter_animal(a: &Animal) -> bool {
     (300..310).contains(&a.id)
@@ -128,6 +130,7 @@ pub struct Wild {
     pub safe_for: [f32; 3],
     pub secured: [bool; 3],
     pub encounter: Option<Encounter>,
+    pub active_den: Option<usize>,
     pub rescue_lioness: Option<RescueLioness>,
     pub next_event: f32,
     pub serial: u32,
@@ -147,8 +150,9 @@ impl Default for Wild {
             safe_for: [0.; 3],
             secured: [false; 3],
             encounter: None,
+            active_den: None,
             rescue_lioness: None,
-            next_event: 65.,
+            next_event: 0.,
             serial: 0,
             completed: 0,
             failed: 0,
@@ -161,9 +165,11 @@ impl Default for Wild {
 }
 impl Wild {
     pub fn valid(&self) -> bool {
-        self.safe_for
-            .iter()
-            .all(|v| v.is_finite() && (0.0..=900.0).contains(v))
+        self.active_den.is_none_or(|i| i < RIVAL_DENS.len())
+            && self
+                .safe_for
+                .iter()
+                .all(|v| v.is_finite() && (0.0..=900.0).contains(v))
             && self.next_event.is_finite()
             && (0.0..=600.0).contains(&self.next_event)
             && self.upkeep.is_finite()
@@ -193,6 +199,49 @@ impl Wild {
     }
 }
 impl Game {
+    pub fn encounter_pos(&self) -> Option<V2> {
+        let e = self.wild.encounter.as_ref()?;
+        Some(if e.kind == EncounterKind::Rescue {
+            self.wild.rescue_lioness.as_ref().map_or(e.pos, |a| a.pos)
+        } else {
+            e.pos
+        })
+    }
+
+    pub fn purple_target(&self) -> Option<V2> {
+        self.encounter_pos()
+            .or_else(|| self.wild.active_den.map(|i| self.den_pos(i)))
+    }
+
+    fn update_den_task(&mut self) {
+        let eligible = |i| {
+            matches!(
+                self.den_state(i),
+                Some(DenState::Guarded(_) | DenState::Clear)
+            )
+        };
+        let current = self
+            .wild
+            .active_den
+            .filter(|&i| eligible(i) && self.player.pos.dist(self.den_pos(i)) < FIELD_TASK_EXIT);
+        let next = current.or_else(|| {
+            (0..RIVAL_DENS.len())
+                .filter(|&i| {
+                    eligible(i) && self.player.pos.dist(self.den_pos(i)) <= FIELD_TASK_ENTER
+                })
+                .min_by(|&a, &b| {
+                    self.player
+                        .pos
+                        .dist(self.den_pos(a))
+                        .total_cmp(&self.player.pos.dist(self.den_pos(b)))
+                })
+        });
+        if self.wild.active_den != next {
+            self.wild.active_den = next;
+            self.save_due = true;
+        }
+    }
+
     fn release_rescue_lioness(&mut self) {
         if let Some(a) = &mut self.wild.rescue_lioness {
             if !a.leaving {
@@ -433,7 +482,7 @@ impl Game {
     }
     pub fn wild_context(&self) -> Option<Text> {
         let e = self.wild.encounter.as_ref()?;
-        if e.kind.raid() || self.player.pos.dist(e.pos) >= ENCOUNTER_REACH {
+        if e.kind.raid() || self.player.pos.dist(self.encounter_pos()?) >= ENCOUNTER_REACH {
             return None;
         }
         let quiet_rescue = e.kind == EncounterKind::Rescue
@@ -458,7 +507,9 @@ impl Game {
     }
     pub fn wild_blocked_hint(&self) -> Option<Text> {
         let e = self.wild.encounter.as_ref()?;
-        if self.player.pos.dist(e.pos) >= ENCOUNTER_REACH || self.wild_context().is_some() {
+        if self.player.pos.dist(self.encounter_pos()?) >= ENCOUNTER_REACH
+            || self.wild_context().is_some()
+        {
             return None;
         }
         match e.kind {
@@ -573,7 +624,7 @@ impl Game {
         self.wild.encounter = Some(Encounter {
             kind,
             pos,
-            seconds: 180.,
+            seconds: if kind.raid() { 180. } else { 0. },
         });
         self.wild.serial += 1;
         self.notice(kind.title());
@@ -674,18 +725,38 @@ impl Game {
                 self.save_due = true;
             }
         }
+        self.update_den_task();
+        if self
+            .wild
+            .encounter
+            .as_ref()
+            .is_some_and(|e| !e.kind.raid() && self.player.pos.dist(e.pos) >= FIELD_TASK_EXIT)
+        {
+            self.wild.encounter = None;
+            self.release_rescue_lioness();
+            let leaving: Vec<_> = self
+                .animals
+                .iter()
+                .filter(|a| encounter_animal(a))
+                .map(|a| a.id)
+                .collect();
+            for id in leaving {
+                self.dismiss_animal(id);
+            }
+            self.wild.next_event = 10.;
+            self.save_due = true;
+            return;
+        }
         if self.wild.encounter.as_ref().is_some_and(|e| e.kind.raid())
             && self.encounter_alive() == 0
         {
             self.finish_encounter();
         }
-        let guards_left = self.encounter_alive() > 0;
         if let Some(e) = &mut self.wild.encounter {
-            // Once the fight is won, give the player time to inspect the site.
-            if guards_left || self.player.pos.dist(e.pos) >= 14. {
+            if e.kind.raid() {
                 e.seconds = (e.seconds - dt).max(0.);
             }
-            if e.seconds == 0. {
+            if e.kind.raid() && e.seconds == 0. {
                 let e = self.wild.encounter.take().unwrap();
                 self.release_rescue_lioness();
                 self.wild.failed += 1;
@@ -787,13 +858,13 @@ impl Game {
                     .map(|i| sites[(start + i) % sites.len()])
                     .find(|p| {
                         self.access().contains(*p)
-                            && (22.0..65.0).contains(&p.dist(self.player.pos))
+                            && p.dist(self.player.pos) <= FIELD_TASK_ENTER
                             && self.objective().is_none_or(|o| p.dist(o.0) > 15.)
                     })
                 {
                     self.start_encounter(kind, pos, world);
                 } else {
-                    self.wild.next_event = 10.;
+                    self.wild.next_event = 0.;
                 }
             }
         }
@@ -805,6 +876,86 @@ mod tests {
     use super::*;
     fn world() -> World {
         World::with_solids(vec![])
+    }
+    #[test]
+    fn local_encounters_have_no_deadline_and_leave_without_penalty_after_reload() {
+        for kind in [EncounterKind::Rescue, EncounterKind::Carcass] {
+            let mut g = Game::new(1);
+            g.chapter = 12;
+            let site = LOOKOUT + V2::new(-11., -14.);
+            g.start_encounter(kind, site, &world());
+            let site = g.wild.encounter.as_ref().unwrap().pos;
+            g.player.pos = site;
+            g.pride.stores = 4;
+            for _ in 0..200 {
+                g.update_wild(1., &world());
+            }
+            assert!(g.wild.encounter.is_some(), "{kind:?} has no deadline");
+            let mut g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            g.player.pos = site + V2::new(FIELD_TASK_EXIT - 1., 0.);
+            g.update_wild(0.05, &world());
+            assert!(g.wild.encounter.is_some());
+            g.player.pos = site + V2::new(FIELD_TASK_EXIT + 1., 0.);
+            g.update_wild(0.05, &world());
+            assert!(g.wild.encounter.is_none());
+            assert_eq!((g.wild.failed, g.wild.completed, g.pride.stores), (0, 0, 4));
+            assert!(
+                g.animals
+                    .iter()
+                    .filter(|a| encounter_animal(a))
+                    .all(|a| a.departure.is_some())
+            );
+            if kind == EncounterKind::Rescue {
+                assert!(g.wild.rescue_lioness.as_ref().unwrap().leaving);
+            }
+        }
+    }
+
+    #[test]
+    fn outpost_task_is_local_and_secured_progress_survives_leaving_and_reload() {
+        let mut g = Game::new(1);
+        g.chapter = 12;
+        let pos = g.den_pos(0);
+        g.player.pos = pos + V2::new(FIELD_TASK_ENTER + 1., 0.);
+        g.update_wild(0.05, &world());
+        assert_eq!(g.wild.active_den, None);
+        g.player.pos = pos + V2::new(FIELD_TASK_ENTER - 1., 0.);
+        g.update_wild(0.05, &world());
+        assert_eq!(g.wild.active_den, Some(0));
+        g.player.pos = pos + V2::new(FIELD_TASK_EXIT - 1., 0.);
+        g.update_wild(0.05, &world());
+        assert_eq!(g.wild.active_den, Some(0));
+        g.player.pos = pos + V2::new(FIELD_TASK_EXIT + 1., 0.);
+        g.update_wild(0.05, &world());
+        assert_eq!(g.wild.active_den, None);
+        g.animals.retain(|a| !(200..210).contains(&a.id));
+        g.player.pos = pos;
+        g.update_wild(0.05, &world());
+        assert_eq!(g.wild.active_den, Some(0));
+        assert!(g.secure_local_den());
+        let chance = g.raid_chance(None);
+        g.player.pos = CAMP;
+        g.update_wild(0.05, &world());
+        let g: Game = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+        assert_eq!(g.wild.active_den, None);
+        assert_eq!(g.den_state(0), Some(DenState::Secured));
+        assert_eq!(g.raid_chance(None), chance);
+    }
+
+    #[test]
+    fn rescue_guidance_and_interaction_follow_the_lioness() {
+        let mut g = Game::new(1);
+        g.chapter = 12;
+        let site = LOOKOUT + V2::new(-11., -14.);
+        g.start_encounter(EncounterKind::Rescue, site, &world());
+        let pos = site + V2::new(9., 0.);
+        g.wild.rescue_lioness.as_mut().unwrap().pos = pos;
+        g.animals.retain(|a| !encounter_animal(a));
+        g.player.pos = site;
+        assert_eq!(g.purple_target(), Some(pos));
+        assert!(g.wild_context().is_none());
+        g.player.pos = pos;
+        assert!(g.resolve_wild_encounter());
     }
     #[test]
     fn camp_raid_timer_triggers_away_from_camp_and_survives_reload() {
@@ -1168,6 +1319,9 @@ mod tests {
             g.update_wild(0.05, &w);
             g.start_encounter(kind, DISCOVERIES[2].0, &w);
             g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
+            if let Some(a) = &mut g.wild.rescue_lioness {
+                a.pos = g.player.pos;
+            }
             for a in &mut g.animals {
                 if encounter_animal(a) {
                     a.health = 28.;
@@ -1214,6 +1368,9 @@ mod tests {
             let pos = DISCOVERIES[2].0;
             g.start_encounter(kind, pos, &world());
             g.player.pos = pos;
+            if let Some(a) = &mut g.wild.rescue_lioness {
+                a.pos = pos;
+            }
             assert!(!g.resolve_wild_encounter());
             let ids: Vec<_> = g
                 .animals
@@ -1248,6 +1405,7 @@ mod tests {
         let site = LOOKOUT + V2::new(-11., -14.);
         g.start_encounter(EncounterKind::Rescue, site, &w);
         g.player.pos = g.wild.encounter.as_ref().unwrap().pos;
+        g.wild.rescue_lioness.as_mut().unwrap().pos = g.player.pos;
         g.pride.stores = 1;
         assert_eq!(g.encounter_alive(), 2);
         assert!(g.wild_blocked_hint().is_some());
@@ -1291,7 +1449,7 @@ mod tests {
         g.update_wild(0.05, &w);
         assert!(
             g.wild.encounter.is_none(),
-            "walking away resumes the countdown"
+            "walking away ends the local task"
         );
     }
     #[test]
@@ -1318,7 +1476,7 @@ mod tests {
         }
         assert_eq!(g.player.health, 24.);
         assert_eq!(g.objective_pos(), crate::final_hunt::EMPTY_HUNT_SITES[0]);
-        assert!(g.animals[0].pos.dist(site) <= before - 8.);
+        assert!(g.animals[0].departure.is_some() || g.animals[0].pos.dist(site) <= before - 8.);
         assert!(g.animals.iter().all(|a| a.alive() && a.alert == 0.));
         assert_eq!(g.encounter_alive(), 2);
     }
@@ -1326,12 +1484,12 @@ mod tests {
     fn event_expiry_and_generation_are_bounded_and_saveable() {
         let mut g = Game::new(1);
         g.chapter = 15;
-        g.player.pos = V2::new(-30., 30.);
+        g.player.pos = LOOKOUT + V2::new(-11., -14.);
         g.wild.next_event = 0.;
         g.update(0.05, Control::default(), &world());
         assert!(g.wild.encounter.is_some());
         let e = g.wild.encounter.as_mut().unwrap();
-        assert!(e.pos.dist(g.player.pos) >= 20.);
+        assert!(e.pos.dist(g.player.pos) <= FIELD_TASK_ENTER);
         e.kind = EncounterKind::Raid;
         e.seconds = 0.01;
         g.pride.stores = 1;

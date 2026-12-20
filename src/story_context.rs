@@ -37,8 +37,8 @@ impl Game {
         }
         Some(match (chapter, line) {
             (12, 4) => Text(
-                "He crossed our marks. Camp is just beyond the slope.",
-                "他越过了我们的界痕。坡后就是营地。",
+                "The male crossed the scent marks. Camp lies just beyond the slope.",
+                "陌生雄狮越过了界痕。坡的另一侧就是营地。",
             ),
             (12, 5) => Text(
                 "You know the spring. Follow Nara along the hoofprints around the kill.",

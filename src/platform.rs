@@ -107,7 +107,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "dialogue": [app.dialogue_id, app.dialogue_line],
                 "memories_open": app.memories_open,
                 "subtitle": app.game.narrative.subtitle.as_ref().filter(|_| app.field_subtitle_visible()).map(|s| {
-                    serde_json::json!({"speaker":app.game.dialogue_speaker(s.dialogue, s.line).get(app.settings.zh), "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
+                    serde_json::json!({"speaker":if app.settings.zh { "旁白" } else { "Narrator" }, "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
                 }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
@@ -128,6 +128,10 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                     .collect::<Vec<_>>()
             );
             data["objective_marker"] = serde_json::json!(crate::ui::objective_marker(
+                app,
+                raylib_sys::GetScreenWidth() as f32 * 480. / raylib_sys::GetScreenHeight() as f32
+            ));
+            data["purple_marker"] = serde_json::json!(crate::ui::purple_marker(
                 app,
                 raylib_sys::GetScreenWidth() as f32 * 480. / raylib_sys::GetScreenHeight() as f32
             ));

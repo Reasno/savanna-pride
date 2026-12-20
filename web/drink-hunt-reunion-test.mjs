@@ -74,8 +74,11 @@ try {
     await tap("y");
     s = await inspect();
     check(`response recognizes sisters (${zh})`, s.game.campaign.sisters_joined);
-    await page.waitForFunction(word => savannaInspection.mainline_scene_caption?.[1]?.includes(word),
-      zh ? "伊玛妮" : "Imani");
+    const narration = await page.waitForFunction(word => {
+      const caption = savannaInspection.mainline_scene_caption;
+      return caption?.[1]?.includes(word) ? caption : null;
+    }, zh ? "伊玛妮" : "Imani");
+    check(`recognition uses unlabelled narration (${zh})`, (await narration.jsonValue())[0] === null);
     await page.locator("canvas").screenshot({ path: resolve(output, `sisters-recognized-${zh}.png`) });
     check(`recognition preserves five members (${zh})`, (await inspect()).game.pride.home_duties.slice(1,3).every(d => d === "Hunt"));
   }

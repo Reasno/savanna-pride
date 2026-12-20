@@ -138,7 +138,10 @@ mod tests {
             );
             assert!(!g.ridge_king_visible());
             for line in 0..6 {
-                assert_ne!(g.dialogue_speaker(12, line).1, "赤岩之王");
+                assert_ne!(
+                    crate::narrative::DIALOGUES[12].lines[line].anchor,
+                    Some("赤岩之王")
+                );
             }
         }
     }

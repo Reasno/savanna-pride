@@ -171,7 +171,7 @@
     "scene": 8,
     "chapter": 16,
     "name": "大旱来临 · 狮群集体饮水",
-    "source": "../art/golden-drinking.jpg",
+    "source": "../art/golden-drinking-five-lions.jpg",
     "runtime": "11.png",
     "method": "GenerateImage; full painting",
     "source_dimensions": [
@@ -182,8 +182,8 @@
       1280,
       720
     ],
-    "sha256": "f4dafc27cef2ed06d23d6621653e63bccdddc581b8ce4386e4cf0499a5b75f47",
-    "source_sha256": "fc74459f02c9acfc9985e8a7784c519126c7bd1c78407bce1824afc8bbdb2236",
+    "sha256": "160f8c8e65551882d67ca49449f2cbe82717565d28a1efb1e9007d0b149cf4cb",
+    "source_sha256": "5a66ddcfdb482cb78d6a11c7956718c86e459a321d7b1344ecd4932376d65620",
     "crop_box": [
       0,
       0,

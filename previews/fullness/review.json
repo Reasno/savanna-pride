@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "checked": [
+    {
+      "file": "full-zh-640.png",
+      "hunger": 99.98253631591797,
+      "health": 100
+    },
+    {
+      "file": "middle-zh-640.png",
+      "hunger": 89.9849853515625,
+      "health": 100
+    },
+    {
+      "file": "hungry-zh-640.png",
+      "hunger": 9.984968185424805,
+      "health": 100
+    },
+    {
+      "file": "injured-zh-640.png",
+      "hunger": 99.9669189453125,
+      "health": 80
+    },
+    {
+      "file": "full-en-640.png",
+      "hunger": 99.99181365966797,
+      "health": 100
+    },
+    {
+      "file": "middle-en-640.png",
+      "hunger": 89.9849853515625,
+      "health": 100
+    },
+    {
+      "file": "hungry-en-640.png",
+      "hunger": 9.984968185424805,
+      "health": 100
+    },
+    {
+      "file": "injured-en-640.png",
+      "hunger": 99.96694946289062,
+      "health": 80
+    }
+  ]
+}

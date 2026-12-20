@@ -1771,6 +1771,9 @@ impl Game {
     pub fn at_den(&self) -> bool {
         self.player.pos.dist(CAMP) < 6.
     }
+    pub fn is_full(&self) -> bool {
+        self.player.hunger >= 99. && self.player.health >= self.player.max_health() - 1.
+    }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
             return Some(Text("Just ate. Wait a moment.", "刚吃过，稍等再进食。"));
@@ -1781,7 +1784,7 @@ impl Game {
                 "食物已用完，先去狩猎。",
             ));
         }
-        if self.player.hunger >= 99. && self.player.health >= self.player.max_health() - 1. {
+        if self.is_full() {
             return Some(Text("You are already full and healthy.", "你已经吃饱了。"));
         }
         None
@@ -6725,6 +6728,25 @@ mod tests {
         boss.player.pos = V2::default();
         boss.bite_contact(&world);
         assert!(boss.animals[0].stun > 0. && boss.animals[0].stun < 0.4);
+    }
+    #[test]
+    fn full_status_matches_the_reason_for_refusing_another_meal() {
+        for (hunger, health_gap, full) in [
+            (100., 0., true),
+            (99., 1., true),
+            (98.9, 0., false),
+            (100., 1.1, false),
+            (90., 0., false),
+        ] {
+            let mut g = Game::default();
+            g.player.hunger = hunger;
+            g.player.health = g.player.max_health() - health_gap;
+            g.pride.stores = 3;
+            g.wild.meal_cooldown = 0.;
+            assert_eq!(g.is_full(), full);
+            assert_eq!(g.eat(), !full);
+            assert_eq!(g.pride.stores, if full { 3 } else { 2 });
+        }
     }
     #[test]
     fn low_hunger_slows_stamina_recovery() {

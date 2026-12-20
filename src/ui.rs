@@ -653,7 +653,7 @@ impl Ui {
         icon(2, food_x, row_y + 3.);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
         self.outlined(&stock, food_x + 20., row_y, 18., GOLD, UMBER);
-        let hunger = if p.hunger > 65. {
+        let hunger = if g.is_full() {
             Some((Text("Full", "饱腹"), GOLD))
         } else if p.hunger < 25. {
             Some((Text("Hungry", "饥饿"), 0xffbd97))

@@ -418,13 +418,13 @@ Narrator: Collect the food, then withdraw and leave the drinking approach clear.
 Narrator: One ambush has become a hunting ground the whole pride can hold together.
 [Pages]
 Page 1:
-Before the hunt, you had caught one gazelle on your own; then four companions held each side, ready for a larger catch. You left the drinking approach open, and a zebra walked toward the spring. Sena lowered her body, waiting for you to circle behind it.
+After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite.
 Page 2:
-Sena stayed behind the zebra. Imani and Kora crouched in the grass on either side, and Nara's pawprints bent halfway along the water's edge. Four scents crossed in the mud and closed around the zebra.
+Four companions hold the flanks and the water's edge without a call. Who circles to the rear, who reads the hoofbeats, and who covers the retreat has long become second nature; the pride waits only until the prey is within reach.
 Page 3:
-The grass lies flat where the zebra fell. Sena scents the catch as the pride gathers. You collect the food and leave the bank open for animals coming to drink.
+Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride.
 Page 4:
-There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge.
+The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge: a new threat has appeared to the north.
 
 ### Chapter 20: An Overstretched Border
 

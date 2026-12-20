@@ -134,7 +134,7 @@ mod tests {
         g.player.hunger = 100.;
         g.animals.clear();
         g.wild.next_event = 600.;
-        g.wild.raid_timer = 600.;
+        g.wild.raid_timer = 120.;
         // A previously staged save must still finish the actual water approach.
         g.narrative.spring_standoff_herd_staged = true;
         g.sync_story();

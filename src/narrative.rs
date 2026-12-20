@@ -1520,9 +1520,6 @@ impl Game {
         {
             return;
         }
-        if self.tick_instinct_camp(dt) {
-            return;
-        }
         if let Some(s) = self.narrative.subtitle.as_ref() {
             if s.line < self.narrative.next_line
                 || s.dialogue != self.chapter

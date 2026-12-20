@@ -2,52 +2,6 @@
 use crate::{content::*, game::Game, provisions::FoodMission};
 
 impl Game {
-    pub(crate) fn tick_instinct_camp(&mut self, dt: f32) -> bool {
-        if !self.cub_killed() || !self.campaign.nara_joined || !self.at_den() {
-            return false;
-        }
-        if self.campaign.instinct_camp_remaining > 0. {
-            self.campaign.instinct_camp_remaining =
-                (self.campaign.instinct_camp_remaining - dt).max(0.);
-            return self.campaign.instinct_camp_remaining > 0.;
-        }
-        let bit = if self.wet_season() {
-            4
-        } else if self.campaign.sisters_joined {
-            2
-        } else {
-            1
-        };
-        if self.campaign.instinct_camp_seen & bit == 0 {
-            self.campaign.instinct_camp_seen |= bit;
-            self.campaign.instinct_camp_remaining = 12.;
-            self.save_due = true;
-            return true;
-        }
-        false
-    }
-
-    pub fn instinct_camp_words(&self) -> Option<Text> {
-        if !self.cub_killed() || !self.at_den() || self.campaign.instinct_camp_remaining <= 0. {
-            return None;
-        }
-        Some(if self.wet_season() {
-            Text(
-                "Dry river grass is in the wind. Sena lies in familiar shade. Nara lifts her head on the other side, then lies back beside her sisters.",
-                "干河的草味，到了。塞娜在熟悉的阴影里卧下。纳拉在另一侧抬了抬头，又卧回姊妹身旁。",
-            )
-        } else if self.campaign.sisters_joined {
-            Text(
-                "Sena comes to you first. Nara, Imani and Kora scent one another's cheeks. You lie on the outside; Nara remains beside her sisters.",
-                "塞娜先靠近你。纳拉、伊玛妮与科拉闻过彼此的脸颊。你在外侧卧下，纳拉仍留在姊妹身边。",
-            )
-        } else {
-            Text(
-                "Nara scents the camp's edge: hyenas passed here. She stops beside Sena. You withdraw, leaving space at the resting ground.",
-                "纳拉先闻过营地边缘：这侧有鬣狗走过。她在塞娜身旁停下。你退开，留出卧处的距离。",
-            )
-        })
-    }
     pub fn instinct_performance_text(&self) -> Option<Text> {
         (self.campaign.instinct_performance > 0.).then_some(
             if self.campaign.instinct_performance > 2.6 {
@@ -471,24 +425,6 @@ mod tests {
         );
         g.campaign.pact = WaterPact::Shared;
         assert!(g.instinct_story(21, 0).is_none());
-    }
-
-    #[test]
-    fn camp_reactions_are_once_per_stage_and_survive_reload() {
-        let mut g = Game::new(1);
-        g.player.pos = CAMP;
-        g.campaign.instinct = Instinct::Threat;
-        g.campaign.nara_joined = true;
-        for (chapter, seen) in [(9, 1), (15, 3), (24, 7)] {
-            g.chapter = chapter;
-            g.campaign.sisters_joined = chapter >= 15;
-            assert!(g.tick_instinct_camp(0.05));
-            assert!(g.instinct_camp_words().is_some());
-            g = reload(g);
-            assert_eq!(g.campaign.instinct_camp_seen, seen);
-            assert!(!g.tick_instinct_camp(12.));
-            assert!(!g.tick_instinct_camp(0.05));
-        }
     }
 
     #[test]

@@ -78,16 +78,16 @@
           "沟谷的风里混着奶味与血味。纳拉伏在岩边，把刚出生的幼崽压在腹下，幼崽的耳朵还折着。两头鬣狗守在她的退路上，一头试探正面，一头绕向身后。"
         ],
         [
-          "Nara held the cub beneath her, her growl kept low in her throat. You had heard that sound in the pride where you were born: after a new male took over, the younger cubs were gone by morning, and their mothers called softly for days beside the empty grass nests. When an unfamiliar male approached, the cubs were always what the mothers shielded first.",
-          "纳拉把幼崽护在腹下，喉咙里的低吼压得很低。你在出生的狮群里闻过这样的声音：换了雄狮之后，窝里更年幼的幼崽第二天就不见了，空草窝边的母狮低低叫了很久。陌生雄狮接近时，母狮先挡住的，总是幼崽。"
+          "Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct.",
+          "纳拉把幼崽护在腹下，喉咙里的低吼压得很低。杀死不属于自己的幼崽，是雄狮与生俱来的本能。"
         ],
         [
           "When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.",
           "鬣狗退开后，你闻到那团陌生的幼崽气味。它不属于你。下颌先咬紧，喉咙深处有声音自己涌上来；利爪和牙关，比你的脚步更先动。"
         ],
         [
-          "Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly, small enough to fit inside your mouth. One motion would send you down; drawing that committed weight back was the harder act. You could retract your claws and withdraw, or pounce toward that unfamiliar scent and kill it.",
-          "塞娜先闻纳拉的鼻端，又停在你们之间。纳拉认得她的气味，却仍没有让开。幼崽在她腹下动了一下，那一小团身体只有你的嘴那么大。扑下去只需一个动作，把已经顶出去的重量一寸寸收回来，却更费力。你可以收住利爪，退开；也可以扑向那团陌生的气味，杀死它。"
+          "Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws, or pounce toward that unfamiliar scent.",
+          "塞娜先闻纳拉的鼻端，又停在你们之间。纳拉认得她的气味，却仍没有因此让开。幼崽在她腹下动了一下，那一小团身体只有你的嘴那么大。你可以收住利爪；也可以扑向那团陌生的气味。"
         ]
       ]
     },
@@ -148,12 +148,12 @@
           "一头长颈鹿倒在伏草里，长颈贴着地面。你记得和同伴围猎大象时的吃力；眼前的猎获却属于另一个捕猎者。泥土里还留着深深的爪痕。"
         ],
         [
-          "Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. Sena looks back toward camp. Someone has crossed into your hunting ground and brought down a giant here. You have not seen him, but the weight of his kill keeps you still.",
-          "纳拉嗅过伤口，又嗅了嗅宽大的爪印，两处都是同一头雄狮的气味。塞娜回望营地。对方已经越过界痕，在你的猎场里杀死了这样的巨兽。你还没见到他，却站在尸体前，迟迟没有迈步。"
+          "Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.",
+          "纳拉嗅过伤口，又嗅了嗅宽大的爪印，两处都是同一头雄狮的气味。对方已经越过领地边界，在你的猎场里杀死了这样的巨兽。"
         ],
         [
-          "You leave your scent beside the kill. The wind carries no reply. Four companions pant behind you, hot dry air brushing their muzzles. Before following the strange male, the whole pride needs water. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them.",
-          "你在尸体旁留下自己的气味，风里没有回应。身后的四头同伴仍在喘息，干热的风掠过她们的鼻端。追上陌生雄狮之前，先要让全群喝到水。蹄印绕开染血的草，转向北方，纳拉低头跟了过去。"
+          "Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail.",
+          "干热的风掠过狮子们的鼻端，带走了最后的猎物。顾不上关注越界的陌生雄狮了，狮群必须要尽快找到新的水源。而最好的办法是追踪动物迁徙的痕迹。"
         ]
       ]
     },
@@ -206,20 +206,20 @@
       "id": 10,
       "lines": [
         [
-          "You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.",
-          "你收下伏击的猎物，正准备退回草边，对岸忽然传来一声低吼。三头雌狮从草丛里走出：她们正是彩绘岩的旧对手。肩上的伤还没收口，肋骨清晰地顶着皮毛。她们看着你脚边的猎获，没有再向前。"
+          "The catch still lay at your paws when grass parted across the water and three lionesses stepped out: the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats; they stopped several paces from the bank.",
+          "脚边猎物还在，对岸草丛分开，三头雌狮走了出来。她们是彩绘岩前交过手的旧识；肩上的伤尚未收口，皮毛沾着干泥，停在离岸几步处。"
         ],
         [
-          "They did not charge. Hunger weakened their growls with each breath, and they stood unsteadily. They looked from the catch at your feet to the water, weighing how much ground they had left. You held your place and left the stretch of shore between the two prides empty.",
-          "她们没有扑来。饥饿让她们的低吼一阵比一阵轻，站在那里也有些不稳。她们望着你脚边的猎获，又望向水边，像在心里算着还剩下多少退路。你停在原地，任两群之间那段岸空着。"
+          "Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching; her growl was short and thin, and her forelegs trembled.",
+          "她们腹部空瘪，肋骨贴着皮毛。最前的一头望见猎物，喉头滚动，干裂的嘴角微微抽动；低吼轻而短促，前腿仍在发颤。"
         ],
         [
-          "Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the Thorn hunting ground, drive off the three lionesses guarding its territory stone, and claim the hunting ground for your pride.",
-          "两群各守一侧，近水的岸便能留给兽群。你可以独自沿岸划界，把对岸的草丛留给荆棘狮群伏猎。也可以沿南侧兽道前往荆棘猎场，击退守在领地石旁的三头雌狮，为狮群占下猎场。"
+          "They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water and back to this hunting ground at their paws.",
+          "她们明明抗衡不了雄狮，却仍守在泉边。目光从猎物移到水面，又落回脚下这片猎场。"
         ],
         [
-          "A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. The water in the spring ran softly. You would make the choice alone: share the spring, or claim the hunting ground?",
-          "一头雌狮舔过裂开的嘴角，仍挡在另外两头身前。你记得她在彩绘岩扑来的样子，也看见她此刻发抖的前腿。泉里的水声很轻。你独自作出决定：泉边共饮，还是独占猎场？"
+          "You could mark the boundary along the bank and share the water's edge with them; or drive off the remaining rivals and claim a hunting ground for your pride.",
+          "你可以沿岸划界，与她们共享水边；也可以驱逐残敌，为狮群占下猎场。"
         ]
       ]
     },
@@ -576,7 +576,7 @@
       "page": 1,
       "lang": "zh",
       "file": "narration/scene-03-page-01-zh.ogg",
-      "text": "纳拉把幼崽护在腹下，喉咙里的低吼压得很低。你在出生的狮群里闻过这样的声音：换了雄狮之后，窝里更年幼的幼崽第二天就不见了，空草窝边的母狮低低叫了很久。陌生雄狮接近时，母狮先挡住的，总是幼崽。"
+      "text": "纳拉把幼崽护在腹下，喉咙里的低吼压得很低。杀死不属于自己的幼崽，是雄狮与生俱来的本能。"
     },
     {
       "scene": 3,
@@ -585,7 +585,7 @@
       "page": 1,
       "lang": "en",
       "file": "narration/scene-03-page-01-en.ogg",
-      "text": "Nara held the cub beneath her, her growl kept low in her throat. You had heard that sound in the pride where you were born: after a new male took over, the younger cubs were gone by morning, and their mothers called softly for days beside the empty grass nests. When an unfamiliar male approached, the cubs were always what the mothers shielded first."
+      "text": "Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct."
     },
     {
       "scene": 3,
@@ -612,7 +612,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-03-page-03-zh.ogg",
-      "text": "塞娜先闻纳拉的鼻端，又停在你们之间。纳拉认得她的气味，却仍没有让开。幼崽在她腹下动了一下，那一小团身体只有你的嘴那么大。扑下去只需一个动作，把已经顶出去的重量一寸寸收回来，却更费力。你可以收住利爪，退开；也可以扑向那团陌生的气味，杀死它。"
+      "text": "塞娜先闻纳拉的鼻端，又停在你们之间。纳拉认得她的气味，却仍没有因此让开。幼崽在她腹下动了一下，那一小团身体只有你的嘴那么大。你可以收住利爪；也可以扑向那团陌生的气味。"
     },
     {
       "scene": 3,
@@ -621,7 +621,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-03-page-03-en.ogg",
-      "text": "Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly, small enough to fit inside your mouth. One motion would send you down; drawing that committed weight back was the harder act. You could retract your claws and withdraw, or pounce toward that unfamiliar scent and kill it."
+      "text": "Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws, or pounce toward that unfamiliar scent."
     },
     {
       "scene": 4,
@@ -810,7 +810,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-06-page-02-zh.ogg",
-      "text": "纳拉嗅过伤口，又嗅了嗅宽大的爪印，两处都是同一头雄狮的气味。塞娜回望营地。对方已经越过界痕，在你的猎场里杀死了这样的巨兽。你还没见到他，却站在尸体前，迟迟没有迈步。"
+      "text": "纳拉嗅过伤口，又嗅了嗅宽大的爪印，两处都是同一头雄狮的气味。对方已经越过领地边界，在你的猎场里杀死了这样的巨兽。"
     },
     {
       "scene": 6,
@@ -819,7 +819,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-06-page-02-en.ogg",
-      "text": "Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. Sena looks back toward camp. Someone has crossed into your hunting ground and brought down a giant here. You have not seen him, but the weight of his kill keeps you still."
+      "text": "Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground."
     },
     {
       "scene": 6,
@@ -828,7 +828,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-06-page-03-zh.ogg",
-      "text": "你在尸体旁留下自己的气味，风里没有回应。身后的四头同伴仍在喘息，干热的风掠过她们的鼻端。追上陌生雄狮之前，先要让全群喝到水。蹄印绕开染血的草，转向北方，纳拉低头跟了过去。"
+      "text": "干热的风掠过狮子们的鼻端，带走了最后的猎物。顾不上关注越界的陌生雄狮了，狮群必须要尽快找到新的水源。而最好的办法是追踪动物迁徙的痕迹。"
     },
     {
       "scene": 6,
@@ -837,7 +837,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-06-page-03-en.ogg",
-      "text": "You leave your scent beside the kill. The wind carries no reply. Four companions pant behind you, hot dry air brushing their muzzles. Before following the strange male, the whole pride needs water. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them."
+      "text": "Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail."
     },
     {
       "scene": 7,
@@ -990,7 +990,7 @@
       "page": 0,
       "lang": "zh",
       "file": "narration/scene-09-page-00-zh.ogg",
-      "text": "你收下伏击的猎物，正准备退回草边，对岸忽然传来一声低吼。三头雌狮从草丛里走出：她们正是彩绘岩的旧对手。肩上的伤还没收口，肋骨清晰地顶着皮毛。她们看着你脚边的猎获，没有再向前。"
+      "text": "脚边猎物还在，对岸草丛分开，三头雌狮走了出来。她们是彩绘岩前交过手的旧识；肩上的伤尚未收口，皮毛沾着干泥，停在离岸几步处。"
     },
     {
       "scene": 9,
@@ -999,7 +999,7 @@
       "page": 0,
       "lang": "en",
       "file": "narration/scene-09-page-00-en.ogg",
-      "text": "You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer."
+      "text": "The catch still lay at your paws when grass parted across the water and three lionesses stepped out: the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats; they stopped several paces from the bank."
     },
     {
       "scene": 9,
@@ -1008,7 +1008,7 @@
       "page": 1,
       "lang": "zh",
       "file": "narration/scene-09-page-01-zh.ogg",
-      "text": "她们没有扑来。饥饿让她们的低吼一阵比一阵轻，站在那里也有些不稳。她们望着你脚边的猎获，又望向水边，像在心里算着还剩下多少退路。你停在原地，任两群之间那段岸空着。"
+      "text": "她们腹部空瘪，肋骨贴着皮毛。最前的一头望见猎物，喉头滚动，干裂的嘴角微微抽动；低吼轻而短促，前腿仍在发颤。"
     },
     {
       "scene": 9,
@@ -1017,7 +1017,7 @@
       "page": 1,
       "lang": "en",
       "file": "narration/scene-09-page-01-en.ogg",
-      "text": "They did not charge. Hunger weakened their growls with each breath, and they stood unsteadily. They looked from the catch at your feet to the water, weighing how much ground they had left. You held your place and left the stretch of shore between the two prides empty."
+      "text": "Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching; her growl was short and thin, and her forelegs trembled."
     },
     {
       "scene": 9,
@@ -1026,7 +1026,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-09-page-02-zh.ogg",
-      "text": "两群各守一侧，近水的岸便能留给兽群。你可以独自沿岸划界，把对岸的草丛留给荆棘狮群伏猎。也可以沿南侧兽道前往荆棘猎场，击退守在领地石旁的三头雌狮，为狮群占下猎场。"
+      "text": "她们明明抗衡不了雄狮，却仍守在泉边。目光从猎物移到水面，又落回脚下这片猎场。"
     },
     {
       "scene": 9,
@@ -1035,7 +1035,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-09-page-02-en.ogg",
-      "text": "Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the Thorn hunting ground, drive off the three lionesses guarding its territory stone, and claim the hunting ground for your pride."
+      "text": "They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water and back to this hunting ground at their paws."
     },
     {
       "scene": 9,
@@ -1044,7 +1044,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-09-page-03-zh.ogg",
-      "text": "一头雌狮舔过裂开的嘴角，仍挡在另外两头身前。你记得她在彩绘岩扑来的样子，也看见她此刻发抖的前腿。泉里的水声很轻。你独自作出决定：泉边共饮，还是独占猎场？"
+      "text": "你可以沿岸划界，与她们共享水边；也可以驱逐残敌，为狮群占下猎场。"
     },
     {
       "scene": 9,
@@ -1053,7 +1053,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-09-page-03-en.ogg",
-      "text": "A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. The water in the spring ran softly. You would make the choice alone: share the spring, or claim the hunting ground?"
+      "text": "You could mark the boundary along the bank and share the water's edge with them; or drive off the remaining rivals and claim a hunting ground for your pride."
     },
     {
       "scene": 10,

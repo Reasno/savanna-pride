@@ -908,7 +908,6 @@ impl Ui {
         }
         let briefing = g
             .instinct_performance_text()
-            .or_else(|| g.instinct_camp_words())
             .or_else(|| a.current_briefing());
         let field_line = g
             .narrative

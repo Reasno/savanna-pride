@@ -45,9 +45,10 @@ pub const RIVAL_DENS: [RivalDen; 3] = [
     },
 ];
 const DEN_CHAPTERS: [usize; 3] = [6, 10, 18];
-const RAID_INTERVAL: f32 = 720.;
+const RAID_INTERVAL: f32 = 180.;
+const RAID_TIMER_SAVE_MAX: f32 = 720.;
 fn first_raid_delay() -> f32 {
-    360.
+    RAID_INTERVAL / 2.
 }
 const RAID_REACH: f32 = 90.;
 pub const CACHE_MEALS: u32 = 3;
@@ -177,7 +178,7 @@ impl Wild {
             && self.meal_cooldown.is_finite()
             && (0.0..=6.0).contains(&self.meal_cooldown)
             && self.raid_timer.is_finite()
-            && (0.0..=RAID_INTERVAL).contains(&self.raid_timer)
+            && (0.0..=RAID_TIMER_SAVE_MAX).contains(&self.raid_timer)
             && self.encounter.as_ref().is_none_or(|e| {
                 e.pos.finite()
                     && e.pos.x.abs() < 85.
@@ -997,7 +998,7 @@ mod tests {
         legacy.as_object_mut().unwrap().remove("raid_timer");
         assert_eq!(
             serde_json::from_value::<Wild>(legacy).unwrap().raid_timer,
-            360.
+            RAID_INTERVAL / 2.
         );
     }
     #[test]
@@ -1074,7 +1075,7 @@ mod tests {
         g.campaign.geography = 3;
         g.wild.dens_seen[0] = true;
         g.wild.next_event = 600.;
-        g.wild.raid_timer = 600.;
+        g.wild.raid_timer = 120.;
         g.player.pos = SPRING_BANK;
         g.animals.clear();
         let start = SPRING_BANK + V2::new(3., 0.);
@@ -1532,6 +1533,7 @@ mod tests {
                 g.player.skills[2] = 3;
                 g.player.health = g.player.max_health();
                 g.wild.secured = [true; 3];
+                g.wild.raid_timer = 360.;
                 assert!(g.assign_duty(member, Duty::Guard));
                 g.pride.pos = CAMP + V2::new(-3., -8.);
                 for guard in &mut g.pride.companions {

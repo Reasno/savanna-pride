@@ -156,11 +156,11 @@ Narrator: Her muzzle stays against the cub until the ravine wind cools.
 Page 1:
 Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, pressing the newborn cub beneath her belly; its ears were still folded. Two hyenas guarded her escape route, one testing her front, the other circling behind.
 Page 2:
-Nara held the cub beneath her, her growl kept low in her throat. You had heard that sound in the pride where you were born: after a new male took over, the younger cubs were gone by morning, and their mothers called softly for days beside the empty grass nests. When an unfamiliar male approached, the cubs were always what the mothers shielded first.
+Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct.
 Page 3:
 When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.
 Page 4:
-Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not move aside. The cub stirred beneath her belly, small enough to fit inside your mouth. One motion would send you down; drawing that committed weight back was the harder act. You could retract your claws and withdraw, or pounce toward that unfamiliar scent and kill it.
+Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws, or pounce toward that unfamiliar scent.
 
 ### Chapter 8: Reunion beneath the Rocks
 Goal: Escort the family
@@ -291,9 +291,9 @@ Blood rides the wind across the west slope. Beneath it is the heavy scent of a s
 Page 2:
 A giraffe lies in the flattened grass, its long neck still. You remember the elephant you brought down with your companions. This is another kill. Deep claw marks score the earth beside it.
 Page 3:
-Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. Sena looks back toward camp. Someone has crossed into your hunting ground and brought down a giant here. You have not seen him, but the weight of his kill keeps you still.
+Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.
 Page 4:
-You leave your scent beside the kill. The wind carries no reply. Four companions pant behind you, hot dry air brushing their muzzles. Before following the strange male, the whole pride needs water. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them.
+Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water
@@ -393,13 +393,13 @@ Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 
 [Pages]
 Page 1:
-You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.
+The catch still lay at your paws when grass parted across the water and three lionesses stepped out: the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats; they stopped several paces from the bank.
 Page 2:
-They did not charge. Hunger weakened their growls with each breath, and they stood unsteadily. They looked from the catch at your feet to the water, weighing how much ground they had left. You held your place and left the stretch of shore between the two prides empty.
+Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching; her growl was short and thin, and her forelegs trembled.
 Page 3:
-Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the Thorn hunting ground, drive off the three lionesses guarding its territory stone, and claim the hunting ground for your pride.
+They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water and back to this hunting ground at their paws.
 Page 4:
-A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. The water in the spring ran softly. You would make the choice alone: share the spring, or claim the hunting ground?
+You could mark the boundary along the bank and share the water's edge with them; or drive off the remaining rivals and claim a hunting ground for your pride.
 
 
 ### Chapter 19: The Springbank Ambush

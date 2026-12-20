@@ -83,6 +83,38 @@ def manifest(package, version=None):
               "description", "descriptions", "color", "runtime")
     return {**{k: SPEC[k] for k in fields}, **package, "version": version, "schema": 3, "icon": "icon.png"}
 
+def native_executable(data, target):
+    if target == "aarch64-unknown-linux-gnu":
+        if data[:6] != b"\x7fELF\x02\x01":
+            raise ValueError("Entry must be a Linux ARM64 ELF")
+        machine, osabi = struct.unpack_from("<HH", data, 16)
+        if (machine, osabi) not in [(2, 183), (3, 183)]:
+            raise ValueError("Entry must be a Linux ARM64 ELF")
+        if b"libraylib.so.600\0" not in data:
+            raise ValueError("Missing handheld Runtime 1 raylib ABI")
+    elif target in {"aarch64-apple-darwin", "x86_64-apple-darwin"}:
+        if data[:4] != b"\xcf\xfa\xed\xfe":
+            raise ValueError("Entry must be a 64-bit macOS Mach-O executable")
+        cpu_type, _ = struct.unpack_from("<Ii", data, 4)
+        expected = {"aarch64-apple-darwin": 0x0100000c, "x86_64-apple-darwin": 0x01000007}
+        if cpu_type != expected[target]:
+            raise ValueError("Entry Mach-O CPU type does not match its package target")
+        file_type = struct.unpack_from("<I", data, 12)[0]
+        if file_type != 2:
+            raise ValueError("Entry Mach-O is not an executable")
+    elif target == "x86_64-pc-windows-msvc":
+        if data[:2] != b"MZ":
+            raise ValueError("Entry must be a Windows PE executable")
+        pe_offset = struct.unpack_from("<I", data, 0x3c)[0]
+        if data[pe_offset:pe_offset + 4] != b"PE\0\0":
+            raise ValueError("Entry does not contain a PE header")
+        machine = struct.unpack_from("<H", data, pe_offset + 4)[0]
+        if machine != 0x8664:
+            raise ValueError("Entry PE machine type does not match x86_64 Windows")
+    else:
+        raise ValueError(f"Unsupported native target: {target}")
+
+
 def licenses(metadata, sysroot, toolchain=None):
     files = {"licenses/" + f.name: f.read_bytes() for f in (ROOT / "assets").glob("*-OFL.txt")}
     files["licenses/ASSETS.md"] = (ROOT / "ASSETS.md").read_bytes()
@@ -144,11 +176,10 @@ def verify(path):
             if b"/sdk/input/1.js" not in raw["index.html"]:
                 raise ValueError("Missing Gizlet input SDK")
         else:
-            elf = raw[entry]
-            if elf[:6] != b"\x7fELF\x02\x01" or struct.unpack_from("<HH", elf, 16) not in [(2, 183), (3, 183)]:
-                raise ValueError("Entry must be a Linux ARM64 ELF")
-            if not (z.getinfo(entry).external_attr >> 16) & 0o111 or b"libraylib.so.600\0" not in elf:
-                raise ValueError("Invalid executable mode or runtime ABI")
+            executable = raw[entry]
+            native_executable(executable, package["target"])
+            if not (z.getinfo(entry).external_attr >> 16) & 0o111:
+                raise ValueError("Invalid executable mode")
         executable = wasm_memory(raw["savanna_pride.wasm"]) if web else raw[entry]
         for asset in ("savanna-han.ttf", "barlow-condensed.ttf"):
             if (ROOT / "assets" / asset).read_bytes() not in executable:
@@ -201,10 +232,11 @@ if __name__ == "__main__":
     if mode == "verify":
         print(f"Verified {verify(Path(sys.argv[2]))} files.")
     elif mode == "native":
-        binary, metadata, sysroot, ziglib = map(Path, sys.argv[2:])
-        package = SPEC["packages"][0]
-        files = licenses(metadata, sysroot, ziglib)
-        files[package["entry"]] = binary.read_bytes()
+        target, binary, metadata, sysroot = sys.argv[2:6]
+        ziglib = Path(sys.argv[6]) if len(sys.argv) > 6 else None
+        package = next(p for p in SPEC["packages"] if p["target"] == target)
+        files = licenses(Path(metadata), Path(sysroot), ziglib)
+        files[package["entry"]] = Path(binary).read_bytes()
         pack(package, files)
     elif mode == "web":
         import os
@@ -220,6 +252,7 @@ if __name__ == "__main__":
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
         files.update({n: (ROOT / "dist/web" / n).read_bytes() for n in WEB_FILES})
-        pack(SPEC["packages"][1], files)
+        web_package = next(p for p in SPEC["packages"] if p["target"] == "wasm32-unknown-emscripten")
+        pack(web_package, files)
     else:
-        raise SystemExit("Usage: pack.py native ELF METADATA SYSROOT ZIGLIB | web | verify FILE")
+        raise SystemExit("Usage: pack.py native TARGET BINARY METADATA SYSROOT [ZIGLIB] | web | verify FILE")

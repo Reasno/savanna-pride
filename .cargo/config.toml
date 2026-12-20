@@ -1,0 +1,8 @@
+# Windows: link the C runtime statically, so the app runs on a clean Windows without the
+# Visual C++ redistributable. The per-target CMake toolchain keeps this setting away from
+# macOS and Linux cross-builds.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[env]
+CMAKE_TOOLCHAIN_FILE_x86_64_pc_windows_msvc = { value = "scripts/msvc-static-crt.cmake", relative = true }

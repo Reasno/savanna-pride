@@ -307,11 +307,11 @@ Y 吼叫消耗 20 体力，冷却 7 秒。12 米内且无遮挡的重伤动物�
 ## 构建与验证
 
 开发版按「构建与包体审计 → 发布 dev → 回归已发布版本」执行。
-GitHub Actions 在商店确认版本可用后下载该版本的双端包，
+GitHub Actions 在商店确认版本可用后下载该版本的各平台包，
 核对清单与校验和，直接解包浏览器包开展操作回归，并对对应提交运行逻辑测试。
 回归结果与版本号一同保留。稳定版需在回归通过后经授权发布。
 
-工程使用 Rust、raylib 与 Gizlet device-input，掌机和浏览器共用逻辑、
+工程使用 Rust、raylib 与 Gizlet device-input，掌机、Windows、macOS 和浏览器共用逻辑、
 模型、任务与输入映射。三维模型和动画来自 `assets/blender/savanna.blend`，
 运行时使用导出的模型资源。故事图像的制作说明见
 [assets/screenplay/README.md](assets/screenplay/README.md)。
@@ -352,17 +352,20 @@ scripts/dev.sh test-web --camp
 scripts/dev.sh test-web --thorn-retreat
 scripts/dev.sh test-web --water-relationships
 scripts/dev.sh model-views --drinking
-scripts/dev.sh package aarch64-unknown-linux-gnu wasm32-unknown-emscripten
+scripts/dev.sh package aarch64-unknown-linux-gnu
+scripts/dev.sh package x86_64-pc-windows-msvc
+scripts/dev.sh package aarch64-apple-darwin x86_64-apple-darwin
+scripts/dev.sh package wasm32-unknown-emscripten
 ```
 
-Rust、Emscripten 与 ARM64 交叉链接环境按项目脚本配置。
+Rust、Emscripten、ARM64 交叉链接、Windows MSVC 静态 CRT 与 macOS 交叉链接环境按项目脚本配置。
 浏览器测试需 Playwright 和 Chromium。开发缓存默认写入
 `/tmp/savanna-pride-build`；正式 `.gzl` 包写入 `dist/`。
-打包脚本核对文件清单、内部校验和、ELF/WASM 格式、嵌入模型与音乐、
+打包脚本核对文件清单、内部校验和、ELF/Mach-O/PE/WASM 格式、嵌入模型与音乐、
 凭据和本机路径。外部包校验和记录在 `dist/SHA256SUMS.txt`。
 具体检查结果和实机验收边界见 [VALIDATION.md](VALIDATION.md)。
 
-存档写入 `GIZLET_SAVE_DIR` 或 Gizlet 浏览器播放器存储。
+存档写入 `GIZLET_SAVE_DIR`；桌面本机回退到 Windows `LOCALAPPDATA` 或 Unix 用户目录，浏览器使用 Gizlet 播放器存储。
 自动保存、暂停保存与备用档恢复共用同一套存档格式。
 R36S 默认以 640×480、均衡画质和 32 帧循环上限运行，关闭 4× MSAA。
 

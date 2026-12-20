@@ -150,14 +150,27 @@ pub struct App {
 impl App {
     pub fn load() -> Self {
         #[cfg(not(target_os = "emscripten"))]
-        let directory = std::env::var_os("GIZLET_SAVE_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| {
-                std::env::var_os("HOME")
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| PathBuf::from("."))
-                    .join(".local/share/savanna-pride")
-            });
+        let directory = match std::env::var_os("GIZLET_SAVE_DIR") {
+            Some(value) => PathBuf::from(value),
+            None => {
+                #[cfg(windows)]
+                {
+                    std::env::var_os("LOCALAPPDATA")
+                        .map(PathBuf::from)
+                        .unwrap_or_else(|| PathBuf::from("."))
+                        .join("savanna-pride")
+                }
+                #[cfg(unix)]
+                {
+                    std::env::var_os("HOME")
+                        .map(PathBuf::from)
+                        .unwrap_or_else(|| PathBuf::from("."))
+                        .join(".local/share/savanna-pride")
+                }
+                #[cfg(not(any(windows, unix)))]
+                PathBuf::from(".")
+            }
+        };
         #[cfg(not(target_os = "emscripten"))]
         let path = directory.join("journey.json");
         #[cfg(not(target_os = "emscripten"))]

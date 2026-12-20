@@ -1782,8 +1782,14 @@ impl Game {
     pub fn at_den(&self) -> bool {
         self.player.pos.dist(CAMP) < 6.
     }
+    /// A meal cannot raise health once the health cap is reached. This drives
+    /// the HUD "Full" label; meal blocking still requires satiety near the cap.
+    pub fn health_restored(&self) -> bool {
+        self.player.health >= self.player.max_health() - 1.
+    }
+
     pub fn is_full(&self) -> bool {
-        self.player.hunger >= 99. && self.player.health >= self.player.max_health() - 1.
+        self.player.hunger >= 99. && self.health_restored()
     }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
@@ -6873,6 +6879,21 @@ mod tests {
             assert_eq!(g.is_full(), full);
             assert_eq!(g.eat(), !full);
             assert_eq!(g.pride.stores, if full { 3 } else { 2 });
+        }
+    }
+
+    #[test]
+    fn health_restored_label_ignores_hunger_when_a_meal_cannot_heal() {
+        for (hunger, health_gap, restored) in [
+            (89.98, 0., true),
+            (50., 1., true),
+            (100., 1.1, false),
+            (50., 0., true),
+        ] {
+            let mut g = Game::default();
+            g.player.hunger = hunger;
+            g.player.health = g.player.max_health() - health_gap;
+            assert_eq!(g.health_restored(), restored);
         }
     }
     #[test]

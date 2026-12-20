@@ -10,6 +10,7 @@ enum FieldAction {
     Story(Text),
     Encounter(Text),
     Collect(usize),
+    CollectLeftovers(usize),
     ConfirmCatch(usize),
     FeedCub,
     RescueCub,
@@ -28,6 +29,7 @@ impl FieldAction {
                 text
             }
             Self::Collect(_) => Text("X  Collect food", "X  收集食物"),
+            Self::CollectLeftovers(_) => crate::mainline::SENA_LEFTOVERS,
             Self::ConfirmCatch(_) => {
                 Text("X  Confirm catch · stores full", "X 确认猎获 · 库存已满")
             }
@@ -82,6 +84,9 @@ impl Game {
     }
 
     fn field_action_in(&self, world: Option<&crate::world::World>) -> FieldAction {
+        if self.sena_meal_elapsed().is_some() {
+            return FieldAction::Hint(Text("Give Sena a moment", "等塞娜吃一口"));
+        }
         if self.chapter == 23 && self.at_camp_summit() {
             return FieldAction::Hint(if self.campaign.steps & 1 != 0 {
                 Text("Your roar carries over home", "狮吼响彻家园")
@@ -114,7 +119,7 @@ impl Game {
         }
         if self.story_interaction_ready() {
             return FieldAction::Story(match self.chapter {
-                3 => Text("X  Make room for Sena", "X  退开，让塞娜进食"),
+                3 => Text("X  Let Sena eat first", "X  让塞娜先吃"),
                 7 => Text("X  Share the prey", "X  留出进食的位置"),
                 8 => Text("X  Share a meal", "X  留出进食的位置"),
                 9 => Text("X  Inspect the stone", "X  查看领地石"),
@@ -172,7 +177,9 @@ impl Game {
                 a.corpse > 0.
                     && a.food > 0
                     && access.contains(a.pos)
-                    && (a.id != 104 || self.chapter >= 3)
+                    && (a.id != crate::mainline::SENA_MEAL_ID
+                        || self.chapter > 3
+                        || self.chapter == 3 && self.pride.recruited)
             })
             .map(|(i, a)| (i, p.dist(a.pos)))
             .filter(|(_, d)| *d < 4.)
@@ -183,6 +190,8 @@ impl Game {
                 FieldAction::ConfirmCatch(index)
             } else if self.food_space() == 0 {
                 FieldAction::Blocked(Text("Food stores full", "食物库存已满"))
+            } else if self.chapter == 3 && self.animals[index].id == crate::mainline::SENA_MEAL_ID {
+                FieldAction::CollectLeftovers(index)
             } else {
                 FieldAction::Collect(index)
             };
@@ -286,7 +295,7 @@ impl Game {
             FieldAction::Encounter(_) => {
                 self.resolve_wild_encounter();
             }
-            FieldAction::Collect(index) => {
+            FieldAction::Collect(index) | FieldAction::CollectLeftovers(index) => {
                 let id = self.animals[index].id;
                 let n = self.collect_food(self.animals[index].food);
                 self.mainline_collect(id, n);

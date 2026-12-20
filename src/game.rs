@@ -1543,7 +1543,12 @@ impl Game {
                 a.home = a.species.camp_target(a.home);
             }
         }
-        let mut meal = Animal::new(104, Species::Gazelle, LOOKOUT + V2::new(2., 0.), 0.);
+        let mut meal = Animal::new(
+            crate::mainline::SENA_MEAL_ID,
+            Species::Gazelle,
+            crate::mainline::SENA_MEAL_SITE,
+            0.,
+        );
         meal.health = 0.;
         meal.food = 1;
         meal.corpse = 180.;
@@ -2702,6 +2707,9 @@ impl Game {
         if input.interact {
             self.interact_in(Some(world));
         }
+        if self.sena_meal_elapsed().is_some() {
+            return;
+        }
         if self.resolve_empty_stomach() {
             return;
         }
@@ -3075,7 +3083,9 @@ impl Game {
             }
             if !a.alive() {
                 a.stop_drinking();
-                if a.id == 104 && self.chapter < 3 {
+                if a.id == crate::mainline::SENA_MEAL_ID
+                    && (self.chapter < 3 || self.chapter == 3 && self.campaign.steps & 4 == 0)
+                {
                     continue;
                 }
                 let pending_hunt = (matches!(self.chapter, 4 | 18) && a.id == AMBUSH_ID
@@ -3688,6 +3698,7 @@ impl Game {
         // A fight outranks a story gathering: a lioness beside her prey cannot
         // walk off to stand at a scene site mid-hunt.
         let follow = match target {
+            _ if self.chapter == 3 && !self.pride.recruited => LOOKOUT,
             _ if clearing_water => crate::narrative::WATER_OUTLET + V2::new(-1.8, 1.3),
             _ if coordinated.is_some() => coordinated.unwrap().1,
             Some(i) => self.animals[i].pos,
@@ -4150,15 +4161,20 @@ impl Game {
     }
     fn tick_mainline_hold(&mut self, dt: f32, world: &World) {
         let return_staging = self.chapter == 21 && self.boss_dead;
+        let sena_meal = self.sena_meal_elapsed().is_some();
         if self.chapter == 10 {
             self.stage_reunion(dt, world);
+        } else if sena_meal {
+            self.stage_sena_meal(dt, world);
         } else if return_staging {
             self.stage_return_hunters(dt, world);
             self.update_animals(dt, world);
         }
-        self.player.speed = 0.;
-        if self.chapter != 10 && !return_staging {
-            self.pride.speed = 0.;
+        if !sena_meal {
+            self.player.speed = 0.;
+            if self.chapter != 10 && !return_staging {
+                self.pride.speed = 0.;
+            }
         }
         self.pride.cooldown = 0.;
         for c in &mut self.pride.companions {
@@ -4171,6 +4187,7 @@ impl Game {
         self.player.bite_origin = None;
         self.campaign.mainline_hold = (self.campaign.mainline_hold - dt).max(0.);
         if self.campaign.mainline_hold == 0. {
+            self.save_due |= sena_meal;
             self.advance_story();
         }
     }
@@ -6449,6 +6466,7 @@ mod tests {
         g.interact();
         assert!(!g.pride.recruited);
         g.chapter = 3;
+        g.story.chapter = 3;
         g.interact();
         assert!(g.pride.recruited);
         g.chapter = 6;

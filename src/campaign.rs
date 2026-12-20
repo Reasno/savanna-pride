@@ -1,3 +1,4 @@
+use crate::mainline::{SENA_MEAL_HOLD, SENA_MEAL_ID, SENA_MEAL_SITE, VICTORY_HOLD};
 use crate::{content::*, food::FoodOut, game::*, math::V2, world::*};
 use serde::{Deserialize, Serialize};
 
@@ -435,7 +436,7 @@ impl Campaign {
             && (0.0..=3.).contains(&self.sena_drink_clock)
             && (0.0..=3.1).contains(&self.group_drink_clock)
             && (0.0..=3.).contains(&self.spring_standoff_clock)
-            && (0.0..=crate::mainline::VICTORY_HOLD).contains(&self.mainline_hold)
+            && (0.0..=VICTORY_HOLD).contains(&self.mainline_hold)
             && self.reunion_retreat < 2
             && self.raid_loss <= 1021
             && self.stolen_food <= 1021
@@ -596,8 +597,8 @@ impl Game {
             return;
         }
         let (id, species, pos, remains) = match self.chapter {
-            3 if self.pending_mainline_catch(104) => {
-                (104, Species::Gazelle, LOOKOUT + V2::new(2., 0.), true)
+            3 if self.campaign.steps & 4 == 0 => {
+                (SENA_MEAL_ID, Species::Gazelle, SENA_MEAL_SITE, true)
             }
             4 | 18 if self.campaign.steps & 14 != 14 => (
                 AMBUSH_ID,
@@ -1411,7 +1412,13 @@ impl Game {
         }
         let p = self.player.pos;
         match self.chapter {
-            3 => !self.pride.recruited && p.dist(LOOKOUT) < 6.,
+            3 => {
+                self.sena_yield_ready()
+                    && self.player.jump == 0.
+                    && self.player.jump_prepare == 0.
+                    && self.player.evade == 0.
+                    && self.player.attack == 0.
+            }
             6 => false,
             7 => {
                 p.dist(PAINTED_STONES) < 6.
@@ -1472,6 +1479,7 @@ impl Game {
             3 => {
                 self.pride.recruited = true;
                 self.pride.command = crate::pride::Duty::Hunt;
+                self.campaign.mainline_hold = SENA_MEAL_HOLD;
                 self.restore_mainline_catch();
             }
             8 => {
@@ -1746,6 +1754,9 @@ impl Game {
         self.mainline_objective()
     }
     pub fn objective_hint(&self) -> Text {
+        if self.sena_meal_elapsed().is_some() {
+            return Text("Give Sena a moment", "等塞娜吃一口");
+        }
         if self.chapter == BOSS_CHAPTER && self.thorn_final_battle() {
             return Text(
                 "Defeat the Ridge King · Thorn pride fights beside him",

@@ -12,11 +12,98 @@ use crate::{
 
 pub(crate) const REUNION_HOLD: f32 = 3.2;
 pub(crate) const VICTORY_HOLD: f32 = 3.5;
+pub(crate) const SENA_MEAL_HOLD: f32 = 2.9;
+pub(crate) const SENA_MEAL_ID: u32 = 104;
+pub(crate) const SENA_MEAL_SITE: V2 = V2::new(LOOKOUT.x + 2., LOOKOUT.z);
+const SENA_CARRION: Text = Text("Follow the scent of carrion", "循着腐肉的气味走");
+pub(crate) const SENA_LEFTOVERS: Text = Text("X  Collect the remaining meat", "X  收起剩下的肉");
 const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
 
 impl Game {
+    pub fn sena_gazelle(&self, id: u32) -> bool {
+        id == SENA_MEAL_ID
+    }
+    pub fn sena_meal_elapsed(&self) -> Option<f32> {
+        (self.chapter == 3 && self.pride.recruited && self.campaign.mainline_hold > 0.)
+            .then(|| (SENA_MEAL_HOLD - self.campaign.mainline_hold).max(0.))
+    }
+    pub fn sena_meal_pos(&self) -> V2 {
+        self.animals
+            .iter()
+            .find(|a| a.id == SENA_MEAL_ID)
+            .map_or(SENA_MEAL_SITE, |a| a.pos)
+    }
+    pub(crate) fn sena_yield_ready(&self) -> bool {
+        self.chapter == 3
+            && !self.pride.recruited
+            && self.player.pos.dist(self.sena_meal_pos()) < 3.2
+            && self.pride.pos.dist(LOOKOUT) < 3.
+    }
+    pub fn sena_meal_pose(&self) -> Option<(f32, f32)> {
+        let t = self.sena_meal_elapsed()?;
+        let blend = ((t - 1.55) / 0.32).min((2.65 - t) / 0.34).clamp(0., 1.);
+        (blend > 0. && self.pride.pos.dist(self.sena_meal_pos()) < 2.65)
+            .then_some((blend * blend * (3. - 2. * blend), (t - 1.55) / 1.8))
+    }
+    pub(crate) fn stage_sena_meal(&mut self, dt: f32, world: &World) {
+        use crate::math::angle_lerp;
+        let Some(t) = self.sena_meal_elapsed() else {
+            return;
+        };
+        let meal = self.sena_meal_pos();
+        let access = self.access();
+        let p = &mut self.player;
+        let before = p.pos;
+        let away = (p.pos - meal).unit();
+        let step = (0.46 - t).clamp(0., dt) * 1.65;
+        let facing = angle_lerp(p.yaw, (self.pride.pos - p.pos).angle(), (dt * 9.).min(1.));
+        (p.pos, p.yaw) = access.move_body(
+            world,
+            before,
+            p.yaw,
+            before + away * step,
+            facing,
+            Body::LION,
+        );
+        p.speed = before.dist(p.pos) / dt;
+        p.stalking = false;
+        crate::gait::advance(&mut p.phase, "lion", p.speed, dt, 1., false);
+
+        let sena = &mut self.pride;
+        let before = sena.pos;
+        let side = if p.pos.z > meal.z { -1. } else { 1. };
+        let site = meal + V2::new(-0.65, side * 1.85);
+        let body = Body::LION.scaled(0.86);
+        if (0.3..1.57).contains(&t) && before.dist(site) > 0.08 {
+            (sena.pos, sena.yaw) = world.navigate(
+                access,
+                &mut sena.navigation,
+                before,
+                sena.yaw,
+                site,
+                (dt * 4.2).min(before.dist(site)),
+                body,
+                dt,
+                |pos| pos.dist(p.pos) > 1.75,
+            );
+        } else {
+            let subject = if t < 0.3 || t >= 2.65 { p.pos } else { meal };
+            let facing = angle_lerp(sena.yaw, (subject - before).angle(), (dt * 11.).min(1.));
+            (sena.pos, sena.yaw) = access.move_body(world, before, sena.yaw, before, facing, body);
+        }
+        sena.speed = before.dist(sena.pos) / dt;
+        crate::gait::advance(
+            &mut sena.stride_phase,
+            "lioness",
+            sena.speed,
+            dt,
+            0.86,
+            false,
+        );
+    }
+
     pub fn sena_drinking(&self) -> bool {
         self.chapter == 2
             && self.campaign.steps & 1 != 0
@@ -89,6 +176,31 @@ impl Game {
             return Some(caption);
         }
         match self.chapter {
+            3 if !self.pride.recruited && self.player.pos.dist(self.sena_meal_pos()) < 6. => {
+                Some((
+                    None,
+                    Text(
+                        "You find carrion under the acacia. Sena catches the scent too.",
+                        "你在金合欢树下发现了腐肉。塞娜也闻到了气味。",
+                    ),
+                ))
+            }
+            3 if let Some(t) = self.sena_meal_elapsed() => Some((
+                None,
+                if self.sena_meal_pose().is_some() {
+                    Text("Sena lowers her head for a bite.", "塞娜低下头，吃了一口。")
+                } else if t > 2.6 {
+                    Text(
+                        "Sena lifts her head and looks at you.",
+                        "塞娜抬起头，望向你。",
+                    )
+                } else {
+                    Text(
+                        "You step back to let Sena eat first.",
+                        "你退开半步，让塞娜先吃。",
+                    )
+                },
+            )),
             2 if self.sena_drinking() => Some((
                 None,
                 Text("Sena lowers her head and drinks.", "塞娜低下头，安心喝水。"),
@@ -425,11 +537,18 @@ impl Game {
                     "岸边已经留下你的气味。留在这一侧，让塞娜安心饮水。",
                 ),
             ),
-            3 if self.pride.recruited => (
+            3 if steps & 4 != 0 => (
                 Text("Bring food home together", "与塞娜带食物回营"),
                 Text(
-                    "Sena brushes your cheek and stays beside you. The catch lies at your feet.",
-                    "塞娜蹭过你的脸颊，留在你身侧。猎获还在脚边。",
+                    "Sena stays beside you. The two of you can head back to camp.",
+                    "塞娜留在你身侧。你们可以一起回营了。",
+                ),
+            ),
+            3 if self.pride.recruited => (
+                SENA_LEFTOVERS,
+                Text(
+                    "There is meat left to bring back with you.",
+                    "还有些肉，可以带回营地。",
                 ),
             ),
             6 if steps & 1 != 0 => (
@@ -560,7 +679,7 @@ impl Game {
         }
         match (self.chapter, id) {
             (0, _) => self.campaign.steps & 1 == 0,
-            (3, 104) => self.pride.recruited && self.campaign.steps & 4 == 0,
+            (3, SENA_MEAL_ID) => self.pride.recruited && self.campaign.steps & 4 == 0,
             (4 | 18, AMBUSH_ID) => self.campaign.steps & 8 == 0,
             (11, crate::campaign::HERD_ID) => self.campaign.steps & 1 == 0,
             (16, 96 | 97) => self.campaign.steps & 8 == 0,
@@ -701,7 +820,7 @@ impl Game {
         }
         match self.chapter {
             0 => self.mark_mainline(1),
-            3 => self.mark_mainline(4),
+            3 if id == SENA_MEAL_ID => self.mark_mainline(4),
             // Collecting the actual hunt target completes the hunt even if
             // the player caught it before the stalking or roar lesson.
             4 | 18 if id == AMBUSH_ID => self.mark_mainline(2 | 4 | 8),
@@ -1112,10 +1231,18 @@ impl Game {
                 self.player.pos,
                 Text("Wait for Sena to drink", "等待塞娜饮水"),
             ),
-            3 if !self.pride.recruited => {
-                at(LOOKOUT, Text("Make room · X", "X 退开，让塞娜靠近残肉"))
-            }
-            3 => hunt(Some(104)),
+            3 if !self.pride.recruited => at(
+                self.sena_meal_pos(),
+                if self.sena_yield_ready() {
+                    Text("X · Let Sena eat first", "X 让塞娜先吃")
+                } else if p.dist(LOOKOUT) < 6. {
+                    Text("Wait for Sena by the tree", "在树下等塞娜走近")
+                } else {
+                    SENA_CARRION
+                },
+            ),
+            3 if self.sena_meal_elapsed().is_some() => None,
+            3 => at(self.sena_meal_pos(), SENA_LEFTOVERS),
             18 => self.ambush_zebra().and_then(|(_, a)| {
                 if a.active() {
                     at(a.pos, Text("Hunt the marked zebra", "猎取标记的斑马"))
@@ -1809,6 +1936,68 @@ mod tests {
         assert_eq!(g.chapter, 24);
         assert!(g.story_due(ending));
         checkpoint(&mut g, 24);
+    }
+    #[test]
+    fn sena_eats_before_the_player_can_collect_and_resumes_after_loading() {
+        let world = World::new();
+        let mut g = Game::new(1);
+        g.chapter = 3;
+        g.sync_story();
+        g.player.pos = SENA_MEAL_SITE + V2::new(2.4, -0.4);
+        g.pride.pos = LOOKOUT;
+        let hunts = g.stats.hunts;
+        g.update(0.05, Control::default(), &world);
+        assert_eq!(g.sena_meal_pos(), SENA_MEAL_SITE);
+        assert_eq!(g.campaign.mainline_hold, 0.);
+        assert!(
+            !g.animals
+                .iter()
+                .find(|a| a.id == SENA_MEAL_ID)
+                .unwrap()
+                .alive()
+        );
+        let start = g.player.pos;
+        assert!(
+            g.mainline_scene_caption()
+                .unwrap()
+                .1
+                .1
+                .contains("发现了腐肉")
+        );
+        g.interact();
+        assert!(g.sena_meal_elapsed().is_some());
+        let stores = g.pride.stores;
+        for _ in 0..20 {
+            g.interact();
+            g.update(0.05, Control::default(), &world);
+        }
+        assert!(g.player.pos.dist(start) > 0.4);
+        assert_eq!(g.pride.stores, stores);
+        let data = SaveData {
+            game: Some(g),
+            ..Default::default()
+        };
+        let mut g = SaveData::decode(&serde_json::to_vec(&data).unwrap())
+            .unwrap()
+            .game
+            .unwrap();
+        assert!(g.sena_meal_elapsed().is_some());
+        let mut ate = false;
+        for _ in 0..60 {
+            g.update(0.05, Control::default(), &world);
+            ate |= g.sena_meal_pose().is_some_and(|(weight, _)| weight > 0.9);
+            if g.sena_meal_elapsed().is_none() {
+                break;
+            }
+        }
+        assert!(ate, "Sena must reach the carcass and eat");
+        assert_eq!(g.pride.stores, stores);
+        g.player.pos = SENA_MEAL_SITE;
+        assert_eq!(g.context(), SENA_LEFTOVERS);
+        g.interact();
+        assert_eq!(g.pride.stores, stores + 1);
+        assert_eq!(g.stats.hunts, hunts);
+        assert_eq!(g.campaign.steps & 4, 4);
     }
     #[test]
     fn required_catches_recover_after_the_target_is_missing_on_reload() {
@@ -2858,7 +3047,17 @@ mod tests {
                     act(&mut g, &world, WATER + V2::new(-18., 0.), false, false);
                     checkpoint(&mut g, 3);
                     assert_eq!(g.members(), 1);
+                    act(&mut g, &world, LOOKOUT, false, false);
+                    for _ in 0..300 {
+                        if g.pride.pos.dist(LOOKOUT) < 3. {
+                            break;
+                        }
+                        g.update(0.05, Control::default(), &world);
+                    }
                     act(&mut g, &world, LOOKOUT, true, false);
+                    for _ in 0..60 {
+                        g.update(0.05, Control::default(), &world);
+                    }
                     act(&mut g, &world, LOOKOUT + V2::new(2., 0.), true, false);
                     act(&mut g, &world, CAMP, false, false);
                     checkpoint(&mut g, 4);

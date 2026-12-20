@@ -88,6 +88,20 @@ impl Camera {
     pub fn recenter(&mut self, yaw: f32) {
         self.recenter = Some(yaw);
     }
+    pub fn frame_sena_meal(&mut self, player: V2, sena: V2, meal: V2, dt: f32) {
+        self.recenter = None;
+        let middle = (player + sena + meal) * (1. / 3.);
+        self.focus += (middle - self.focus) * (dt * 6.).min(1.);
+        self.y += (height(middle) + 0.9 - self.y) * (dt * 5.).min(1.);
+        let across = (meal - player).angle() + PI * 0.5;
+        let side = if V2::from_angle(across).dot(V2::from_angle(self.yaw)) >= 0. {
+            across
+        } else {
+            across + PI
+        };
+        self.yaw = angle_lerp(self.yaw, side, (dt * 4.).min(1.));
+        self.pitch += (0.33 - self.pitch) * (dt * 4.).min(1.);
+    }
     pub fn final_kill(
         &mut self,
         prey: V2,
@@ -1372,6 +1386,10 @@ impl Scene {
             }
         }
         for a in &game.animals {
+            let sena_gazelle = game.sena_gazelle(a.id);
+            if sena_gazelle && game.chapter < 3 {
+                continue;
+            }
             let d = a.pos.dist(camera.focus);
             let far = if quality == 0 && a.id != HERD_ID && a.departure.is_none() {
                 36.
@@ -1459,7 +1477,10 @@ impl Scene {
             if a.stun > 0. {
                 g.ground_ring(a.pos, 1.5 + (clock * 6.).sin() * 0.12, 0.12, 0xf2e3b6);
             }
-            if !a.alive() && a.food > 0 {
+            if !a.alive()
+                && a.food > 0
+                && (!sena_gazelle || game.pride.recruited && game.sena_meal_elapsed().is_none())
+            {
                 let y = height(a.pos) + 1.3 + (clock * 3.).sin() * 0.12;
                 g.blob([a.pos.x, y, a.pos.z], [0.18, 0.3, 0.18], 0xf4d586);
             }
@@ -1557,6 +1578,10 @@ impl Scene {
             p.attack = pride.strike_timer();
             p.head_rub = game.return_head_rub(0);
             p.stalk = game.sneaking_to_cub();
+            if let Some((weight, phase)) = game.sena_meal_pose() {
+                p.drinking = weight;
+                p.drink_phase = phase;
+            }
             p.detail = if p.pos.dist(camera.focus) > 24. { 0 } else { 1 };
             animals::shadow(shadows, &p, p.pos.dist(camera.focus));
             if game.hunter_resting(0) && world.rest_ground(p.pos, Body::LION.scaled(p.scale)) {

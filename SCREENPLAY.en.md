@@ -70,24 +70,26 @@ Page 4:
 Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head. With less than half the muddy bank held beneath your paws, there was suddenly more to hear.
 
 ### Chapter 4: Cheek to Cheek at Dusk
-Goal: Give Sena room to eat
-Context: Sena has stopped beneath the tree where the meat scent gathers. Her eyes rest on your forepaws.
-Hint: X make room · Collect the catch · Return to camp with Sena
+Goal: Let Sena eat first
+Context: The wind carries the scent of carrion along the skyline trail. Sena follows it toward the acacia too.
+Hint: Follow the scent of carrion · X let Sena eat first · X collect the remaining meat · Return with Sena
+[Field performance]
+You find a gazelle carcass under the acacia. Press X to step back. Sena approaches and lowers her head for a bite. When she looks up, collect the remaining meat and return to camp with her.
 [Field narration]
-Narrator: You bring the catch to the tree. A lioness stops at the scent of meat.
-Narrator [Sena]: Sena watches your forepaws from the other side of the meat.
-Narrator: Press X and step back.
-Narrator: Only after eating does she approach you.
-Narrator: Her cheek brushes your mane, leaving her scent.
-Narrator: A gazelle gives one portion; zebra and warthog give two.
-Narrator: Buffalo give four. All go into shared stores.
-Narrator: Eat one portion, and the stores lose one.
+Narrator: The scent of carrion comes from beneath the acacia.
+Narrator [Sena]: Sena stands across the carcass, watching your forepaws.
+Narrator: Press X to step back and let Sena eat first.
+Narrator: Sena lowers her head for a bite.
+Narrator: She lifts her head and looks at you.
+Narrator: There is still some meat left.
+Narrator: Press X to collect the remaining meat.
+Narrator: You can head back to camp together.
 Narrator: Tonight, a second adult rests at camp.
 [Pages]
 Page 1:
-After leaving the shallows, you ran down a gazelle along the skyline trail and carried it beneath the acacia. The scent of blood drew Sena to you. She stopped across from the remains, growling low; she wanted the food but would not expose her neck to you.
+After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sena followed the scent too. Across the carcass, she watched you and gave a low growl.
 Page 2:
-You stepped back and held your forepaws still. She moved in to eat. You did not snatch the piece from her mouth, and she did not turn away.
+You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run.
 Page 3:
 She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer; you could still smell her caution, but her body no longer tightened against you.
 Page 4:
@@ -507,7 +509,7 @@ Narrator: The Thorn scent does not press toward the trail.
 Narrator: You lead along the eastern trail.
 Narrator: The Thorn scent stays on the other side.
 Narrator: Dry river grass returns to the wind. Stop beside each companion and press X to rub cheeks.
-Narrator [Sena]: Sena brushes your mane as she did after your first shared meal. You follow the dry river home together.
+Narrator [Sena]: Sena brushes your mane as she did after you shared a meal under the acacia. You follow the dry river home together.
 Narrator [Nara]: Nara presses her cheek to your neck. The cub saved in the ravine is on its way home too.
 Narrator [Imani]: Imani meets your cheek, then turns toward the trail to camp.
 Narrator [Kora]: Kora brushes your neck and turns to watch the trail behind.

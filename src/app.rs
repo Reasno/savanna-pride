@@ -334,12 +334,21 @@ impl App {
                 self.camera.recenter(self.game.player.yaw);
             }
             let turn = c.camera.x + f32::from(c.down(B::R1)) - f32::from(c.down(B::L1));
+            let sharing_meat = self.game.sena_meal_elapsed().is_some();
             if !self.game.final_kill_scene() {
                 self.camera.update_at_height(
                     self.game.player.bite_origin.unwrap_or(self.game.player.pos),
                     savanna_pride::world::height(self.game.player.pos) + self.game.player.jump,
-                    turn * self.settings.sensitivity,
-                    c.camera.z * if self.settings.invert_y { -1. } else { 1. },
+                    if sharing_meat {
+                        0.
+                    } else {
+                        turn * self.settings.sensitivity
+                    },
+                    if sharing_meat {
+                        0.
+                    } else {
+                        c.camera.z * if self.settings.invert_y { -1. } else { 1. }
+                    },
                     dt,
                 );
             }
@@ -392,6 +401,14 @@ impl App {
                 },
                 &self.world,
             );
+            if self.game.sena_meal_elapsed().is_some() {
+                self.camera.frame_sena_meal(
+                    self.game.player.pos,
+                    self.game.pride.pos,
+                    self.game.sena_meal_pos(),
+                    dt,
+                );
+            }
             if reaching_grass
                 && self.game.campaign.steps & 1 != 0
                 && turn.abs() < 0.05
@@ -1178,7 +1195,7 @@ mod tests {
         app.story_scene = 1; // The waterhole scene after chapter three.
         app.story_return = Page::Play;
         assert_eq!(app.story_next(), app.game.objective_hint());
-        assert!(app.story_next().0.contains("Make room"));
+        assert!(app.story_next().0.contains("carrion"));
         app.story_return = Page::Journal;
         assert!(app.story_next().0.contains("journal"));
         assert_ne!(app.story_next(), app.game.objective_hint());

@@ -50,12 +50,12 @@
       "id": 2,
       "lines": [
         [
-          "After leaving the shallows, you ran down a gazelle along the skyline trail and carried it beneath the acacia. The scent of blood drew Sena to you. She stopped across from the remains, growling low; she wanted the food but would not expose her neck to you.",
-          "离开浅滩后，你在天际兽道追倒一只瞪羚，带到金合欢树下的阴影里。血腥味把塞娜引来；她停在残肉另一侧，低吼着，却不肯把颈侧露给你。"
+          "After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sena followed the scent too. Across the carcass, she watched you and gave a low growl.",
+          "离开浅滩后，你循着腐肉的气味走到金合欢树下。草里躺着一只死去多时的瞪羚，还剩几口肉。塞娜也闻着气味来了，隔着尸体望着你，喉咙里滚着一声低吼。"
         ],
         [
-          "You stepped back and held your forepaws still. She moved in to eat. You did not snatch the piece from her mouth, and she did not turn away.",
-          "你退开半步，收住前爪。她贴近残肉进食。你没有抢回她口边的那一块，她也没有转身离开。"
+          "You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run.",
+          "你退开半步，收住前爪，让塞娜先吃。她盯了你一会儿，才走近低头咬了一口。你站在原处，她也没有叼起那块肉就走。"
         ],
         [
           "She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer; you could still smell her caution, but her body no longer tightened against you.",
@@ -484,7 +484,7 @@
       "page": 0,
       "lang": "zh",
       "file": "narration/scene-02-page-00-zh.ogg",
-      "text": "离开浅滩后，你在天际兽道追倒一只瞪羚，带到金合欢树下的阴影里。血腥味把塞娜引来；她停在残肉另一侧，低吼着，却不肯把颈侧露给你。"
+      "text": "离开浅滩后，你循着腐肉的气味走到金合欢树下。草里躺着一只死去多时的瞪羚，还剩几口肉。塞娜也闻着气味来了，隔着尸体望着你，喉咙里滚着一声低吼。"
     },
     {
       "scene": 2,
@@ -493,7 +493,7 @@
       "page": 0,
       "lang": "en",
       "file": "narration/scene-02-page-00-en.ogg",
-      "text": "After leaving the shallows, you ran down a gazelle along the skyline trail and carried it beneath the acacia. The scent of blood drew Sena to you. She stopped across from the remains, growling low; she wanted the food but would not expose her neck to you."
+      "text": "After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sena followed the scent too. Across the carcass, she watched you and gave a low growl."
     },
     {
       "scene": 2,
@@ -502,7 +502,7 @@
       "page": 1,
       "lang": "zh",
       "file": "narration/scene-02-page-01-zh.ogg",
-      "text": "你退开半步，收住前爪。她贴近残肉进食。你没有抢回她口边的那一块，她也没有转身离开。"
+      "text": "你退开半步，收住前爪，让塞娜先吃。她盯了你一会儿，才走近低头咬了一口。你站在原处，她也没有叼起那块肉就走。"
     },
     {
       "scene": 2,
@@ -511,7 +511,7 @@
       "page": 1,
       "lang": "en",
       "file": "narration/scene-02-page-01-en.ogg",
-      "text": "You stepped back and held your forepaws still. She moved in to eat. You did not snatch the piece from her mouth, and she did not turn away."
+      "text": "You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run."
     },
     {
       "scene": 2,

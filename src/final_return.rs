@@ -207,8 +207,8 @@ impl Game {
         } else {
             [
                 Text(
-                    "Sena brushes your mane as she did after your first shared meal. You follow the dry river home together.",
-                    "塞娜蹭过你的鬃毛，像第一次分食时那样。你们沿干河一起回营。",
+                    "Sena brushes your mane as she did after you shared a meal under the acacia. You follow the dry river home together.",
+                    "塞娜蹭过你的鬃毛，像在金合欢树下分食时那样。你们沿干河一起回营。",
                 ),
                 Text(
                     "Nara presses her cheek to your neck. The cub saved in the ravine is on its way home too.",

@@ -324,8 +324,8 @@
           "他把前爪压在近水的泥上，目光一直追着你的鬃毛。水仍在他脚边，刚才饮水的瞪羚已经跑远。你们才守出的伏猎位置，也被他的吼声惊空了。"
         ],
         [
-          "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. You held your claws and made room for the pride to turn home. He stayed beside the water without looking at the departing tracks.",
-          "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你收住前爪，给同伴让出回营的路；他仍站在水边，没有看那些逃远的蹄印。"
+          "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. Once you had turned away, he backed away.",
+          "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你先转了身，他才退后。"
         ],
         [
           "Not today. Hunting time is over. The cub at camp could be in danger.",
@@ -1386,7 +1386,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-14-page-02-zh.ogg",
-      "text": "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你收住前爪，给同伴让出回营的路；他仍站在水边，没有看那些逃远的蹄印。"
+      "text": "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你先转了身，他才退后。"
     },
     {
       "scene": 14,
@@ -1395,7 +1395,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-14-page-02-en.ogg",
-      "text": "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. You held your claws and made room for the pride to turn home. He stayed beside the water without looking at the departing tracks."
+      "text": "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. Once you had turned away, he backed away."
     },
     {
       "scene": 14,

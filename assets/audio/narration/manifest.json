@@ -1,5 +1,7 @@
 {
-  "voice": "calm mature male documentary narrator, steady pace, clear diction, restrained warmth",
+  "voice": "National Geographic wildlife documentary narrator: calm mature male, low-to-mid register, measured unhurried pace, clear diction, restrained objectivity and quiet warmth; bilingual narration without dramatic character acting",
+  "voice_source": "Built-in text-to-audio narration tool; Microsoft Edge TTS is not used for new chapter narration.",
+  "head_preparation": "Trim leading silence and any provider opening prefix before mastering; retain only a brief natural breath after the first audible speech.",
   "scenes": [
     {
       "chapter": 0,

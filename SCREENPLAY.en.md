@@ -28,22 +28,22 @@ Narrator: Your belly is empty. Press X to eat.
 Narrator: Moisture in the meat eases your thirst.
 [Pages]
 Page 1:
-The dry season had just bent the grass when you left your birth pride. A grown male's roar followed you. You did not turn back. Along the dry river, you found an empty resting place.
+The dry season had just bent the grass when you left your birth pride. A grown male's roar followed you. You did not turn back. Along the dry river, you reached this empty resting place.
 Page 2:
-Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, no other body blocked the prey's escape. The emptiness in your belly grew heavier.
+Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, no other body blocked the prey's escape. That day, the emptiness in your belly kept tightening.
 Page 3:
-The wind brought a gazelle's scent. You crouched and waited for its ears to turn away. Fresh meat and blood could ease your thirst. First, you had to make it through tonight.
+Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. It gave one portion; the fresh meat and the moisture in its blood held your thirst at bay.
 Page 4:
-With warmth in your belly, you left a faint scent at the camp's edge. It was hardly a territory yet. In the dusk, only your tracks led to the resting ground.
+Now warmth rests in your belly. You leave a faint scent at the camp's edge; it is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.
 
 ### Chapter 2: Scattered Hooves
 Goal: Keep a way out
-Context: Hoofbeats scatter by the water. A hyena stands over scraps of meat, blocking your path.
+Context: Your throat is dry. You head for Pearl Shallows; hoofbeats scatter by the water, and a hyena guards a carcass across the path.
 Hint: Approach the water · Side stick + B to practise a dodge · A counter
 [Dialogue]
-Narrator: You rush toward the water. Hooves thunder.
+Narrator: Your throat is dry. You charge toward the shallows. Hooves thunder.
 Narrator: Your scent arrived first.
-Narrator: The herd scatters. The shore is empty.
+Narrator: The herd scatters. The shore is empty. Another lion's scent lingers upwind.
 Narrator: A hyena guards the meat, but it has not charged yet.
 Narrator: Do not bite yet. Push the stick sideways and press B to practise a dodge.
 Narrator: It missed. Now press A to counter.
@@ -51,30 +51,30 @@ Narrator: The way is clear. Go to the bank and leave your scent.
 
 ### Chapter 3: Ripples in Still Water
 Goal: Give Sena room to drink
-Context: The hyena has backed away. The lioness by the water still watches you from a distance.
+Context: The hyena has backed away. The lioness at the water is thirsty too, yet she keeps watching you, her head raised.
 Hint: Y leave your scent at the bank
 [Dialogue]
 Narrator: Press Y to leave your scent here.
-Narrator: Do not walk straight at Sena.
+Narrator: Do not walk toward her. Leave the near half of the bank open.
 Sena: Stay on that side.
-Narrator: You stay on your side. She lowers her head to drink.
-Narrator: While you guard the bank, the hooves stay distant.
+Narrator: You keep to your side. She steps closer, then lowers her head.
+Narrator: You stand back from the bank. The soft sound of drinking rises from the water.
 [Pages]
 Page 1:
-The water remained, but hoofprints stopped far away. While you held the bank, the herd waited beyond the grass. Your belly grew emptier. Not even the soft sound of drinking reached you.
+You followed the sound of water to the bank, meaning to leave your scent there. Sena waited in the grass a few paces off, looking from the water to you, not daring to come closer. She was thirsty. So were you.
 Page 2:
-You drew back along the bank, leaving the water's edge open. Distant ears slowly lowered; hooves began to venture closer. Sena was at the near bank too. At your footsteps she raised her head, still facing you.
+You saw the same hesitation in her: with a strange male standing over the only water, she did not dare lower her muzzle to drink. You drew back along the bank and left the near half open, staying where she could still see you from the side.
 Page 3:
-You left your scent on your side without approaching her. Sena waited, then lowered her head. The water you had blocked was still there. The stretch of bank you had left began to stir.
+You left your scent on your own side, then stopped without walking toward her. Sena waited a while before stepping slowly forward and lowering her head to drink. The water that had blocked her was still there. The stretch of bank you had left finally began to stir.
 Page 4:
-Wind carried Sena's scent toward the old acacia. You remembered her, and the hesitant hooves drawing closer. With less mud held beneath your paws, there were more sounds around you.
+Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head. With less than half the muddy bank held beneath your paws, there was suddenly more to hear.
 
 ### Chapter 4: Cheek to Cheek at Dusk
 Goal: Give Sena room to eat
 Context: Sena has stopped beneath the tree where the meat scent gathers. Her eyes rest on your forepaws.
 Hint: X make room · Collect the catch · Return to camp with Sena
 [Dialogue]
-Narrator: A lioness stops at the scent of meat.
+Narrator: You bring the catch to the tree. A lioness stops at the scent of meat.
 Sena: Keep your claws away from it.
 Narrator: Press X and step back.
 Narrator: Only after eating does she approach you.
@@ -85,22 +85,22 @@ Narrator: Eat one portion, and the stores lose one.
 Narrator: Tonight, a second adult rests at camp.
 [Pages]
 Page 1:
-In the grass beside the skyline trail, Sena stopped across from the remains. You heard her low growl. She wanted the food but would not expose her neck to you.
+After leaving the shallows, you ran down a gazelle along the skyline trail and carried it beneath the acacia. The scent of blood drew Sena to you. She stopped across from the remains, growling low; she wanted the food but would not expose her neck to you.
 Page 2:
 You stepped back and held your forepaws still. She moved in to eat. You did not snatch the piece from her mouth, and she did not turn away.
 Page 3:
-She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer. You could still smell her caution, but her body no longer tightened against you.
+She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer; you could still smell her caution, but her body no longer tightened against you.
 Page 4:
 As dusk fell, you walked toward the dry river. Sena followed, then paused to scent the wind. At camp, she lay in another patch of shade. You no longer listened to the wind alone, and began watching for the moment she crouched.
 
 ### Chapter 5: Sena's Ambush
 Goal: Hunt with Sena
-Context: Sena crouches beside the grass, watching the zebra's far side. An open gap lies between you.
+Context: Sena crouches beside the trail, watching the zebra. An open gap lies between you.
 Hint: L2 approach the marker · Y call Sena to flank · A pounce · X collect
 [Dialogue]
-Narrator: Sena is assigned to hunt alongside you.
-Narrator: She circles to the zebra's other side and crouches in the grass.
-Sena: Follow the marker. I'll come in from the other side.
+Narrator: Sena waits beside the trail, ready to hunt together. She watches the zebra.
+Narrator: You keep low and approach behind the zebra; she waits in the grass on the far side for your call.
+Sena: Follow the marker. When I hear your call, I'll come in from the other side.
 Narrator: Walk behind the zebra first.
 Narrator: Once close, press Y to call Sena in.
 Narrator: You approach from opposite sides.
@@ -111,13 +111,13 @@ Narrator: Those two portions came from your different positions.
 
 ### Chapter 6: A Roar for Eight Kilometers
 Goal: Protect the food
-Context: Hyena calls rise outside camp. Sena stands by the meat, her muzzle turned toward the dark.
+Context: Hyena calls close in on the camp at night. The wounded hyena from the shallows has returned; Sena stands by the meat, her muzzle turned toward the dark.
 Hint: Return to camp · Y roar the wounded scout away · B dodge · A counter · Y drive off wounded hyenas
 [Dialogue]
-Narrator: At night, hyenas scent the meat. One scout comes first.
-Sena: It is already hurt. Learn how I send one like this back.
+Narrator: At night, hyenas follow the scent of meat back to camp. The scout in front is the wounded hyena from the shallows.
+Sena: Its wound has not healed. Learn how I send one like this back.
 Narrator: Close in and press Y.
-Narrator: The low roar crosses the dry river. In open country it can carry eight kilometers.
+Narrator: The low roar rolls far along the dry river. In open country it carries eight kilometers; the hyenas in the grass take it for a whole pride.
 Narrator: It backs off. More footsteps sound in the grass.
 Narrator: They attack in turns. Wait for recovery.
 Narrator: Once one is badly wounded, get close and press Y. Driving it off counts as a defeat.
@@ -154,7 +154,7 @@ Narrator: Her muzzle stays against the cub until the ravine wind cools.
 Page 1:
 Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, pressing the newborn cub beneath her belly; its ears were still folded. Two hyenas guarded her escape route, one testing her front, the other circling behind.
 Page 2:
-A northern male's scent covered the old boundary. You had smelled this in the pride where you were born: after a new male took over, the younger cubs were gone by morning, and their mothers called softly for days beside the empty grass nests. When an unfamiliar male approached, the cubs were always what the mothers shielded first.
+Nara held the cub beneath her, her growl kept low in her throat. You had heard that sound in the pride where you were born: after a new male took over, the younger cubs were gone by morning, and their mothers called softly for days beside the empty grass nests. When an unfamiliar male approached, the cubs were always what the mothers shielded first.
 Page 3:
 When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.
 Page 4:
@@ -240,7 +240,7 @@ Narrator: The shallows are dry. The herds migrate away and familiar hunting grou
 Page 1:
 Two lionesses lunged toward your mane. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.
 Page 2:
-Imani sniffed Sena's muzzle while Kora leaned toward Nara. They had fled the north along the same herd trail and become separated. Four familiar cheeks touched again, and their shoulders relaxed.
+Imani sniffed Sena's muzzle while Kora leaned toward Nara. They had fled from the north along the same herd trail and become separated. Four familiar cheeks touched again, and their shoulders relaxed.
 Page 3:
 You stepped aside to leave room for the reunion. Sena returned to you, and Imani ventured close enough to scent your mane. The sisters followed. The pride now had five adults.
 Page 4:
@@ -264,7 +264,7 @@ Narrator: Go to the stone and press Y to claim the second territory. Blood scent
 Narrator: A male growls in the distance.
 [Pages]
 Page 1:
-Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks.
+Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks while Imani and Kora keep watch on the outer trail.
 Page 2:
 The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side, wait for recovery, then strike with your companions.
 Page 3:
@@ -339,11 +339,11 @@ Narrator: The herd waits far away, watching your pride occupy the bank.
 Page 1:
 The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints across the grassland, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.
 Page 2:
-After the hyenas retreated, the water's edge was clear. Shallow water showed between the rocks. You and the four lionesses lowered your muzzles beside it. Ripples spread in widening circles as hurried breathing eased.
+After the hyenas retreated, a shallow pool showed beside the bank. You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another. Ripples spread in widening circles as hurried breathing eased.
 Page 3:
 The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.
 Page 4:
-You raised your head. All four companions had drunk enough. Your breathing settled, and the water held your reflections. The distant gazelles kept watching, unwilling to come closer. Sena looked at them, then at the grass behind you.
+The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sena looked at them, then at the grass behind you.
 
 
 ### Chapter 17: The Reward of Giving Room
@@ -383,7 +383,7 @@ Narrator: Both sides have places to ambush beside the spring.
 Narrator: You leave your scent on this side to mark the shared border.
 Narrator: Each pride holds one side. The Thorn pride can stay and hunt.
 Narrator: You take the southern trail alone to the Thorn hunting ground.
-Narrator: Three guards hold the territory stone. Drive them off before you mark the border.
+Narrator: The three lionesses have fallen back to the territory stone. Drive them off before you mark the border.
 Narrator: Drive off all three Thorn lionesses again before leaving claw marks.
 Narrator: Your growl carries over the hunting ground's boundary stone.
 Narrator: Your pride holds the ambush ground on this side.
@@ -394,11 +394,11 @@ Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 Page 1:
 You collected the ambush catch and were about to return to the grass when a growl sounded across the water. Three lionesses stepped out: your old opponents from the painted stones. Their shoulder wounds had not closed, and ribs showed through their coats. They watched the catch at your feet and came no closer.
 Page 2:
-When you moved into the grass, the herd came to drink and your pride found its next meal. The three Thorn lionesses watched your catch, their thin bodies still tense. You held your ground, leaving a stretch of open shore between the two prides.
+They did not charge. Hunger weakened their growls with each breath, and they stood unsteadily. They looked from the catch at your feet to the water, weighing how much ground they had left. You held your place and left the stretch of shore between the two prides empty.
 Page 3:
-Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the territory stone, drive off its guards, and claim the hunting ground for your pride.
+Each pride could hold one side, leaving the water's edge to the herd. You could mark the bank yourself and leave the far grass to the Thorn pride. Or you could take the southern trail to the Thorn hunting ground, drive off the three lionesses guarding its territory stone, and claim the hunting ground for your pride.
 Page 4:
-A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. Hooves still sounded by the water. You would make the choice alone: share the spring, or claim the hunting ground?
+A lioness licked her cracked mouth, still shielding the other two. You remembered her leap at the painted stones and saw her forelegs trembling now. The water in the spring ran softly. You would make the choice alone: share the spring, or claim the hunting ground?
 
 
 ### Chapter 19: The Springbank Ambush
@@ -406,7 +406,7 @@ Goal: Hunt the zebra by the spring
 Context: The hunting-ground border is settled. A zebra is approaching the bank, enough for the whole pride to eat.
 Hint: Hunt the marked zebra · X collect
 [Dialogue]
-Narrator: Imani joins the hunt. Four companions hold the flanks, ready to meet the zebra.
+Narrator: Imani hunts at your flank. Four companions hold each side, ready to meet the zebra.
 Narrator: You leave a path to the water. A zebra approaches the bank.
 Sena: Wait a little longer.
 Nara: The hooves are closer.
@@ -418,9 +418,9 @@ Narrator: Collect the food, then withdraw and leave the drinking approach clear.
 Narrator: One ambush has become a hunting ground the whole pride can hold together.
 [Pages]
 Page 1:
-You caught one gazelle on your own. Now four companions hold the flanks, ready for a larger catch. You leave the drinking approach open, and a zebra walks toward the spring. Sena lowers her body, waiting for you to circle behind it.
+Before the hunt, you had caught one gazelle on your own; then four companions held each side, ready for a larger catch. You left the drinking approach open, and a zebra walked toward the spring. Sena lowered her body, waiting for you to circle behind it.
 Page 2:
-The grass holds Imani and Kora's scent. Nara's pawprints bend along the water. Hoofprints crisscross the mud and meet at one spot.
+Sena stayed behind the zebra. Imani and Kora crouched in the grass on either side, and Nara's pawprints bent halfway along the water's edge. Four scents crossed in the mud and closed around the zebra.
 Page 3:
 The grass lies flat where the zebra fell. Sena scents the catch as the pride gathers. You collect the food and leave the bank open for animals coming to drink.
 Page 4:
@@ -435,7 +435,7 @@ Hint: Watch from a distance · Y to answer from the near bank
 [Dialogue]
 Narrator: The hunting ground has barely gone quiet when a growl rolls down the northern trail.
 Ridge King: Back away. Every inch of this bank carries my scent.
-Narrator: He stops on the far bank. You retract your claws and meet his gaze across the shallows.
+Narrator: He stops on the far bank. Press Y to answer; you meet his gaze across the shallows.
 Narrator: The gazelles flee. Only his echo remains on the empty bank.
 Narrator: Hunting time is over. You turn toward the path home.
 Narrator: Near camp, hyena calls suddenly break the quiet. They are closing in along its edge. Drive them off.

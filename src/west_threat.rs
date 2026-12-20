@@ -1,6 +1,6 @@
 //! Physical evidence of the male intruding into the western hunting ground.
 use crate::{
-    campaign::HuntTarget,
+    campaign::{HuntTarget, WaterPact},
     content::*,
     game::{Animal, Game, Species},
     math::V2,
@@ -37,11 +37,29 @@ impl Game {
     }
 
     pub fn west_threat_story(&self, chapter: usize, page: usize) -> Option<Text> {
-        if (chapter, page) == (21, 2) && self.intruder_kill_species() == Species::Elephant {
-            return Some(Text(
-                "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
-                "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
-            ));
+        if (chapter, page) == (21, 2) {
+            let separate = self.campaign.pact == WaterPact::Separate;
+            let elephant = self.intruder_kill_species() == Species::Elephant;
+            if separate {
+                return Some(if elephant {
+                    Text(
+                        "You did not yield the hunting ground at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+                        "泉边你没有让出猎场。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+                    )
+                } else {
+                    Text(
+                        "You did not yield the hunting ground at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that giraffe on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+                        "泉边你没有让出猎场。再退，身后只有翻遍的空猎场。西坡那头长颈鹿，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+                    )
+                });
+            }
+            if elephant {
+                return Some(Text(
+                    "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+                    "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+                ));
+            }
+            return None;
         }
         if chapter != 12 {
             return None;
@@ -122,6 +140,23 @@ mod tests {
             for line in 0..6 {
                 assert_ne!(g.dialogue_speaker(12, line).1, "赤岩之王");
             }
+        }
+    }
+
+    #[test]
+    fn claimed_ground_battle_recalls_holding_the_spring() {
+        let mut g = Game::new(1);
+        g.chapter = 21;
+        g.campaign.pact = WaterPact::Separate;
+        for (hunt, name) in [
+            (HuntTarget::Elephant, "长颈鹿"),
+            (HuntTarget::Giraffe, "大象"),
+        ] {
+            g.campaign.hunt_target = hunt;
+            let line = g.west_threat_story(21, 2).unwrap();
+            assert!(line.1.contains("泉边你没有让出猎场"));
+            assert!(line.1.contains(&format!("西坡那头{name}")));
+            assert!(line.0.contains("did not yield the hunting ground"));
         }
     }
 }

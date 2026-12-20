@@ -653,6 +653,23 @@ impl Ui {
         icon(2, food_x, row_y + 3.);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
         self.outlined(&stock, food_x + 20., row_y, 18., GOLD, UMBER);
+        let hunger = if p.hunger > 65. {
+            Some((Text("Full", "饱腹"), GOLD))
+        } else if p.hunger < 25. {
+            Some((Text("Hungry", "饥饿"), 0xffbd97))
+        } else {
+            None
+        };
+        if let Some((label, color)) = hunger {
+            self.outlined(
+                label.get(self.zh),
+                food_x + 28. + self.width(&stock, 18.),
+                row_y,
+                18.,
+                color,
+                UMBER,
+            );
+        }
     }
     fn hud(&self, a: &App) {
         let w = self.width;

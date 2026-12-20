@@ -3,7 +3,7 @@
   "checked": [
     {
       "file": "full-zh-640.png",
-      "hunger": 99.98253631591797,
+      "hunger": 99.9849853515625,
       "health": 100
     },
     {
@@ -18,12 +18,12 @@
     },
     {
       "file": "injured-zh-640.png",
-      "hunger": 99.9669189453125,
+      "hunger": 99.96694946289062,
       "health": 80
     },
     {
       "file": "full-en-640.png",
-      "hunger": 99.99181365966797,
+      "hunger": 100,
       "health": 100
     },
     {

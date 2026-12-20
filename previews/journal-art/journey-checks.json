@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.108",
+  "results": [
+    {
+      "mode": "narrative clarity",
+      "checks": [
+        "chapter 1 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 1 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (en): resumed purpose, HUD, map, journal and reading time"
+      ]
+    }
+  ]
+}

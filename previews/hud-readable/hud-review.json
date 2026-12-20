@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "checked": [
+    "water-zh-640",
+    "combat-charge-zh-640",
+    "encounter-rescue-zh-640",
+    "journey-herd-zh-640",
+    "water-en-640",
+    "combat-charge-en-640",
+    "encounter-rescue-en-640",
+    "journey-herd-en-640",
+    "water-zh-1024",
+    "combat-charge-zh-1024",
+    "encounter-rescue-zh-1024",
+    "journey-herd-zh-1024",
+    "water-zh-1280",
+    "combat-charge-zh-1280",
+    "encounter-rescue-zh-1280",
+    "journey-herd-zh-1280"
+  ]
+}

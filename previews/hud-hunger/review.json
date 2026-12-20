@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "checked": [
+    {
+      "file": "full-zh-640.png",
+      "hunger": 89.9849853515625
+    },
+    {
+      "file": "middle-zh-640.png",
+      "hunger": 49.984962463378906
+    },
+    {
+      "file": "hungry-zh-640.png",
+      "hunger": 9.986289024353027
+    },
+    {
+      "file": "full-en-640.png",
+      "hunger": 89.9849853515625
+    },
+    {
+      "file": "middle-en-640.png",
+      "hunger": 49.984962463378906
+    },
+    {
+      "file": "hungry-en-640.png",
+      "hunger": 9.984968185424805
+    }
+  ],
+  "release": "v1.2.5-dev.109",
+  "source_commit": "137930688034402af968b106c8e7bf00cde89923",
+  "reviewed_published_package": true,
+  "logic_tests_passed": 349,
+  "native_tests_passed": 39,
+  "full_ci_regression": "in_progress",
+  "handheld_acceptance": "pending"
+}

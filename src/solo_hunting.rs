@@ -218,7 +218,20 @@ impl Game {
             1.4
         };
         let step = (dt * if target.is_some() { 8.1 } else { 4.2 }).min((distance - stop).max(0.));
-        let (next, heading) = if step == 0. {
+        let (next, heading) = if recovering
+            && (!world.body_clear(pos, yaw, body) || !access.body_clear(pos, yaw, body))
+        {
+            // Ordinary steering requires each step to finish clear. A saved
+            // pose across a cliff edge may need several steps just to get clear.
+            let safe = world.resolve_body_with_limits(pos, yaw, body, access.east, access.north);
+            let escape = safe - pos;
+            if world.body_clear(safe, yaw, body) && access.body_clear(safe, yaw, body) {
+                self.solo_hunters[member].rest_site = None;
+                (pos + escape.unit() * escape.len().min(dt * 4.2), yaw)
+            } else {
+                (pos, yaw)
+            }
+        } else if step == 0. {
             (pos, yaw)
         } else if member == 0 {
             world.navigate(
@@ -383,6 +396,56 @@ mod tests {
             assert_eq!(g.active_duty(member), Duty::Hunt);
         }
     }
+    #[test]
+    fn injured_lioness_escapes_a_saved_pose_caught_on_the_camp_cliff() {
+        let world = World::new();
+        let member = 1;
+        let body = Body::LION.scaled(crate::game::Companion::scale(member));
+        let mut g = setup(Duty::Hunt);
+        g.campaign.nara_joined = true;
+        g.pride.home_duties[0] = Duty::Hunt;
+        // A saved standing pose whose front and hind paws straddle the cliff.
+        let start = CAMP + V2::new(-11., 3.);
+        let yaw = std::f32::consts::PI;
+        assert!(!world.body_clear(start, yaw, body));
+        let c = &mut g.pride.companions[0];
+        c.pos = start;
+        c.yaw = yaw;
+        c.health = 2.;
+        g.solo_hunters[member].recovering = true;
+        g.solo_hunters[member].rest_site = Some(world.rest_site(start, body, g.access()));
+        let mut g = SaveData::decode(
+            &serde_json::to_vec(&SaveData {
+                game: Some(g),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap()
+        .game
+        .unwrap();
+        for _ in 0..1200 {
+            world.begin_navigation_frame();
+            let before = g.worker_pose(member);
+            if !g.update_worker(member, 0.05, &world) {
+                break;
+            }
+            let (pos, _, hp) = g.worker_pose(member);
+            assert!(pos.dist(before.0) <= 0.24);
+            if hp > before.2 {
+                assert!(world.rest_ground(pos, body));
+            }
+        }
+        assert_eq!(
+            g.worker_pose(member).2,
+            120.,
+            "pose: {:?}",
+            g.worker_pose(member)
+        );
+        assert!(!g.hunter_recovering(member));
+        assert_eq!(g.active_duty(member), Duty::Hunt);
+    }
+
     #[test]
     fn solo_hits_are_local_but_offscreen_catches_still_count() {
         for (distance, audible) in [(6., true), (40., false)] {

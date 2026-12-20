@@ -43,6 +43,11 @@ try {
   Object.assign(game.campaign, { active: true, screenplay: 2, pact: "Shared", scenes_seen: 131071, mainline_hold: 0, food_mission: null });
   Object.assign(game.player, { pos: { x: -48, z: -45 }, hunger: 100, invulnerable: 600 });
   Object.assign(game.pride, { recruited: true, command: "Hunt", health: 2, stores: 8, pos: { x: -32, z: -25 } });
+  game.campaign.nara_joined = true;
+  game.pride.home_duties[0] = "Hunt";
+  const cliff = { x: -11, z: 11 };
+  Object.assign(game.pride.companions[0], { pos: cliff, yaw: Math.PI, health: 2 });
+  Object.assign(game.solo_hunters[1], { recovering: true });
   Object.assign(game.wild, { next_event: 600, encounter: null, safe_for: [600,600,600] });
   game.narrative.thorn_ally = { role: "Keeper", pos: { x:-56, z:-45 }, yaw:0, speed:0, phase:0, scrape:false };
   await page.evaluate(game => gizletInput.storage.setItem("savanna.journey", JSON.stringify({schema:2,game,settings:{zh:true}})), game);
@@ -53,7 +58,15 @@ try {
   await page.waitForFunction(() => savannaInspection.game.pride.health > 20, null, {timeout:60000});
   s = await inspect(); const rest = s.game.pride.pos;
   check("assigned follower rests without losing duty", s.game.solo_hunters[0].recovering && s.game.pride.command === "Hunt", s.game.pride.health);
-  await page.waitForFunction(() => !savannaInspection.game.solo_hunters[0].recovering && savannaInspection.game.pride.health >= 120, null, {timeout:90000});
+  await page.waitForFunction(() => {
+    const g = savannaInspection.game;
+    return !g.solo_hunters[0].recovering && g.pride.health >= 120
+      && !g.solo_hunters[1].recovering && g.pride.companions[0].health >= 120;
+  }, null, {timeout:90000});
+  s = await inspect();
+  check("injured Nara escapes the camp cliff, heals and keeps her duty",
+    gap(cliff, s.game.pride.companions[0].pos) > 1 && s.game.pride.home_duties[0] === "Hunt",
+    s.game.pride.companions[0].pos);
   await page.waitForFunction(() => Math.hypot(savannaInspection.game.pride.pos.x-savannaState.x,savannaInspection.game.pride.pos.z-savannaState.z)<8,null,{timeout:60000});
   s = await inspect(); check("healed hunter walks back to the player",gap(rest,s.game.pride.pos)>8 && s.game.pride.command === "Hunt",s.game.pride.pos);
   check("no browser errors", errors.length === 0, errors);

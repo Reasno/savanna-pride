@@ -67,6 +67,52 @@ jobs:
           path: dist/*.gzl
           if-no-files-found: error
 
+  package-desktop:
+    name: Package ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+            python: python
+          - name: macOS arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+            python: python3
+          - name: macOS x64
+            os: macos-15
+            target: x86_64-apple-darwin
+            python: python3
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: gizlet/.github/.github/actions/version@latest
+      - name: Configure libclang
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Add-Content $env:GITHUB_ENV 'LIBCLANG_PATH=C:\Program Files\LLVM\bin'
+      - name: Add Rust target
+        run: rustup target add ${{ matrix.target }}
+      - name: Build and package
+        run: ./scripts/dev.sh package ${{ matrix.target }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gizlet-packages-${{ matrix.target }}
+          path: dist/*.gzl
+          if-no-files-found: error
+
   browser-regression:
     name: Browser regression (${{ matrix.module }})
     needs: package-web
@@ -112,11 +158,12 @@ jobs:
           if-no-files-found: ignore
 
   packages:
-    needs: [package, package-web, browser-regression]
+    needs: [package, package-web, package-desktop, browser-regression]
     if: >-
       always() &&
       needs.package.result == 'success' &&
       needs.package-web.result == 'success' &&
+      needs.package-desktop.result == 'success' &&
       (needs.browser-regression.result == 'success' || needs.browser-regression.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:

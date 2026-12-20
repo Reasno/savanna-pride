@@ -13,6 +13,10 @@ project=$(pwd)
 export PATH="$HOME/.cargo/bin:$PATH"
 python=${PYTHON:-python3}
 cache=${GIZLET_BUILD_CACHE:-/tmp/savanna-pride-build}
+if command -v cygpath >/dev/null 2>&1; then
+  project=$(cygpath -m "$project")
+  cache=$(cygpath -m "$cache")
+fi
 mkdir -p "$cache"
 
 fail() {
@@ -46,6 +50,9 @@ case "$target" in
 esac
 
 sysroot=$(rustc --print sysroot)
+if command -v cygpath >/dev/null 2>&1; then
+  sysroot=$(cygpath -m "$sysroot")
+fi
 metadata=$(mktemp "$cache/meta.XXXXXX")
 trap 'rm -f "$metadata"' EXIT HUP INT TERM
 
@@ -95,7 +102,21 @@ else
     *-windows-*) exe=savanna-pride.exe ;;
   esac
   export CARGO_TARGET_DIR="$cache/cargo-$target"
-  cargo build --release --locked --target "$target"
+  cargo_home=${CARGO_HOME:-$HOME/.cargo}
+  if command -v cygpath >/dev/null 2>&1; then
+    cargo_home=$(cygpath -m "$cargo_home")
+  fi
+  set -- \
+    "--remap-path-prefix=$project=/src" \
+    "--remap-path-prefix=$cargo_home=/cargo" \
+    "--remap-path-prefix=$sysroot=/rust" \
+    "--remap-path-prefix=$CARGO_TARGET_DIR=/build"
+  if [ "$target" = x86_64-pc-windows-msvc ]; then
+    set -- "$@" "-C" "target-feature=+crt-static"
+  fi
+  encoded_rustflags=$(printf '%s' "$1"; shift; for flag in "$@"; do printf '\037%s' "$flag"; done)
+  CARGO_ENCODED_RUSTFLAGS="$encoded_rustflags" \
+    cargo build --release --locked --target "$target"
   cargo metadata --locked --offline --filter-platform "$target" --format-version 1 > "$metadata"
   "$python" scripts/pack.py native "$target" "$CARGO_TARGET_DIR/$target/release/$exe" "$metadata" "$sysroot"
 fi

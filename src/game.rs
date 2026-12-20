@@ -1782,14 +1782,16 @@ impl Game {
     pub fn at_den(&self) -> bool {
         self.player.pos.dist(CAMP) < 6.
     }
-    /// A meal cannot raise health once the health cap is reached. This drives
-    /// the HUD "Full" label; meal blocking still requires satiety near the cap.
-    pub fn health_restored(&self) -> bool {
-        self.player.health >= self.player.max_health() - 1.
+    /// Another meal is refused when satiety is near the cap. Health does not
+    /// gate this fullness state.
+    pub fn is_full(&self) -> bool {
+        self.player.hunger >= 99.
     }
 
-    pub fn is_full(&self) -> bool {
-        self.player.hunger >= 99. && self.health_restored()
+    /// The HUD shows Full after a meal during its cooldown, and again when
+    /// satiety reaches the cap. Health does not gate the label.
+    pub fn full_label(&self) -> bool {
+        self.wild.meal_cooldown > 0. || self.is_full()
     }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
@@ -6868,7 +6870,7 @@ mod tests {
             (100., 0., true),
             (99., 1., true),
             (98.9, 0., false),
-            (100., 1.1, false),
+            (100., 1.1, true),
             (90., 0., false),
         ] {
             let mut g = Game::default();
@@ -6883,18 +6885,31 @@ mod tests {
     }
 
     #[test]
-    fn health_restored_label_ignores_hunger_when_a_meal_cannot_heal() {
-        for (hunger, health_gap, restored) in [
-            (89.98, 0., true),
-            (50., 1., true),
-            (100., 1.1, false),
-            (50., 0., true),
+    fn full_state_does_not_depend_on_health() {
+        for (hunger, health_gap, full) in [
+            (100., 1.1, true),
+            (99., 1., true),
+            (98.9, 0., false),
+            (90., 0., false),
         ] {
             let mut g = Game::default();
             g.player.hunger = hunger;
             g.player.health = g.player.max_health() - health_gap;
-            assert_eq!(g.health_restored(), restored);
+            assert_eq!(g.is_full(), full);
         }
+    }
+
+    #[test]
+    fn full_label_shows_during_the_post_meal_cooldown() {
+        let mut g = Game::default();
+        g.wild.meal_cooldown = 6.;
+        g.player.hunger = 36.;
+        g.player.health = 80.;
+        assert!(g.full_label());
+
+        g.wild.meal_cooldown = 0.;
+        g.pride.stores = 0;
+        assert!(!g.full_label());
     }
     #[test]
     fn low_hunger_slows_stamina_recovery() {

@@ -18,7 +18,7 @@
     },
     {
       "file": "injured-zh-640.png",
-      "hunger": 99.96694946289062,
+      "hunger": 50.0,
       "health": 80
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "file": "injured-en-640.png",
-      "hunger": 99.96694946289062,
+      "hunger": 50.0,
       "health": 80
     }
   ]

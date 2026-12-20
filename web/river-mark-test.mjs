@@ -22,6 +22,7 @@ async function tap(key) {
   await page.keyboard.down(key); await frames(2);
   await page.keyboard.up(key); await frames(2);
 }
+const water = { x: 48, z: -12 };
 try {
   await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
   const seed = (await inspect()).game;
@@ -29,7 +30,7 @@ try {
     await page.goto(`${url}/?scene=pride&playtest=1`); await ready();
     const game = structuredClone(seed);
     game.chapter = 1; game.story.chapter = 1;
-    game.player.pos = { x: 39, z: -12 };
+    game.player.pos = { x: water.x - 9, z: water.z };
     game.player.health = game.player.hunger = 100;
     game.player.stamina = 100;
     game.player.roar = 0;
@@ -66,9 +67,13 @@ try {
     await page.waitForFunction(() => savannaState.chapter === 3);
     state = await inspect();
     assert.equal(state.game.territories[0], true);
-    assert.ok(Math.hypot(state.x-position.x,state.z-position.z) < 3,
-      `the scene completes without the player retreating: ${JSON.stringify(state.game.player.pos)}`);
-    assert.ok(Math.hypot(state.x-partial.player.pos.x,state.z-partial.player.pos.z) < 0.1,
+    const end = state.game.player.pos;
+    const drift = Math.hypot(end.x - position.x, end.z - position.z);
+    const startWaterGap = Math.hypot(position.x - water.x, position.z - water.z);
+    const endWaterGap = Math.hypot(end.x - water.x, end.z - water.z);
+    assert.ok(drift < 4 && endWaterGap <= startWaterGap + 1.5,
+      `the scene completes without the player retreating: ${JSON.stringify({end, drift, startWaterGap, endWaterGap})}`);
+    assert.ok(Math.hypot(end.x - partial.player.pos.x, end.z - partial.player.pos.z) < 0.1,
       "the player stays in place during the drinking performance");
     assert.equal(state.page, 7);
     assert.equal(state.story[0], 1);

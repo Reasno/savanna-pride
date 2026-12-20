@@ -1264,7 +1264,10 @@ mod tests {
             controls.pressed = 0;
             app.update(0.016, &mut controls);
             assert_eq!(app.game.chapter, 2);
-            app.game.pride.pos = savanna_pride::content::WATER + V2::new(-8., -5.);
+            app.game.pride.pos = app
+                .game
+                .water_actor_site(savanna_pride::narrative::FieldRole::Sena)
+                .unwrap();
             app.game.pride.speed = 0.;
             for _ in 0..200 {
                 app.update(0.016, &mut controls);

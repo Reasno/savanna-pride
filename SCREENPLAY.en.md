@@ -67,7 +67,7 @@ You saw the same hesitation in her: with a strange male standing over the only w
 Page 3:
 You left your scent on your own side, then stopped without walking toward her. Sena waited a while before stepping slowly forward and lowering her head to drink. The water that had blocked her was still there. The stretch of bank you had left finally began to stir.
 Page 4:
-Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head. With less than half the muddy bank held beneath your paws, there was suddenly more to hear.
+Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head.
 
 ### Chapter 4: Cheek to Cheek at Dusk
 Goal: Let Sena eat first

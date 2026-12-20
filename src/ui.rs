@@ -647,11 +647,12 @@ impl Ui {
             255,
         );
         let level = format!("LV. {}", p.level);
-        icon(2, 18., top + 45.);
+        let row_y = top + 45.;
+        self.outlined(&level, 18., row_y, 18., GOLD, UMBER);
+        let food_x = 26. + self.width(&level, 18.);
+        icon(2, food_x, row_y + 3.);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
-        self.outlined(&stock, 38., top + 45., 18., GOLD, UMBER);
-        let level_x = 50. + self.width(&stock, 18.);
-        self.outlined(&level, level_x, top + 45., 18., GOLD, UMBER);
+        self.outlined(&stock, food_x + 20., row_y, 18., GOLD, UMBER);
     }
     fn hud(&self, a: &App) {
         let w = self.width;
@@ -861,20 +862,14 @@ impl Ui {
                 .filter(|_| cue.is_none())
                 .map(|notice| (None, notice.text))
         });
-        let saved = a.saved > 0.;
-        if message.is_some() || saved {
+        if let Some((speaker, words)) = message {
             let reserve = if a.settings.radar_map { 136. } else { 0. };
             let middle = (w - reserve) * 0.5;
             let size = 19.;
             let line_h = 26.;
-            let mut rows = message.map_or_else(Vec::new, |(_, words)| {
-                self.wrapped_lines(words.get(self.zh), size, (w - reserve - 96.).min(720.))
-            });
-            if saved {
-                rows.push(Text("Journey saved", "旅程已保存").get(self.zh).into());
-            }
+            let rows = self.wrapped_lines(words.get(self.zh), size, (w - reserve - 96.).min(720.));
             let y = subtitle_bottom - rows.len() as f32 * line_h;
-            if let Some((Some(speaker), _)) = message {
+            if let Some(speaker) = speaker {
                 let speaker = speaker.get(self.zh);
                 self.outlined(
                     speaker,

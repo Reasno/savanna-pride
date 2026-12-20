@@ -775,7 +775,6 @@ impl Game {
             }
             (21, 1) if self.cub_killed() => 1,
             (21, 2) if self.intruder_kill_species() == Species::Elephant => 1,
-            (19, 3) if self.cub_killed() => 1,
             _ => 0,
         }
     }
@@ -1843,7 +1842,6 @@ mod tests {
         assert_eq!(g.story_narration_variant(7, 0), 1);
         assert_eq!(g.story_narration_variant(10, 2), 1);
         assert_eq!(g.story_narration_variant(21, 1), 1);
-        assert_eq!(g.story_narration_variant(19, 3), 1);
 
         g.discoveries[4] = true;
         assert_eq!(g.story_narration_variant(12, 3), 1);

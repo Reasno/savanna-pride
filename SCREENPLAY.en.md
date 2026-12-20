@@ -449,9 +449,9 @@ The Ridge King's roar scattered the drinking gazelles. You had answered and watc
 Page 2:
 He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.
 Page 3:
-Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. Once you had turned away, he backed away.
+Sena stirred behind you, and you finally looked away from him. Once you had turned away, he backed away.
 Page 4:
-Not today. Hunting time is over. The cub at camp could be in danger.
+Not today. Hunting time is over.
 
 
 ### Chapter 21: The Way into the Valley

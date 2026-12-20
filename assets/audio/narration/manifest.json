@@ -324,12 +324,12 @@
           "他把前爪压在近水的泥上，目光一直追着你的鬃毛。水仍在他脚边，刚才饮水的瞪羚已经跑远。你们才守出的伏猎位置，也被他的吼声惊空了。"
         ],
         [
-          "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. Once you had turned away, he backed away.",
-          "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你先转了身，他才退后。"
+          "Sena stirred behind you, and you finally looked away from him. Once you had turned away, he backed away.",
+          "塞娜在你身后动了一下，你才把目光从他身上移开。你先转了身，他才退后。"
         ],
         [
-          "Not today. Hunting time is over. The cub at camp could be in danger.",
-          "不是今天。狩猎时间已过，营地的幼狮会有危险。"
+          "Not today. Hunting time is over.",
+          "不是今天。狩猎时间已过。"
         ]
       ]
     }
@@ -1386,7 +1386,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-14-page-02-zh.ogg",
-      "text": "塞娜在你身后动了一下，你才把目光从他身上移开。干河那边还有卧处要守。你先转了身，他才退后。"
+      "text": "塞娜在你身后动了一下，你才把目光从他身上移开。你先转了身，他才退后。"
     },
     {
       "scene": 14,
@@ -1395,7 +1395,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-14-page-02-en.ogg",
-      "text": "Sena stirred behind you, and you finally looked away from him. Resting places still needed guarding by the dry river. Once you had turned away, he backed away."
+      "text": "Sena stirred behind you, and you finally looked away from him. Once you had turned away, he backed away."
     },
     {
       "scene": 14,
@@ -1404,7 +1404,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-14-page-03-zh.ogg",
-      "text": "不是今天。狩猎时间已过，营地的幼狮会有危险。"
+      "text": "不是今天。狩猎时间已过。"
     },
     {
       "scene": 14,
@@ -1413,7 +1413,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-14-page-03-en.ogg",
-      "text": "Not today. Hunting time is over. The cub at camp could be in danger."
+      "text": "Not today. Hunting time is over."
     }
   ],
   "branches": [
@@ -1525,17 +1525,6 @@
       "lines": [
         "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
         "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。"
-      ]
-    },
-    {
-      "scene": 14,
-      "chapter": 19,
-      "page": 3,
-      "variant": 1,
-      "condition": "cub_killed",
-      "lines": [
-        "Not today. Hunting time is over. I must guard the camp first.",
-        "不是今天。狩猎时间已过，先要守卫营地。"
       ]
     }
   ]

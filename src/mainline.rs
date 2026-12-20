@@ -116,17 +116,10 @@ impl Game {
         self.player.pos.dist(self.pride.pos) < 18.
     }
     pub(crate) fn spring_return_words(&self) -> Text {
-        if self.cub_killed() {
-            Text(
-                "Not today. Hunting time is over. I must guard the camp first.",
-                "不是今天。狩猎时间已过，先要守卫营地。",
-            )
-        } else {
-            Text(
-                "Not today. Hunting time is over. The cub at camp could be in danger.",
-                "不是今天。狩猎时间已过，营地的幼狮会有危险。",
-            )
-        }
+        Text(
+            "Not today. Hunting time is over.",
+            "不是今天。狩猎时间已过。",
+        )
     }
     pub(crate) fn finish_reunion(&mut self, sister: u32) {
         self.campaign.reunion_retreat = u8::from(sister == crate::campaign::REUNION_SISTERS[1]);
@@ -3545,12 +3538,12 @@ mod tests {
         branch.campaign.instinct = Instinct::Restraint;
         assert_eq!(
             branch.instinct_story(19, 3).unwrap().1,
-            "不是今天。狩猎时间已过，营地的幼狮会有危险。"
+            "不是今天。狩猎时间已过。"
         );
         branch.campaign.instinct = Instinct::Threat;
         assert_eq!(
             branch.instinct_story(19, 3).unwrap().1,
-            "不是今天。狩猎时间已过，先要守卫营地。"
+            "不是今天。狩猎时间已过。"
         );
         let world = World::new();
         let mut g = Game::new(1);

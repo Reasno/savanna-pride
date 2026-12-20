@@ -142,8 +142,6 @@ pub const fn bytes(scene: usize, page: usize, zh: bool, variant: u8) -> Option<&
         (11, 1, false, 1) => Some(include_bytes!("../assets/audio/narration/scene-11-page-01-en-v1.ogg")),
         (11, 2, true, 1) => Some(include_bytes!("../assets/audio/narration/scene-11-page-02-zh-v1.ogg")),
         (11, 2, false, 1) => Some(include_bytes!("../assets/audio/narration/scene-11-page-02-en-v1.ogg")),
-        (14, 3, true, 1) => Some(include_bytes!("../assets/audio/narration/scene-14-page-03-zh-v1.ogg")),
-        (14, 3, false, 1) => Some(include_bytes!("../assets/audio/narration/scene-14-page-03-en-v1.ogg")),
         _ => None,
     }
 }

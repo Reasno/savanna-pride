@@ -226,20 +226,20 @@
       "id": 11,
       "lines": [
         [
-          "Before the hunt, you had caught one gazelle on your own; then four companions held each side, ready for a larger catch. You left the drinking approach open, and a zebra walked toward the spring. Sena lowered her body, waiting for you to circle behind it.",
-          "合猎前，你独自抓住过一只瞪羚；那时四头同伴各守一侧，准备接应更大的猎物。你们给饮水留出通路，一匹斑马走近泉岸，塞娜伏下身体，等你绕到它身后。"
+          "After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite.",
+          "泉岸边界安定后，你们不再占满近水的草地。先给兽群留出一条饮水通路，等猎物靠近泉岸，狮群再按熟悉的位置行动。连续挨饿的狮群，暂时得到了喘息。"
         ],
         [
-          "Sena stayed behind the zebra. Imani and Kora crouched in the grass on either side, and Nara's pawprints bent halfway along the water's edge. Four scents crossed in the mud and closed around the zebra.",
-          "塞娜留在斑马身后，伊玛妮与科拉伏在两侧的草边，纳拉的爪印沿水边绕了半个弯。四道气味在泥里交错，把斑马围在中间。"
+          "Four companions hold the flanks and the water's edge without a call. Who circles to the rear, who reads the hoofbeats, and who covers the retreat has long become second nature; the pride waits only until the prey is within reach.",
+          "四头同伴各守侧翼与水边，不需要临时招呼。谁贴近侧后，谁辨认蹄声，谁守住退路，早已成为默契；狮群只等猎物进入适合围猎的距离。"
         ],
         [
-          "The grass lies flat where the zebra fell. Sena scents the catch as the pride gathers. You collect the food and leave the bank open for animals coming to drink.",
-          "斑马倒下的地方，草茎压出一个浅窝。塞娜闻了闻猎物，四头同伴围拢过来。你们收下食物，又把近岸留给前来饮水的兽群。"
+          "Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride.",
+          "猎物到手后，食物在群内分配。你们仍退离近岸，把饮水的路还给前来的兽群。让出水源、再借机围猎，已经成了狮群稳定觅食的办法。"
         ],
         [
-          "There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge.",
-          "食物有了，四头同伴在你身旁伏下。泉里仍有水，远处又传来蹄声。你们已经知道怎样在这里狩猎：给兽群留一条路，再彼此接应。北岭吹来一阵风，你抬起头，望向岩脊。"
+          "The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge: a new threat has appeared to the north.",
+          "眼前的饥饿暂时缓解，泉岸也恢复了安静。北岭的风却带来陌生雄狮的气味，远处传来低沉的吼叫。你望向岩脊：旱季里的新威胁，正在北面出现。"
         ]
       ]
     },
@@ -1060,7 +1060,7 @@
       "page": 0,
       "lang": "zh",
       "file": "narration/scene-10-page-00-zh.ogg",
-      "text": "合猎前，你独自抓住过一只瞪羚；那时四头同伴各守一侧，准备接应更大的猎物。你们给饮水留出通路，一匹斑马走近泉岸，塞娜伏下身体，等你绕到它身后。"
+      "text": "泉岸边界安定后，你们不再占满近水的草地。先给兽群留出一条饮水通路，等猎物靠近泉岸，狮群再按熟悉的位置行动。连续挨饿的狮群，暂时得到了喘息。"
     },
     {
       "scene": 10,
@@ -1069,7 +1069,7 @@
       "page": 0,
       "lang": "en",
       "file": "narration/scene-10-page-00-en.ogg",
-      "text": "Before the hunt, you had caught one gazelle on your own; then four companions held each side, ready for a larger catch. You left the drinking approach open, and a zebra walked toward the spring. Sena lowered her body, waiting for you to circle behind it."
+      "text": "After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite."
     },
     {
       "scene": 10,
@@ -1078,7 +1078,7 @@
       "page": 1,
       "lang": "zh",
       "file": "narration/scene-10-page-01-zh.ogg",
-      "text": "塞娜留在斑马身后，伊玛妮与科拉伏在两侧的草边，纳拉的爪印沿水边绕了半个弯。四道气味在泥里交错，把斑马围在中间。"
+      "text": "四头同伴各守侧翼与水边，不需要临时招呼。谁贴近侧后，谁辨认蹄声，谁守住退路，早已成为默契；狮群只等猎物进入适合围猎的距离。"
     },
     {
       "scene": 10,
@@ -1087,7 +1087,7 @@
       "page": 1,
       "lang": "en",
       "file": "narration/scene-10-page-01-en.ogg",
-      "text": "Sena stayed behind the zebra. Imani and Kora crouched in the grass on either side, and Nara's pawprints bent halfway along the water's edge. Four scents crossed in the mud and closed around the zebra."
+      "text": "Four companions hold the flanks and the water's edge without a call. Who circles to the rear, who reads the hoofbeats, and who covers the retreat has long become second nature; the pride waits only until the prey is within reach."
     },
     {
       "scene": 10,
@@ -1096,7 +1096,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-10-page-02-zh.ogg",
-      "text": "斑马倒下的地方，草茎压出一个浅窝。塞娜闻了闻猎物，四头同伴围拢过来。你们收下食物，又把近岸留给前来饮水的兽群。"
+      "text": "猎物到手后，食物在群内分配。你们仍退离近岸，把饮水的路还给前来的兽群。让出水源、再借机围猎，已经成了狮群稳定觅食的办法。"
     },
     {
       "scene": 10,
@@ -1105,7 +1105,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-10-page-02-en.ogg",
-      "text": "The grass lies flat where the zebra fell. Sena scents the catch as the pride gathers. You collect the food and leave the bank open for animals coming to drink."
+      "text": "Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride."
     },
     {
       "scene": 10,
@@ -1114,7 +1114,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-10-page-03-zh.ogg",
-      "text": "食物有了，四头同伴在你身旁伏下。泉里仍有水，远处又传来蹄声。你们已经知道怎样在这里狩猎：给兽群留一条路，再彼此接应。北岭吹来一阵风，你抬起头，望向岩脊。"
+      "text": "眼前的饥饿暂时缓解，泉岸也恢复了安静。北岭的风却带来陌生雄狮的气味，远处传来低沉的吼叫。你望向岩脊：旱季里的新威胁，正在北面出现。"
     },
     {
       "scene": 10,
@@ -1123,7 +1123,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-10-page-03-en.ogg",
-      "text": "There is food now. Four companions crouch beside you. Water remains in the spring, and distant hooves sound again. You know how to hunt here: leave the herd a path, then work together. A wind comes down from the north. You raise your head toward the ridge."
+      "text": "The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge: a new threat has appeared to the north."
     },
     {
       "scene": 11,

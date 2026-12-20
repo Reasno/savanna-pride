@@ -54,6 +54,10 @@ if command -v cygpath >/dev/null 2>&1; then
   sysroot=$(cygpath -m "$sysroot")
 fi
 metadata=$(mktemp "$cache/meta.XXXXXX")
+metadata_for_python=$metadata
+if command -v cygpath >/dev/null 2>&1; then
+  metadata_for_python=$(cygpath -m "$metadata")
+fi
 trap 'rm -f "$metadata"' EXIT HUP INT TERM
 
 if [ "$target" = aarch64-unknown-linux-gnu ]; then
@@ -95,7 +99,7 @@ if [ "$target" = aarch64-unknown-linux-gnu ]; then
     "--remap-path-prefix=$sysroot=/rust" "--remap-path-prefix=$CARGO_TARGET_DIR=/build") \
     cargo build --release --locked --target "$target" --features gizlet-os
   cargo metadata --locked --offline --filter-platform "$target" --format-version 1 --features gizlet-os > "$metadata"
-  "$python" scripts/pack.py native "$target" "$CARGO_TARGET_DIR/$target/release/savanna-pride" "$metadata" "$sysroot" "$ziglib"
+  "$python" scripts/pack.py native "$target" "$CARGO_TARGET_DIR/$target/release/savanna-pride" "$metadata_for_python" "$sysroot" "$ziglib"
 else
   exe=savanna-pride
   case "$target" in
@@ -118,5 +122,5 @@ else
   CARGO_ENCODED_RUSTFLAGS="$encoded_rustflags" \
     cargo build --release --locked --target "$target"
   cargo metadata --locked --offline --filter-platform "$target" --format-version 1 > "$metadata"
-  "$python" scripts/pack.py native "$target" "$CARGO_TARGET_DIR/$target/release/$exe" "$metadata" "$sysroot"
+  "$python" scripts/pack.py native "$target" "$CARGO_TARGET_DIR/$target/release/$exe" "$metadata_for_python" "$sysroot"
 fi

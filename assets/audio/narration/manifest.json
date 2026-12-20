@@ -16,8 +16,8 @@
           "泥地还留着旧脚印，鼻端却只有干草味。这里没有熟悉的雌狮，也没有替你拦住猎物的身体。那天，腹中的空虚一点点收紧。"
         ],
         [
-          "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. It gave one portion; the fresh meat and the moisture in its blood held your thirst at bay.",
-          "后来，风把瞪羚的气味送来。你伏低，等它的耳朵转开才扑上去。猎获只有一份；鲜肉和血里的水分，刚好压住干渴。"
+          "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay.",
+          "后来，风把瞪羚的气味送来。你伏低，等它的耳朵转开才扑上去。鲜肉和血里的水分，刚好压住干渴。"
         ],
         [
           "Now warmth rests in your belly. You leave a faint scent at the camp's edge; it is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.",
@@ -378,7 +378,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-00-page-02-zh.ogg",
-      "text": "后来，风把瞪羚的气味送来。你伏低，等它的耳朵转开才扑上去。猎获只有一份；鲜肉和血里的水分，刚好压住干渴。"
+      "text": "后来，风把瞪羚的气味送来。你伏低，等它的耳朵转开才扑上去。鲜肉和血里的水分，刚好压住干渴。"
     },
     {
       "scene": 0,
@@ -387,7 +387,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-00-page-02-en.ogg",
-      "text": "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. It gave one portion; the fresh meat and the moisture in its blood held your thirst at bay."
+      "text": "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay."
     },
     {
       "scene": 0,

@@ -23,7 +23,7 @@ Narrator: No familiar lioness is here.
 Narrator: The wind meets your nose. Stay low; keep your scent hidden.
 Narrator: Hold L2 and move closer.
 Narrator: Close enough. Press A to pounce.
-Narrator: One portion. Press X to collect it.
+Narrator: Press X to collect the prey.
 Narrator: Your belly is empty. Press X to eat.
 Narrator: Moisture in the meat eases your thirst.
 [Pages]
@@ -32,7 +32,7 @@ The dry season had just bent the grass when you left your birth pride. A grown m
 Page 2:
 Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, no other body blocked the prey's escape. That day, the emptiness in your belly kept tightening.
 Page 3:
-Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. It gave one portion; the fresh meat and the moisture in its blood held your thirst at bay.
+Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay.
 Page 4:
 Now warmth rests in your belly. You leave a faint scent at the camp's edge; it is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.
 
@@ -236,8 +236,7 @@ Narrator: Press B to dodge or Y to call. Hold your claws.
 Narrator [Sena]: Sena recognizes Imani and Kora and moves closer.
 Narrator: The sisters relax their shoulders and join Sena and Nara.
 Narrator: The pride is together. Store 20 food portions before inspecting the shallows.
-Narrator [Sena]: Sena scents the riverbed. There is no moisture left in the mud.
-Narrator: The shallows are dry. The herds migrate away and familiar hunting grounds grow sparse.
+Narrator [Sena]: The mud holds no moisture; the shallows are dry, and the herds have moved away.
 [Pages]
 Page 1:
 Two lionesses lunged toward your mane. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.
@@ -408,11 +407,10 @@ Goal: Hunt the zebra by the spring
 Context: The hunting-ground border is settled. A zebra is approaching the bank, enough for the whole pride to eat.
 Hint: Hunt the marked zebra · X collect
 [Field narration]
-Narrator: Imani hunts at your flank. Four companions hold each side, ready to meet the zebra.
+Narrator: Imani hunts your flank; the four companions crouch in the grass on either side to meet the zebra.
 Narrator: You leave a path to the water. A zebra approaches the bank.
 Narrator [Sena]: Sena stays low and waits.
 Narrator [Nara]: Hoofbeats draw closer. Nara holds her place beside the water.
-Narrator: Four lionesses crouch in the grass on either side.
 Narrator: The marker points to the zebra.
 Narrator: Chase it down, or stalk close and press Y to call the hunters in.
 Narrator: Your companions can bring it down too.

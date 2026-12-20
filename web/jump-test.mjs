@@ -124,6 +124,32 @@ try {
   check("jump has grounded preparation", samples.some(s=>s.prepare>0 && s.height===0));
   check("jump has no dodge protection", samples.every(s=>s.evade===0));
   check("landing clears without a second launch", (await inspect()).game.player.jump === 0);
+  await page.evaluate(() => { testPad.axes = [0,-1,0,0]; testPad.buttons = [7]; });
+  await frames(20);
+  const running = await inspect();
+  check("sprint builds takeoff momentum", running.game.player.speed > 7.5, running.game.player.speed);
+  await page.evaluate(() => {
+    jumpSamples = [];
+    jumpAirImage = null;
+    jumpLandingImage = null;
+    sampleJump = true;
+    testPad.buttons = [0,7];
+  });
+  await page.waitForFunction(() => jumpAirImage && jumpLandingImage
+    && savannaInspection.game.player.jump === 0);
+  const sprintLanding = await inspect();
+  const sprintSamples = await page.evaluate(() => jumpSamples);
+  const takeoff = sprintSamples.find(s=>s.prepare>0);
+  assert.ok(takeoff, "sprint jump preparation must be sampled");
+  const sprintDistance = Math.hypot(sprintLanding.x-takeoff.pos.x, sprintLanding.z-takeoff.pos.z);
+  check("sprint jump carries momentum after releasing the controls",
+    Math.abs(sprintDistance-running.game.player.speed*0.64) < 0.06
+      && sprintDistance > distance*2, {distance:sprintDistance, slowDistance:distance});
+  check("sprint jump keeps the same height",
+    Math.max(...sprintSamples.map(s=>s.height)) > 0.8
+      && Math.max(...sprintSamples.map(s=>s.height)) < 0.88);
+  await page.locator("canvas").screenshot({path:resolve(output,"sprint-jump-landed.png")});
+  await page.evaluate(() => { sampleJump = false; });
   check("no browser errors", errors.length === 0, errors);
   await writeFile(resolve(output, "jump-checks.json"), JSON.stringify({ checks, samples, errors }, null, 2));
   console.log(JSON.stringify({ status: "passed", checks: checks.length, output }));

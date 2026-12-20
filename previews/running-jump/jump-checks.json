@@ -1,0 +1,411 @@
+{
+  "checks": [
+    {
+      "name": "forward + B has clearly visible height",
+      "pass": true,
+      "detail": {
+        "height": 0.8558316230773926,
+        "elapsed": 0.2786000072956085
+      }
+    },
+    {
+      "name": "jump keeps controlled 2.4m travel",
+      "pass": true,
+      "detail": {
+        "distance": 2.3999977111816406
+      }
+    },
+    {
+      "name": "landing returns to the ground",
+      "pass": true
+    },
+    {
+      "name": "one forward + B press produces one jump",
+      "pass": true
+    },
+    {
+      "name": "jump does not count as a dodge",
+      "pass": true
+    },
+    {
+      "name": "landing animation is recorded",
+      "pass": true
+    },
+    {
+      "name": "sampled peak stays near 0.87m",
+      "pass": true,
+      "detail": {
+        "peak": 0.870029866695404
+      }
+    },
+    {
+      "name": "jump has a readable flight arc",
+      "pass": true,
+      "detail": {
+        "flight": 0.6405001059174538
+      }
+    },
+    {
+      "name": "jump has grounded preparation",
+      "pass": true
+    },
+    {
+      "name": "jump has no dodge protection",
+      "pass": true
+    },
+    {
+      "name": "landing clears without a second launch",
+      "pass": true
+    },
+    {
+      "name": "sprint builds takeoff momentum",
+      "pass": true,
+      "detail": 8.2000732421875
+    },
+    {
+      "name": "sprint jump carries momentum after releasing the controls",
+      "pass": true,
+      "detail": {
+        "distance": 5.247989654541016,
+        "slowDistance": 2.3999977111816406
+      }
+    },
+    {
+      "name": "sprint jump keeps the same height",
+      "pass": true
+    },
+    {
+      "name": "no browser errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "samples": [
+    {
+      "time": 1.0780998468399048,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -40
+      },
+      "landing": 0,
+      "prepare": 0.08699999749660492,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.1123998165130615,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -40
+      },
+      "landing": 0,
+      "prepare": 0.05269999802112579,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.144899845123291,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -40
+      },
+      "landing": 0,
+      "prepare": 0.02019999921321869,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.1770998239517212,
+      "height": 0.06405603885650635,
+      "pos": {
+        "x": 0,
+        "z": -39.95500183105469
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.012000001966953278
+    },
+    {
+      "time": 1.2095998525619507,
+      "height": 0.22524791955947876,
+      "pos": {
+        "x": 0,
+        "z": -39.833126068115234
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.04450000077486038
+    },
+    {
+      "time": 1.2499998807907104,
+      "height": 0.4005879759788513,
+      "pos": {
+        "x": 0,
+        "z": -39.68162536621094
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.08489999920129776
+    },
+    {
+      "time": 1.2903999090194702,
+      "height": 0.5481812953948975,
+      "pos": {
+        "x": 0,
+        "z": -39.53012466430664
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.12529999017715454
+    },
+    {
+      "time": 1.3256999254226685,
+      "height": 0.6544291377067566,
+      "pos": {
+        "x": 0,
+        "z": -39.39775085449219
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.1605999916791916
+    },
+    {
+      "time": 1.361899971961975,
+      "height": 0.7413851618766785,
+      "pos": {
+        "x": 0,
+        "z": -39.262001037597656
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.19679999351501465
+    },
+    {
+      "time": 1.402899980545044,
+      "height": 0.81296706199646,
+      "pos": {
+        "x": 0,
+        "z": -39.10824966430664
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.2378000020980835
+    },
+    {
+      "time": 1.4436999559402466,
+      "height": 0.8558316230773926,
+      "pos": {
+        "x": 0,
+        "z": -38.95524978637695
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.2786000072956085
+    },
+    {
+      "time": 1.4916999340057373,
+      "height": 0.870029866695404,
+      "pos": {
+        "x": 0,
+        "z": -38.77524948120117
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.32660001516342163
+    },
+    {
+      "time": 1.531499981880188,
+      "height": 0.8520998954772949,
+      "pos": {
+        "x": 0,
+        "z": -38.625999450683594
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.36640000343322754
+    },
+    {
+      "time": 1.5702999830245972,
+      "height": 0.8086981773376465,
+      "pos": {
+        "x": 0,
+        "z": -38.480499267578125
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.4052000045776367
+    },
+    {
+      "time": 1.611299991607666,
+      "height": 0.7350252866744995,
+      "pos": {
+        "x": 0,
+        "z": -38.32674789428711
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.44620001316070557
+    },
+    {
+      "time": 1.6502000093460083,
+      "height": 0.6387069225311279,
+      "pos": {
+        "x": 0,
+        "z": -38.18087387084961
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.48510000109672546
+    },
+    {
+      "time": 1.6890000104904175,
+      "height": 0.5170108079910278,
+      "pos": {
+        "x": 0,
+        "z": -38.03537368774414
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.523900032043457
+    },
+    {
+      "time": 1.7288999557495117,
+      "height": 0.3651733100414276,
+      "pos": {
+        "x": 0,
+        "z": -37.88574981689453
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.563800036907196
+    },
+    {
+      "time": 1.767799973487854,
+      "height": 0.191086083650589,
+      "pos": {
+        "x": 0,
+        "z": -37.73987579345703
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0.6027000546455383
+    },
+    {
+      "time": 1.8055999279022217,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0.18000000715255737,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.8466999530792236,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0.1389000117778778,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.893899917602539,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0.0917000100016594,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.934899926185608,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0.05070000886917114,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 1.9781999588012695,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0.007400009781122208,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    },
+    {
+      "time": 2.021399974822998,
+      "height": 0,
+      "pos": {
+        "x": 0,
+        "z": -37.60000228881836
+      },
+      "landing": 0,
+      "prepare": 0,
+      "evade": 0,
+      "attack": 0,
+      "elapsed": 0
+    }
+  ],
+  "errors": []
+}

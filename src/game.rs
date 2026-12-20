@@ -1180,6 +1180,8 @@ pub struct Player {
     pub jump_elapsed: f32,
     #[serde(default)]
     pub jump_prepare: f32,
+    #[serde(default)]
+    jump_speed: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     jump_direction: Option<V2>,
     #[serde(default)]
@@ -1221,6 +1223,7 @@ impl Default for Player {
             ledge_jump: false,
             jump_elapsed: 0.,
             jump_prepare: 0.,
+            jump_speed: 0.,
             jump_direction: None,
             landing: 0.,
             attack: 0.,
@@ -1277,6 +1280,7 @@ impl Player {
         self.jump_v = 0.;
         self.jump_elapsed = 0.;
         self.jump_prepare = 0.;
+        self.jump_speed = 0.;
         self.jump_direction = None;
         self.ledge_jump = false;
         self.landing = 0.;
@@ -1599,6 +1603,7 @@ impl Game {
             p.jump_v,
             p.jump_elapsed,
             p.jump_prepare,
+            p.jump_speed,
             p.dodge_remaining,
             p.landing,
             p.attack,
@@ -1625,6 +1630,7 @@ impl Game {
             && (0.0..=DODGE_DURATION).contains(&p.evade)
             && (0.0..=DODGE_MOVE_TIME).contains(&p.dodge_remaining)
             && (0.0..=JUMP_PREP_TIME).contains(&p.jump_prepare)
+            && (0.0..=SPRINT_SPEED).contains(&p.jump_speed)
             && (p.jump_prepare == 0. || p.jump_direction.is_some())
             && p.pos.finite()
             && p.pos.x.abs() <= PLAY_X + 1.
@@ -2234,6 +2240,7 @@ impl Game {
         self.player.ledge_jump = false;
         self.player.jump_elapsed = 0.;
         self.player.jump_prepare = 0.;
+        self.player.jump_speed = 0.;
         self.player.jump_direction = None;
         self.player.landing = 0.;
         self.player.bite_origin = None;
@@ -2310,6 +2317,7 @@ impl Game {
             self.player.dodge_direction = None;
             self.player.jump_elapsed = 0.;
             self.player.jump_prepare = 0.;
+            self.player.jump_speed = 0.;
             self.player.jump_direction = None;
             self.player.ledge_jump = false;
             self.player.evade = 0.;
@@ -2412,6 +2420,16 @@ impl Game {
                 p.bite_origin = None;
                 p.attack = 0.;
                 p.ledge_jump = camp_rock_height(p.pos).is_some();
+                let minimum_speed = if p.ledge_jump {
+                    DODGE_SPEED
+                } else {
+                    JUMP_SPEED
+                };
+                p.jump_speed = if input.movement.len() > 0.05 {
+                    p.speed.clamp(minimum_speed, SPRINT_SPEED)
+                } else {
+                    minimum_speed
+                };
                 p.jump_prepare = JUMP_PREP_TIME;
                 p.jump_elapsed = 0.;
                 p.jump_direction = Some(if input.movement.len() > 0.05 {
@@ -2503,11 +2521,11 @@ impl Game {
             dodge_direction * (DODGE_SPEED * dodge_time)
         } else if airborne {
             p.jump_direction.unwrap_or_else(|| V2::from_angle(p.yaw))
-                * (if p.ledge_jump {
+                * (p.jump_speed.max(if p.ledge_jump {
                     DODGE_SPEED
                 } else {
                     JUMP_SPEED
-                } * flight_time)
+                }) * flight_time)
         } else if preparing {
             V2::default()
         } else if moving {
@@ -2621,6 +2639,7 @@ impl Game {
                 p.jump_elapsed = 0.;
                 p.landing = JUMP_LAND_TIME;
                 p.jump_direction = None;
+                p.jump_speed = 0.;
             }
         }
         if p.dodge_remaining == 0. {
@@ -5805,6 +5824,96 @@ mod tests {
                 assert_eq!(g.stats.dodges, 0);
                 assert_eq!(g.player.health, 100.);
             }
+        }
+    }
+
+    #[test]
+    fn running_jump_keeps_takeoff_momentum_after_releasing_sprint_and_reloading() {
+        let arena = World::with_solids(vec![]);
+        for hz in [20, 32, 60, 120] {
+            for (strength, sprint, expected) in [
+                (0.5, false, 2.4),
+                (1., false, WALK_SPEED * JUMP_FLIGHT),
+                (1., true, SPRINT_SPEED * JUMP_FLIGHT),
+            ] {
+                let dt = 1. / hz as f32;
+                let mut g = Game::default();
+                g.animals.clear();
+                g.player.pos = V2::new(0., -40.);
+                let mut control = Control {
+                    movement: V2::new(strength, 0.),
+                    sprint,
+                    ..Default::default()
+                };
+                for _ in 0..hz / 2 {
+                    g.update(dt, control, &arena);
+                }
+                let start = g.player.pos;
+                control.jump = true;
+                g.update(dt, control, &arena);
+                g = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                let mut peak: f32 = 0.;
+                for frame in 0..hz * 2 {
+                    g.update(dt, Control::default(), &arena);
+                    peak = peak.max(g.player.jump);
+                    if frame == hz / 3 {
+                        g = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                    }
+                    assert!(g.validate());
+                    if g.player.landing > 0. {
+                        break;
+                    }
+                }
+                let distance = g.player.pos.dist(start);
+                assert!(
+                    (distance - expected).abs() < 0.002,
+                    "{hz}Hz, strength={strength}, sprint={sprint}: {distance} vs {expected}"
+                );
+                assert!((0.86..0.872).contains(&peak));
+                assert_eq!(g.player.landing, JUMP_LAND_TIME);
+            }
+        }
+    }
+
+    #[test]
+    fn sprint_jump_stops_the_whole_body_at_rocks_and_restores_legacy_saves() {
+        let wall = World::with_solids(vec![Solid {
+            pos: V2::new(0., -35.),
+            radius: 1.,
+            top: 3.,
+        }]);
+        for hz in [20, 32, 60, 120] {
+            let mut g = Game::default();
+            g.animals.clear();
+            g.player.pos = V2::new(0., -40.);
+            g.player.speed = SPRINT_SPEED;
+            g.update(
+                1. / hz as f32,
+                Control {
+                    jump: true,
+                    sprint: true,
+                    movement: V2::new(0., 1.),
+                    ..Default::default()
+                },
+                &wall,
+            );
+            let mut legacy = serde_json::to_value(&g).unwrap();
+            legacy["player"]
+                .as_object_mut()
+                .unwrap()
+                .remove("jump_speed");
+            let restored: Game = serde_json::from_value(legacy.clone()).unwrap();
+            assert!(restored.validate());
+            assert_eq!(restored.player.jump_speed, 0.);
+            legacy["player"]["jump_speed"] = serde_json::json!(SPRINT_SPEED + 1.);
+            assert!(!serde_json::from_value::<Game>(legacy).unwrap().validate());
+            for _ in 0..hz * 2 {
+                g.update(1. / hz as f32, Control::default(), &wall);
+                assert!(wall.body_clear(g.player.pos, g.player.yaw, Body::LION));
+                assert!(g.validate());
+            }
+            assert!(g.player.pos.z < -36.);
+            assert_eq!(g.player.jump, 0.);
         }
     }
 

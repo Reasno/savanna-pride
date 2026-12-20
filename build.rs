@@ -56,8 +56,12 @@ fn screenplay() {
     use std::{fmt::Write, fs, path::PathBuf};
     println!("cargo:rerun-if-changed=SCREENPLAY.zh.md");
     println!("cargo:rerun-if-changed=SCREENPLAY.en.md");
-    let source = fs::read_to_string("SCREENPLAY.zh.md").unwrap();
-    let english_source = fs::read_to_string("SCREENPLAY.en.md").unwrap();
+    let source = fs::read_to_string("SCREENPLAY.zh.md")
+        .unwrap()
+        .replace("\r\n", "\n");
+    let english_source = fs::read_to_string("SCREENPLAY.en.md")
+        .unwrap()
+        .replace("\r\n", "\n");
     let english: Vec<_> = english_source.split("\n### Chapter ").skip(1).collect();
     assert_eq!(english.len(), 24, "English chapter count");
     let chapters: Vec<_> = source.split("\n### 第 ").skip(1).take(24).collect();

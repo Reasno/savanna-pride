@@ -15,7 +15,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = tomllib.loads((ROOT / "gizlet.toml").read_text())
+SPEC = tomllib.loads((ROOT / "gizlet.toml").read_text(encoding="utf-8"))
 NOTICES = re.compile(r"^(LICENSE|LICENCE|NOTICE|COPYING|COPYRIGHT|OFL)(?:[.-].*)?$", re.I)
 LOCAL = re.compile(rb"/(?:Users|root|(?:private/)?tmp|(?:private/)?var/folders)/[^\s/\0]+|/home/(?!web_user\b)[^\s/\0]+")
 SECRET = re.compile(rb"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9_]{20,}|gzk_[A-Za-z0-9_-]{16,}|https?://[^/\s:@]+:[^/\s@]+@")
@@ -122,7 +122,7 @@ def licenses(metadata, sysroot, toolchain=None):
     files["licenses/Grab3D-Lion-CC0.txt"] = (
         ROOT / "references/open-models/source/Grab3D-Lion-CC0.txt"
     ).read_bytes()
-    for p in json.loads(metadata.read_text())["packages"]:
+    for p in json.loads(metadata.read_text(encoding="utf-8"))["packages"]:
         if p["name"] == "savanna-pride":
             continue
         src = Path(p["manifest_path"]).parent

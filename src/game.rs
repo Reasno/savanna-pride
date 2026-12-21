@@ -1788,10 +1788,9 @@ impl Game {
         self.player.hunger >= 99.
     }
 
-    /// The HUD shows Full after a meal during its cooldown, and again when
-    /// satiety reaches the cap. Health does not gate the label.
+    /// Show Full when another meal from the available stores would be refused.
     pub fn full_label(&self) -> bool {
-        self.wild.meal_cooldown > 0. || self.is_full()
+        self.pride.stores > 0 && self.meal_block_reason().is_some()
     }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
@@ -6902,6 +6901,7 @@ mod tests {
     #[test]
     fn full_label_shows_during_the_post_meal_cooldown() {
         let mut g = Game::default();
+        g.pride.stores = 2;
         g.wild.meal_cooldown = 6.;
         g.player.hunger = 36.;
         g.player.health = 80.;
@@ -6910,6 +6910,26 @@ mod tests {
         g.wild.meal_cooldown = 0.;
         g.pride.stores = 0;
         assert!(!g.full_label());
+    }
+    #[test]
+    fn full_label_matches_meal_refusal_with_available_food() {
+        for hunger in [0., 24.9, 36., 98.9, 99., 100.] {
+            for cooldown in [0., 0.001, 6.] {
+                for stores in [0, 1, 3] {
+                    for health_gap in [0., 25.] {
+                        let mut g = Game::default();
+                        g.player.hunger = hunger;
+                        g.player.health = g.player.max_health() - health_gap;
+                        g.pride.stores = stores;
+                        g.wild.meal_cooldown = cooldown;
+                        let label = g.full_label();
+                        let ate = g.eat();
+                        assert_eq!(label, stores > 0 && !ate);
+                        assert_eq!(g.pride.stores, stores - u32::from(ate));
+                    }
+                }
+            }
+        }
     }
     #[test]
     fn low_hunger_slows_stamina_recovery() {

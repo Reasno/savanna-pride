@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "full",
+      "zh": true,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "cooldown",
+      "zh": true,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "available",
+      "zh": true,
+      "eats": true,
+      "pass": true
+    },
+    {
+      "name": "empty-cooldown",
+      "zh": true,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "empty-full",
+      "zh": true,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "empty-hungry",
+      "zh": true,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "full",
+      "zh": false,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "cooldown",
+      "zh": false,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "available",
+      "zh": false,
+      "eats": true,
+      "pass": true
+    },
+    {
+      "name": "empty-cooldown",
+      "zh": false,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "empty-full",
+      "zh": false,
+      "eats": false,
+      "pass": true
+    },
+    {
+      "name": "empty-hungry",
+      "zh": false,
+      "eats": false,
+      "pass": true
+    }
+  ],
+  "errors": []
+}

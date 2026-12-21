@@ -645,6 +645,48 @@ mod tests {
     }
 
     #[test]
+    fn male_lion_jump_pushes_from_hind_paws_and_lands_on_fore_paws() {
+        for name in ["lion", "lion_king"] {
+            let model = get(name);
+            let heights = |clip, phase| {
+                let mut pose = [IDENTITY; MAX_BONES];
+                model.sample(clip, phase, &mut pose);
+                let mut low = [f32::INFINITY; 2];
+                for vertex in &model.mesh(2).vertices {
+                    if vertex.position[1] < 0.16 && vertex.position[0].abs() > 0.1 {
+                        let pair = usize::from(vertex.position[2] < 0.);
+                        low[pair] = low[pair].min(deform(vertex, &pose).0[1]);
+                    }
+                }
+                low
+            };
+            let [front, hind] = heights("prepare", 1.);
+            assert!(
+                hind.abs() < 0.03 && front - hind > 0.3,
+                "{name}: rear paws must finish the push while front paws rise"
+            );
+            let [front, hind] = heights("air", 0.85);
+            assert!(
+                hind - front > 0.4,
+                "{name}: front paws must reach below the tucked rear paws on descent"
+            );
+            for phase in [0., 0.25] {
+                let [front, hind] = heights("land", phase);
+                assert!(
+                    front.abs() < 0.03 && hind - front > 0.2,
+                    "{name}: fore paws must support touchdown before the rear pair"
+                );
+            }
+            for phase in [0.65, 1.] {
+                assert!(
+                    heights("land", phase).iter().all(|h| h.abs() < 0.03),
+                    "{name}: all paws must settle onto the ground after absorption"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn feline_paws_plant_and_tuck_without_detached_vertices() {
         for name in ["lion", "lion_king", "lioness"] {
             let model = get(name);

@@ -50,6 +50,35 @@ mod localization_tests {
     }
 
     #[test]
+    fn narration_manifest_matches_illustrated_pages_in_both_languages() {
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../assets/audio/narration/manifest.json")).unwrap();
+        let scenes = manifest["scenes"].as_array().unwrap();
+        assert_eq!(scenes.len(), STORY_SCENES.len());
+        for (index, (scene, recorded)) in STORY_SCENES.iter().zip(scenes).enumerate() {
+            assert_eq!(recorded["chapter"], scene.chapter);
+            assert_eq!(recorded["id"], scene.id);
+            let lines = recorded["lines"].as_array().unwrap();
+            assert_eq!(lines.len(), scene.lines.len());
+            for (page, (line, text)) in scene.lines.iter().zip(lines).enumerate() {
+                assert_eq!(text[0], line.0, "English scene {index}, page {page}");
+                assert_eq!(text[1], line.1, "Chinese scene {index}, page {page}");
+                for (lang, expected) in [("en", line.0), ("zh", line.1)] {
+                    let item = manifest["items"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|item| {
+                            item["scene"] == index && item["page"] == page && item["lang"] == lang
+                        })
+                        .unwrap();
+                    assert_eq!(item["text"], expected, "{lang} scene {index}, page {page}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn all_screenplay_text_has_separate_english_and_chinese_content() {
         for chapter in CHAPTERS {
             check(chapter.title);

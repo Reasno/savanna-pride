@@ -1,0 +1,3981 @@
+{
+  "model": "mlx-community/whisper-large-v3-turbo",
+  "language_explicit": true,
+  "initial_prompt": null,
+  "total": 140,
+  "base_clips": 120,
+  "branch_clips": 20,
+  "release": {
+    "tag": "v1.3.3",
+    "package": "com.reasno.savanna-pride-1.3.3-aarch64-apple-darwin-full.gzl",
+    "sha256": "4c3960f6446a79419995bcc2dae6dd8a4b879b9293278abc0ea182e447fe5516",
+    "embedded_clips_verified": 140
+  },
+  "corrected_prefixes": [
+    {
+      "file": "narration/scene-00-page-02-en.ogg",
+      "removed_seconds": 1.8,
+      "released_transcript": "The content from the豆包 AI is created."
+    },
+    {
+      "file": "narration/scene-09-page-03-en.ogg",
+      "removed_seconds": 1.8,
+      "released_transcript": "内容由豆包AI生成。 You could mark the boundary along the bank and share the water's edge with them, or drive off the remaining rivals and claim a hunting ground for your pride."
+    }
+  ],
+  "sample_rate": 22050,
+  "channels": 1,
+  "peak_max_db": -1.37,
+  "clips": [
+    {
+      "file": "narration/scene-00-page-00-en.ogg",
+      "sha256": "2de8e2279e37ef38ec06db5aa6624dfce947f47478b58ca4dbb272b40eae3b41",
+      "released_sha256": "2de8e2279e37ef38ec06db5aa6624dfce947f47478b58ca4dbb272b40eae3b41",
+      "expected": "The dry season had just bent the grass when you left your birth pride. A grown male's roar followed you. You did not turn back. Along the dry river, you reached this empty resting place.",
+      "transcript": "The dry season had just bent the grass when you left your birth pride. A grown male's roar followed you. You did not turn back. Along the dry river, you reached this empty resting place.",
+      "duration_seconds": 12.242721,
+      "peak_db": -4.42,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.02,
+          "text": " The dry season had just bent the grass when you left your birth pride."
+        },
+        {
+          "start": 4.28,
+          "end": 6.52,
+          "text": " A grown male's roar followed you."
+        },
+        {
+          "start": 6.74,
+          "end": 7.98,
+          "text": " You did not turn back."
+        },
+        {
+          "start": 8.18,
+          "end": 11.9,
+          "text": " Along the dry river, you reached this empty resting place."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-00-zh.ogg",
+      "sha256": "bb9541e05b9edcacadb8bbd3007596a64093c1ebed2224caa66de57aac164eb0",
+      "released_sha256": "bb9541e05b9edcacadb8bbd3007596a64093c1ebed2224caa66de57aac164eb0",
+      "expected": "你离开出生的狮群时，旱季刚压低草尖。成年雄狮的吼声追到身后。你没有回头，沿干河走到这处空卧地。",
+      "transcript": "你离开出生的失群时,旱季刚压低草菅,成年雄士的吼声追到身后,你没有回头,沿干河走到这处空卧地。",
+      "duration_seconds": 8.817778,
+      "peak_db": -4.8,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.52,
+          "text": "你离开出生的失群时,"
+        },
+        {
+          "start": 1.96,
+          "end": 3.38,
+          "text": "旱季刚压低草菅,"
+        },
+        {
+          "start": 3.62,
+          "end": 5.6,
+          "text": "成年雄士的吼声追到身后,"
+        },
+        {
+          "start": 5.82,
+          "end": 6.62,
+          "text": "你没有回头,"
+        },
+        {
+          "start": 6.94,
+          "end": 8.68,
+          "text": "沿干河走到这处空卧地。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-01-en.ogg",
+      "sha256": "d98fcaf1be74d3af59b5d2c12a08baeda937c2a6b6d08920e5e552f8e5b63723",
+      "released_sha256": "d98fcaf1be74d3af59b5d2c12a08baeda937c2a6b6d08920e5e552f8e5b63723",
+      "expected": "Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, no other body blocked the prey's escape. That day, the emptiness in your belly kept tightening.",
+      "transcript": "Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here. No other body blocked the prey's escape. That day, the emptiness in your belly kept tightening.",
+      "duration_seconds": 15.725714,
+      "peak_db": -3.74,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.2,
+          "text": " Old tracks remained in the soil, but your nose found only dry grass."
+        },
+        {
+          "start": 5.4,
+          "end": 7.86,
+          "text": " No familiar lioness waited here."
+        },
+        {
+          "start": 8.06,
+          "end": 10.9,
+          "text": " No other body blocked the prey's escape."
+        },
+        {
+          "start": 11.28,
+          "end": 15.38,
+          "text": " That day, the emptiness in your belly kept tightening."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-01-zh.ogg",
+      "sha256": "7baf6c33c10d68be5b958d3a4eb02fd0a0d4b2051650af26d3d900bf682a977c",
+      "released_sha256": "7baf6c33c10d68be5b958d3a4eb02fd0a0d4b2051650af26d3d900bf682a977c",
+      "expected": "泥地还留着旧脚印，鼻端却只有干草味。这里没有熟悉的雌狮，也没有替你拦住猎物的身体。那天，腹中的空虚一点点收紧。",
+      "transcript": "泥地还留着旧脚印,鼻端却只有甘草味,这里没有熟悉的瓷尸,也没有替你拦住猎物的身体,那天,腹中的空虚一点点收紧。",
+      "duration_seconds": 11.325533,
+      "peak_db": -4.57,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.54,
+          "text": "泥地还留着旧脚印,"
+        },
+        {
+          "start": 1.8,
+          "end": 3.42,
+          "text": "鼻端却只有甘草味,"
+        },
+        {
+          "start": 3.82,
+          "end": 5.42,
+          "text": "这里没有熟悉的瓷尸,"
+        },
+        {
+          "start": 5.62,
+          "end": 7.74,
+          "text": "也没有替你拦住猎物的身体,"
+        },
+        {
+          "start": 8.0,
+          "end": 11.18,
+          "text": "那天,腹中的空虚一点点收紧。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-02-en.ogg",
+      "sha256": "9ec6c11658bda02322d366a171b999479d3faaf50202db5b55f2bfc26f8c6be8",
+      "released_sha256": "d39ab38492084bad96b2ea70fbf3f78d1a4755335b9295ea4698182adb4b8fc7",
+      "expected": "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay.",
+      "transcript": "Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay.",
+      "duration_seconds": 17.548027,
+      "peak_db": -2.33,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.24,
+          "text": " Later, the wind brought a gazelle's scent."
+        },
+        {
+          "start": 5.32,
+          "end": 10.06,
+          "text": " You crouched, waited for its ears to turn away, and pounced."
+        },
+        {
+          "start": 10.9,
+          "end": 17.34,
+          "text": " The fresh meat and the moisture in its blood held your thirst at bay."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-02-zh.ogg",
+      "sha256": "b66f4faae79da00540c1208d506dddeedb31cee7b8e5eeb56e5a2930898d0568",
+      "released_sha256": "b66f4faae79da00540c1208d506dddeedb31cee7b8e5eeb56e5a2930898d0568",
+      "expected": "后来，风把瞪羚的气味送来。你伏低，等它的耳朵转开才扑上去。鲜肉和血里的水分，刚好压住干渴。",
+      "transcript": "后来,风把邓灵的气味送来,你扶低,等他的耳朵转开才扑上去,鲜肉和血里的水分刚好压住干渴。",
+      "duration_seconds": 14.704036,
+      "peak_db": -3.1,
+      "segments": [
+        {
+          "start": 0.4400000000000023,
+          "end": 14.3,
+          "text": "后来,风把邓灵的气味送来,你扶低,等他的耳朵转开才扑上去,鲜肉和血里的水分刚好压住干渴。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-03-en.ogg",
+      "sha256": "fc7cf430cdefa13f00443ffc1f4e888369388216b54fb8321da1023d45567e5e",
+      "released_sha256": "fc7cf430cdefa13f00443ffc1f4e888369388216b54fb8321da1023d45567e5e",
+      "expected": "Now warmth rests in your belly. You leave a faint scent at the camp's edge; it is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.",
+      "transcript": "Now warmth rests in your belly. You leave a faint scent at the camp's edge. It is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.",
+      "duration_seconds": 10.698594,
+      "peak_db": -4.04,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.12,
+          "text": " Now warmth rests in your belly."
+        },
+        {
+          "start": 2.34,
+          "end": 4.54,
+          "text": " You leave a faint scent at the camp's edge."
+        },
+        {
+          "start": 4.72,
+          "end": 6.48,
+          "text": " It is hardly a territory yet."
+        },
+        {
+          "start": 6.64,
+          "end": 10.44,
+          "text": " In the dusk, only your tracks lead to the resting ground."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-00-page-03-zh.ogg",
+      "sha256": "96b2a05f89652a5b728cf76d7717ce45bb1b9d46a747f16d990b4566522af10c",
+      "released_sha256": "96b2a05f89652a5b728cf76d7717ce45bb1b9d46a747f16d990b4566522af10c",
+      "expected": "此刻腹中有了暖意。你在营地边缘留下淡淡的气味；这还称不上领地。暮色里，只有你的一道脚印通向卧处。",
+      "transcript": "此刻腹中有了暖意,你在营地边缘留下淡淡的气味,这还称不上领地,暮色里只有你的一道脚印通向卧出。",
+      "duration_seconds": 8.074739,
+      "peak_db": -4.59,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.92,
+          "text": "此刻腹中有了暖意,你在营地边缘留下淡淡的气味,这还称不上领地,暮色里只有你的一道脚印通向卧出。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-00-en.ogg",
+      "sha256": "a28d0d4d267189a86789c01a70e9d197bda323522b088e5395669f0bfe5f8e80",
+      "released_sha256": "a28d0d4d267189a86789c01a70e9d197bda323522b088e5395669f0bfe5f8e80",
+      "expected": "You followed the sound of water to the bank, meaning to leave your scent there. Sena waited in the grass a few paces off, looking from the water to you, not daring to come closer. She was thirsty. So were you.",
+      "transcript": "You followed the sound of water to the bank, meaning to leave your scent there. Sina waited in the grass a few paces off, looking from the water to you, not daring to come closer. She was thirsty, so were you.",
+      "duration_seconds": 12.60263,
+      "peak_db": -3.36,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.06,
+          "text": " You followed the sound of water to the bank, meaning to leave your scent there."
+        },
+        {
+          "start": 4.38,
+          "end": 10.22,
+          "text": " Sina waited in the grass a few paces off, looking from the water to you, not daring to come closer."
+        },
+        {
+          "start": 10.46,
+          "end": 12.4,
+          "text": " She was thirsty, so were you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-00-zh.ogg",
+      "sha256": "ec2aaf979d2eb22fa3f025e8ccf4e91c7c309634d06f7a16312aa5c1062a1834",
+      "released_sha256": "ec2aaf979d2eb22fa3f025e8ccf4e91c7c309634d06f7a16312aa5c1062a1834",
+      "expected": "你循着水声走到岸边，本想在这里留下气味。塞娜停在几步外的草边，望着水，又看看你，不敢靠近。她也渴着，你也一样。",
+      "transcript": "你寻着水声走到岸边,本想在这里留下气味,塞纳停在几步外的草边,望着水,又看看你,不敢靠近,他也渴着,你也一样。",
+      "duration_seconds": 8.748118,
+      "peak_db": -4.58,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.26,
+          "text": "你寻着水声走到岸边,"
+        },
+        {
+          "start": 1.5,
+          "end": 2.8,
+          "text": "本想在这里留下气味,"
+        },
+        {
+          "start": 3.1,
+          "end": 4.54,
+          "text": "塞纳停在几步外的草边,"
+        },
+        {
+          "start": 4.82,
+          "end": 5.32,
+          "text": "望着水,"
+        },
+        {
+          "start": 5.58,
+          "end": 6.22,
+          "text": "又看看你,"
+        },
+        {
+          "start": 6.38,
+          "end": 6.98,
+          "text": "不敢靠近,"
+        },
+        {
+          "start": 7.2,
+          "end": 7.84,
+          "text": "他也渴着,"
+        },
+        {
+          "start": 8.04,
+          "end": 8.66,
+          "text": "你也一样。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-01-en.ogg",
+      "sha256": "28195ea7a7959fd6d1bd067c33d6ca6e038e570d2676852aaea1bd9d5af1184d",
+      "released_sha256": "28195ea7a7959fd6d1bd067c33d6ca6e038e570d2676852aaea1bd9d5af1184d",
+      "expected": "You saw the same hesitation in her: with a strange male standing over the only water, she did not dare lower her muzzle to drink. You drew back along the bank and left the near half open, staying where she could still see you from the side.",
+      "transcript": "You saw the same hesitation in her, with a strange male standing over the only water. She did not dare lower her muzzle to drink. You drew back along the bank and left the near half open, staying where she could still see you from the side.",
+      "duration_seconds": 15.586395,
+      "peak_db": -3.89,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.08,
+          "text": " You saw the same hesitation in her, with a strange male standing over the only water."
+        },
+        {
+          "start": 5.3,
+          "end": 8.0,
+          "text": " She did not dare lower her muzzle to drink."
+        },
+        {
+          "start": 8.5,
+          "end": 15.38,
+          "text": " You drew back along the bank and left the near half open, staying where she could still see you from the side."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-01-zh.ogg",
+      "sha256": "69ec79d761139882d8b096b99e8fcc4aa4bc61515daae8bc524aa2cf1da8c2a3",
+      "released_sha256": "69ec79d761139882d8b096b99e8fcc4aa4bc61515daae8bc524aa2cf1da8c2a3",
+      "expected": "你看出她的迟疑：一头陌生雄狮守在唯一的水边，她不敢把鼻端低到水里。你沿岸退开，把近水的半段岸空出来，仍停在她侧面的视线里。",
+      "transcript": "你看出他的迟疑,一头陌生雄狮守在唯一的水边,他不敢把鼻端滴到水里,你沿岸退开,把进水的半段暗空出来,仍停在他侧面的视线里。",
+      "duration_seconds": 11.139773,
+      "peak_db": -3.49,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.06,
+          "text": "你看出他的迟疑,一头陌生雄狮守在唯一的水边,他不敢把鼻端滴到水里,你沿岸退开,把进水的半段暗空出来,仍停在他侧面的视线里。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-02-en.ogg",
+      "sha256": "eadf7af57e44353c1f3b3f18bf2a178bd43436c512334a128e4055f6ae6ed21a",
+      "released_sha256": "eadf7af57e44353c1f3b3f18bf2a178bd43436c512334a128e4055f6ae6ed21a",
+      "expected": "You left your scent on your own side, then stopped without walking toward her. Sena waited a while before stepping slowly forward and lowering her head to drink. The water that had blocked her was still there. The stretch of bank you had left finally began to stir.",
+      "transcript": "You left your scent on your own side, then stopped without walking toward her. Sina waited a while before stepping slowly forward and lowering her head to drink. The water that had blocked her was still there. The stretch of bank you had left finally began to stir.",
+      "duration_seconds": 17.443991,
+      "peak_db": -3.08,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.7,
+          "text": " You left your scent on your own side, then stopped without walking toward her."
+        },
+        {
+          "start": 5.04,
+          "end": 10.38,
+          "text": " Sina waited a while before stepping slowly forward and lowering her head to drink."
+        },
+        {
+          "start": 10.64,
+          "end": 13.08,
+          "text": " The water that had blocked her was still there."
+        },
+        {
+          "start": 13.34,
+          "end": 17.12,
+          "text": " The stretch of bank you had left finally began to stir."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-02-zh.ogg",
+      "sha256": "725646214065a334d81fef05dd08bedb403e71cf594f09b728e0bc459ff66306",
+      "released_sha256": "725646214065a334d81fef05dd08bedb403e71cf594f09b728e0bc459ff66306",
+      "expected": "你在自己这一侧留下一道气味，停下，没有迎向她。塞娜等了一会儿，才慢慢走近，低头饮水。先前挡在她面前的那片水仍在原处；你退开的那段岸，终于有了动静。",
+      "transcript": "你在自己这一侧留下一道气味,停下,没有影响他,塞纳等了一会儿,才慢慢走近,低头饮水,先前挡在他面前的那片水仍在原处,你退开的那段案,终于有了动静。",
+      "duration_seconds": 12.69551,
+      "peak_db": -4.46,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": "你在自己这一侧留下一道气味,"
+        },
+        {
+          "start": 2.18,
+          "end": 2.62,
+          "text": "停下,"
+        },
+        {
+          "start": 2.78,
+          "end": 3.68,
+          "text": "没有影响他,"
+        },
+        {
+          "start": 3.96,
+          "end": 4.94,
+          "text": "塞纳等了一会儿,"
+        },
+        {
+          "start": 5.08,
+          "end": 5.98,
+          "text": "才慢慢走近,"
+        },
+        {
+          "start": 6.32,
+          "end": 7.06,
+          "text": "低头饮水,"
+        },
+        {
+          "start": 7.32,
+          "end": 10.0,
+          "text": "先前挡在他面前的那片水仍在原处,"
+        },
+        {
+          "start": 10.22,
+          "end": 11.34,
+          "text": "你退开的那段案,"
+        },
+        {
+          "start": 11.62,
+          "end": 12.66,
+          "text": "终于有了动静。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-03-en.ogg",
+      "sha256": "8460918c58ec37ed904f745acc06b0e369c7ca9d8e34f8495a2cf3b64b4ebdad",
+      "released_sha256": "8460918c58ec37ed904f745acc06b0e369c7ca9d8e34f8495a2cf3b64b4ebdad",
+      "expected": "Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head.",
+      "transcript": "Wind crossed the water and carried Senna's scent toward the trail ahead. You remembered her and the way she had finally lowered her head.",
+      "duration_seconds": 9.340227,
+      "peak_db": -4.28,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.52,
+          "text": " Wind crossed the water and carried Senna's scent toward the trail ahead."
+        },
+        {
+          "start": 4.8,
+          "end": 9.18,
+          "text": " You remembered her and the way she had finally lowered her head."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-01-page-03-zh.ogg",
+      "sha256": "829a23ba6ba12442edd5c4d5ae7b96fe4c6e22e417ae309f999a3916a84af2a1",
+      "released_sha256": "829a23ba6ba12442edd5c4d5ae7b96fe4c6e22e417ae309f999a3916a84af2a1",
+      "expected": "风掠过水面，把塞娜的气味带向远处的兽道。你记住了她，也记住她终于低头的样子。",
+      "transcript": "风掠过水面,把塞纳的气味带向远处的兽道。你记住了他,也记住他忠于低头的样子。",
+      "duration_seconds": 7.157551,
+      "peak_db": -3.29,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.64,
+          "text": "风掠过水面,把塞纳的气味带向远处的兽道。"
+        },
+        {
+          "start": 4.140000000000001,
+          "end": 7.12,
+          "text": "你记住了他,也记住他忠于低头的样子。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-00-en.ogg",
+      "sha256": "d56c25067dcfb0d364a3fe574f894660fdc3374dc48b17d7f345004267d4bfa0",
+      "released_sha256": "d56c25067dcfb0d364a3fe574f894660fdc3374dc48b17d7f345004267d4bfa0",
+      "expected": "After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sena followed the scent too. Across the carcass, she watched you and gave a low growl.",
+      "transcript": "After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sina followed the scent too. Across the carcass, she watched you and gave a low growl.",
+      "duration_seconds": 16.909932,
+      "peak_db": -4.35,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.68,
+          "text": " After leaving the shallows, you followed the scent of carrion to the acacia."
+        },
+        {
+          "start": 4.88,
+          "end": 10.28,
+          "text": " A gazelle lay dead in the grass, with a few mouthfuls of meat still on it."
+        },
+        {
+          "start": 10.6,
+          "end": 12.18,
+          "text": " Sina followed the scent too."
+        },
+        {
+          "start": 12.54,
+          "end": 16.78,
+          "text": " Across the carcass, she watched you and gave a low growl."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-00-zh.ogg",
+      "sha256": "9b44154757c28a076a7c3896086fd3c7019b671f45d31f3c8a64f2f8fa060d22",
+      "released_sha256": "9b44154757c28a076a7c3896086fd3c7019b671f45d31f3c8a64f2f8fa060d22",
+      "expected": "离开浅滩后，你循着腐肉的气味走到金合欢树下。草里躺着一只死去多时的瞪羚，还剩几口肉。塞娜也闻着气味来了，隔着尸体望着你，喉咙里滚着一声低吼。",
+      "transcript": "离开浅滩后,你寻着腐肉的气味走到金荷花树下,草里躺着一只死去多时的邓灵,还剩几口肉,塞纳也闻着气味来了,隔着尸体望着你,喉咙里滚着一声低吼。",
+      "duration_seconds": 12.068571,
+      "peak_db": -4.13,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.96,
+          "text": "离开浅滩后,你寻着腐肉的气味走到金荷花树下,草里躺着一只死去多时的邓灵,还剩几口肉,塞纳也闻着气味来了,隔着尸体望着你,喉咙里滚着一声低吼。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-01-en.ogg",
+      "sha256": "94478641f5bd47795f627a0eaadac06b51b5fe1d22f0716a3e335da146cb99fa",
+      "released_sha256": "94478641f5bd47795f627a0eaadac06b51b5fe1d22f0716a3e335da146cb99fa",
+      "expected": "You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run.",
+      "transcript": "You stepped back and held your forepaws still, letting Senna eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run.",
+      "duration_seconds": 14.158367,
+      "peak_db": -3.97,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.6,
+          "text": " You stepped back and held your forepaws still, letting Senna eat first."
+        },
+        {
+          "start": 4.6,
+          "end": 9.72,
+          "text": " She watched you for a moment, then came closer and lowered her head for a bite."
+        },
+        {
+          "start": 10.06,
+          "end": 13.9,
+          "text": " You held your ground, and she did not take the morsel and run."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-01-zh.ogg",
+      "sha256": "9c267d2ff01a1eb44bcce8d11877e3a767728b33b366c607817c2c804c24855e",
+      "released_sha256": "9c267d2ff01a1eb44bcce8d11877e3a767728b33b366c607817c2c804c24855e",
+      "expected": "你退开半步，收住前爪，让塞娜先吃。她盯了你一会儿，才走近低头咬了一口。你站在原处，她也没有叼起那块肉就走。",
+      "transcript": "你退开半步,收住前爪,让塞纳先吃,他盯了你一会儿,才走近低头咬了一口,你站在原处,他也没有叼起那块肉就走。",
+      "duration_seconds": 9.096417,
+      "peak_db": -3.93,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.78,
+          "text": "你退开半步,"
+        },
+        {
+          "start": 1.06,
+          "end": 1.86,
+          "text": "收住前爪,"
+        },
+        {
+          "start": 2.14,
+          "end": 3.14,
+          "text": "让塞纳先吃,"
+        },
+        {
+          "start": 3.4,
+          "end": 4.4,
+          "text": "他盯了你一会儿,"
+        },
+        {
+          "start": 4.56,
+          "end": 6.06,
+          "text": "才走近低头咬了一口,"
+        },
+        {
+          "start": 6.3,
+          "end": 7.12,
+          "text": "你站在原处,"
+        },
+        {
+          "start": 7.38,
+          "end": 8.96,
+          "text": "他也没有叼起那块肉就走。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-02-en.ogg",
+      "sha256": "640a74ecd4569f2d0bb1044471d6855e1ba85b9ed568f6991d58052fe867c9b3",
+      "released_sha256": "640a74ecd4569f2d0bb1044471d6855e1ba85b9ed568f6991d58052fe867c9b3",
+      "expected": "She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer; you could still smell her caution, but her body no longer tightened against you.",
+      "transcript": "She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer. You could still smell her caution, but her body no longer tightened against you.",
+      "duration_seconds": 15.783764,
+      "peak_db": -3.44,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.36,
+          "text": " She finished without leaving at once, only crouching a few paces away."
+        },
+        {
+          "start": 4.6,
+          "end": 8.12,
+          "text": " She sniffed your muzzle, then brushed her cheek against your mane."
+        },
+        {
+          "start": 8.34,
+          "end": 10.54,
+          "text": " The unfamiliar scent came closer."
+        },
+        {
+          "start": 10.9,
+          "end": 15.64,
+          "text": " You could still smell her caution, but her body no longer tightened against you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-02-zh.ogg",
+      "sha256": "e67cb652d001b7a0694598d85f5a75af61414ad9ca130946aa4864975b5e4ff6",
+      "released_sha256": "e67cb652d001b7a0694598d85f5a75af61414ad9ca130946aa4864975b5e4ff6",
+      "expected": "她吃完，没有立刻走开，只在几步外伏下。她先闻你的鼻端，又用脸颊擦过鬃毛。陌生气味变得近了；你仍闻见她的戒备，她的身体却不再迎着你绷紧。",
+      "transcript": "他吃完,没有立刻走开,只在几步外扶下,他先吻你的鼻端,又用脸颊擦过鬃毛,陌生气味变得静了,你仍闻见他的戒备,他的身体却不再迎着你绷紧。",
+      "duration_seconds": 11.604172,
+      "peak_db": -4.08,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.5,
+          "text": "他吃完,没有立刻走开,只在几步外扶下,他先吻你的鼻端,又用脸颊擦过鬃毛,陌生气味变得静了,你仍闻见他的戒备,他的身体却不再迎着你绷紧。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-03-en.ogg",
+      "sha256": "7c0fe851c28b538cf55510dcd64f7d799e5ce700b6366bd87fc85f168be84281",
+      "released_sha256": "7c0fe851c28b538cf55510dcd64f7d799e5ce700b6366bd87fc85f168be84281",
+      "expected": "As dusk fell, you walked toward the dry river. Sena followed, then paused to scent the wind. At camp, she lay in another patch of shade. You no longer listened to the wind alone, and began watching for the moment she crouched.",
+      "transcript": "As dusk fell, you walked toward the dry river. Sina followed, then paused to scent the wind. At camp, she lay in another patch of shade. You no longer listened to the wind alone, and began watching for the moment she crouched.",
+      "duration_seconds": 15.865034,
+      "peak_db": -4.17,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.14,
+          "text": " As dusk fell, you walked toward the dry river."
+        },
+        {
+          "start": 3.54,
+          "end": 6.68,
+          "text": " Sina followed, then paused to scent the wind."
+        },
+        {
+          "start": 7.04,
+          "end": 9.92,
+          "text": " At camp, she lay in another patch of shade."
+        },
+        {
+          "start": 10.24,
+          "end": 12.48,
+          "text": " You no longer listened to the wind alone,"
+        },
+        {
+          "start": 12.48,
+          "end": 15.64,
+          "text": " and began watching for the moment she crouched."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-02-page-03-zh.ogg",
+      "sha256": "bce3844e4b1bfecfcf55ef93a0a1857c76d6a315672a09bb589e9d8756bda5eb",
+      "released_sha256": "bce3844e4b1bfecfcf55ef93a0a1857c76d6a315672a09bb589e9d8756bda5eb",
+      "expected": "暮色落下，你走向干河。塞娜跟上一段，又停下来闻风。到了营地，她卧在另一片阴影里；你不再独自听风，也开始留意她何时伏低。",
+      "transcript": "暮色落下,你走向干河,塞纳跟上一段又停下来闻风,到了营地,他卧在另一片阴影里,你不再独自听风,也开始留意他何时伏低。",
+      "duration_seconds": 10.756644,
+      "peak_db": -4.16,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.98,
+          "text": "暮色落下,你走向干河,"
+        },
+        {
+          "start": 2.3,
+          "end": 4.44,
+          "text": "塞纳跟上一段又停下来闻风,"
+        },
+        {
+          "start": 4.72,
+          "end": 7.14,
+          "text": "到了营地,他卧在另一片阴影里,"
+        },
+        {
+          "start": 7.3,
+          "end": 8.48,
+          "text": "你不再独自听风,"
+        },
+        {
+          "start": 8.78,
+          "end": 10.64,
+          "text": "也开始留意他何时伏低。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-00-en.ogg",
+      "sha256": "c5d77b1c7f442e8f464287ee703d6aa7301800ae19451350856dea57657932aa",
+      "released_sha256": "c5d77b1c7f442e8f464287ee703d6aa7301800ae19451350856dea57657932aa",
+      "expected": "Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, pressing the newborn cub beneath her belly; its ears were still folded. Two hyenas guarded her escape route, one testing her front, the other circling behind.",
+      "transcript": "Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, pressing the newborn cub beneath her belly. Its ears were still folded. Two hyenas guarded her escape route, one testing her front, the other circling behind.",
+      "duration_seconds": 15.748934,
+      "peak_db": -4.27,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.94,
+          "text": " Milk and blood mingled in the ravine wind."
+        },
+        {
+          "start": 3.28,
+          "end": 7.84,
+          "text": " Nara crouched beside the rocks, pressing the newborn cub beneath her belly."
+        },
+        {
+          "start": 8.02,
+          "end": 9.58,
+          "text": " Its ears were still folded."
+        },
+        {
+          "start": 9.86,
+          "end": 15.3,
+          "text": " Two hyenas guarded her escape route, one testing her front, the other circling behind."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-00-zh.ogg",
+      "sha256": "cafcc3e46d61764e507726d0a64b5ed54e2744219c3e0ca4ed573ad367697252",
+      "released_sha256": "cafcc3e46d61764e507726d0a64b5ed54e2744219c3e0ca4ed573ad367697252",
+      "expected": "沟谷的风里混着奶味与血味。纳拉伏在岩边，把刚出生的幼崽压在腹下，幼崽的耳朵还折着。两头鬣狗守在她的退路上，一头试探正面，一头绕向身后。",
+      "transcript": "勾骨的风里混着奶味与穴味,纳拉浮在岩边,把刚出生的幼崽压在腹下,幼崽的耳朵还折着,两头猎狗守在他的退路上,一头试探正面,一头绕向身后。",
+      "duration_seconds": 12.474921,
+      "peak_db": -3.07,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.4,
+          "text": "勾骨的风里混着奶味与穴味,"
+        },
+        {
+          "start": 2.66,
+          "end": 3.68,
+          "text": "纳拉浮在岩边,"
+        },
+        {
+          "start": 4.0,
+          "end": 5.98,
+          "text": "把刚出生的幼崽压在腹下,"
+        },
+        {
+          "start": 6.3,
+          "end": 7.66,
+          "text": "幼崽的耳朵还折着,"
+        },
+        {
+          "start": 7.92,
+          "end": 9.72,
+          "text": "两头猎狗守在他的退路上,"
+        },
+        {
+          "start": 10.0,
+          "end": 11.02,
+          "text": "一头试探正面,"
+        },
+        {
+          "start": 11.24,
+          "end": 12.36,
+          "text": "一头绕向身后。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-01-en.ogg",
+      "sha256": "d9bab914fc2e97ab0ca769a61ee496c3705af20a323f0bfa596cf7efb660c599",
+      "released_sha256": "d9bab914fc2e97ab0ca769a61ee496c3705af20a323f0bfa596cf7efb660c599",
+      "expected": "Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct.",
+      "transcript": "Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct.",
+      "duration_seconds": 9.318367,
+      "peak_db": -4.32,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.12,
+          "text": " Nara held the cub beneath her, her growl kept low in her throat."
+        },
+        {
+          "start": 5.22,
+          "end": 9.06,
+          "text": " Killing cubs that are not his own is a male lion's inborn instinct."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-01-zh.ogg",
+      "sha256": "3dcec13fc8fb2c26b3bf90ddbfbe5515f6e8e65021b53886d89c6577fc6a1411",
+      "released_sha256": "3dcec13fc8fb2c26b3bf90ddbfbe5515f6e8e65021b53886d89c6577fc6a1411",
+      "expected": "纳拉把幼崽护在腹下，喉咙里的低吼压得很低。杀死不属于自己的幼崽，是雄狮与生俱来的本能。",
+      "transcript": "那拉把幼崽护在腹下,喉咙里的低吼压得很低,杀死不属于自己的幼崽,是雄狮与生俱来的本能。",
+      "duration_seconds": 10.201361,
+      "peak_db": -4.5,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 10.0,
+          "text": "那拉把幼崽护在腹下,喉咙里的低吼压得很低,杀死不属于自己的幼崽,是雄狮与生俱来的本能。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-02-en.ogg",
+      "sha256": "5d08de8a270806d9aa987a62de10568bb8c7b6471125f8fbce6b7ac7ec9c90d2",
+      "released_sha256": "5d08de8a270806d9aa987a62de10568bb8c7b6471125f8fbce6b7ac7ec9c90d2",
+      "expected": "When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.",
+      "transcript": "When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first. A sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.",
+      "duration_seconds": 13.810068,
+      "peak_db": -3.65,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.72,
+          "text": " When the hyenas withdrew, you smelled the unfamiliar cub."
+        },
+        {
+          "start": 3.9,
+          "end": 4.94,
+          "text": " It was not yours."
+        },
+        {
+          "start": 5.22,
+          "end": 6.52,
+          "text": " Your jaw tightened first."
+        },
+        {
+          "start": 6.86,
+          "end": 10.26,
+          "text": " A sound rose unbidden from deep in your throat."
+        },
+        {
+          "start": 10.6,
+          "end": 13.64,
+          "text": " Claws and teeth moved before your feet did."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-02-zh.ogg",
+      "sha256": "7999b2fcf643f08f3abc8cdaaa54f55d86b9be7a941dd12ed9df87308b351cbf",
+      "released_sha256": "7999b2fcf643f08f3abc8cdaaa54f55d86b9be7a941dd12ed9df87308b351cbf",
+      "expected": "鬣狗退开后，你闻到那团陌生的幼崽气味。它不属于你。下颌先咬紧，喉咙深处有声音自己涌上来；利爪和牙关，比你的脚步更先动。",
+      "transcript": "猎狗退开后,你闻到那团陌生的幼崽气味,它不属于你,下颌先咬紧,喉咙深处有声音自己涌上来,利爪和牙关比你的脚步更先动。",
+      "duration_seconds": 10.814694,
+      "peak_db": -4.25,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 10.72,
+          "text": "猎狗退开后,你闻到那团陌生的幼崽气味,它不属于你,下颌先咬紧,喉咙深处有声音自己涌上来,利爪和牙关比你的脚步更先动。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-03-en.ogg",
+      "sha256": "7b8efa2987ceb8fad21850c28729445e7485f200faf8f49d66a1bc9df53aadd8",
+      "released_sha256": "7b8efa2987ceb8fad21850c28729445e7485f200faf8f49d66a1bc9df53aadd8",
+      "expected": "Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws, or pounce toward that unfamiliar scent.",
+      "transcript": "Sina sniffed Nara's muzzle, then stood between you. Nara knew her scent, but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws or pounce toward that unfamiliar scent.",
+      "duration_seconds": 19.059501,
+      "peak_db": -4.24,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.9,
+          "text": " Sina sniffed Nara's muzzle, then stood between you."
+        },
+        {
+          "start": 4.6,
+          "end": 8.02,
+          "text": " Nara knew her scent, but still did not step aside."
+        },
+        {
+          "start": 8.5,
+          "end": 13.34,
+          "text": " The cub stirred beneath her belly, small enough to fit inside your mouth."
+        },
+        {
+          "start": 14.02,
+          "end": 18.88,
+          "text": " You could retract your claws or pounce toward that unfamiliar scent."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-03-page-03-zh.ogg",
+      "sha256": "8c939a8d96e58d531ae2fc51b4dcbff62c90c791f88061eff8b2228f798678fe",
+      "released_sha256": "8c939a8d96e58d531ae2fc51b4dcbff62c90c791f88061eff8b2228f798678fe",
+      "expected": "塞娜先闻纳拉的鼻端，又停在你们之间。纳拉认得她的气味，却仍没有因此让开。幼崽在她腹下动了一下，那一小团身体只有你的嘴那么大。你可以收住利爪；也可以扑向那团陌生的气味。",
+      "transcript": "塞纳先闻纳拉的鼻端,又停在你们之间,纳拉认得她的气味,却仍没有因此让开。幼崽在她腹下动了一下,那一小团身体只有你的嘴那么大,你可以收住利爪,也可以扑向那团陌生的气味。",
+      "duration_seconds": 19.355238,
+      "peak_db": -4.42,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.14,
+          "text": "塞纳先闻纳拉的鼻端,又停在你们之间,纳拉认得她的气味,却仍没有因此让开。"
+        },
+        {
+          "start": 9.78,
+          "end": 19.24,
+          "text": "幼崽在她腹下动了一下,那一小团身体只有你的嘴那么大,你可以收住利爪,也可以扑向那团陌生的气味。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-00-en-v1.ogg",
+      "sha256": "3cab17ba331cd3c20d7ebc6d7421efbbea37d790718857c3a296ee21ffa4a274",
+      "released_sha256": "3cab17ba331cd3c20d7ebc6d7421efbbea37d790718857c3a296ee21ffa4a274",
+      "expected": "Beneath the painted stones, Nara stopped close to Sena. There was no cub beneath her now, yet she still looked back as she crossed the grass. When you approached, she turned and pressed her forepaws into the earth.",
+      "transcript": "Beneath the painted stones, Nara stopped close to Senna. There was no cub beneath her now, yet she still looked back as she crossed the grass. When you approached, she turned and pressed her forepaws into the earth.",
+      "duration_seconds": 14.564717,
+      "peak_db": -2.92,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.08,
+          "text": " Beneath the painted stones, Nara stopped close to Senna."
+        },
+        {
+          "start": 4.26,
+          "end": 9.84,
+          "text": " There was no cub beneath her now, yet she still looked back as she crossed the grass."
+        },
+        {
+          "start": 10.04,
+          "end": 14.28,
+          "text": " When you approached, she turned and pressed her forepaws into the earth."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-00-en.ogg",
+      "sha256": "6f73fea0aacc3ff6a50f08b6d2e2b70902186aa116e8cf08658bd8e27a05a765",
+      "released_sha256": "6f73fea0aacc3ff6a50f08b6d2e2b70902186aa116e8cf08658bd8e27a05a765",
+      "expected": "Beneath the painted rock, Nara stopped beside you. The memory of your held claws lingered at her nose. She watched you without crouching all the way down.",
+      "transcript": "Beneath the painted rock, Nara stopped beside you. The memory of your held claws lingered at her nose. She watched you without crouching all the way down.",
+      "duration_seconds": 10.907574,
+      "peak_db": -3.87,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.58,
+          "text": " Beneath the painted rock, Nara stopped beside you."
+        },
+        {
+          "start": 3.82,
+          "end": 7.44,
+          "text": " The memory of your held claws lingered at her nose."
+        },
+        {
+          "start": 7.6,
+          "end": 10.66,
+          "text": " She watched you without crouching all the way down."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-00-zh-v1.ogg",
+      "sha256": "ef48d8cac163d0b02f1ff5cae49cb05cb3008c5741e6ffed75c4c4a2f081724f",
+      "released_sha256": "ef48d8cac163d0b02f1ff5cae49cb05cb3008c5741e6ffed75c4c4a2f081724f",
+      "expected": "彩绘岩下，纳拉贴着塞娜停住。她腹下空着，走过草丛时却仍会回头。你靠近一步，她便转过身，把前爪压进土里。",
+      "transcript": "彩绘炎下,纳拉贴着塞纳停住,他腹下空着,走过草丛时却仍会回头,你靠近一步,他便转过身,把前爪压进土里。",
+      "duration_seconds": 8.875828,
+      "peak_db": -3.96,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.8,
+          "text": "彩绘炎下,纳拉贴着塞纳停住,他腹下空着,走过草丛时却仍会回头,你靠近一步,他便转过身,把前爪压进土里。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-00-zh.ogg",
+      "sha256": "db4cd9c5ecca6ee2225e368b26f6854416c351ec76ba2e08e22a13553101cf82",
+      "released_sha256": "db4cd9c5ecca6ee2225e368b26f6854416c351ec76ba2e08e22a13553101cf82",
+      "expected": "彩绘岩下，纳拉停在你的侧面。你收住利爪的姿态还留在她鼻端。她看着你，身体没有完全伏下。",
+      "transcript": "彩辉檐下,纳拉停在你的侧面,你收住利爪的姿态还留在他鼻端,他看着你,身体没有完全服下。",
+      "duration_seconds": 7.65678,
+      "peak_db": -3.1,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.56,
+          "text": "彩辉檐下,纳拉停在你的侧面,你收住利爪的姿态还留在他鼻端,他看着你,身体没有完全服下。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-01-en-v1.ogg",
+      "sha256": "7e4619af1805d0d0f77720adadb878d87475eb68c6a127b58665df8e4045bb7e",
+      "released_sha256": "7e4619af1805d0d0f77720adadb878d87475eb68c6a127b58665df8e4045bb7e",
+      "expected": "You withdrew to the other side of the meat. Nara did not eat at once. Only when Sena lay down did she bite, then raise her eyes to watch you.",
+      "transcript": "You withdrew to the other side of the meat. Nara did not eat at once. Only when Sina lay down did she bite. Then raise her eyes to watch you.",
+      "duration_seconds": 11.464853,
+      "peak_db": -4.49,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.92,
+          "text": " You withdrew to the other side of the meat."
+        },
+        {
+          "start": 3.28,
+          "end": 5.18,
+          "text": " Nara did not eat at once."
+        },
+        {
+          "start": 5.44,
+          "end": 7.94,
+          "text": " Only when Sina lay down did she bite."
+        },
+        {
+          "start": 8.1,
+          "end": 11.12,
+          "text": " Then raise her eyes to watch you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-01-en.ogg",
+      "sha256": "b221619da8d3090467a896949ebe200413bc3b80cb52901ca7b3c52df01c24d3",
+      "released_sha256": "b221619da8d3090467a896949ebe200413bc3b80cb52901ca7b3c52df01c24d3",
+      "expected": "You made room beside the meat. Nara sniffed it before eating. You stayed still rather than following her body.",
+      "transcript": "You made room beside the meat, Nara sniffed it before eating, you stayed still rather than following her body.",
+      "duration_seconds": 8.097959,
+      "peak_db": -3.99,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.86,
+          "text": " You made room beside the meat, Nara sniffed it before eating, you stayed still rather than following her body."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-01-zh-v1.ogg",
+      "sha256": "8d49f131f4b43fef8f63a2df33142d4acd1ef3fe1b8900b91fd2816f3577931c",
+      "released_sha256": "8d49f131f4b43fef8f63a2df33142d4acd1ef3fe1b8900b91fd2816f3577931c",
+      "expected": "你退到残肉另一侧。纳拉没有立刻进食。塞娜先伏下来，她才低头咬下一口，又抬眼盯住你。",
+      "transcript": "你退到残肉另一侧,纳拉没有立刻进食,塞纳先扶下来,他才低头咬下一口,又抬眼盯住你。",
+      "duration_seconds": 7.401361,
+      "peak_db": -4.71,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.34,
+          "text": "你退到残肉另一侧,"
+        },
+        {
+          "start": 1.64,
+          "end": 2.92,
+          "text": "纳拉没有立刻进食,"
+        },
+        {
+          "start": 3.3,
+          "end": 4.4,
+          "text": "塞纳先扶下来,"
+        },
+        {
+          "start": 4.6,
+          "end": 5.96,
+          "text": "他才低头咬下一口,"
+        },
+        {
+          "start": 6.22,
+          "end": 7.34,
+          "text": "又抬眼盯住你。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-01-zh.ogg",
+      "sha256": "cee3615947a0236e695bf8538a5664e9defd4c9b6fcb0cf3b64849e000681fbe",
+      "released_sha256": "cee3615947a0236e695bf8538a5664e9defd4c9b6fcb0cf3b64849e000681fbe",
+      "expected": "你让出残肉旁的位置。纳拉先闻过食物，再靠近进食。你留在原处，没有追着她的身体移动。",
+      "transcript": "你让出残肉旁的位置,纳拉先闻过食物,再靠近进食,你留在原处,没有追着他的身体移动。",
+      "duration_seconds": 6.739592,
+      "peak_db": -3.65,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.64,
+          "text": "你让出残肉旁的位置,纳拉先闻过食物,再靠近进食,你留在原处,没有追着他的身体移动。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-02-en-v1.ogg",
+      "sha256": "b6a1ee4e5cba7d9f06e962da96c63e98db66158aac69d2ec44fdee9bb49bbe5e",
+      "released_sha256": "b6a1ee4e5cba7d9f06e962da96c63e98db66158aac69d2ec44fdee9bb49bbe5e",
+      "expected": "Sena brushed Nara's muzzle with her cheek. Nara closed her eyes briefly and leaned into the familiar scent. When Sena returned to you, Nara remained by the rocks.",
+      "transcript": "Sina brushed Nara's muzzle with her cheek, Nara closed her eyes briefly, and leaned into the familiar scent. When Sina returned to you, Nara remained by the rocks.",
+      "duration_seconds": 10.698594,
+      "peak_db": -4.61,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.76,
+          "text": " Sina brushed Nara's muzzle with her cheek, Nara closed her eyes briefly, and leaned into the familiar scent."
+        },
+        {
+          "start": 6.94,
+          "end": 10.5,
+          "text": " When Sina returned to you, Nara remained by the rocks."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-02-en.ogg",
+      "sha256": "da3ffddedc440dc6b1511a757116fa6d460658013b1ccff7c5552a340d021600",
+      "released_sha256": "da3ffddedc440dc6b1511a757116fa6d460658013b1ccff7c5552a340d021600",
+      "expected": "Sena approached Nara and exchanged familiar scents. When she returned to your flank, Nara stayed beside the rocks. You remained across from the food and left her a way out.",
+      "transcript": "Senna approached Nara, and exchanged familiar sense. When she returned to your flank, Nara stayed beside the rocks. You remained across from the food, and left her a way out.",
+      "duration_seconds": 11.697052,
+      "peak_db": -4.17,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.46,
+          "text": " Senna approached Nara, and exchanged familiar sense."
+        },
+        {
+          "start": 3.78,
+          "end": 7.92,
+          "text": " When she returned to your flank, Nara stayed beside the rocks."
+        },
+        {
+          "start": 8.12,
+          "end": 11.54,
+          "text": " You remained across from the food, and left her a way out."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-02-zh-v1.ogg",
+      "sha256": "012d277510cf187314b8f00fe36d329960d0756d5a89d4e17777f4c78e3c7fc9",
+      "released_sha256": "012d277510cf187314b8f00fe36d329960d0756d5a89d4e17777f4c78e3c7fc9",
+      "expected": "塞娜用脸颊擦过纳拉的鼻端。纳拉闭了一下眼，靠住这股熟悉的气味。等塞娜退向你时，她留在岩壁旁，没有跟过来。",
+      "transcript": "塞纳用脸颊擦过纳拉的鼻端,纳拉闭了一下眼,靠住这股熟悉的气味。等塞纳退向你时,她留在岩壁旁,没有跟过来。",
+      "duration_seconds": 9.421497,
+      "peak_db": -3.73,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.16,
+          "text": "塞纳用脸颊擦过纳拉的鼻端,"
+        },
+        {
+          "start": 2.36,
+          "end": 3.48,
+          "text": "纳拉闭了一下眼,"
+        },
+        {
+          "start": 3.74,
+          "end": 5.38,
+          "text": "靠住这股熟悉的气味。"
+        },
+        {
+          "start": 5.58,
+          "end": 6.84,
+          "text": "等塞纳退向你时,"
+        },
+        {
+          "start": 7.2,
+          "end": 8.28,
+          "text": "她留在岩壁旁,"
+        },
+        {
+          "start": 8.46,
+          "end": 9.34,
+          "text": "没有跟过来。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-02-zh.ogg",
+      "sha256": "a97bc475496f7680e334e9d672d231ad202c942df6c9f50030060f97677223c4",
+      "released_sha256": "a97bc475496f7680e334e9d672d231ad202c942df6c9f50030060f97677223c4",
+      "expected": "塞娜贴近纳拉，交换熟悉的气味。等她退回你身侧，纳拉仍留在岩边。你停在食物另一侧，没有收紧她的退路。",
+      "transcript": "塞纳贴近那拉,交换熟悉的气味,等他退回你身侧,那拉仍留在岩边,你停在食物另一侧,没有收紧他的退路。",
+      "duration_seconds": 8.434649,
+      "peak_db": -4.51,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.28,
+          "text": "塞纳贴近那拉,交换熟悉的气味,等他退回你身侧,那拉仍留在岩边,你停在食物另一侧,没有收紧他的退路。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-03-en-v1.ogg",
+      "sha256": "24ee04cca256505bfc6b46b9b34a0e494bf76433980a65b543faaff438f867d1",
+      "released_sha256": "24ee04cca256505bfc6b46b9b34a0e494bf76433980a65b543faaff438f867d1",
+      "expected": "Night fell; hyenas still called in the distance. Nara lay beside Sena, keeping space from you. The rocks sheltered a third adult lion. Whenever you moved, she raised her head.",
+      "transcript": "Night fell. Hyenas still called in the distance. Nara lay beside Senna, keeping space from you. The rocks sheltered a third adult lion. Whenever you moved, she raised her head.",
+      "duration_seconds": 12.115011,
+      "peak_db": -2.86,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.02,
+          "text": " Night fell. Hyenas still called in the distance."
+        },
+        {
+          "start": 3.4,
+          "end": 6.52,
+          "text": " Nara lay beside Senna, keeping space from you."
+        },
+        {
+          "start": 6.76,
+          "end": 9.36,
+          "text": " The rocks sheltered a third adult lion."
+        },
+        {
+          "start": 9.62,
+          "end": 11.98,
+          "text": " Whenever you moved, she raised her head."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-03-en.ogg",
+      "sha256": "c282c54c0b6ac9f1f78cff8c14622d3c384738d5daec21d5346f9d653e656b7b",
+      "released_sha256": "c282c54c0b6ac9f1f78cff8c14622d3c384738d5daec21d5346f9d653e656b7b",
+      "expected": "Nara and her cub rested beneath the rocks. The pursuers' calls faded. Sena stayed beside her while you watched the outside. She was safe, but still needed time to share a home with you.",
+      "transcript": "Nara and her cub rested beneath the rocks. The pursuers' calls faded. Sina stayed beside her while you watched the outside. She was safe, but still needed time to share a home with you.",
+      "duration_seconds": 12.73034,
+      "peak_db": -2.79,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.66,
+          "text": " Nara and her cub rested beneath the rocks."
+        },
+        {
+          "start": 2.9,
+          "end": 4.68,
+          "text": " The pursuers' calls faded."
+        },
+        {
+          "start": 5.22,
+          "end": 8.08,
+          "text": " Sina stayed beside her while you watched the outside."
+        },
+        {
+          "start": 8.24,
+          "end": 12.56,
+          "text": " She was safe, but still needed time to share a home with you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-03-zh-v1.ogg",
+      "sha256": "c51028387b28c17a8d243ae2035708b3d70bc02c9aeb5e2091b5516b264374d2",
+      "released_sha256": "c51028387b28c17a8d243ae2035708b3d70bc02c9aeb5e2091b5516b264374d2",
+      "expected": "天暗了，鬣狗的叫声还在远处。纳拉在塞娜身旁卧下，留住一段与你的距离。岩壁前容下了第三头成年狮。你一动，她便抬头。",
+      "transcript": "天暗了,猎狗的叫声还在远处,那拉在塞纳身旁卧下,留住一段与你的距离,眼闭前容下了第三头成年诗,你一动,他便抬头。",
+      "duration_seconds": 9.978776,
+      "peak_db": -4.2,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.56,
+          "text": "天暗了,"
+        },
+        {
+          "start": 0.82,
+          "end": 2.34,
+          "text": "猎狗的叫声还在远处,"
+        },
+        {
+          "start": 2.6,
+          "end": 4.14,
+          "text": "那拉在塞纳身旁卧下,"
+        },
+        {
+          "start": 4.42,
+          "end": 5.82,
+          "text": "留住一段与你的距离,"
+        },
+        {
+          "start": 6.04,
+          "end": 8.3,
+          "text": "眼闭前容下了第三头成年诗,"
+        },
+        {
+          "start": 8.56,
+          "end": 8.98,
+          "text": "你一动,"
+        },
+        {
+          "start": 9.24,
+          "end": 9.8,
+          "text": "他便抬头。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-04-page-03-zh.ogg",
+      "sha256": "1ac904b1baf6e2b8c1176faeaf95d41419aa133faab692a86fddebe5743debae",
+      "released_sha256": "1ac904b1baf6e2b8c1176faeaf95d41419aa133faab692a86fddebe5743debae",
+      "expected": "纳拉带着幼崽在岩壁下暂歇。追兵的叫声远了，塞娜留在她身旁，你守在外侧。她已经安全，还需要时间才能与你共同生活。",
+      "transcript": "纳拉带着幼崽在眼闭下暂歇,追兵的叫声远了,塞纳留在他身旁,你守在外侧,他已经安全,还需要时间才能与你共同生活。",
+      "duration_seconds": 10.036825,
+      "peak_db": -4.05,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 9.76,
+          "text": "纳拉带着幼崽在眼闭下暂歇,追兵的叫声远了,塞纳留在他身旁,你守在外侧,他已经安全,还需要时间才能与你共同生活。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-00-en.ogg",
+      "sha256": "625aaaf0741b2c98a52cf992baa0b0f98d1c3b9a7e5c1e6bf2a682255713750e",
+      "released_sha256": "625aaaf0741b2c98a52cf992baa0b0f98d1c3b9a7e5c1e6bf2a682255713750e",
+      "expected": "Old urine had dried pale on the west slope stone. You moved beside it and left a fresh scent. Sena and Nara stood in the wind, looking across the open ground behind it.",
+      "transcript": "Old urine had dried pale on the west slope stone. You moved beside it and left a fresh scent. Sina and Nara stood in the wind, looking across the open ground behind it.",
+      "duration_seconds": 12.97415,
+      "peak_db": -3.08,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.58,
+          "text": " Old urine had dried pale on the west slope stone."
+        },
+        {
+          "start": 3.92,
+          "end": 7.18,
+          "text": " You moved beside it and left a fresh scent."
+        },
+        {
+          "start": 7.58,
+          "end": 12.86,
+          "text": " Sina and Nara stood in the wind, looking across the open ground behind it."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-00-zh.ogg",
+      "sha256": "124b800eed1f03bb7e9393f088763f1afcd482cc4d86468cd5a01b0050a2fa50",
+      "released_sha256": "124b800eed1f03bb7e9393f088763f1afcd482cc4d86468cd5a01b0050a2fa50",
+      "expected": "西坡领地石上，旧尿迹晒成了浅痕。你贴近石边，留下新气味。塞娜与纳拉停在风里，望着石后的旷野。",
+      "transcript": "西坡领地石上,旧尿剂晒成了浅痕,你贴近石边,留下新气味,塞纳与纳拉停在风里,望着石后的旷野。",
+      "duration_seconds": 8.341769,
+      "peak_db": -3.99,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.22,
+          "text": "西坡领地石上,旧尿剂晒成了浅痕,你贴近石边,留下新气味,塞纳与纳拉停在风里,望着石后的旷野。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-01-en.ogg",
+      "sha256": "421900fb088609eed892c8e8517b5996c718ed2e55be555e9166863e887fac25",
+      "released_sha256": "421900fb088609eed892c8e8517b5996c718ed2e55be555e9166863e887fac25",
+      "expected": "Claw marks, urine and growls overlapped. You paced the boundary, and your shoulders grew heavy before the scent was laid. A border costs more than a single roar.",
+      "transcript": "Claw marks, urine, and growls overlapped. You paced the boundary, and your shoulders grew heavy before the scent was laid. A border costs more than a single roar.",
+      "duration_seconds": 11.464853,
+      "peak_db": -3.45,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.2,
+          "text": " Claw marks, urine, and growls overlapped."
+        },
+        {
+          "start": 3.38,
+          "end": 8.1,
+          "text": " You paced the boundary, and your shoulders grew heavy before the scent was laid."
+        },
+        {
+          "start": 8.38,
+          "end": 11.24,
+          "text": " A border costs more than a single roar."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-01-zh.ogg",
+      "sha256": "1bc9a4990322c6fff790d60a39e3846b753d4d6a0b7203151ee3bfe9acd5e635",
+      "released_sha256": "1bc9a4990322c6fff790d60a39e3846b753d4d6a0b7203151ee3bfe9acd5e635",
+      "expected": "爪痕、尿迹与低吼叠在一起。你沿边界往返，气味还没铺完，肩背已开始发沉。划界消耗的不止一声吼。",
+      "transcript": "咬痕、尿剂与低吼叠在一起,你沿边界往返,气味还没扑完,肩背已开始发沉,滑界消耗的不止一声吼。",
+      "duration_seconds": 8.632018,
+      "peak_db": -2.85,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.5,
+          "text": "咬痕、尿剂与低吼叠在一起,"
+        },
+        {
+          "start": 2.82,
+          "end": 5.06,
+          "text": "你沿边界往返,气味还没扑完,"
+        },
+        {
+          "start": 5.38,
+          "end": 6.54,
+          "text": "肩背已开始发沉,"
+        },
+        {
+          "start": 6.88,
+          "end": 8.5,
+          "text": "滑界消耗的不止一声吼。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-02-en.ogg",
+      "sha256": "5b2bc44e87735437e7d2e588c7cd8892f33b08d88efdeb31206438589be12081",
+      "released_sha256": "5b2bc44e87735437e7d2e588c7cd8892f33b08d88efdeb31206438589be12081",
+      "expected": "Ember Ridge sent a heavier male scent on the wind. It stopped beyond your mark. You did not cross the outer rock wall; you held your place on the trail.",
+      "transcript": "Ember Ridge sent a heavier male scent on the wind. It stopped beyond your mark. You did not cross the outer rock wall. You held your place on the trail.",
+      "duration_seconds": 8.550748,
+      "peak_db": -3.2,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.94,
+          "text": " Ember Ridge sent a heavier male scent on the wind."
+        },
+        {
+          "start": 3.16,
+          "end": 4.64,
+          "text": " It stopped beyond your mark."
+        },
+        {
+          "start": 4.8,
+          "end": 6.68,
+          "text": " You did not cross the outer rock wall."
+        },
+        {
+          "start": 6.9,
+          "end": 8.34,
+          "text": " You held your place on the trail."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-02-zh.ogg",
+      "sha256": "123a6a972c6d5c98a9e2454bf94dbb1989086e7cf7438e3a18657f0e20afa0fc",
+      "released_sha256": "123a6a972c6d5c98a9e2454bf94dbb1989086e7cf7438e3a18657f0e20afa0fc",
+      "expected": "赤岩岭的风带来更厚重的雄狮气味。它停在你的标记另一侧。你没有越过外缘岩壁，只在脚下的通路守住位置。",
+      "transcript": "赤岩岭的风带来更厚重的雄狮气味,它停在你的标记另一侧,你没有越过外援岩壁,只在脚下的通路守住位置。",
+      "duration_seconds": 9.061587,
+      "peak_db": -4.13,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.96,
+          "text": "赤岩岭的风带来更厚重的雄狮气味,它停在你的标记另一侧,你没有越过外援岩壁,只在脚下的通路守住位置。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-03-en.ogg",
+      "sha256": "892f93381237dc7c0090bb053774869e67bcf50e72f568c3eef9dfcd3dd7b064",
+      "released_sha256": "892f93381237dc7c0090bb053774869e67bcf50e72f568c3eef9dfcd3dd7b064",
+      "expected": "You withdrew from the stone and crouched in shade. Sena stayed beside the path while Nara scented the north wind. When you closed your eyes, neither went far. Your body needed recovery, and the hunting ground needed quiet without a charge.",
+      "transcript": "You withdrew from the stone and crouched in shade. Sina stayed beside the path, while Nara scented the north wind. When you closed your eyes, neither went far. Your body needed recovery, and the hunting ground needed quiet, without a charge.",
+      "duration_seconds": 15.191655,
+      "peak_db": -3.47,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.58,
+          "text": " You withdrew from the stone and crouched in shade."
+        },
+        {
+          "start": 2.96,
+          "end": 6.7,
+          "text": " Sina stayed beside the path, while Nara scented the north wind."
+        },
+        {
+          "start": 6.9,
+          "end": 9.6,
+          "text": " When you closed your eyes, neither went far."
+        },
+        {
+          "start": 9.84,
+          "end": 14.96,
+          "text": " Your body needed recovery, and the hunting ground needed quiet, without a charge."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-05-page-03-zh.ogg",
+      "sha256": "f62ef5e0f41bbaa416287556f19f095b868adbc63cb79dbc2c9f3074e98129d4",
+      "released_sha256": "f62ef5e0f41bbaa416287556f19f095b868adbc63cb79dbc2c9f3074e98129d4",
+      "expected": "你退离领地石，伏在阴影里。塞娜停在通路一侧，纳拉闻着北风。你闭上眼时，她们没有走远。身体需要恢复；猎场也需要一段没有冲锋的安静。",
+      "transcript": "你退离领地时,浮在阴影里,塞纳停在通路一侧,那拉闻着北风,你闭上眼时,他们没有走远,身体需要恢复,猎场也需要一段没有冲锋的安静。",
+      "duration_seconds": 10.872744,
+      "peak_db": -4.21,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.96,
+          "text": "你退离领地时,"
+        },
+        {
+          "start": 1.22,
+          "end": 2.08,
+          "text": "浮在阴影里,"
+        },
+        {
+          "start": 2.36,
+          "end": 3.64,
+          "text": "塞纳停在通路一侧,"
+        },
+        {
+          "start": 3.92,
+          "end": 4.86,
+          "text": "那拉闻着北风,"
+        },
+        {
+          "start": 5.08,
+          "end": 5.98,
+          "text": "你闭上眼时,"
+        },
+        {
+          "start": 6.34,
+          "end": 7.2,
+          "text": "他们没有走远,"
+        },
+        {
+          "start": 7.44,
+          "end": 8.48,
+          "text": "身体需要恢复,"
+        },
+        {
+          "start": 8.74,
+          "end": 10.84,
+          "text": "猎场也需要一段没有冲锋的安静。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-00-en.ogg",
+      "sha256": "48f68066816e87e2ecf70c256e660981a59df922d07e810722b789606329f5b5",
+      "released_sha256": "48f68066816e87e2ecf70c256e660981a59df922d07e810722b789606329f5b5",
+      "expected": "Blood rides the wind across the west slope. Beneath it is the heavy scent of a strange male. You follow it past your own boundary marks; the grass ahead has been crushed flat.",
+      "transcript": "Blood rides the wind across the west slope. Beneath it is the heavy scent of a strange male. You follow it past your own boundary marks. The grass ahead has been crushed flat.",
+      "duration_seconds": 13.276009,
+      "peak_db": -4.18,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.2,
+          "text": " Blood rides the wind across the west slope."
+        },
+        {
+          "start": 3.42,
+          "end": 7.02,
+          "text": " Beneath it is the heavy scent of a strange male."
+        },
+        {
+          "start": 7.32,
+          "end": 10.06,
+          "text": " You follow it past your own boundary marks."
+        },
+        {
+          "start": 10.32,
+          "end": 12.96,
+          "text": " The grass ahead has been crushed flat."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-00-zh.ogg",
+      "sha256": "0ffa07fd96f47225620b5856f2278e398374237ba01a79935431b8c1b933c3c5",
+      "released_sha256": "0ffa07fd96f47225620b5856f2278e398374237ba01a79935431b8c1b933c3c5",
+      "expected": "西坡的风里有血腥，底下压着陌生雄狮的浓烈气味。你循着它越过自己的界痕，前方的草被压倒了一片。",
+      "transcript": "西坡的风里有血腥,底下压着陌生雄狮的浓烈气味,你寻着它越过自己的戒痕,前方的草被压倒了一片。",
+      "duration_seconds": 7.92381,
+      "peak_db": -4.65,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 7.78,
+          "text": "西坡的风里有血腥,底下压着陌生雄狮的浓烈气味,你寻着它越过自己的戒痕,前方的草被压倒了一片。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-01-en-v1.ogg",
+      "sha256": "cad1e4e1c19c22f01788574d4c49179a88ba73d6c1913e59f59fcfdb4640bf0b",
+      "released_sha256": "cad1e4e1c19c22f01788574d4c49179a88ba73d6c1913e59f59fcfdb4640bf0b",
+      "expected": "An elephant lies in the flattened grass, its trunk still. Earlier you brought down a giraffe with your companions. This great body is not your kill. Deep claw marks score the earth beside it.",
+      "transcript": "An elephant lies in the flattened grass, its trunk still. Earlier you brought down a giraffe with your companions. This great body is not your kill. Deep claw marks score the earth beside it.",
+      "duration_seconds": 13.322449,
+      "peak_db": -2.83,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.88,
+          "text": " An elephant lies in the flattened grass, its trunk still."
+        },
+        {
+          "start": 4.18,
+          "end": 6.94,
+          "text": " Earlier you brought down a giraffe with your companions."
+        },
+        {
+          "start": 7.34,
+          "end": 10.04,
+          "text": " This great body is not your kill."
+        },
+        {
+          "start": 10.4,
+          "end": 13.2,
+          "text": " Deep claw marks score the earth beside it."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-01-en.ogg",
+      "sha256": "9d151a7fa1c067724c84c5ca0730be9ebe8ed25ae466d47f1c120031bdcfaf6e",
+      "released_sha256": "9d151a7fa1c067724c84c5ca0730be9ebe8ed25ae466d47f1c120031bdcfaf6e",
+      "expected": "A giraffe lies in the flattened grass, its long neck still. You remember the elephant you brought down with your companions. This is another kill. Deep claw marks score the earth beside it.",
+      "transcript": "A giraffe lies in the flattened grass, its long neck still. You remember the elephant you brought down with your companions? This is another kill. Deep claw marks score the earth beside it.",
+      "duration_seconds": 13.299229,
+      "peak_db": -2.5,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.56,
+          "text": " A giraffe lies in the flattened grass, its long neck still."
+        },
+        {
+          "start": 4.86,
+          "end": 7.78,
+          "text": " You remember the elephant you brought down with your companions?"
+        },
+        {
+          "start": 7.94,
+          "end": 9.88,
+          "text": " This is another kill."
+        },
+        {
+          "start": 10.16,
+          "end": 13.22,
+          "text": " Deep claw marks score the earth beside it."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-01-zh-v1.ogg",
+      "sha256": "728a78d684f23cba636bb027ff68b3846cd09188bdf047cfcd0d9a580cbbd2aa",
+      "released_sha256": "728a78d684f23cba636bb027ff68b3846cd09188bdf047cfcd0d9a580cbbd2aa",
+      "expected": "一头大象倒在伏草里，长鼻一动不动。你和同伴先前合力猎下的是长颈鹿，眼前这具庞大的尸体不属于你们。泥土里还留着深深的爪痕。",
+      "transcript": "一头大象倒在浮槽里,长鼻一动不动,你和同伴先前合力列下的是长颈鹿,眼前这具庞大的尸体不属于你们,泥土里还留着深深的爪痕。",
+      "duration_seconds": 10.872744,
+      "peak_db": -3.22,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.68,
+          "text": "一头大象倒在浮槽里,"
+        },
+        {
+          "start": 1.92,
+          "end": 3.04,
+          "text": "长鼻一动不动,"
+        },
+        {
+          "start": 3.28,
+          "end": 5.82,
+          "text": "你和同伴先前合力列下的是长颈鹿,"
+        },
+        {
+          "start": 6.06,
+          "end": 8.52,
+          "text": "眼前这具庞大的尸体不属于你们,"
+        },
+        {
+          "start": 8.82,
+          "end": 10.68,
+          "text": "泥土里还留着深深的爪痕。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-01-zh.ogg",
+      "sha256": "479c91b03e19c6259089b30302c537108a42b7a139c3c728dd96ebbc876e16f4",
+      "released_sha256": "479c91b03e19c6259089b30302c537108a42b7a139c3c728dd96ebbc876e16f4",
+      "expected": "一头长颈鹿倒在伏草里，长颈贴着地面。你记得和同伴围猎大象时的吃力；眼前的猎获却属于另一个捕猎者。泥土里还留着深深的爪痕。",
+      "transcript": "一头长颈鹿倒在浮槽里,长颈贴着地面,你记得和同伴围猎大象时的吃力,眼前的猎祸却属于另一个捕猎者,泥土里还留着深深的爪痕。",
+      "duration_seconds": 10.187755,
+      "peak_db": -4.37,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.62,
+          "text": "一头长颈鹿倒在浮槽里,"
+        },
+        {
+          "start": 1.86,
+          "end": 2.96,
+          "text": "长颈贴着地面,"
+        },
+        {
+          "start": 3.16,
+          "end": 5.26,
+          "text": "你记得和同伴围猎大象时的吃力,"
+        },
+        {
+          "start": 5.58,
+          "end": 7.96,
+          "text": "眼前的猎祸却属于另一个捕猎者,"
+        },
+        {
+          "start": 8.3,
+          "end": 10.04,
+          "text": "泥土里还留着深深的爪痕。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-02-en.ogg",
+      "sha256": "a2f3d01c5dff9c7837b1262c78eba2dc6ec279eada2a77d7d9671e309be133d8",
+      "released_sha256": "a2f3d01c5dff9c7837b1262c78eba2dc6ec279eada2a77d7d9671e309be133d8",
+      "expected": "Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.",
+      "transcript": "Nara smells the wounds, then the broad paw prints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.",
+      "duration_seconds": 13.694059,
+      "peak_db": -4.41,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.72,
+          "text": " Nara smells the wounds, then the broad paw prints."
+        },
+        {
+          "start": 4.22,
+          "end": 6.92,
+          "text": " The same male's scent clings to both."
+        },
+        {
+          "start": 8.0,
+          "end": 13.46,
+          "text": " He has crossed the territory boundary and brought down a giant in your hunting ground."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-02-zh.ogg",
+      "sha256": "39cd0c4bfc4d7eda09c7543c5a82a19593a151613d32a49bbe917d543ceb1283",
+      "released_sha256": "39cd0c4bfc4d7eda09c7543c5a82a19593a151613d32a49bbe917d543ceb1283",
+      "expected": "纳拉嗅过伤口，又嗅了嗅宽大的爪印，两处都是同一头雄狮的气味。对方已经越过领地边界，在你的猎场里杀死了这样的巨兽。",
+      "transcript": "纳拉绣过伤口,又绣了绣宽大的爪印,两处都是同一头雄狮的气味,对方已经越过领地边界,在你的猎场里杀死了这样的巨兽。",
+      "duration_seconds": 14.28712,
+      "peak_db": -4.11,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 13.9,
+          "text": "纳拉绣过伤口,又绣了绣宽大的爪印,两处都是同一头雄狮的气味,对方已经越过领地边界,在你的猎场里杀死了这样的巨兽。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-03-en-v1.ogg",
+      "sha256": "117c9c544ef2f3c06ae68deb1b5ef65c445a93145ec8be65c9e57d671ae68750",
+      "released_sha256": "117c9c544ef2f3c06ae68deb1b5ef65c445a93145ec8be65c9e57d671ae68750",
+      "expected": "You leave your scent beside the kill. There is no reply. Four companions pant behind you. You have seen Splitrock's water; before facing the intruder, find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
+      "transcript": "You leave your scent beside the kill. There is no reply. Four companions pant behind you. You have seen Split Rock's water. Before facing the intruder, find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
+      "duration_seconds": 16.387483,
+      "peak_db": -4.69,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.82,
+          "text": " You leave your scent beside the kill."
+        },
+        {
+          "start": 2.06,
+          "end": 3.08,
+          "text": " There is no reply."
+        },
+        {
+          "start": 3.38,
+          "end": 5.54,
+          "text": " Four companions pant behind you."
+        },
+        {
+          "start": 5.72,
+          "end": 7.72,
+          "text": " You have seen Split Rock's water."
+        },
+        {
+          "start": 7.94,
+          "end": 13.02,
+          "text": " Before facing the intruder, find a safe way for the whole pride to reach it."
+        },
+        {
+          "start": 13.28,
+          "end": 16.16,
+          "text": " Nara follows hoofprints around the bloodied grass."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-03-en.ogg",
+      "sha256": "7b0e71349162a3d1b8427e400c4504e6fd0f1e5ab9d53ae78b732b3095ec88e4",
+      "released_sha256": "7b0e71349162a3d1b8427e400c4504e6fd0f1e5ab9d53ae78b732b3095ec88e4",
+      "expected": "Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail.",
+      "transcript": "Hot, dry wind sweeps across the lion's muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male. It must find new water quickly. The best course is to follow the animal's migration trail.",
+      "duration_seconds": 18.866939,
+      "peak_db": -4.42,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.98,
+          "text": " Hot, dry wind sweeps across the lion's muzzles and carries away the last prey."
+        },
+        {
+          "start": 7.36,
+          "end": 10.6,
+          "text": " The pride cannot spare attention for the trespassing male."
+        },
+        {
+          "start": 11.540000000000001,
+          "end": 13.42,
+          "text": " It must find new water quickly."
+        },
+        {
+          "start": 14.6,
+          "end": 18.66,
+          "text": " The best course is to follow the animal's migration trail."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-03-zh-v1.ogg",
+      "sha256": "a3389c37ab5fc7a86e55d7b40f449021458f7bb002e0edcb5168b1239183231c",
+      "released_sha256": "a3389c37ab5fc7a86e55d7b40f449021458f7bb002e0edcb5168b1239183231c",
+      "expected": "你在尸体旁留下自己的气味，没有听见回应。四头同伴仍在身后喘息。你已经见过裂石泉的水；面对入侵者之前，先找到让全群安全往返的路。纳拉沿绕开染血草地的蹄印向北走去。",
+      "transcript": "你在尸体旁留下自己的气味,没有听见回应,四头同伴仍在身后喘息,你已经见过烈石泉的水,面对入侵者之前,先找到让全群安全往返的路,那拉延绕开燃血草地的提印向北走去。",
+      "duration_seconds": 14.135147,
+      "peak_db": -3.11,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.9,
+          "text": "你在尸体旁留下自己的气味,"
+        },
+        {
+          "start": 2.12,
+          "end": 3.16,
+          "text": "没有听见回应,"
+        },
+        {
+          "start": 3.46,
+          "end": 5.26,
+          "text": "四头同伴仍在身后喘息,"
+        },
+        {
+          "start": 5.52,
+          "end": 7.08,
+          "text": "你已经见过烈石泉的水,"
+        },
+        {
+          "start": 7.32,
+          "end": 8.34,
+          "text": "面对入侵者之前,"
+        },
+        {
+          "start": 8.64,
+          "end": 10.6,
+          "text": "先找到让全群安全往返的路,"
+        },
+        {
+          "start": 10.9,
+          "end": 14.04,
+          "text": "那拉延绕开燃血草地的提印向北走去。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-06-page-03-zh.ogg",
+      "sha256": "bdf62e4a13709f4e24e9b969399c217aae34d0ec76d4a027d8864a2d6e812413",
+      "released_sha256": "bdf62e4a13709f4e24e9b969399c217aae34d0ec76d4a027d8864a2d6e812413",
+      "expected": "干热的风掠过狮子们的鼻端，带走了最后的猎物。顾不上关注越界的陌生雄狮了，狮群必须要尽快找到新的水源。而最好的办法是追踪动物迁徙的痕迹。",
+      "transcript": "干热的风掠过狮子们的鼻端,带走了最后的猎物。顾不上关注越界的陌生雄狮了,狮群必须要尽快找到新的水源,而最好的办法是追踪动物迁徙的痕迹。",
+      "duration_seconds": 16.069342,
+      "peak_db": -4.38,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.38,
+          "text": "干热的风掠过狮子们的鼻端,带走了最后的猎物。"
+        },
+        {
+          "start": 4.92,
+          "end": 15.74,
+          "text": "顾不上关注越界的陌生雄狮了,狮群必须要尽快找到新的水源,而最好的办法是追踪动物迁徙的痕迹。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-00-en.ogg",
+      "sha256": "81146aba611a76a9462c91bff312a443960e7600cb1564a9dc66285877185b11",
+      "released_sha256": "81146aba611a76a9462c91bff312a443960e7600cb1564a9dc66285877185b11",
+      "expected": "Two lionesses lunged toward your mane. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.",
+      "transcript": "Two lionesses lunged toward your mane. You dodged and held your claws. Sina and Nara approached. Familiar low calls stopped the sisters beside the shallows.",
+      "duration_seconds": 10.779864,
+      "peak_db": -4.46,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.28,
+          "text": " Two lionesses lunged toward your mane."
+        },
+        {
+          "start": 2.6,
+          "end": 4.72,
+          "text": " You dodged and held your claws."
+        },
+        {
+          "start": 5.12,
+          "end": 6.68,
+          "text": " Sina and Nara approached."
+        },
+        {
+          "start": 6.92,
+          "end": 10.64,
+          "text": " Familiar low calls stopped the sisters beside the shallows."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-00-zh.ogg",
+      "sha256": "5f2e81aee61d7a3213829344f1344b276ef270311240c04150ea1531fb813148",
+      "released_sha256": "5f2e81aee61d7a3213829344f1344b276ef270311240c04150ea1531fb813148",
+      "expected": "两头雌狮迎着你的鬃毛扑来。你闪开，收住利爪。塞娜与纳拉走近，熟悉的低吼让她们停在浅滩的草边。",
+      "transcript": "两头瓷石迎着你的棕毛扑来,你闪开,收住利爪,塞纳与纳拉走近,熟悉的嘀吼让他们停在浅滩的草边。",
+      "duration_seconds": 8.063129,
+      "peak_db": -4.31,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.92,
+          "text": "两头瓷石迎着你的棕毛扑来,"
+        },
+        {
+          "start": 2.12,
+          "end": 3.72,
+          "text": "你闪开,收住利爪,"
+        },
+        {
+          "start": 4.02,
+          "end": 5.18,
+          "text": "塞纳与纳拉走近,"
+        },
+        {
+          "start": 5.52,
+          "end": 7.9,
+          "text": "熟悉的嘀吼让他们停在浅滩的草边。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-01-en.ogg",
+      "sha256": "b25df4a9e13c09bb85abcdc7376bb69efe76351d57d93bb682e6f4d6f29f57fa",
+      "released_sha256": "b25df4a9e13c09bb85abcdc7376bb69efe76351d57d93bb682e6f4d6f29f57fa",
+      "expected": "Imani sniffed Sena's muzzle while Kora leaned toward Nara. They had fled from the north along the same herd trail and become separated. Four familiar cheeks touched again, and their shoulders relaxed.",
+      "transcript": "Imani sniffed Sina's muzzle, while Korra leaned toward Nara. They had fled from the north along the same herd trail, and become separated. Four familiar cheeks touched again, and their shoulders relaxed.",
+      "duration_seconds": 12.393651,
+      "peak_db": -4.43,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.86,
+          "text": " Imani sniffed Sina's muzzle, while Korra leaned toward Nara."
+        },
+        {
+          "start": 4.06,
+          "end": 8.12,
+          "text": " They had fled from the north along the same herd trail, and become separated."
+        },
+        {
+          "start": 8.42,
+          "end": 11.98,
+          "text": " Four familiar cheeks touched again, and their shoulders relaxed."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-01-zh.ogg",
+      "sha256": "45167a9a97f3dcf2a39677811489238ae3f91739dd57cc1a7d9a2552e6eb5f3d",
+      "released_sha256": "45167a9a97f3dcf2a39677811489238ae3f91739dd57cc1a7d9a2552e6eb5f3d",
+      "expected": "伊玛妮先闻塞娜的鼻端，科拉贴近纳拉。她们沿同一条兽道从北方逃来，在途中失散。四头雌狮的脸颊重新碰在一起，紧绷的肩背松了下来。",
+      "transcript": "伊玛尼先闻塞纳的鼻端,科拉贴近那拉,他们沿同一条兽道从北方逃来,在途中失散,四头磁尸的脸颊重新碰在一起,紧绷的肩被松了下来。",
+      "duration_seconds": 11.174603,
+      "peak_db": -4.25,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.08,
+          "text": "伊玛尼先闻塞纳的鼻端,科拉贴近那拉,他们沿同一条兽道从北方逃来,在途中失散,四头磁尸的脸颊重新碰在一起,紧绷的肩被松了下来。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-02-en-v1.ogg",
+      "sha256": "8ec1fb10ea98f53f8751a4c183af4343f38508afc6481996d52315d2386b0190",
+      "released_sha256": "8ec1fb10ea98f53f8751a4c183af4343f38508afc6481996d52315d2386b0190",
+      "expected": "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Sena returned to your side did Imani venture closer and sniff your mane. Nara leaned against Kora's neck, keeping her distance from you.",
+      "transcript": "The sisters looked at you and stopped. You stepped aside, leaving them room to reunite. Only when Senna returned to your side did Imani venture closer and sniff your mane. Nara leaned against Korra's neck, keeping her distance from you.",
+      "duration_seconds": 16.375873,
+      "peak_db": -3.27,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.32,
+          "text": " The sisters looked at you and stopped."
+        },
+        {
+          "start": 2.52,
+          "end": 5.64,
+          "text": " You stepped aside, leaving them room to reunite."
+        },
+        {
+          "start": 6.0,
+          "end": 11.96,
+          "text": " Only when Senna returned to your side did Imani venture closer and sniff your mane."
+        },
+        {
+          "start": 12.42,
+          "end": 16.2,
+          "text": " Nara leaned against Korra's neck, keeping her distance from you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-02-en.ogg",
+      "sha256": "c5d056fb232fe46fa7f0adf78efa6d59d3913427429d2f788f9c3a9fd159ba97",
+      "released_sha256": "c5d056fb232fe46fa7f0adf78efa6d59d3913427429d2f788f9c3a9fd159ba97",
+      "expected": "You stepped aside to leave room for the reunion. Sena returned to you, and Imani ventured close enough to scent your mane. The sisters followed. The pride now had five adults.",
+      "transcript": "You stepped aside to leave room for the reunion. Sina returned to you, and Imani ventured close enough to scent your mane. The sisters followed. The pride now had five adults.",
+      "duration_seconds": 11.871202,
+      "peak_db": -3.25,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.46,
+          "text": " You stepped aside to leave room for the reunion."
+        },
+        {
+          "start": 2.8,
+          "end": 7.22,
+          "text": " Sina returned to you, and Imani ventured close enough to scent your mane."
+        },
+        {
+          "start": 7.56,
+          "end": 8.68,
+          "text": " The sisters followed."
+        },
+        {
+          "start": 8.96,
+          "end": 11.5,
+          "text": " The pride now had five adults."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-02-zh-v1.ogg",
+      "sha256": "163b0dd6fd31685e4ca00b756950404fe2a4643fdd8f31cd4956a9c5cf977fd9",
+      "released_sha256": "163b0dd6fd31685e4ca00b756950404fe2a4643fdd8f31cd4956a9c5cf977fd9",
+      "expected": "两姐妹看向你，又停住。你向外侧退开，把重聚的位置留给她们。塞娜回到你身旁，伊玛妮才试着靠近，闻过你的鬃毛。纳拉贴着科拉的颈侧，仍与你留着距离。",
+      "transcript": "两姐妹看向你,又停住,你向外侧退开,把重聚的位置留给他们,塞纳回到你身旁,伊玛尼才试着靠近,闻过你的鬃毛,那拉贴着柯拉的颈侧,仍与你留着距离。",
+      "duration_seconds": 11.824762,
+      "peak_db": -4.23,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.76,
+          "text": "两姐妹看向你,又停住,你向外侧退开,把重聚的位置留给他们,塞纳回到你身旁,伊玛尼才试着靠近,闻过你的鬃毛,那拉贴着柯拉的颈侧,仍与你留着距离。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-02-zh.ogg",
+      "sha256": "6aff78cf259134bfe528a1dfa089feee15b34c810448cbcb0e752c5ff20186ea",
+      "released_sha256": "6aff78cf259134bfe528a1dfa089feee15b34c810448cbcb0e752c5ff20186ea",
+      "expected": "你退到外侧，把相认的位置留给她们。塞娜回到你身旁，伊玛妮试着闻过你的鬃毛。两姐妹跟上了你们，狮群有了五头成年狮。",
+      "transcript": "你退到外侧,把相认的位置留给他们,塞纳回到你身旁,伊玛尼试着闻过你的鬃毛,两姐妹跟上了你们,诗群有了五头成年诗。",
+      "duration_seconds": 9.096417,
+      "peak_db": -2.49,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.92,
+          "text": "你退到外侧,把相认的位置留给他们,塞纳回到你身旁,伊玛尼试着闻过你的鬃毛,两姐妹跟上了你们,诗群有了五头成年诗。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-03-en.ogg",
+      "sha256": "9257a5362a5e3042e0e79c23baa6a5566c94a6e7116173a0eaaf011a9a8108da",
+      "released_sha256": "9257a5362a5e3042e0e79c23baa6a5566c94a6e7116173a0eaaf011a9a8108da",
+      "expected": "Reunion cannot fill their bellies. Prepare twenty portions for the whole pride, then inspect the shallows for water. Cracks stretch across the riverbed. You will take the next trail together.",
+      "transcript": "Reunion cannot fill their bellies. Prepare twenty portions for the whole pride, then inspect the shallows for water. Cracks stretch across the riverbed. You will take the next trail together.",
+      "duration_seconds": 14.947846,
+      "peak_db": -4.69,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.14,
+          "text": " Reunion cannot fill their bellies."
+        },
+        {
+          "start": 2.36,
+          "end": 5.38,
+          "text": " Prepare twenty portions for the whole pride,"
+        },
+        {
+          "start": 6.04,
+          "end": 8.2,
+          "text": " then inspect the shallows for water."
+        },
+        {
+          "start": 8.54,
+          "end": 11.02,
+          "text": " Cracks stretch across the riverbed."
+        },
+        {
+          "start": 11.4,
+          "end": 14.42,
+          "text": " You will take the next trail together."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-07-page-03-zh.ogg",
+      "sha256": "aa3f1fa20772468ad82d3e32962a07fb85dd151793b85ebdef7ee5c1373a5f81",
+      "released_sha256": "aa3f1fa20772468ad82d3e32962a07fb85dd151793b85ebdef7ee5c1373a5f81",
+      "expected": "团聚不能填饱肚子。先为全群备好二十份食物，再走下浅滩查看水源。河床上的裂纹伸向远处；下一段路，你们要一起走。",
+      "transcript": "团聚不能填饱肚子,先为全群备好二十份食物,再走下浅滩查看水源,河床上的裂纹伸向远处,下一段路,你们要一起走。",
+      "duration_seconds": 9.584036,
+      "peak_db": -3.82,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.5,
+          "text": "团聚不能填饱肚子,"
+        },
+        {
+          "start": 1.72,
+          "end": 3.6,
+          "text": "先为全群备好二十份食物,"
+        },
+        {
+          "start": 3.8,
+          "end": 5.46,
+          "text": "再走下浅滩查看水源,"
+        },
+        {
+          "start": 5.78,
+          "end": 7.46,
+          "text": "河床上的裂纹伸向远处,"
+        },
+        {
+          "start": 7.68,
+          "end": 8.34,
+          "text": "下一段路,"
+        },
+        {
+          "start": 8.52,
+          "end": 9.46,
+          "text": "你们要一起走。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-00-en.ogg",
+      "sha256": "fdd161dbf5fd7804b4d4cda974d69b85cb9728ab988f5048b45360c536ee2e09",
+      "released_sha256": "fdd161dbf5fd7804b4d4cda974d69b85cb9728ab988f5048b45360c536ee2e09",
+      "expected": "The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints across the grassland, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Splitrock. Moisture finally reached you through the dry grass scent.",
+      "transcript": "The growls at the painted stones faded, but hot wind still swept the cracked mud. Nara followed hoofprints across the grassland, with Sena and the two sisters behind her. You walked on the outside, bringing the four lionesses to Split Rock. Moisture finally reached you through the dry grass scent.",
+      "duration_seconds": 19.127438,
+      "peak_db": -3.66,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.36,
+          "text": " The growls at the painted stones faded, but hot wind still swept the cracked mud."
+        },
+        {
+          "start": 5.7,
+          "end": 11.04,
+          "text": " Nara followed hoofprints across the grassland, with Sena and the two sisters behind her."
+        },
+        {
+          "start": 11.28,
+          "end": 15.14,
+          "text": " You walked on the outside, bringing the four lionesses to Split Rock."
+        },
+        {
+          "start": 15.34,
+          "end": 18.86,
+          "text": " Moisture finally reached you through the dry grass scent."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-00-zh.ogg",
+      "sha256": "5d7ba0d3a88cbdb2b88e960059073c6dee94cee53d0b9d629dd5193898c25237",
+      "released_sha256": "5d7ba0d3a88cbdb2b88e960059073c6dee94cee53d0b9d629dd5193898c25237",
+      "expected": "彩绘岩的低吼远了，热风仍贴着开裂的泥地吹。纳拉沿蹄印穿过草地，塞娜和另外两头雌狮跟上；你走在外侧，带四头同伴来到裂石泉。干草味里终于透出湿气。",
+      "transcript": "彩绘炎的堤喉远了热风仍贴着开裂的泥地锤纳拉炎提印穿过草地塞纳和另外两头瓷石跟上你走在外侧带四头同伴来到猎食泉甘草味里终于透出湿气",
+      "duration_seconds": 16.712562,
+      "peak_db": -2.11,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.18,
+          "text": "彩绘炎的堤喉远了"
+        },
+        {
+          "start": 2.18,
+          "end": 4.74,
+          "text": "热风仍贴着开裂的泥地锤"
+        },
+        {
+          "start": 5.36,
+          "end": 7.44,
+          "text": "纳拉炎提印穿过草地"
+        },
+        {
+          "start": 7.44,
+          "end": 9.92,
+          "text": "塞纳和另外两头瓷石跟上"
+        },
+        {
+          "start": 9.92,
+          "end": 11.06,
+          "text": "你走在外侧"
+        },
+        {
+          "start": 11.06,
+          "end": 13.16,
+          "text": "带四头同伴来到猎食泉"
+        },
+        {
+          "start": 13.640000000000002,
+          "end": 16.3,
+          "text": "甘草味里终于透出湿气"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-01-en.ogg",
+      "sha256": "a57b3eab970fc975d0125719997619b54e5384bec47950714faae5ca410a2f29",
+      "released_sha256": "a57b3eab970fc975d0125719997619b54e5384bec47950714faae5ca410a2f29",
+      "expected": "After the hyenas retreated, a shallow pool showed beside the bank. You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another. Ripples spread in widening circles as hurried breathing eased.",
+      "transcript": "After the hyenas retreated, a shallow pool showed beside the bank. You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another. Ripples spread in widening circles as hurried breathing eased.",
+      "duration_seconds": 15.272925,
+      "peak_db": -3.72,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.08,
+          "text": " After the hyenas retreated, a shallow pool showed beside the bank."
+        },
+        {
+          "start": 4.32,
+          "end": 10.28,
+          "text": " You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another."
+        },
+        {
+          "start": 10.56,
+          "end": 15.16,
+          "text": " Ripples spread in widening circles as hurried breathing eased."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-01-zh.ogg",
+      "sha256": "9812617c142ae8351edbf1a6903270d7348cbbf14981e17900f70ca7fee36d7c",
+      "released_sha256": "9812617c142ae8351edbf1a6903270d7348cbbf14981e17900f70ca7fee36d7c",
+      "expected": "堵岸的鬣狗退开后，近水的浅洼露了出来。你与四头雌狮靠在岸边，先后放低鼻端。水纹一圈圈散开，赶路时急促的呼吸渐渐平稳。",
+      "transcript": "毒案的裂狗退开后,浸水的浅蛙漏了出来,女与四头瓷尸靠在岸边,先后放低鼻端,水纹一圈圈散开,赶路时急促的呼吸渐渐平稳。",
+      "duration_seconds": 10.663764,
+      "peak_db": -4.46,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.24,
+          "text": "毒案的裂狗退开后,"
+        },
+        {
+          "start": 1.54,
+          "end": 3.02,
+          "text": "浸水的浅蛙漏了出来,"
+        },
+        {
+          "start": 3.32,
+          "end": 4.96,
+          "text": "女与四头瓷尸靠在岸边,"
+        },
+        {
+          "start": 5.3,
+          "end": 6.48,
+          "text": "先后放低鼻端,"
+        },
+        {
+          "start": 6.74,
+          "end": 8.1,
+          "text": "水纹一圈圈散开,"
+        },
+        {
+          "start": 8.34,
+          "end": 10.58,
+          "text": "赶路时急促的呼吸渐渐平稳。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-02-en.ogg",
+      "sha256": "29636b237bbf07508a20fab52f26d0f061e05b61d23b86b997ba5525b892373e",
+      "released_sha256": "29636b237bbf07508a20fab52f26d0f061e05b61d23b86b997ba5525b892373e",
+      "expected": "The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.",
+      "transcript": "The whole pride had drunk. Senna raised her head first. Four companions stood beside the shallow water, still tired from the journey. Split Rock offered a place to rest. Staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.",
+      "duration_seconds": 18.988118,
+      "peak_db": -3.44,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.82,
+          "text": " The whole pride had drunk."
+        },
+        {
+          "start": 2.16,
+          "end": 3.96,
+          "text": " Senna raised her head first."
+        },
+        {
+          "start": 4.26,
+          "end": 9.12,
+          "text": " Four companions stood beside the shallow water, still tired from the journey."
+        },
+        {
+          "start": 9.5,
+          "end": 11.38,
+          "text": " Split Rock offered a place to rest."
+        },
+        {
+          "start": 11.68,
+          "end": 14.74,
+          "text": " Staying here would also mean finding the next meal."
+        },
+        {
+          "start": 15.06,
+          "end": 18.82,
+          "text": " You scented the grass on the wind and looked beyond the bank."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-02-zh.ogg",
+      "sha256": "487088fc995a8ab11891e0475392bc96f458c6b081d1b86a25e0c470d1e9927a",
+      "released_sha256": "487088fc995a8ab11891e0475392bc96f458c6b081d1b86a25e0c470d1e9927a",
+      "expected": "全群饮过水，塞娜先抬起头。四头同伴站在浅水旁，赶路的疲惫还没有散去。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。你闻过风里的草味，望向岸外。",
+      "transcript": "全群饮过水,塞纳先抬起头,四头同伴站在潜水旁,赶路的疲惫还没有散去,猎食拳能让你们歇一歇,要在这里留下,还得找到下一餐,你闻过风里的草味,望向岸外。",
+      "duration_seconds": 12.98576,
+      "peak_db": -4.04,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": "全群饮过水,"
+        },
+        {
+          "start": 1.42,
+          "end": 2.38,
+          "text": "塞纳先抬起头,"
+        },
+        {
+          "start": 2.74,
+          "end": 4.24,
+          "text": "四头同伴站在潜水旁,"
+        },
+        {
+          "start": 4.54,
+          "end": 6.1,
+          "text": "赶路的疲惫还没有散去,"
+        },
+        {
+          "start": 6.4,
+          "end": 7.82,
+          "text": "猎食拳能让你们歇一歇,"
+        },
+        {
+          "start": 8.02,
+          "end": 9.0,
+          "text": "要在这里留下,"
+        },
+        {
+          "start": 9.22,
+          "end": 10.32,
+          "text": "还得找到下一餐,"
+        },
+        {
+          "start": 10.54,
+          "end": 11.84,
+          "text": "你闻过风里的草味,"
+        },
+        {
+          "start": 12.18,
+          "end": 12.8,
+          "text": "望向岸外。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-03-en.ogg",
+      "sha256": "db251c6679281040366b41132569ab6c4d897fbe81a7f6fe56d771bc917c610e",
+      "released_sha256": "db251c6679281040366b41132569ab6c4d897fbe81a7f6fe56d771bc917c610e",
+      "expected": "The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sena looked at them, then at the grass behind you.",
+      "transcript": "The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sina looked at them, then at the grass behind you.",
+      "duration_seconds": 9.688526,
+      "peak_db": -4.13,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.98,
+          "text": " The distant gazelles kept watching, unwilling to come closer to the bank your pride now held."
+        },
+        {
+          "start": 6.38,
+          "end": 9.58,
+          "text": " Sina looked at them, then at the grass behind you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-08-page-03-zh.ogg",
+      "sha256": "f936fca0e14a08cb1ae23e4da318b3db985935b6118378a29fb89dc074e3e70d",
+      "released_sha256": "f936fca0e14a08cb1ae23e4da318b3db985935b6118378a29fb89dc074e3e70d",
+      "expected": "远处的瞪羚仍在张望，没有一只肯靠近你们占住的近岸。塞娜看了看它们，又望向身后的草边。",
+      "transcript": "远处的邓灵仍在张望,没有一直肯靠近你们站住的近暗,塞纳看了看他们,又望向身后的草边。",
+      "duration_seconds": 7.122721,
+      "peak_db": -4.4,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.94,
+          "text": "远处的邓灵仍在张望,没有一直肯靠近你们站住的近暗,塞纳看了看他们,又望向身后的草边。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-00-en.ogg",
+      "sha256": "49c04ae22787f18d9f7f52b65d9832cb04c69eb8c8a63ba56e2767450cd77aef",
+      "released_sha256": "49c04ae22787f18d9f7f52b65d9832cb04c69eb8c8a63ba56e2767450cd77aef",
+      "expected": "The catch still lay at your paws when grass parted across the water and three lionesses stepped out: the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats; they stopped several paces from the bank.",
+      "transcript": "The catch still lay at your paws when grass parted across the water and three lionesses stepped out, the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats. They stopped several paces from the bank.",
+      "duration_seconds": 23.075283,
+      "peak_db": -4.28,
+      "segments": [
+        {
+          "start": 1.280000000000003,
+          "end": 8.96,
+          "text": " The catch still lay at your paws when grass parted across the water and three lionesses stepped out,"
+        },
+        {
+          "start": 9.700000000000001,
+          "end": 13.04,
+          "text": " the same opponents you had faced at the painted stones."
+        },
+        {
+          "start": 14.280000000000001,
+          "end": 19.16,
+          "text": " Their shoulder wounds had not closed, and dry mud clung to their coats."
+        },
+        {
+          "start": 20.26,
+          "end": 22.88,
+          "text": " They stopped several paces from the bank."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-00-zh.ogg",
+      "sha256": "3d3281a7fd435b7bf5e9dd4f934c5f361c735c930347b0775516227046f1bad8",
+      "released_sha256": "3d3281a7fd435b7bf5e9dd4f934c5f361c735c930347b0775516227046f1bad8",
+      "expected": "脚边猎物还在，对岸草丛分开，三头雌狮走了出来。她们是彩绘岩前交过手的旧识；肩上的伤尚未收口，皮毛沾着干泥，停在离岸几步处。",
+      "transcript": "脚边猎物还在,对岸草丛分开,三头雌尸走了出来,他们是彩绘颜前交过手的旧石,肩上的伤尚未收口,皮毛沾着干泥,停在离岸几步处。",
+      "duration_seconds": 14.344354,
+      "peak_db": -4.24,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 14.22,
+          "text": "脚边猎物还在,对岸草丛分开,三头雌尸走了出来,他们是彩绘颜前交过手的旧石,肩上的伤尚未收口,皮毛沾着干泥,停在离岸几步处。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-01-en.ogg",
+      "sha256": "264b8f02a2a06ab2a655296a88f99c1461e294a27483ec1f93a72447b7ca3758",
+      "released_sha256": "264b8f02a2a06ab2a655296a88f99c1461e294a27483ec1f93a72447b7ca3758",
+      "expected": "Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching; her growl was short and thin, and her forelegs trembled.",
+      "transcript": "Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching. Her growl was short and thin, and her forelegs trembled.",
+      "duration_seconds": 15.16712,
+      "peak_db": -4.16,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.8,
+          "text": " Their bellies were hollow, ribs showing through their coats."
+        },
+        {
+          "start": 4.78,
+          "end": 9.74,
+          "text": " At the sight of prey, the foremost swallowed, her cracked muzzle twitching."
+        },
+        {
+          "start": 10.02,
+          "end": 15.04,
+          "text": " Her growl was short and thin, and her forelegs trembled."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-01-zh.ogg",
+      "sha256": "c9640ed0fd738c369583c79ef640978e89614380a3d7d4c2035dbe732097066a",
+      "released_sha256": "c9640ed0fd738c369583c79ef640978e89614380a3d7d4c2035dbe732097066a",
+      "expected": "她们腹部空瘪，肋骨贴着皮毛。最前的一头望见猎物，喉头滚动，干裂的嘴角微微抽动；低吼轻而短促，前腿仍在发颤。",
+      "transcript": "他们腹部空瘪,肋骨贴着皮毛,最前的一头望见猎物,猴头滚动,干裂的嘴角微微抽动,低后轻而短促,前腿仍在发颤。",
+      "duration_seconds": 12.6439,
+      "peak_db": -4.28,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 12.54,
+          "text": "他们腹部空瘪,肋骨贴着皮毛,最前的一头望见猎物,猴头滚动,干裂的嘴角微微抽动,低后轻而短促,前腿仍在发颤。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-02-en.ogg",
+      "sha256": "ff6389dd926dfa8b29a13e427a4fa42f46413096e42521982e1718af4769224e",
+      "released_sha256": "ff6389dd926dfa8b29a13e427a4fa42f46413096e42521982e1718af4769224e",
+      "expected": "They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water and back to this hunting ground at their paws.",
+      "transcript": "They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water, and back to this hunting ground at their paws.",
+      "duration_seconds": 14.72458,
+      "peak_db": -4.3,
+      "segments": [
+        {
+          "start": 1.5799999999999987,
+          "end": 7.4,
+          "text": " They knew they could not stand against a male lion, yet they held their place at the spring."
+        },
+        {
+          "start": 8.6,
+          "end": 14.42,
+          "text": " Their gaze moved from the prey to the water, and back to this hunting ground at their paws."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-02-zh.ogg",
+      "sha256": "32defa07071c8c5b95243136b35af0f26afe922cb1943a1f09ff20a710a3a5a2",
+      "released_sha256": "32defa07071c8c5b95243136b35af0f26afe922cb1943a1f09ff20a710a3a5a2",
+      "expected": "她们明明抗衡不了雄狮，却仍守在泉边。目光从猎物移到水面，又落回脚下这片猎场。",
+      "transcript": "他们明明抗衡不了雄狮,却仍守在全边,目光从猎物移到水面,又落回脚下这片猎场。",
+      "duration_seconds": 9.297279,
+      "peak_db": -4.4,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 9.1,
+          "text": "他们明明抗衡不了雄狮,却仍守在全边,目光从猎物移到水面,又落回脚下这片猎场。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-03-en.ogg",
+      "sha256": "4b406cab5dc0fd9c74016ab056f35230634039c9c320cb4f317fe109d4944dad",
+      "released_sha256": "4570c5179705addb2d53dd12ada5abfdaf348255aa4836c035129d77d980638f",
+      "expected": "You could mark the boundary along the bank and share the water's edge with them; or drive off the remaining rivals and claim a hunting ground for your pride.",
+      "transcript": "You could mark the boundary along the bank and share the water's edge with them, or drive off the remaining rivals and claim a hunting ground for your pride.",
+      "duration_seconds": 12.772653,
+      "peak_db": -3.09,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.04,
+          "text": " You could mark the boundary along the bank and share the water's edge with them,"
+        },
+        {
+          "start": 6.26,
+          "end": 12.4,
+          "text": " or drive off the remaining rivals and claim a hunting ground for your pride."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-09-page-03-zh.ogg",
+      "sha256": "c4d78ef7607e182798748f36150e3d30df7b1fa8e9bfe34f750464afc8298ad9",
+      "released_sha256": "c4d78ef7607e182798748f36150e3d30df7b1fa8e9bfe34f750464afc8298ad9",
+      "expected": "你可以沿岸划界，与她们共享水边；也可以驱逐残敌，为狮群占下猎场。",
+      "transcript": "你可以沿岸化界与他们共享水边也可以驱逐残敌为狮群占下猎场",
+      "duration_seconds": 6.77034,
+      "peak_db": -4.02,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.28,
+          "text": "你可以沿岸化界"
+        },
+        {
+          "start": 1.28,
+          "end": 2.94,
+          "text": "与他们共享水边"
+        },
+        {
+          "start": 3.4000000000000004,
+          "end": 4.82,
+          "text": "也可以驱逐残敌"
+        },
+        {
+          "start": 4.82,
+          "end": 6.64,
+          "text": "为狮群占下猎场"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-00-en.ogg",
+      "sha256": "f28a80ebebe1ca290aa7ddc156728239b8a0f9a18cc1d9e26f618f0061dde9f6",
+      "released_sha256": "f28a80ebebe1ca290aa7ddc156728239b8a0f9a18cc1d9e26f618f0061dde9f6",
+      "expected": "After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite.",
+      "transcript": "After the Springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water. The pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite.",
+      "duration_seconds": 17.72263,
+      "peak_db": -3.97,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.92,
+          "text": " After the Springbank border was settled, you no longer occupied the whole grassy bank."
+        },
+        {
+          "start": 5.24,
+          "end": 10.0,
+          "text": " You leave the herd a drinking path and wait for prey to approach the water."
+        },
+        {
+          "start": 10.22,
+          "end": 12.84,
+          "text": " The pride then moves into familiar positions."
+        },
+        {
+          "start": 13.16,
+          "end": 17.54,
+          "text": " The pride, after days of hunger, gets a brief respite."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-00-zh.ogg",
+      "sha256": "0202b653d0bfbf5fc9e182b06041a27553f975bc7a379687eded9c8f55a231a3",
+      "released_sha256": "0202b653d0bfbf5fc9e182b06041a27553f975bc7a379687eded9c8f55a231a3",
+      "expected": "泉岸边界安定后，你们不再占满近水的草地。先给兽群留出一条饮水通路，等猎物靠近泉岸，狮群再按熟悉的位置行动。连续挨饿的狮群，暂时得到了喘息。",
+      "transcript": "全岸边界安定后,你们不再占满进水的草地,先给兽群留出一条饮水通路,等猎物靠近全岸,狮群再按熟悉的位置行动,连续挨饿的狮群,暂时得到了喘息。",
+      "duration_seconds": 11.964082,
+      "peak_db": -3.89,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.82,
+          "text": "全岸边界安定后,你们不再占满进水的草地,先给兽群留出一条饮水通路,等猎物靠近全岸,狮群再按熟悉的位置行动,连续挨饿的狮群,暂时得到了喘息。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-01-en.ogg",
+      "sha256": "37d3ffb23484454035e2b8c7f58e1ec36dfa60875f4c58479faf431b8737176c",
+      "released_sha256": "37d3ffb23484454035e2b8c7f58e1ec36dfa60875f4c58479faf431b8737176c",
+      "expected": "Four companions hold the flanks and the water's edge without a call. Who circles to the rear, who reads the hoofbeats, and who covers the retreat has long become second nature; the pride waits only until the prey is within reach.",
+      "transcript": "Four companions hold the flanks and the water's edge without a call, who circles to the rear, who reads the hoofbeats, and who covers the retreat as long becomes second nature. The pride waits only until the prey is within reach.",
+      "duration_seconds": 18.1522,
+      "peak_db": -4.25,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 17.9,
+          "text": " Four companions hold the flanks and the water's edge without a call, who circles to the rear, who reads the hoofbeats, and who covers the retreat as long becomes second nature. The pride waits only until the prey is within reach."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-01-zh.ogg",
+      "sha256": "f522815554d939bfe38322d89e149f8f23d916421ed98e247d9fd7651a4ac019",
+      "released_sha256": "f522815554d939bfe38322d89e149f8f23d916421ed98e247d9fd7651a4ac019",
+      "expected": "四头同伴各守侧翼与水边，不需要临时招呼。谁贴近侧后，谁辨认蹄声，谁守住退路，早已成为默契；狮群只等猎物进入适合围猎的距离。",
+      "transcript": "四头同伴各守侧翼于水边,不需要临时招呼,谁贴近侧后,谁辨认提升,谁守住退路,早已成为默契。诗群只等猎物进入适合围猎的距离。",
+      "duration_seconds": 12.55619,
+      "peak_db": -3.33,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 9.4,
+          "text": "四头同伴各守侧翼于水边,不需要临时招呼,谁贴近侧后,谁辨认提升,谁守住退路,早已成为默契。"
+        },
+        {
+          "start": 9.68,
+          "end": 12.44,
+          "text": "诗群只等猎物进入适合围猎的距离。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-02-en.ogg",
+      "sha256": "8caa75c68bada6c55e680f26b15a4164f083bb245d8881f64b26790116c1cc55",
+      "released_sha256": "8caa75c68bada6c55e680f26b15a4164f083bb245d8881f64b26790116c1cc55",
+      "expected": "Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride.",
+      "transcript": "Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride.",
+      "duration_seconds": 17.93161,
+      "peak_db": -3.83,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.7,
+          "text": " Once the catch is secured, the food is shared among the pride."
+        },
+        {
+          "start": 4.26,
+          "end": 9.52,
+          "text": " You withdraw from the bank and return the drinking path to the animals coming to water."
+        },
+        {
+          "start": 9.76,
+          "end": 13.78,
+          "text": " Leaving the source open, then hunting from that arrangement,"
+        },
+        {
+          "start": 14.2,
+          "end": 17.46,
+          "text": " has become a reliable way to feed the pride."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-02-zh.ogg",
+      "sha256": "4152f1ffee9b11c59f854139b5096a267e54e613abebfd1a649e893ceaefb060",
+      "released_sha256": "4152f1ffee9b11c59f854139b5096a267e54e613abebfd1a649e893ceaefb060",
+      "expected": "猎物到手后，食物在群内分配。你们仍退离近岸，把饮水的路还给前来的兽群。让出水源、再借机围猎，已经成了狮群稳定觅食的办法。",
+      "transcript": "猎物到手后,食物在群内分配,你们仍退离近岸,把饮水的路还给前来的兽群,让出水源再借机围猎,已经成了食群稳定觅食的办法。",
+      "duration_seconds": 10.988844,
+      "peak_db": -4.27,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 10.96,
+          "text": "猎物到手后,食物在群内分配,你们仍退离近岸,把饮水的路还给前来的兽群,让出水源再借机围猎,已经成了食群稳定觅食的办法。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-03-en.ogg",
+      "sha256": "e4dc80b37a3953f29fa1f8c1f5e7fda1b32c4537042b1bc3b9aeb8defe6288f3",
+      "released_sha256": "e4dc80b37a3953f29fa1f8c1f5e7fda1b32c4537042b1bc3b9aeb8defe6288f3",
+      "expected": "The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge: a new threat has appeared to the north.",
+      "transcript": "The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge. A new threat has appeared to the north.",
+      "duration_seconds": 18.581769,
+      "peak_db": -4.38,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.7,
+          "text": " The immediate hunger eases, and the bank grows quiet again."
+        },
+        {
+          "start": 4.92,
+          "end": 9.42,
+          "text": " The wind from the northern ridge carries an unfamiliar male's scent,"
+        },
+        {
+          "start": 9.6,
+          "end": 13.06,
+          "text": " and a low roar sounds in the distance."
+        },
+        {
+          "start": 13.32,
+          "end": 15.28,
+          "text": " You look toward the rock ridge."
+        },
+        {
+          "start": 15.52,
+          "end": 18.26,
+          "text": " A new threat has appeared to the north."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-10-page-03-zh.ogg",
+      "sha256": "e1dfc80aafcbd300719899bd6854cdecaa94806133cc07ae5dd171e1ba5a9a2a",
+      "released_sha256": "e1dfc80aafcbd300719899bd6854cdecaa94806133cc07ae5dd171e1ba5a9a2a",
+      "expected": "眼前的饥饿暂时缓解，泉岸也恢复了安静。北岭的风却带来陌生雄狮的气味，远处传来低沉的吼叫。你望向岩脊：旱季里的新威胁，正在北面出现。",
+      "transcript": "眼前的饥饿暂时缓解,全岸也恢复了安静,北岭的风却带来陌生雄狮的气味,远处传来低沉的吼叫,你望向掩挤旱记里的新威胁,正在北面出现。",
+      "duration_seconds": 11.093333,
+      "peak_db": -4.11,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.5,
+          "text": "眼前的饥饿暂时缓解,"
+        },
+        {
+          "start": 1.8,
+          "end": 3.06,
+          "text": "全岸也恢复了安静,"
+        },
+        {
+          "start": 3.24,
+          "end": 5.86,
+          "text": "北岭的风却带来陌生雄狮的气味,"
+        },
+        {
+          "start": 6.1,
+          "end": 7.54,
+          "text": "远处传来低沉的吼叫,"
+        },
+        {
+          "start": 7.88,
+          "end": 9.74,
+          "text": "你望向掩挤旱记里的新威胁,"
+        },
+        {
+          "start": 9.88,
+          "end": 11.0,
+          "text": "正在北面出现。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-00-en-v1.ogg",
+      "sha256": "703f997e8e08a93cde7079037385b710b9abadddc17cd5793c53bb76524f1a8c",
+      "released_sha256": "703f997e8e08a93cde7079037385b710b9abadddc17cd5793c53bb76524f1a8c",
+      "expected": "The Ridge King lifts his muzzle without taking a bite. Lean Thorn lionesses step out from the rocks. After losing their hunting ground by the spring, they sided with him. Now they guard the herd trail together. They are every bit as hungry as you.",
+      "transcript": "The Ridge King lifts his muzzle without taking a bite. Lean thorn lionesses step out from the rocks. After losing their hunting ground by the spring, they sided with him. Now they guard the herd trail together. They are every bit as hungry as you.",
+      "duration_seconds": 16.375873,
+      "peak_db": -3.19,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.18,
+          "text": " The Ridge King lifts his muzzle without taking a bite."
+        },
+        {
+          "start": 3.52,
+          "end": 6.72,
+          "text": " Lean thorn lionesses step out from the rocks."
+        },
+        {
+          "start": 6.92,
+          "end": 10.92,
+          "text": " After losing their hunting ground by the spring, they sided with him."
+        },
+        {
+          "start": 11.16,
+          "end": 13.34,
+          "text": " Now they guard the herd trail together."
+        },
+        {
+          "start": 13.62,
+          "end": 16.14,
+          "text": " They are every bit as hungry as you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-00-en.ogg",
+      "sha256": "887339df26859d9f1572a0381682d8691599f26511ff0619834b8e9661a04dbc",
+      "released_sha256": "887339df26859d9f1572a0381682d8691599f26511ff0619834b8e9661a04dbc",
+      "expected": "The gazelle lies at the Ridge King's feet. Its blood mingles with the smell of hot stone. He lifts his bloodied muzzle without taking a bite. An old scar crosses his nose, one eye is clouded grey, and every rib shows. He is hungry. So are you.",
+      "transcript": "The gazelle lies at the Ridge King's feet. Its blood mingles with the smell of hot stone. He lifts his bloodied muzzle without taking a bite. An old scar crosses his nose. One eye is clouded gray, and every rib shows. He is hungry. So are you.",
+      "duration_seconds": 17.246621,
+      "peak_db": -3.92,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.38,
+          "text": " The gazelle lies at the Ridge King's feet."
+        },
+        {
+          "start": 2.62,
+          "end": 5.44,
+          "text": " Its blood mingles with the smell of hot stone."
+        },
+        {
+          "start": 5.7,
+          "end": 8.52,
+          "text": " He lifts his bloodied muzzle without taking a bite."
+        },
+        {
+          "start": 8.7,
+          "end": 10.98,
+          "text": " An old scar crosses his nose."
+        },
+        {
+          "start": 11.28,
+          "end": 14.82,
+          "text": " One eye is clouded gray, and every rib shows."
+        },
+        {
+          "start": 14.86,
+          "end": 16.04,
+          "text": " He is hungry."
+        },
+        {
+          "start": 16.3,
+          "end": 17.02,
+          "text": " So are you."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-00-zh-v1.ogg",
+      "sha256": "e4a3fc750c89af4cb602710091e360b568e338cbad7bf506b157e8bf7034e95d",
+      "released_sha256": "e4a3fc750c89af4cb602710091e360b568e338cbad7bf506b157e8bf7034e95d",
+      "expected": "赤岩之王抬起头，一口肉也没吃。瘦削的荆棘雌狮从岩石旁走出。失去泉边的猎场后，她们投靠了他，如今和他一起守住兽群过谷的路。她们和你一样饿。",
+      "transcript": "赤炎之王抬起头,一口肉也没吃,兽削的荆棘瓷尸从岩石旁走出,失去全边的猎场后,他们投靠了他,如今和他一起守住兽群过谷的路,他们和你一样饿。",
+      "duration_seconds": 13.299229,
+      "peak_db": -3.74,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 13.16,
+          "text": "赤炎之王抬起头,一口肉也没吃,兽削的荆棘瓷尸从岩石旁走出,失去全边的猎场后,他们投靠了他,如今和他一起守住兽群过谷的路,他们和你一样饿。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-00-zh.ogg",
+      "sha256": "e69d2c8d8d5d43746e442639c28adfb82f7521b52aea1b0f0455b0f7f6dfc9a7",
+      "released_sha256": "e69d2c8d8d5d43746e442639c28adfb82f7521b52aea1b0f0455b0f7f6dfc9a7",
+      "expected": "瞪羚倒在赤岩之王脚边，血味混进热石味。他没有低头去吃，只抬起染红的嘴。鼻梁上横着旧疤，一只眼睛蒙着灰白，肋骨根根凸着。他饿，你也饿。",
+      "transcript": "邓灵倒在赤炎之王脚边,血味混进热食味,他没有低头去吃,只抬起染红的嘴,鼻梁上横着旧疤,一只眼睛蒙着灰白,肋骨根根凸着,他饿,你也饿。",
+      "duration_seconds": 11.766712,
+      "peak_db": -3.46,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.64,
+          "text": "邓灵倒在赤炎之王脚边,血味混进热食味,他没有低头去吃,只抬起染红的嘴,鼻梁上横着旧疤,一只眼睛蒙着灰白,肋骨根根凸着,他饿,你也饿。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-01-en-v1.ogg",
+      "sha256": "8bbfe54939d5f429ee7d011c6f1faa6344d38ccd7b18d5e6f4851f08f5e55656",
+      "released_sha256": "8bbfe54939d5f429ee7d011c6f1faa6344d38ccd7b18d5e6f4851f08f5e55656",
+      "expected": "You face him alone. Your paws press into the loose stone. All you hear is your own breathing and the growl sinking deeper in his throat. You lower your shoulders and hold your ground.",
+      "transcript": "You face him, alone, your paws press into the loose stone. All you hear is your own breathing and the growl sinking deeper in his throat. You lower your shoulders and hold your ground.",
+      "duration_seconds": 16.770612,
+      "peak_db": -3.0,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.52,
+          "text": " You face him, alone, your paws press into the loose stone."
+        },
+        {
+          "start": 5.86,
+          "end": 12.02,
+          "text": " All you hear is your own breathing and the growl sinking deeper in his throat."
+        },
+        {
+          "start": 12.32,
+          "end": 16.16,
+          "text": " You lower your shoulders and hold your ground."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-01-en.ogg",
+      "sha256": "e61dc853cee7cd329594743ec13aebe89a7d32a6d7bb05beee1fc693c9c6297b",
+      "released_sha256": "e61dc853cee7cd329594743ec13aebe89a7d32a6d7bb05beee1fc693c9c6297b",
+      "expected": "Sena closes from one side, Imani just behind her. Nara and Kora hold the other. All four are hollow-bellied and unsteady, but none backs away. Growls rise on both sides. The Ridge King has to keep turning his head.",
+      "transcript": "Sina closes from one side, Imani just behind her. Nara and Korra hold the other. All four are hollow-bellied and unsteady, but none backs away. Growls rise on both sides. The Ridge King has to keep turning his head.",
+      "duration_seconds": 20.671565,
+      "peak_db": -3.07,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.44,
+          "text": " Sina closes from one side, Imani just behind her."
+        },
+        {
+          "start": 4.82,
+          "end": 7.02,
+          "text": " Nara and Korra hold the other."
+        },
+        {
+          "start": 7.4,
+          "end": 13.32,
+          "text": " All four are hollow-bellied and unsteady, but none backs away."
+        },
+        {
+          "start": 14.24,
+          "end": 16.66,
+          "text": " Growls rise on both sides."
+        },
+        {
+          "start": 16.98,
+          "end": 20.44,
+          "text": " The Ridge King has to keep turning his head."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-01-zh-v1.ogg",
+      "sha256": "b8e820fb6ffd4047f2205c123093bec9e38a794709964f58ab0d2f06efa3a30f",
+      "released_sha256": "b8e820fb6ffd4047f2205c123093bec9e38a794709964f58ab0d2f06efa3a30f",
+      "expected": "你独自面对他，四只爪子压在碎石上。耳边只剩自己的喘息，和他喉咙里越压越低的吼声。你压低肩背，没有退。",
+      "transcript": "你独自面对他,四只爪子压在碎石上,耳边只剩自己的喘息,和他喉咙里越压越低的吼声,你压低肩背,没有退。",
+      "duration_seconds": 8.922268,
+      "peak_db": -4.08,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.9,
+          "text": "你独自面对他,"
+        },
+        {
+          "start": 1.18,
+          "end": 2.7,
+          "text": "四只爪子压在碎石上,"
+        },
+        {
+          "start": 2.92,
+          "end": 4.42,
+          "text": "耳边只剩自己的喘息,"
+        },
+        {
+          "start": 4.64,
+          "end": 6.84,
+          "text": "和他喉咙里越压越低的吼声,"
+        },
+        {
+          "start": 7.1,
+          "end": 8.0,
+          "text": "你压低肩背,"
+        },
+        {
+          "start": 8.28,
+          "end": 8.76,
+          "text": "没有退。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-01-zh.ogg",
+      "sha256": "c57fa04b26f095b579e0b28f1a3cf1ca95943d34016a8a19c12d9ca3085d9592",
+      "released_sha256": "c57fa04b26f095b579e0b28f1a3cf1ca95943d34016a8a19c12d9ca3085d9592",
+      "expected": "塞娜从一侧逼近，伊玛妮紧随；纳拉和科拉守住另一侧。四头雌狮都瘪着肚子，脚步发虚，却没有一只后退。低吼从两侧响起，赤岩之王不得不一次次回头。",
+      "transcript": "塞纳从一侧逼近,伊玛尼紧随,纳拉和科拉守住另一侧,四头瓷尸都扁着肚子,脚步发虚,却没有意志后退,低吼从两侧响起,赤炎之王不得不一次次回头。",
+      "duration_seconds": 12.173061,
+      "peak_db": -2.54,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 12.04,
+          "text": "塞纳从一侧逼近,伊玛尼紧随,纳拉和科拉守住另一侧,四头瓷尸都扁着肚子,脚步发虚,却没有意志后退,低吼从两侧响起,赤炎之王不得不一次次回头。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-02-en-v1.ogg",
+      "sha256": "8df9d8bdcd8aa131ab2b4acf52d665eb3bfde9b19bfdd57022c11206a13586be",
+      "released_sha256": "8df9d8bdcd8aa131ab2b4acf52d665eb3bfde9b19bfdd57022c11206a13586be",
+      "expected": "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+      "transcript": "You yielded once at the spring. Fall back again, and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+      "duration_seconds": 23.318639,
+      "peak_db": -2.75,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.1,
+          "text": " You yielded once at the spring."
+        },
+        {
+          "start": 2.3,
+          "end": 5.06,
+          "text": " Fall back again, and all you have behind you"
+        },
+        {
+          "start": 5.06,
+          "end": 8.18,
+          "text": " are hunting grounds you've already searched bare."
+        },
+        {
+          "start": 8.46,
+          "end": 11.84,
+          "text": " He crossed your boundary and killed that elephant on the west slope."
+        },
+        {
+          "start": 12.1,
+          "end": 15.46,
+          "text": " Now he's blocking the pass, driving you back again."
+        },
+        {
+          "start": 15.8,
+          "end": 20.96,
+          "text": " Two hungry lions face each other over the last gazelle."
+        },
+        {
+          "start": 21.26,
+          "end": 23.06,
+          "text": " Neither moves a paw."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-02-en.ogg",
+      "sha256": "7b6c45e1209f02c44e5006361d92f36490d906ea5e10cc73cfc8665c248a6c06",
+      "released_sha256": "7b6c45e1209f02c44e5006361d92f36490d906ea5e10cc73cfc8665c248a6c06",
+      "expected": "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that giraffe on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+      "transcript": "You yielded once at the spring, fall back again, and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that giraffe on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
+      "duration_seconds": 25.048526,
+      "peak_db": -2.81,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.36,
+          "text": " You yielded once at the spring, fall back again, and all you have behind you are hunting grounds you've already searched bare."
+        },
+        {
+          "start": 8.64,
+          "end": 13.06,
+          "text": " He crossed your boundary and killed that giraffe on the west slope."
+        },
+        {
+          "start": 13.38,
+          "end": 17.62,
+          "text": " Now he's blocking the pass, driving you back again."
+        },
+        {
+          "start": 18.04,
+          "end": 22.74,
+          "text": " Two hungry lions face each other over the last gazelle."
+        },
+        {
+          "start": 23.14,
+          "end": 24.82,
+          "text": " Neither moves a paw."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-02-zh-v1.ogg",
+      "sha256": "74472dac2c6e17eb6da81a7fa99278b146dc40ec6dfeb9f35de1eea22260d122",
+      "released_sha256": "74472dac2c6e17eb6da81a7fa99278b146dc40ec6dfeb9f35de1eea22260d122",
+      "expected": "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+      "transcript": "拳鞭你已经让过一次,再推,身后只有翻遍的空猎场,西坡那头大象,是他越界闯进你的猎场杀的,如今他又堵死骨口,要把你一路赶出去,两头恶尸隔着最后一只邓灵,谁也没有挪开前爪。",
+      "duration_seconds": 15.087166,
+      "peak_db": -4.42,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.4,
+          "text": "拳鞭你已经让过一次,"
+        },
+        {
+          "start": 1.66,
+          "end": 2.18,
+          "text": "再推,"
+        },
+        {
+          "start": 2.46,
+          "end": 4.26,
+          "text": "身后只有翻遍的空猎场,"
+        },
+        {
+          "start": 4.64,
+          "end": 5.62,
+          "text": "西坡那头大象,"
+        },
+        {
+          "start": 5.86,
+          "end": 7.78,
+          "text": "是他越界闯进你的猎场杀的,"
+        },
+        {
+          "start": 7.98,
+          "end": 9.28,
+          "text": "如今他又堵死骨口,"
+        },
+        {
+          "start": 9.5,
+          "end": 10.7,
+          "text": "要把你一路赶出去,"
+        },
+        {
+          "start": 11.02,
+          "end": 13.04,
+          "text": "两头恶尸隔着最后一只邓灵,"
+        },
+        {
+          "start": 13.24,
+          "end": 14.66,
+          "text": "谁也没有挪开前爪。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-02-zh.ogg",
+      "sha256": "86e17614ead832c459cc9a978d49fc930ced1dfc83b87bf3a36584e342595e08",
+      "released_sha256": "86e17614ead832c459cc9a978d49fc930ced1dfc83b87bf3a36584e342595e08",
+      "expected": "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头长颈鹿，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
+      "transcript": "全边你已经让过一次再退身后只有翻遍的空猎场西坡那头长颈鹿是他越界闯进你的猎场杀的如今他又堵死骨口要把你一路赶出去两头恶尸隔着最后一只邓灵谁也没有挪开前爪",
+      "duration_seconds": 16.178503,
+      "peak_db": -4.03,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.66,
+          "text": "全边你已经让过一次"
+        },
+        {
+          "start": 1.66,
+          "end": 2.44,
+          "text": "再退"
+        },
+        {
+          "start": 2.44,
+          "end": 4.56,
+          "text": "身后只有翻遍的空猎场"
+        },
+        {
+          "start": 4.56,
+          "end": 6.02,
+          "text": "西坡那头长颈鹿"
+        },
+        {
+          "start": 6.02,
+          "end": 8.42,
+          "text": "是他越界闯进你的猎场杀的"
+        },
+        {
+          "start": 8.42,
+          "end": 10.0,
+          "text": "如今他又堵死骨口"
+        },
+        {
+          "start": 10.0,
+          "end": 11.6,
+          "text": "要把你一路赶出去"
+        },
+        {
+          "start": 11.6,
+          "end": 14.02,
+          "text": "两头恶尸隔着最后一只邓灵"
+        },
+        {
+          "start": 14.02,
+          "end": 15.82,
+          "text": "谁也没有挪开前爪"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-03-en.ogg",
+      "sha256": "9e2f4aa849ce7ef766f62e17be6b0ce57aaaab1e4f5270629db7037cb1c96bdd",
+      "released_sha256": "9e2f4aa849ce7ef766f62e17be6b0ce57aaaab1e4f5270629db7037cb1c96bdd",
+      "expected": "The Ridge King bears down on you. You lower your shoulders and leave yourself room to dodge. This meal won't feed you tomorrow. You have to get through the pass.",
+      "transcript": "The Ridge King bears down on you. You lower your shoulders and leave yourself room to dodge. This meal won't feed you tomorrow. You have to get through the pass.",
+      "duration_seconds": 12.428481,
+      "peak_db": -2.99,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.26,
+          "text": " The Ridge King bears down on you."
+        },
+        {
+          "start": 2.54,
+          "end": 6.3,
+          "text": " You lower your shoulders and leave yourself room to dodge."
+        },
+        {
+          "start": 6.66,
+          "end": 9.22,
+          "text": " This meal won't feed you tomorrow."
+        },
+        {
+          "start": 9.78,
+          "end": 12.04,
+          "text": " You have to get through the pass."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-11-page-03-zh.ogg",
+      "sha256": "e38665c55c4726da740f09e5411f5f5f554a78c1fd88daf52eaf0d9366946dcb",
+      "released_sha256": "e38665c55c4726da740f09e5411f5f5f554a78c1fd88daf52eaf0d9366946dcb",
+      "expected": "赤岩之王迎面压来。你压低肩背，给自己留出侧闪的空地。眼前这一餐吃完，明天还得找吃的。你得过这道谷口。",
+      "transcript": "赤炎之王迎面押来,你压低尖背,给自己留出侧闪的空地,眼前这一餐吃完,明天还得找吃的,你得过这道骨口。",
+      "duration_seconds": 8.608798,
+      "peak_db": -3.96,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.48,
+          "text": "赤炎之王迎面押来,你压低尖背,给自己留出侧闪的空地,眼前这一餐吃完,明天还得找吃的,你得过这道骨口。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-00-en.ogg",
+      "sha256": "e5be17ad35e51198c0f462ff7a7c65c395a1587b09d68074cdac7b7e9c192fc7",
+      "released_sha256": "e5be17ad35e51198c0f462ff7a7c65c395a1587b09d68074cdac7b7e9c192fc7",
+      "expected": "Your roar crossed the dry river and settled over the familiar resting ground. No one below was driven away. Sena lifted her head, then rested her muzzle on her forepaws again.",
+      "transcript": "Your roar crossed the dry river, and settled over the familiar resting ground. No one below was driven away. Sena lifted her head, then rested her muzzle on her forepaws again.",
+      "duration_seconds": 12.196281,
+      "peak_db": -4.46,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.14,
+          "text": " Your roar crossed the dry river, and settled over the familiar resting ground."
+        },
+        {
+          "start": 5.44,
+          "end": 7.52,
+          "text": " No one below was driven away."
+        },
+        {
+          "start": 7.88,
+          "end": 11.94,
+          "text": " Sena lifted her head, then rested her muzzle on her forepaws again."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-00-zh.ogg",
+      "sha256": "cb2c76378254dea44ba8e22bfa3694f75942bb42aaa34a753cea59ecb8f8ae28",
+      "released_sha256": "cb2c76378254dea44ba8e22bfa3694f75942bb42aaa34a753cea59ecb8f8ae28",
+      "expected": "狮吼从巨岩越过干河，余音落回熟悉的卧处。岩下没有谁被赶走。塞娜抬了抬头，又把鼻端放回前爪上。",
+      "transcript": "事后从巨岩越过干涸,鱼鹰落回熟悉的卧处,眼下没有谁被赶走,塞纳抬了抬头,又把鼻端放回前爪上。",
+      "duration_seconds": 8.411429,
+      "peak_db": -3.98,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.26,
+          "text": "事后从巨岩越过干涸,鱼鹰落回熟悉的卧处,眼下没有谁被赶走,塞纳抬了抬头,又把鼻端放回前爪上。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-01-en.ogg",
+      "sha256": "197027573856426b0a9f625e554996fb944110fb611061704fba2591bd52bf2c",
+      "released_sha256": "197027573856426b0a9f625e554996fb944110fb611061704fba2591bd52bf2c",
+      "expected": "Below, Sena lay in the shade. Nara, Imani and Kora settled in their own places. Four familiar scents remained in camp, and you could see your companions at rest.",
+      "transcript": "Below, Sina lay in the shade, Nara, Imani and Korra, settled in their own places, four familiar scents remained in camp, and you could see your companions at rest.",
+      "duration_seconds": 11.557732,
+      "peak_db": -4.49,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.68,
+          "text": " Below, Sina lay in the shade, Nara, Imani and Korra, settled in their own places, four"
+        },
+        {
+          "start": 6.68,
+          "end": 11.36,
+          "text": " familiar scents remained in camp, and you could see your companions at rest."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-01-zh.ogg",
+      "sha256": "b3b8a427317d3fde48845d3b6ec02a86d36aa42b04aba57a5a50726d8174b64d",
+      "released_sha256": "b3b8a427317d3fde48845d3b6ec02a86d36aa42b04aba57a5a50726d8174b64d",
+      "expected": "岩下，塞娜卧进树荫。纳拉、伊玛妮和科拉在各自的位置停住。四头同伴的气味留在营地，你能看见她们安歇。",
+      "transcript": "言下,塞纳握进树荫,纳拉伊玛尼和科拉在各自的位置停住,四头同伴的气味留在营地,你能看见他们安歇。",
+      "duration_seconds": 8.655238,
+      "peak_db": -3.91,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.48,
+          "text": "言下,塞纳握进树荫,纳拉伊玛尼和科拉在各自的位置停住,四头同伴的气味留在营地,你能看见他们安歇。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-02-en.ogg",
+      "sha256": "53b7c201f4f2612d43d3fff3a76aa2e70618d1e12861bb1fb911c54c473a1318",
+      "released_sha256": "53b7c201f4f2612d43d3fff3a76aa2e70618d1e12861bb1fb911c54c473a1318",
+      "expected": "Splitrock joined the distant hunting grounds, and patrols moved along camp's edge. Sena's flank, Nara's trail and the sisters' positions reached beyond your scent. You did not need every place beneath your paws to know they would return.",
+      "transcript": "Split Rock joined the distant hunting grounds, and patrols moved along camp's edge. Sina's flank, Nara's trail, and the sisters' positions reached beyond your scent. You did not need every place beneath your paws to know they would return.",
+      "duration_seconds": 16.480363,
+      "peak_db": -3.36,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.6,
+          "text": " Split Rock joined the distant hunting grounds, and patrols moved along camp's edge."
+        },
+        {
+          "start": 6.0,
+          "end": 11.04,
+          "text": " Sina's flank, Nara's trail, and the sisters' positions reached beyond your scent."
+        },
+        {
+          "start": 11.3,
+          "end": 16.08,
+          "text": " You did not need every place beneath your paws to know they would return."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-02-zh.ogg",
+      "sha256": "d0773673a8ad1999668f6389e960da94b51fde739b5797a1223902d01aae8a50",
+      "released_sha256": "d0773673a8ad1999668f6389e960da94b51fde739b5797a1223902d01aae8a50",
+      "expected": "远处的裂石泉连着猎场，营地边缘有巡视的脚步。塞娜的侧翼、纳拉认出的通路、两姐妹守住的位置，都在你的气味之外。你不用把每一处都踩在爪下，也知道她们会回来。",
+      "transcript": "远处的猎石拳连着猎场营地边缘有巡视的脚步塞纳的侧翼纳拉认出的通路两姐妹守住的位置都在你的气味之外你不用把每一处都踩在爪下也知道他们会回来",
+      "duration_seconds": 14.077098,
+      "peak_db": -2.47,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.08,
+          "text": "远处的猎石拳连着猎场"
+        },
+        {
+          "start": 2.08,
+          "end": 4.1,
+          "text": "营地边缘有巡视的脚步"
+        },
+        {
+          "start": 4.1,
+          "end": 5.3,
+          "text": "塞纳的侧翼"
+        },
+        {
+          "start": 5.3,
+          "end": 6.78,
+          "text": "纳拉认出的通路"
+        },
+        {
+          "start": 6.78,
+          "end": 8.5,
+          "text": "两姐妹守住的位置"
+        },
+        {
+          "start": 8.5,
+          "end": 10.04,
+          "text": "都在你的气味之外"
+        },
+        {
+          "start": 10.46,
+          "end": 12.44,
+          "text": "你不用把每一处都踩在爪下"
+        },
+        {
+          "start": 12.44,
+          "end": 13.96,
+          "text": "也知道他们会回来"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-03-en.ogg",
+      "sha256": "7ee097220e25509306d4d2071e5988e4db1e421dde9349b862f3a914b8d984b8",
+      "released_sha256": "7ee097220e25509306d4d2071e5988e4db1e421dde9349b862f3a914b8d984b8",
+      "expected": "Over the following nights, rain reached the valley and the shallows filled. Splitrock had carried you through the drought. Now you had a home to return to. The drought and the wandering were over.",
+      "transcript": "Over the following nights, rain reached the valley and the shallows filled. Split Rock had carried you through the drought. Now you had a home to return to. The drought and the wandering were over.",
+      "duration_seconds": 13.00898,
+      "peak_db": -3.6,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.42,
+          "text": " Over the following nights, rain reached the valley and the shallows filled."
+        },
+        {
+          "start": 4.74,
+          "end": 7.12,
+          "text": " Split Rock had carried you through the drought."
+        },
+        {
+          "start": 7.42,
+          "end": 9.86,
+          "text": " Now you had a home to return to."
+        },
+        {
+          "start": 10.1,
+          "end": 12.76,
+          "text": " The drought and the wandering were over."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-12-page-03-zh.ogg",
+      "sha256": "04c8ce2aefd08c15e4d8a01bdc87018d7cf64efc36bda531698f63a10f3419bb",
+      "released_sha256": "04c8ce2aefd08c15e4d8a01bdc87018d7cf64efc36bda531698f63a10f3419bb",
+      "expected": "此后的几夜，雨终于落进河谷，浅滩渐渐积起水。你们靠裂石泉熬过旱季，也有了可以返回的家。旱季和流浪，都结束了。",
+      "transcript": "此后的几夜,雨终于落进河谷,浅滩渐渐积起水,你们靠烈食拳熬过旱季,也有了可以返回的家,旱季和流浪都结束了。",
+      "duration_seconds": 8.887438,
+      "peak_db": -4.18,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.8,
+          "text": "此后的几夜,雨终于落进河谷,浅滩渐渐积起水,你们靠烈食拳熬过旱季,也有了可以返回的家,旱季和流浪都结束了。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-00-en.ogg",
+      "sha256": "f57f38ff8e21d6d50b00eebf31a65ebc2845797c6522924b3ecf8d609c3f7f66",
+      "released_sha256": "f57f38ff8e21d6d50b00eebf31a65ebc2845797c6522924b3ecf8d609c3f7f66",
+      "expected": "Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks while Imani and Kora keep watch on the outer trail.",
+      "transcript": "Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail. Senna and Nara, take your flanks, while Imani and Korra keep watch on the outer trail.",
+      "duration_seconds": 20.288435,
+      "peak_db": -2.65,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 6.72,
+          "text": " Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here."
+        },
+        {
+          "start": 7.02,
+          "end": 10.14,
+          "text": " You still need a hunting ground to hold."
+        },
+        {
+          "start": 10.46,
+          "end": 13.48,
+          "text": " Two large prey remain beside the old trail."
+        },
+        {
+          "start": 13.98,
+          "end": 20.04,
+          "text": " Senna and Nara, take your flanks, while Imani and Korra keep watch on the outer trail."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-00-zh.ogg",
+      "sha256": "82bfb8dcc1f8ca5d56fa2054a1c9cbf0123dac8a3d387b82bd988dff05c83f3e",
+      "released_sha256": "82bfb8dcc1f8ca5d56fa2054a1c9cbf0123dac8a3d387b82bd988dff05c83f3e",
+      "expected": "二十份食物储备让全群能够出发，干涸的浅滩却留不住兽群。你们还需要一片能守住的猎场。两种大型猎物停在旧兽道旁，塞娜与纳拉来到你的侧翼，伊玛妮与科拉在外侧守着兽道。",
+      "transcript": "二十份食物储备让全群能够出发,干涸的浅滩却留不住兽群,你们还需要一片能守住的猎场。两种大型猎物停在救兽道旁,塞纳与纳拉来到你的侧翼,伊玛尼与科拉在外侧守着兽道。",
+      "duration_seconds": 16.399093,
+      "peak_db": -3.4,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.3,
+          "text": "二十份食物储备让全群能够出发,干涸的浅滩却留不住兽群,你们还需要一片能守住的猎场。"
+        },
+        {
+          "start": 8.84,
+          "end": 16.28,
+          "text": "两种大型猎物停在救兽道旁,塞纳与纳拉来到你的侧翼,伊玛尼与科拉在外侧守着兽道。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-01-en.ogg",
+      "sha256": "0db7dad64d4847054947d8fa0520c14921e303446078bc69d1f7e96108bc0701",
+      "released_sha256": "0db7dad64d4847054947d8fa0520c14921e303446078bc69d1f7e96108bc0701",
+      "expected": "The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side, wait for recovery, then strike with your companions.",
+      "transcript": "The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side. Wait for recovery, then strike with your companions.",
+      "duration_seconds": 9.595646,
+      "peak_db": -2.72,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.1,
+          "text": " The elephant provides eight portions."
+        },
+        {
+          "start": 2.58,
+          "end": 4.84,
+          "text": " Its heavy stomp throws up dust."
+        },
+        {
+          "start": 5.16,
+          "end": 6.3,
+          "text": " Move to its side."
+        },
+        {
+          "start": 6.54,
+          "end": 9.22,
+          "text": " Wait for recovery, then strike with your companions."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-01-zh.ogg",
+      "sha256": "c37435750ddffad3e239188aa5d70d4aec6192054bc492ee3a90fb2b0a84c2b9",
+      "released_sha256": "c37435750ddffad3e239188aa5d70d4aec6192054bc492ee3a90fb2b0a84c2b9",
+      "expected": "大象的厚重身体能留下八份食物。它的重踏会掀起尘土；绕到侧身，等它收招，再与同伴合击。",
+      "transcript": "大象的厚重身体能留下八份食物,他的重踏会掀起尘土,绕到侧身,等他收招,再与同伴合击。",
+      "duration_seconds": 7.55229,
+      "peak_db": -3.78,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.46,
+          "text": "大象的厚重身体能留下八份食物,"
+        },
+        {
+          "start": 2.7,
+          "end": 7.42,
+          "text": "他的重踏会掀起尘土,绕到侧身,等他收招,再与同伴合击。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-02-en.ogg",
+      "sha256": "ea7286f06fedb00b0b0f82917b1e3b913ab19d2c1e9b145fbf25ea8d2d905e3b",
+      "released_sha256": "ea7286f06fedb00b0b0f82917b1e3b913ab19d2c1e9b145fbf25ea8d2d905e3b",
+      "expected": "A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target.",
+      "transcript": "A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target.",
+      "duration_seconds": 12.54458,
+      "peak_db": -4.21,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.12,
+          "text": " A giraffe still browses beside an acacia."
+        },
+        {
+          "start": 3.3,
+          "end": 8.78,
+          "text": " It provides six portions, but its long legs can deliver a dangerous kick."
+        },
+        {
+          "start": 9.16,
+          "end": 12.32,
+          "text": " Nara holds the other flank while you choose your target."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-02-zh.ogg",
+      "sha256": "3704400f09ab93e6f7077943a0926fc5267d1ce33b83a50b5db907ca0fd73de4",
+      "released_sha256": "3704400f09ab93e6f7077943a0926fc5267d1ce33b83a50b5db907ca0fd73de4",
+      "expected": "长颈鹿仍在金合欢树旁取食。它留下六份食物，长腿的踢击同样危险。纳拉守住另一侧，等你决定从哪头猎物开始。",
+      "transcript": "长颈鹿仍在金荷欢树旁取食,它留下六份食物,长腿的踢肌同样危险,那拉守住另一侧,等你决定从哪头猎物开始。",
+      "duration_seconds": 9.607256,
+      "peak_db": -4.66,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.44,
+          "text": "长颈鹿仍在金荷欢树旁取食,"
+        },
+        {
+          "start": 2.66,
+          "end": 3.94,
+          "text": "它留下六份食物,"
+        },
+        {
+          "start": 4.24,
+          "end": 6.02,
+          "text": "长腿的踢肌同样危险,"
+        },
+        {
+          "start": 6.3,
+          "end": 7.42,
+          "text": "那拉守住另一侧,"
+        },
+        {
+          "start": 7.62,
+          "end": 9.34,
+          "text": "等你决定从哪头猎物开始。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-03-en.ogg",
+      "sha256": "46277236ef2177a91ffa1cb81eaa43cb1c89f28f4b0fccbea7a539324c6927f3",
+      "released_sha256": "46277236ef2177a91ffa1cb81eaa43cb1c89f28f4b0fccbea7a539324c6927f3",
+      "expected": "Sena watches the elephant while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach.",
+      "transcript": "Sina watches the elephant, while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach.",
+      "duration_seconds": 17.049252,
+      "peak_db": -3.54,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 5.04,
+          "text": " Sina watches the elephant, while Nara holds the giraffe's far side."
+        },
+        {
+          "start": 5.26,
+          "end": 10.72,
+          "text": " Their scents cross on the hot wind, and grass moves beneath their feet."
+        },
+        {
+          "start": 11.44,
+          "end": 16.62,
+          "text": " You lower your body between the divided tracks, deciding which one to approach."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-13-page-03-zh.ogg",
+      "sha256": "9e7049a96d5ab670c293b3f91298e9098e0830d7678b1bbd41d2bfa2fec8bea3",
+      "released_sha256": "9e7049a96d5ab670c293b3f91298e9098e0830d7678b1bbd41d2bfa2fec8bea3",
+      "expected": "塞娜望向大象，纳拉留在长颈鹿的另一侧。两种气味沿热风交叠，草茎在它们脚下轻轻晃动。你收低身体，在分开的兽迹间停住，决定先靠近哪一头。",
+      "transcript": "塞纳望向大向,那拉留在长颈路的另一侧,两种气味沿热风交叠,草精在他们脚下轻轻晃动,你收低身体,在分开的受计间停住,决定先靠近哪一头?",
+      "duration_seconds": 12.056961,
+      "peak_db": -4.18,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 11.94,
+          "text": "塞纳望向大向,那拉留在长颈路的另一侧,两种气味沿热风交叠,草精在他们脚下轻轻晃动,你收低身体,在分开的受计间停住,决定先靠近哪一头?"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-00-en.ogg",
+      "sha256": "7625b383838171513ac9e474df8cc2dfd2d833ff853cc7f9cd0a85b1810fdce7",
+      "released_sha256": "7625b383838171513ac9e474df8cc2dfd2d833ff853cc7f9cd0a85b1810fdce7",
+      "expected": "The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.",
+      "transcript": "The Ridge King's roar scattered the drinking gazelles. You had answered, and watched him across the shallows. A bank alive with hooves a moment ago, now held only two males' echoes.",
+      "duration_seconds": 12.115011,
+      "peak_db": -3.26,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.92,
+          "text": " The Ridge King's roar scattered the drinking gazelles."
+        },
+        {
+          "start": 3.26,
+          "end": 6.26,
+          "text": " You had answered, and watched him across the shallows."
+        },
+        {
+          "start": 6.42,
+          "end": 11.72,
+          "text": " A bank alive with hooves a moment ago, now held only two males' echoes."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-00-zh.ogg",
+      "sha256": "847243759f8728647973db98c6c551f74758b223bcc50ab135c9f92c38d63404",
+      "released_sha256": "847243759f8728647973db98c6c551f74758b223bcc50ab135c9f92c38d63404",
+      "expected": "赤岩之王的吼声赶散了饮水的瞪羚。你已经回应，隔着浅洼望向他。刚才还有蹄声的岸，转眼只剩两头雄狮的回声。",
+      "transcript": "赤炎之王的吼声赶散了饮水的邓灵,你已经回应,隔着浅蛙望向他,刚才还有提声的暗,转眼只剩两头雄狮的回声。",
+      "duration_seconds": 9.247347,
+      "peak_db": -4.65,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 9.12,
+          "text": "赤炎之王的吼声赶散了饮水的邓灵,你已经回应,隔着浅蛙望向他,刚才还有提声的暗,转眼只剩两头雄狮的回声。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-01-en.ogg",
+      "sha256": "be917af8090cda0216a7f211c483942ef3237fdea0c75a4666528685f65fcee5",
+      "released_sha256": "be917af8090cda0216a7f211c483942ef3237fdea0c75a4666528685f65fcee5",
+      "expected": "He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.",
+      "transcript": "He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.",
+      "duration_seconds": 13.078639,
+      "peak_db": -4.21,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.32,
+          "text": " He pressed his forepaws into the wet mud, his eyes fixed on your mane."
+        },
+        {
+          "start": 4.62,
+          "end": 8.26,
+          "text": " Water remained at his feet, but the drinking gazelles had fled."
+        },
+        {
+          "start": 8.5,
+          "end": 12.68,
+          "text": " His roar had emptied the ambush ground your pride had just secured."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-01-zh.ogg",
+      "sha256": "b7325d8a70dfea4904a9c2a29359f6470d160ef2f176f59a2722bf6b21a599b6",
+      "released_sha256": "b7325d8a70dfea4904a9c2a29359f6470d160ef2f176f59a2722bf6b21a599b6",
+      "expected": "他把前爪压在近水的泥上，目光一直追着你的鬃毛。水仍在他脚边，刚才饮水的瞪羚已经跑远。你们才守出的伏猎位置，也被他的吼声惊空了。",
+      "transcript": "他把前爪压在进水的泥上,目光一直追着你的踪矛,水仍在他脚边,刚才饮水的邓灵已经跑远,你们才守出的伏列位置,也被他的吼声惊空了。",
+      "duration_seconds": 10.582494,
+      "peak_db": -4.75,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 10.5,
+          "text": "他把前爪压在进水的泥上,目光一直追着你的踪矛,水仍在他脚边,刚才饮水的邓灵已经跑远,你们才守出的伏列位置,也被他的吼声惊空了。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-02-en.ogg",
+      "sha256": "09df48810a0d379f28f643932c0bddfcf99b39cafd774a706d97b34557c59ade",
+      "released_sha256": "09df48810a0d379f28f643932c0bddfcf99b39cafd774a706d97b34557c59ade",
+      "expected": "Sena stirred behind you, and you finally looked away from him. Once you had turned away, he backed away.",
+      "transcript": "Sina stirred behind you, and you finally looked away from him. Once you had turned away, he backed away.",
+      "duration_seconds": 11.150023,
+      "peak_db": -1.76,
+      "segments": [
+        {
+          "start": 2.4000000000000004,
+          "end": 6.68,
+          "text": " Sina stirred behind you, and you finally looked away from him."
+        },
+        {
+          "start": 7.5,
+          "end": 10.78,
+          "text": " Once you had turned away, he backed away."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-02-zh.ogg",
+      "sha256": "eb6bca4e40e7f6cb152eb9eaf20efe596f36ea1e79be69d5902d6196b799a92b",
+      "released_sha256": "eb6bca4e40e7f6cb152eb9eaf20efe596f36ea1e79be69d5902d6196b799a92b",
+      "expected": "塞娜在你身后动了一下，你才把目光从他身上移开。你先转了身，他才退后。",
+      "transcript": "塞纳在你身后动了一下,你才把目光从她身上移开,你先转了身,她才退后。",
+      "duration_seconds": 9.144807,
+      "peak_db": -1.37,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 8.9,
+          "text": "塞纳在你身后动了一下,你才把目光从她身上移开,你先转了身,她才退后。"
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-03-en.ogg",
+      "sha256": "71ed9e1cc237a7ff27c333ef00fff53e676211baeef3dc343460704cb66f62e8",
+      "released_sha256": "71ed9e1cc237a7ff27c333ef00fff53e676211baeef3dc343460704cb66f62e8",
+      "expected": "Not today. Hunting time is over.",
+      "transcript": "Not today. Hunting time is over.",
+      "duration_seconds": 4.56,
+      "peak_db": -1.93,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 4.26,
+          "text": " Not today. Hunting time is over."
+        }
+      ]
+    },
+    {
+      "file": "narration/scene-14-page-03-zh.ogg",
+      "sha256": "b1094cc0289a7d94980978ad0842aabfd104e8a6bcf6f3f9f735d67e30555c54",
+      "released_sha256": "b1094cc0289a7d94980978ad0842aabfd104e8a6bcf6f3f9f735d67e30555c54",
+      "expected": "不是今天。狩猎时间已过。",
+      "transcript": "不是今天狩猎时间已过",
+      "duration_seconds": 4.690023,
+      "peak_db": -1.47,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.36,
+          "text": "不是今天"
+        },
+        {
+          "start": 2.5399999999999996,
+          "end": 4.04,
+          "text": "狩猎时间已过"
+        }
+      ]
+    }
+  ],
+  "cross_check": {
+    "model": "mlx-community/whisper-large-v3-mlx",
+    "clips": [
+      {
+        "file": "narration/scene-08-page-01-zh.ogg",
+        "text": "毒案的猎狗退开后,进水的浅蛙露了出来,你与四头磁石靠在岸边,先后放低鼻端,水纹一圈圈散开,赶路时急促的呼吸渐渐平稳。",
+        "expected": "堵岸的鬣狗退开后，近水的浅洼露了出来。你与四头雌狮靠在岸边，先后放低鼻端。水纹一圈圈散开，赶路时急促的呼吸渐渐平稳。"
+      },
+      {
+        "file": "narration/scene-05-page-01-zh.ogg",
+        "text": "稿痕、尿剂与低吼叠在一起,你沿边界往返,气味还没扑完,肩背已开始发沉,华界消耗的不止一声吼。",
+        "expected": "爪痕、尿迹与低吼叠在一起。你沿边界往返，气味还没铺完，肩背已开始发沉。划界消耗的不止一声吼。"
+      },
+      {
+        "file": "narration/scene-12-page-00-zh.ogg",
+        "text": "施厚从巨岩越过干河,鱼鹰落回熟悉的卧处,眼下没有谁被赶走,塞纳抬了抬头,又把鼻端放回前爪上。",
+        "expected": "狮吼从巨岩越过干河，余音落回熟悉的卧处。岩下没有谁被赶走。塞娜抬了抬头，又把鼻端放回前爪上。"
+      },
+      {
+        "file": "narration/scene-02-page-02-zh.ogg",
+        "text": "他吃完,没有立刻走开,只在脊部外服下,他先闻你的鼻端,又用脸颊擦过鬃毛,陌生气味变得近了,你仍闻见他的戒备,他的身体却不再迎着你绷紧。",
+        "expected": "她吃完，没有立刻走开，只在几步外伏下。她先闻你的鼻端，又用脸颊擦过鬃毛。陌生气味变得近了；你仍闻见她的戒备，她的身体却不再迎着你绷紧。"
+      },
+      {
+        "file": "narration/scene-13-page-03-zh.ogg",
+        "text": "塞纳望向大象,纳拉留在长颈鹿的另一侧,两种气味沿热风交叠,草精在他们脚下轻轻晃动,你收低身体,在分开的受气间停住,决定先靠近哪一头。",
+        "expected": "塞娜望向大象，纳拉留在长颈鹿的另一侧。两种气味沿热风交叠，草茎在它们脚下轻轻晃动。你收低身体，在分开的兽迹间停住，决定先靠近哪一头。"
+      },
+      {
+        "file": "narration/scene-11-page-01-zh.ogg",
+        "text": "塞纳从一侧逼近,伊玛尼紧随,那拉和科拉守住另一侧,四头磁石都贬着肚子,脚步发虚,却没有抑制后退,低吼从两侧响起,赤炎之王不得不一次次回头。",
+        "expected": "塞娜从一侧逼近，伊玛妮紧随；纳拉和科拉守住另一侧。四头雌狮都瘪着肚子，脚步发虚，却没有一只后退。低吼从两侧响起，赤岩之王不得不一次次回头。"
+      },
+      {
+        "file": "narration/scene-02-page-00-zh.ogg",
+        "text": "离开浅滩后,你寻着腐肉的气味走到金河欢树下,草里躺着一只死去多时的邓灵,还剩几口肉,塞纳也闻着气味来了,隔着尸体望着你,喉咙里滚着一声低吼。",
+        "expected": "离开浅滩后，你循着腐肉的气味走到金合欢树下。草里躺着一只死去多时的瞪羚，还剩几口肉。塞娜也闻着气味来了，隔着尸体望着你，喉咙里滚着一声低吼。"
+      }
+    ]
+  }
+}

@@ -391,6 +391,23 @@ mod tests {
                     let bytes = crate::narration_assets::bytes(scene, page, zh, 0)
                         .expect("embedded narration clip");
                     assert!(bytes.len() > 10_000);
+                    for variant in 0..=1 {
+                        let Some(bytes) = crate::narration_assets::bytes(scene, page, zh, variant)
+                        else {
+                            continue;
+                        };
+                        unsafe {
+                            let wave = r::LoadWaveFromMemory(
+                                c".ogg".as_ptr(),
+                                bytes.as_ptr(),
+                                bytes.len() as i32,
+                            );
+                            assert!(r::IsWaveValid(wave), "{scene}/{page}/{zh}/{variant}");
+                            assert_eq!((wave.sampleRate, wave.channels), (22050, 1));
+                            assert!(wave.frameCount > 22050);
+                            r::UnloadWave(wave);
+                        }
+                    }
                 }
             }
         }

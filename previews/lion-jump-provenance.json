@@ -1,0 +1,20 @@
+{
+  "purpose": "Lion running-jump key poses and forelimb-first landing reference",
+  "production_method": "Text-to-image through the built-in GenerateImage tool",
+  "sources": [
+    "lion-jump-reference.jpg",
+    "lion-front-paw-touchdown-reference.jpg"
+  ],
+  "reference_frames": "jump-reference",
+  "reference_sheet": "lion-jump-keyframes.jpg",
+  "assembly": "Crop eight panels, use the separate landing image for front-paw contact, preserve image proportions and add pose labels",
+  "game_captures": {
+    "method": "Playwright canvas screenshots of the Emscripten game",
+    "before": "jump-before",
+    "after": "jump-after",
+    "key_pose_sheet": "lion-jump-after.png",
+    "normal_speed_animation": "lion-jump-after.gif",
+    "slow_animation": "lion-jump-slow.gif",
+    "slow_animation_speed": 0.25
+  }
+}

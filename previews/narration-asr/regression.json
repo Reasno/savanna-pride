@@ -1,0 +1,43 @@
+{
+  "logic_tests": {
+    "passed": 361,
+    "failed": 0
+  },
+  "native_application_tests": {
+    "passed": 39,
+    "failed": 0
+  },
+  "walking_routes": {
+    "routes": 500,
+    "eligible_interactions": 257,
+    "completed_meals": 257,
+    "failed_meals": 0,
+    "reload_during_staging": true,
+    "continuous_player_and_sena_motion": true
+  },
+  "clear_starting_positions": {
+    "eligible_interactions": 883,
+    "completed_meals": 883,
+    "failed_meals": 0
+  },
+  "browser_meal_interaction": {
+    "status": "passed"
+  },
+  "browser_river_chapter": {
+    "status": "passed",
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "partial_drink_reload": true
+  },
+  "packages": "packages.json",
+  "narration": "audit.json",
+  "handheld_validation": "pending",
+  "full_browser_regression": {
+    "status": "passed",
+    "groups": 19,
+    "checks": 542,
+    "report": "browser-regression.json"
+  }
+}

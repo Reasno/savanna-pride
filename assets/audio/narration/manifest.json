@@ -42,8 +42,8 @@
           "你在自己这一侧留下一道气味，停下，没有迎向她。塞娜等了一会儿，才慢慢走近，低头饮水。先前挡在她面前的那片水仍在原处；你退开的那段岸，终于有了动静。"
         ],
         [
-          "Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head. With less than half the muddy bank held beneath your paws, there was suddenly more to hear.",
-          "风掠过水面，把塞娜的气味带向远处的兽道。你记住了她，也记住她终于低头的样子。爪下少守住半段泥岸，耳边反而多了水声。"
+          "Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head.",
+          "风掠过水面，把塞娜的气味带向远处的兽道。你记住了她，也记住她终于低头的样子。"
         ]
       ]
     },
@@ -468,7 +468,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-01-page-03-zh.ogg",
-      "text": "风掠过水面，把塞娜的气味带向远处的兽道。你记住了她，也记住她终于低头的样子。爪下少守住半段泥岸，耳边反而多了水声。"
+      "text": "风掠过水面，把塞娜的气味带向远处的兽道。你记住了她，也记住她终于低头的样子。"
     },
     {
       "scene": 1,
@@ -477,7 +477,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-01-page-03-en.ogg",
-      "text": "Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head. With less than half the muddy bank held beneath your paws, there was suddenly more to hear."
+      "text": "Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head."
     },
     {
       "scene": 2,

@@ -1,0 +1,131 @@
+{
+  "units": "metres",
+  "geometry_unchanged": true,
+  "changed_clips": {
+    "lion": [
+      "air",
+      "land",
+      "prepare"
+    ],
+    "lion_king": [
+      "air",
+      "land",
+      "prepare"
+    ]
+  },
+  "ground_clearance_samples": 726,
+  "paw_samples": [
+    {
+      "clip": "prepare",
+      "phase": 1,
+      "before": {
+        "front_m": 0.22692282212989487,
+        "hind_m": 0.00011159199486510276,
+        "hind_minus_front_m": -0.22681123013502977
+      },
+      "after": {
+        "front_m": 0.392952843106383,
+        "hind_m": 0.00011189044927281005,
+        "hind_minus_front_m": -0.3928409526571102
+      }
+    },
+    {
+      "clip": "air",
+      "phase": 0.18,
+      "before": {
+        "front_m": 0.5228959480239148,
+        "hind_m": 0.14856359227656488,
+        "hind_minus_front_m": -0.3743323557473499
+      },
+      "after": {
+        "front_m": 0.6733123815250847,
+        "hind_m": 0.040582127855217455,
+        "hind_minus_front_m": -0.6327302536698672
+      }
+    },
+    {
+      "clip": "air",
+      "phase": 0.5,
+      "before": {
+        "front_m": 0.6735473703311391,
+        "hind_m": 0.6821488166838223,
+        "hind_minus_front_m": 0.008601446352683229
+      },
+      "after": {
+        "front_m": 0.7073132454854804,
+        "hind_m": 0.7241508441263632,
+        "hind_minus_front_m": 0.016837598640882856
+      }
+    },
+    {
+      "clip": "air",
+      "phase": 0.85,
+      "before": {
+        "front_m": 0.15617615473766477,
+        "hind_m": 0.4673555871305987,
+        "hind_minus_front_m": 0.31117943239293394
+      },
+      "after": {
+        "front_m": 0.11216179022787995,
+        "hind_m": 0.6847040055375048,
+        "hind_minus_front_m": 0.5725422153096248
+      }
+    },
+    {
+      "clip": "land",
+      "phase": 0,
+      "before": {
+        "front_m": 0.050294362852101634,
+        "hind_m": 0.29911860802489093,
+        "hind_minus_front_m": 0.24882424517278928
+      },
+      "after": {
+        "front_m": 0.00048609861555195323,
+        "hind_m": 0.5647667212497376,
+        "hind_minus_front_m": 0.5642806226341857
+      }
+    },
+    {
+      "clip": "land",
+      "phase": 0.25,
+      "before": {
+        "front_m": 0.0004854211007660375,
+        "hind_m": 0.10751441443198015,
+        "hind_minus_front_m": 0.10702899333121411
+      },
+      "after": {
+        "front_m": 0.0004855719626153121,
+        "hind_m": 0.32770388295374886,
+        "hind_minus_front_m": 0.3272183109911335
+      }
+    },
+    {
+      "clip": "land",
+      "phase": 0.56,
+      "before": {
+        "front_m": 0.00048563913557824113,
+        "hind_m": 0.00026467676950750485,
+        "hind_minus_front_m": -0.00022096236607073628
+      },
+      "after": {
+        "front_m": 0.0004860403736769644,
+        "hind_m": 0.0009868129667726505,
+        "hind_minus_front_m": 0.0005007725930956861
+      }
+    },
+    {
+      "clip": "land",
+      "phase": 1,
+      "before": {
+        "front_m": 0.00048575454182418163,
+        "hind_m": 0.000264346062389232,
+        "hind_minus_front_m": -0.00022140847943494962
+      },
+      "after": {
+        "front_m": 0.00048574923585743244,
+        "hind_m": 0.00026433917817481143,
+        "hind_minus_front_m": -0.000221410057682621
+      }
+    }
+  ]
+}

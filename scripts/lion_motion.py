@@ -15,17 +15,17 @@ def curve(t, keys):
 
 def body(clip, t, sh):
     if clip == "prepare":
-        down = curve(t, [(0, 0), (.58, -.23), (1, -.07)])
-        pitch = curve(t, [(0, 0), (.58, .065), (1, -.095)])
+        down = curve(t, [(0, 0), (.58, -.23), (1, -.035)])
+        pitch = curve(t, [(0, 0), (.58, .065), (1, -.15)])
         return down*sh, pitch, -.025*math.sin(math.pi*t), -pitch*.72, 0.
     if clip == "air":
-        down = curve(t, [(0, -.07), (.22, 0), (1, 0)])
-        pitch = curve(t, [(0, -.095), (.3, -.055), (.6, .035), (1, .085)])
+        down = curve(t, [(0, -.035), (.22, 0), (1, 0)])
+        pitch = curve(t, [(0, -.15), (.3, -.08), (.56, 0), (1, .13)])
         flex = -.11*math.sin(math.pi*t)
         return down*sh, pitch, flex, -.72*(pitch+flex), 0.
     if clip == "land":
-        down = curve(t, [(0, 0), (.35, -.22), (1, 0)])
-        pitch = curve(t, [(0, .085), (.28, .14), (.6, .04), (1, 0)])
+        down = curve(t, [(0, 0), (.38, -.22), (1, 0)])
+        pitch = curve(t, [(0, .13), (.24, .17), (.6, .04), (1, 0)])
         flex = .08*math.sin(math.pi*t)
         return down*sh, pitch, flex, -.72*(pitch+flex), 0.
     pulse = curve(t, [(0, 0), (.18, 1), (.67, .85), (1, 0)])
@@ -37,23 +37,25 @@ def body(clip, t, sh):
 def paw(clip, t, fore, side, sh):
     """Return lift, forward reach, lateral reach, cannon pitch, toe pitch."""
     if clip == "prepare":
-        lift = curve(t, [(0, 0), (.7 if fore else .9, 0), (1, .16 if fore else 0)])
-        reach = curve(t, [(0, 0), (.6, -.03), (1, .05 if fore else -.10)])
+        lift = curve(t, [(0, 0), (.55 if fore else .9, 0), (1, .26 if fore else 0)])
+        reach = curve(t, [(0, 0), (.6, -.03), (1, .12 if fore else -.12)])
         return lift*sh, reach*sh, 0., .18*t if fore else -.12*t, .10*t if fore else 0.
     if clip == "air":
         if fore:
-            lift = curve(t, [(0, .16), (.3, .46), (.56, .46), (.88, .09), (1, .03)])
-            reach = curve(t, [(0, .05), (.32, .02), (.65, .14), (1, .26)])
+            lift = curve(t, [(0, .26), (.26, .50), (.52, .48), (.84, .08), (1, 0)])
+            reach = curve(t, [(0, .12), (.32, .06), (.65, .22), (1, .32)])
             shank = curve(t, [(0, .18), (.4, .60), (1, 0)])
         else:
-            lift = curve(t, [(0, 0), (.2, .12), (.46, .47), (.72, .38), (1, .18)])
-            reach = curve(t, [(0, -.10), (.2, -.21), (.56, .19), (1, .13)])
+            # Finish the hind push before gathering the rear legs. Keep them
+            # folded during descent, while the forelegs reach for the ground.
+            lift = curve(t, [(0, 0), (.16, .04), (.48, .49), (.76, .46), (1, .34)])
+            reach = curve(t, [(0, -.12), (.18, -.26), (.52, .15), (.76, .05), (1, -.08)])
             shank = curve(t, [(0, -.12), (.45, -.62), (1, 0)])
         toe = curve(t, [(0, .10 if fore else 0), (.4, .25), (1, 0)])
         return lift*sh, reach*sh, 0., shank, toe
     if clip == "land":
-        lift = curve(t, [(0, .03 if fore else .18), (.12 if fore else .42, 0), (1, 0)])
-        reach = curve(t, [(0, .26 if fore else .13), (.55, .10 if fore else .05), (1, 0)])
+        lift = curve(t, [(0, 0 if fore else .34), (.10 if fore else .56, 0), (1, 0)])
+        reach = curve(t, [(0, .32 if fore else -.08), (.55, .10 if fore else .05), (1, 0)])
         return lift*sh, reach*sh, 0., 0., 0.
     direction = -1 if clip == "dodge_left" else 1 if clip == "dodge_right" else 0
     lead = side == direction if direction else not fore if clip == "dodge_back" else fore

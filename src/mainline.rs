@@ -56,8 +56,17 @@ impl Game {
         let access = self.access();
         let p = &mut self.player;
         let before = p.pos;
-        let away = (p.pos - meal).unit();
-        let step = (0.46 - t).clamp(0., dt) * 1.65;
+        let away = (p.pos - self.pride.pos).unit();
+        let crowded = crate::world::body_contact(
+            (p.pos, p.yaw, Body::LION),
+            (self.pride.pos, self.pride.yaw, Body::LION.scaled(0.86)),
+        )
+        .1 > 0.02;
+        let step = if t < 0.46 || (t < 1.55 && crowded) {
+            dt * 1.65
+        } else {
+            0.
+        };
         let facing = angle_lerp(p.yaw, (self.pride.pos - p.pos).angle(), (dt * 9.).min(1.));
         (p.pos, p.yaw) = access.move_body(
             world,
@@ -74,9 +83,19 @@ impl Game {
         let sena = &mut self.pride;
         let before = sena.pos;
         let side = if p.pos.z > meal.z { -1. } else { 1. };
-        let site = meal + V2::new(-0.65, side * 1.85);
         let body = Body::LION.scaled(0.86);
-        if (0.3..1.57).contains(&t) && before.dist(site) > 0.08 {
+        let site = (0..16)
+            .map(|i| meal + V2::from_angle(i as f32 * std::f32::consts::TAU / 16.) * 1.95)
+            .filter(|site| {
+                let yaw = (meal - *site).angle();
+                site.dist(p.pos) > 1.9
+                    && world.body_clear(*site, yaw, body)
+                    && access.body_clear(*site, yaw, body)
+            })
+            .min_by(|a, b| before.dist(*a).total_cmp(&before.dist(*b)))
+            .unwrap_or(meal + V2::new(-0.65, side * 1.85));
+        let clearance = before.dist(p.pos).min(1.75);
+        if (0.3..1.55).contains(&t) && before.dist(site) > 0.08 {
             (sena.pos, sena.yaw) = world.navigate(
                 access,
                 &mut sena.navigation,
@@ -86,7 +105,7 @@ impl Game {
                 (dt * 4.2).min(before.dist(site)),
                 body,
                 dt,
-                |pos| pos.dist(p.pos) > 1.75,
+                |pos| pos.dist(p.pos) >= clearance,
             );
         } else {
             let subject = if t < 0.3 || t >= 2.65 { p.pos } else { meal };
@@ -102,6 +121,11 @@ impl Game {
             0.86,
             false,
         );
+        // Give navigation time to finish before starting the eating pose.
+        if t < 1.55 && sena.pos.dist(site) > 0.15 {
+            self.campaign.mainline_hold =
+                self.campaign.mainline_hold.max(SENA_MEAL_HOLD - 1.2 + dt);
+        }
     }
 
     pub fn sena_drinking(&self) -> bool {
@@ -1930,6 +1954,74 @@ mod tests {
         assert!(g.story_due(ending));
         checkpoint(&mut g, 24);
     }
+    #[test]
+    fn sena_eats_after_the_player_walks_around_her() {
+        let world = World::new();
+        let mut eligible = 0;
+        for seed in 1..=500u32 {
+            let mut g = Game::new(1);
+            g.chapter = 3;
+            g.update(0.05, Control::default(), &world);
+            g.animals.retain(|a| a.id == SENA_MEAL_ID);
+            g.player.pos = SENA_MEAL_SITE + V2::new(0., -5.);
+            g.pride.pos = WATER + V2::new(-6., -8.);
+            for _ in 0..300 {
+                g.update(0.05, Control::default(), &world);
+            }
+            let mut rng = seed;
+            let mut movement = V2::default();
+            for frame in 0..200 {
+                if frame % 15 == 0 {
+                    rng = rng.wrapping_mul(1664525).wrapping_add(1013904223);
+                    movement = V2::from_angle(rng as f32 / u32::MAX as f32 * std::f32::consts::TAU);
+                    if g.player.pos.dist(SENA_MEAL_SITE) > 4. {
+                        movement = (SENA_MEAL_SITE - g.player.pos).unit();
+                    }
+                }
+                g.update(
+                    0.05,
+                    Control {
+                        movement,
+                        ..Default::default()
+                    },
+                    &world,
+                );
+            }
+            if !g.story_interaction_ready() {
+                continue;
+            }
+            eligible += 1;
+            g.interact();
+            let stores = g.pride.stores;
+            let mut ate = false;
+            for frame in 0..200 {
+                let before = g.pride.pos;
+                let player_before = g.player.pos;
+                g.update(0.05, Control::default(), &world);
+                assert!(
+                    before.dist(g.pride.pos) <= 0.5,
+                    "discontinuous motion: {seed}/{frame}: {}",
+                    before.dist(g.pride.pos)
+                );
+                assert!(
+                    player_before.dist(g.player.pos) <= 0.5,
+                    "player motion: {seed}/{frame}"
+                );
+                ate |= g.sena_meal_pose().is_some_and(|(weight, _)| weight > 0.9);
+                assert_eq!(g.pride.stores, stores);
+                if frame == 20 {
+                    g = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                }
+                if g.sena_meal_elapsed().is_none() {
+                    break;
+                }
+            }
+            assert!(ate, "Sena never ate after walking route {seed}");
+            assert!(g.sena_meal_elapsed().is_none(), "staging stuck: {seed}");
+        }
+        assert_eq!(eligible, 257);
+    }
+
     #[test]
     fn sena_eats_before_the_player_can_collect_and_resumes_after_loading() {
         let world = World::new();

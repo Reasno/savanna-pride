@@ -9,9 +9,10 @@
 主角与赤岩之王使用对称下巴和独立面部贴图，跑动与跳跃时鬃毛有轻微延迟摆动。
 见[主角多角度画面](previews/lion-integration/model-sheet.jpg)、
 [赤岩之王](previews/lion-integration/king-640.png)与
-[游戏中的跳跃动作](previews/jump-dodge/jump.gif)、
+[游戏中的跳跃动作](previews/lion-jump-after.gif)、
 [后撤闪避](previews/jump-dodge/dodge-back.gif)与
-[动作参考对照](previews/jump-dodge/jump-comparison.jpg)。
+[跳跃关键帧](previews/lion-jump-after.png)与
+[起跳到落地的动作参考](previews/lion-jump-keyframes.jpg)。
 母狮有低圆耳、宽短吻、厚实的肩背与脚掌。正脸与侧身生成图提供毛流和毛色，沙金色毛发在嘴边和胸腹过渡为浅色。见[游戏中的外形与动作](previews/lioness-generated-texture/texture-review.jpg)。
 六种猎物使用低多边形模型。瞪羚有细腿和后弯角，斑马有直立短鬃，疣猪有上翘獠牙，成年水牛有连贯角盾和宽蹄，长颈鹿与非洲象分别以长颈和宽耳辨认。见[游戏画面](previews/prey-models/in-game.jpg)和[奔跑定格](previews/prey-models/in-game-run.jpg)。
 斑鬣狗有圆耳、深色短吻、斑点和短蓬尾。
@@ -214,6 +215,8 @@ B 返回；L1 / R1 切换标签。
 在高处转动镜头朝向岩沿外，向前推摇杆并按 B 可跃下。狮子越过岩沿后自然下落，
 落地时缓冲，镜头随高度移动；腾空期间无法再次起跳。地面闪避保持短距离移动。
 跳跃分别使用蓄力、腾空与落地动作，闪避使用后撤或侧移的低重心动作。
+蓄力末段前爪抬起、后腿蹬地；腾空时前腿先收拢，后腿随后收进腹下。
+下降时前腿向前下方伸出，前爪先着地，后爪随后落下，肩背与髋部压低缓冲后恢复。
 从岩顶跃下时沿连续轨迹下降，直到触地。
 
 ## 成长
@@ -352,6 +355,9 @@ scripts/dev.sh test-web --camp
 scripts/dev.sh test-web --thorn-retreat
 scripts/dev.sh test-web --water-relationships
 scripts/dev.sh model-views --drinking
+scripts/dev.sh model-views --jump
+node web/jump-test.mjs
+python3 scripts/jump-review.py --before previews/jump-before --after previews/jump-after
 scripts/dev.sh package aarch64-unknown-linux-gnu
 scripts/dev.sh package x86_64-pc-windows-msvc
 scripts/dev.sh package aarch64-apple-darwin x86_64-apple-darwin

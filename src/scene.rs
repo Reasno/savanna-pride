@@ -1014,7 +1014,7 @@ impl Scene {
             );
             let mut material = r::LoadMaterialDefault();
             material.shader = shader;
-            let atlas = include_bytes!("../assets/models/materials.png");
+            let atlas = crate::assets::read("models/materials.png");
             let image =
                 r::LoadImageFromMemory(c".png".as_ptr(), atlas.as_ptr(), atlas.len() as i32);
             let mut atlas_texture = r::LoadTextureFromImage(image);

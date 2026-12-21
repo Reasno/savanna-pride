@@ -164,7 +164,7 @@ impl Library {
 pub fn library() -> &'static Library {
     static LIBRARY: OnceLock<Library> = OnceLock::new();
     LIBRARY.get_or_init(|| {
-        Library::decode(include_bytes!("../assets/models/savanna.spm"))
+        Library::decode(&crate::assets::read("models/savanna.spm"))
             .expect("The packaged Blender model library must pass the asset audit")
     })
 }
@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn archive_rejects_truncated_or_unknown_data() {
-        let bytes = include_bytes!("../assets/models/savanna.spm");
+        let bytes = crate::assets::read("models/savanna.spm");
         for end in [0, 3, 8, bytes.len() / 2, bytes.len() - 1] {
             assert!(Library::decode(&bytes[..end]).is_err());
         }

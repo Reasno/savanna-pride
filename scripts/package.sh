@@ -1,6 +1,7 @@
 #!/bin/sh
 # scripts/package.sh [TARGET...]: builds Savanna Pride for each target and writes its .gzl
-# to dist/. With no target it builds the Gizlet OS handheld package.
+# and its shared .gzla to dist/. With no target it builds the Gizlet OS
+# handheld package. SAVANNA_ASSET_PACK can point to an existing audited .gzla.
 #
 # Supported targets:
 # - aarch64-unknown-linux-gnu: Gizlet OS; needs zig and the Runtime 1 libraylib.so.

@@ -17,9 +17,18 @@ pub enum MusicScene {
 struct Track {
     scene: MusicScene,
     music: r::Music,
+    // The streaming decoder borrows this buffer until UnloadMusicStream.
+    _bytes: Vec<u8>,
     volume: f32,
     playing: bool,
 }
+
+const SCORES: [(MusicScene, &str); 4] = [
+    (MusicScene::Wild, "audio/score-wild.ogg"),
+    (MusicScene::Menu, "audio/score-camp.ogg"),
+    (MusicScene::Battle, "audio/score-battle.ogg"),
+    (MusicScene::Victory, "audio/score-victory.ogg"),
+];
 
 struct MusicState {
     scene: MusicScene,
@@ -157,25 +166,8 @@ impl Audio {
             a.sounds.push(sound(&mut pcm));
         }
         unsafe {
-            let scores: [(MusicScene, &[u8]); 4] = [
-                (
-                    MusicScene::Wild,
-                    include_bytes!("../assets/audio/score-wild.ogg"),
-                ),
-                (
-                    MusicScene::Menu,
-                    include_bytes!("../assets/audio/score-camp.ogg"),
-                ),
-                (
-                    MusicScene::Battle,
-                    include_bytes!("../assets/audio/score-battle.ogg"),
-                ),
-                (
-                    MusicScene::Victory,
-                    include_bytes!("../assets/audio/score-victory.ogg"),
-                ),
-            ];
-            for (scene, bytes) in scores {
+            for (scene, name) in SCORES {
+                let bytes = crate::assets::read(name);
                 let mut music = r::LoadMusicStreamFromMemory(
                     c".ogg".as_ptr(),
                     bytes.as_ptr(),
@@ -187,6 +179,7 @@ impl Audio {
                     a.tracks.push(Track {
                         scene,
                         music,
+                        _bytes: bytes,
                         volume: 0.,
                         playing: false,
                     });
@@ -405,13 +398,8 @@ mod tests {
 
     #[test]
     fn all_scene_scores_decode_with_runtime_vorbis_decoder() {
-        let scores: [&[u8]; 4] = [
-            include_bytes!("../assets/audio/score-wild.ogg"),
-            include_bytes!("../assets/audio/score-camp.ogg"),
-            include_bytes!("../assets/audio/score-battle.ogg"),
-            include_bytes!("../assets/audio/score-victory.ogg"),
-        ];
-        for bytes in scores {
+        for (_, name) in SCORES {
+            let bytes = crate::assets::read(name);
             unsafe {
                 let wave =
                     r::LoadWaveFromMemory(c".ogg".as_ptr(), bytes.as_ptr(), bytes.len() as i32);

@@ -360,9 +360,14 @@ scripts/dev.sh package wasm32-unknown-emscripten
 
 Rust、Emscripten、ARM64 交叉链接、Windows MSVC 静态 CRT 与 macOS 交叉链接环境按项目脚本配置。
 浏览器测试需 Playwright 和 Chromium。开发缓存默认写入
-`/tmp/savanna-pride-build`；正式 `.gzl` 包写入 `dist/`。
-打包脚本核对文件清单、内部校验和、ELF/Mach-O/PE/WASM 格式、嵌入模型与音乐、
-凭据和本机路径。外部包校验和记录在 `dist/SHA256SUMS.txt`。
+`/tmp/savanna-pride-build`；正式 `.gzl` 安装包和 `.gzla` 共享素材包写入 `dist/`。
+五个平台的安装包共同引用 `com.reasno.savanna-pride-assets-game.gzla`，其中包含模型、材质图集、
+章节插画和配乐。通过 Gizlet 安装或在线游玩时，平台将素材提供在游戏的 `assets/` 路径。
+手动解包时，将 `.gzla` 中的素材解压到安装包根目录下的 `assets/`。
+安装和更新需要支持共享素材包（Schema 4）的 Gizlet 客户端。
+打包脚本核对文件清单、内部校验和、ELF/Mach-O/PE/WASM 格式、素材与安装包的引用关系、
+凭据和本机路径。发布流水线检查五个 `.gzl` 的合计大小不超过 100 MiB，
+发布后回归核对商店记录的各包校验和，并使用该版本的安装包与素材包运行浏览器测试。
 具体检查结果和实机验收边界见 [VALIDATION.md](VALIDATION.md)。
 
 存档写入 `GIZLET_SAVE_DIR`；桌面本机回退到 Windows `LOCALAPPDATA` 或 Unix 用户目录，浏览器使用 Gizlet 播放器存储。

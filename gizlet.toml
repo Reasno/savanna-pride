@@ -1,6 +1,6 @@
 id = "com.reasno.savanna-pride"
 name = "Savanna Pride"
-version = "1.3.2"
+version = "1.3.3"
 kind = "app"
 category = "game"
 subcategories = ["adventure", "simulation", "action"]
@@ -68,27 +68,36 @@ button = "start"
 action = "Open pause menu / resume"
 actions = { zh-CN = "打开暂停菜单 / 继续" }
 
+[[assets]]
+name = "game"
+mount = "assets"
+
 [[packages]]
 target = "aarch64-unknown-linux-gnu"
 tier = "lite"
 entry = "bin/savanna-pride"
+assets = ["game"]
 
 [[packages]]
 target = "x86_64-pc-windows-msvc"
 tier = "full"
 entry = "bin/savanna-pride.exe"
+assets = ["game"]
 
 [[packages]]
 target = "aarch64-apple-darwin"
 tier = "full"
 entry = "bin/savanna-pride"
+assets = ["game"]
 
 [[packages]]
 target = "x86_64-apple-darwin"
 tier = "full"
 entry = "bin/savanna-pride"
+assets = ["game"]
 
 [[packages]]
 target = "wasm32-unknown-emscripten"
 tier = "full"
 entry = "index.html"
+assets = ["game"]

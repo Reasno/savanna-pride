@@ -1062,33 +1062,24 @@ impl Ui {
         } else {
             scene.illustration as usize
         };
-        let bytes: &[u8] = match idx {
-            0 => include_bytes!("../assets/screenplay/0.png"),
-            1 => include_bytes!("../assets/screenplay/1.png"),
-            2 => include_bytes!("../assets/screenplay/2.png"),
-            3 => include_bytes!("../assets/screenplay/3.png"),
-            4 => include_bytes!("../assets/screenplay/4.png"),
-            5 => include_bytes!("../assets/screenplay/5.png"),
-            6 => include_bytes!("../assets/screenplay/6.png"),
-            7 => include_bytes!("../assets/screenplay/7.png"),
-            10 => include_bytes!("../assets/screenplay/10.png"),
-            11 => include_bytes!("../assets/screenplay/11.png"),
-            12 => include_bytes!("../assets/screenplay/12.png"),
-            15 => include_bytes!("../assets/screenplay/bereaved-reunion.png"),
-            17 => include_bytes!("../assets/screenplay/bereaved-home.png"),
-            18 => include_bytes!("../assets/screenplay/splitrock-standoff.png"),
-            19 => include_bytes!("../assets/screenplay/west-boundary.png"),
-            20 => include_bytes!("../assets/screenplay/thorn-boundary.png"),
-            21 => include_bytes!("../assets/screenplay/west-slope-elephant.png"),
-            _ => include_bytes!("../assets/screenplay/14.png"),
-        };
         if self.story.is_none_or(|c| c.0 != idx) {
+            let name = match idx {
+                0..=7 | 10..=12 => format!("screenplay/{idx}.png"),
+                15 => "screenplay/bereaved-reunion.png".into(),
+                17 => "screenplay/bereaved-home.png".into(),
+                18 => "screenplay/splitrock-standoff.png".into(),
+                19 => "screenplay/west-boundary.png".into(),
+                20 => "screenplay/thorn-boundary.png".into(),
+                21 => "screenplay/west-slope-elephant.png".into(),
+                _ => "screenplay/14.png".into(),
+            };
+            let bytes = crate::assets::read(&name);
             unsafe {
                 if let Some((_, texture)) = self.story.take() {
                     r::UnloadTexture(texture);
                 }
             }
-            self.story = Some((idx, png_texture(bytes)));
+            self.story = Some((idx, png_texture(&bytes)));
         }
         self.story.unwrap().1
     }

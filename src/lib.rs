@@ -1,3 +1,4 @@
+pub mod assets;
 pub mod campaign;
 mod choices;
 pub mod content;

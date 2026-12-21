@@ -15,6 +15,7 @@ use app::{App, Controls, Page};
 use gizlet_device_input::Input;
 use raylib_sys as r;
 use savanna_pride::{
+    assets,
     content::*,
     game::Game,
     math::V2,

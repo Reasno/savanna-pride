@@ -1,4 +1,5 @@
 fn main() {
+    println!("cargo:rerun-if-changed=web/assets.js");
     screenplay();
     font_glyphs();
     println!("cargo:rerun-if-env-changed=GIZLET_RAYLIB_LIB");

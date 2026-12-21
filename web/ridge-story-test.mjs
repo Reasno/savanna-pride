@@ -85,9 +85,9 @@ try {
       await shot(`west-kill-illustration-${label}`);
       for (let i = 0; i < 2; i++) await tap(1);
       s = await inspect();
-      check(`${label}: conclusion records marking and water motive`,
-        zh ? s.story_text.words.includes("留下") && s.story_text.words.includes("水")
-          : s.story_text.words.includes("leave your scent") && /water/.test(s.story_text.words),
+      check(`${label}: conclusion records water and migration motive`,
+        zh ? s.story_text.words.includes("水源") && s.story_text.words.includes("迁徙")
+          : /water/.test(s.story_text.words) && /migration trail/.test(s.story_text.words),
         s.story_text);
       await shot(`ridge-withdrawal-${label}`);
       await tap(1);

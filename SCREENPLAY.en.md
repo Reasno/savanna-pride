@@ -293,7 +293,7 @@ A giraffe lies in the flattened grass, its long neck still. You remember the ele
 Page 3:
 Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.
 Page 4:
-You leave your scent beside the kill. The wind carries no reply. Four companions pant behind you, hot dry air brushing their muzzles. Before following the strange male, the whole pride needs water. Hoofprints skirt the bloodied grass and turn north; Nara lowers her muzzle to them.
+Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water

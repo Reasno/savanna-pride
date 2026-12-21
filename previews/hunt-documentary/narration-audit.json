@@ -1,0 +1,154 @@
+[
+  {
+    "file": "scene-13-page-00-zh.ogg",
+    "expected": "二十份食物，只够狮群维持一阵。热风掠过草原，兽群大多已经迁走。留下的两头巨兽，每一头都意味着一场冒险。",
+    "transcript": "二十份食物,只够狮群维持一阵。热风掠过草原,兽群大多已经迁走。留下的两头巨兽,每一头都意味着一场冒险。",
+    "sha256": "cceb2a30b280b311ce887280f520070e6e72dfd081c6654083dbee7af76f6ecf",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 12.96
+    },
+    "peak_db": -4.412622509540627,
+    "rms_db": -20.93492435539249,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 340,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-00-en.ogg",
+    "expected": "Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk.",
+    "transcript": " Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk.",
+    "sha256": "051880e9a6cb7c1e41e0a0d6cf93fc9273709093072c667a4174df829ce82945",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 12.56
+    },
+    "peak_db": -4.584361618623298,
+    "rms_db": -20.902344906020506,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 341,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-01-zh.ogg",
+    "expected": "大象能带来八份食物。脚步扬起尘土，重踏让草茎发颤。绕到侧面，等它收住脚步，再与同伴一同扑上。",
+    "transcript": "大象能带来八分食物,脚步扬起尘土,宠他让草莖发颤,照到侧面,等他收住脚步,再与同伴一同扑上。",
+    "sha256": "d803bb22aae932302b59b2d5f06f0b19b9e7bf43170abe07527b0b60349e835b",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 11.44
+    },
+    "peak_db": -4.387108102791904,
+    "rms_db": -21.226035267826564,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 340,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-01-en.ogg",
+    "expected": "The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions.",
+    "transcript": " The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions.",
+    "sha256": "b720f950a6a559f8036bf7f4568109ff47014e71c9df794401e5113f7742d65d",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 14.64
+    },
+    "peak_db": -4.514544734918399,
+    "rms_db": -20.878016954655088,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 341,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-02-zh.ogg",
+    "expected": "金合欢树下，长颈鹿能带来六份食物。它的长腿足以挡住扑击。你必须留在踢击之外，等它转身时露出空隙。",
+    "transcript": "经荷欢树下,长颈鹿能带来六份事物。它的长腿足以挡住扑机,你必须留在踢机之外,等它转身时,录出空隙。",
+    "sha256": "350994302d778c4cd8c8977b4678b28ab3bdf8b81a897a761b2220dc205de1d3",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 10.72
+    },
+    "peak_db": -4.331500705100379,
+    "rms_db": -19.087144817258533,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 340,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-02-en.ogg",
+    "expected": "Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns.",
+    "transcript": " Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns.",
+    "sha256": "6bc3fff33998ddb9aab1772599d5f43ea4f30fdc0056ca3c5613bdc91e43565e",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 10.8
+    },
+    "peak_db": -4.453690622161803,
+    "rms_db": -20.271829878288106,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 341,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-03-zh.ogg",
+    "expected": "热风把两种气味带到面前，脚边的草茎轻轻晃动。你伏低身体，停在分叉的兽迹之间。下一步，先朝哪一头走去，由你决定。",
+    "transcript": "热风把两种气味带到面前,脚边的草莖轻轻晃动,你伏低身体,停在分叉的受计之间。下一步,先朝哪一头走去,由你决定。",
+    "sha256": "98194eb3a7157cfb96425313856acb51e0125819a8dfa1de69ac51cc6a8cc66f",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 14.56
+    },
+    "peak_db": -4.639807971654484,
+    "rms_db": -20.450267375057244,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 340,
+      "temperature": 0.65
+    }
+  },
+  {
+    "file": "scene-13-page-03-en.ogg",
+    "expected": "The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide.",
+    "transcript": " The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide.",
+    "sha256": "124a8c6509e8c9b475f33cef4f37615d3d9632fe211a90207de2bee4b10e7070",
+    "audio": {
+      "codec": "vorbis",
+      "channels": 1,
+      "sample_rate": 22050,
+      "duration": 12.56
+    },
+    "peak_db": -4.371309188423417,
+    "rms_db": -19.90160233301655,
+    "generation": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-6bit",
+      "seed": 341,
+      "temperature": 0.65
+    }
+  }
+]

@@ -265,13 +265,13 @@ Narrator: Go to the stone and press Y to claim the second territory. Blood scent
 Narrator: A male growls in the distance.
 [Pages]
 Page 1:
-Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks while Imani and Kora keep watch on the outer trail.
+Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk.
 Page 2:
-The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side, wait for recovery, then strike with your companions.
+The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions.
 Page 3:
-A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target.
+Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns.
 Page 4:
-Sena watches the elephant while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach.
+The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide.
 
 
 ### Chapter 13: Ember Shadows

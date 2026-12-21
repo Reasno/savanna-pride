@@ -294,20 +294,20 @@
       "id": 15,
       "lines": [
         [
-          "Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks while Imani and Kora keep watch on the outer trail.",
-          "二十份食物储备让全群能够出发，干涸的浅滩却留不住兽群。你们还需要一片能守住的猎场。两种大型猎物停在旧兽道旁，塞娜与纳拉来到你的侧翼，伊玛妮与科拉在外侧守着兽道。"
+          "Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk.",
+          "二十份食物，只够狮群维持一阵。热风掠过草原，兽群大多已经迁走。留下的两头巨兽，每一头都意味着一场冒险。"
         ],
         [
-          "The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side, wait for recovery, then strike with your companions.",
-          "大象的厚重身体能留下八份食物。它的重踏会掀起尘土；绕到侧身，等它收招，再与同伴合击。"
+          "The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions.",
+          "大象能带来八份食物。脚步扬起尘土，重踏让草茎发颤。绕到侧面，等它收住脚步，再与同伴一同扑上。"
         ],
         [
-          "A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target.",
-          "长颈鹿仍在金合欢树旁取食。它留下六份食物，长腿的踢击同样危险。纳拉守住另一侧，等你决定从哪头猎物开始。"
+          "Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns.",
+          "金合欢树下，长颈鹿能带来六份食物。它的长腿足以挡住扑击。你必须留在踢击之外，等它转身时露出空隙。"
         ],
         [
-          "Sena watches the elephant while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach.",
-          "塞娜望向大象，纳拉留在长颈鹿的另一侧。两种气味沿热风交叠，草茎在它们脚下轻轻晃动。你收低身体，在分开的兽迹间停住，决定先靠近哪一头。"
+          "The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide.",
+          "热风把两种气味带到面前，脚边的草茎轻轻晃动。你伏低身体，停在分叉的兽迹之间。下一步，先朝哪一头走去，由你决定。"
         ]
       ]
     },
@@ -1278,7 +1278,7 @@
       "page": 0,
       "lang": "zh",
       "file": "narration/scene-13-page-00-zh.ogg",
-      "text": "二十份食物储备让全群能够出发，干涸的浅滩却留不住兽群。你们还需要一片能守住的猎场。两种大型猎物停在旧兽道旁，塞娜与纳拉来到你的侧翼，伊玛妮与科拉在外侧守着兽道。"
+      "text": "二十份食物，只够狮群维持一阵。热风掠过草原，兽群大多已经迁走。留下的两头巨兽，每一头都意味着一场冒险。"
     },
     {
       "scene": 13,
@@ -1287,7 +1287,7 @@
       "page": 0,
       "lang": "en",
       "file": "narration/scene-13-page-00-en.ogg",
-      "text": "Twenty stored portions let the pride set out, but the dry shallows cannot keep the herd here. You still need a hunting ground to hold. Two large prey remain beside the old trail; Sena and Nara take your flanks while Imani and Kora keep watch on the outer trail."
+      "text": "Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk."
     },
     {
       "scene": 13,
@@ -1296,7 +1296,7 @@
       "page": 1,
       "lang": "zh",
       "file": "narration/scene-13-page-01-zh.ogg",
-      "text": "大象的厚重身体能留下八份食物。它的重踏会掀起尘土；绕到侧身，等它收招，再与同伴合击。"
+      "text": "大象能带来八份食物。脚步扬起尘土，重踏让草茎发颤。绕到侧面，等它收住脚步，再与同伴一同扑上。"
     },
     {
       "scene": 13,
@@ -1305,7 +1305,7 @@
       "page": 1,
       "lang": "en",
       "file": "narration/scene-13-page-01-en.ogg",
-      "text": "The elephant provides eight portions. Its heavy stomp throws up dust. Move to its side, wait for recovery, then strike with your companions."
+      "text": "The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions."
     },
     {
       "scene": 13,
@@ -1314,7 +1314,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-13-page-02-zh.ogg",
-      "text": "长颈鹿仍在金合欢树旁取食。它留下六份食物，长腿的踢击同样危险。纳拉守住另一侧，等你决定从哪头猎物开始。"
+      "text": "金合欢树下，长颈鹿能带来六份食物。它的长腿足以挡住扑击。你必须留在踢击之外，等它转身时露出空隙。"
     },
     {
       "scene": 13,
@@ -1323,7 +1323,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-13-page-02-en.ogg",
-      "text": "A giraffe still browses beside an acacia. It provides six portions, but its long legs can deliver a dangerous kick. Nara holds the other flank while you choose your target."
+      "text": "Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns."
     },
     {
       "scene": 13,
@@ -1332,7 +1332,7 @@
       "page": 3,
       "lang": "zh",
       "file": "narration/scene-13-page-03-zh.ogg",
-      "text": "塞娜望向大象，纳拉留在长颈鹿的另一侧。两种气味沿热风交叠，草茎在它们脚下轻轻晃动。你收低身体，在分开的兽迹间停住，决定先靠近哪一头。"
+      "text": "热风把两种气味带到面前，脚边的草茎轻轻晃动。你伏低身体，停在分叉的兽迹之间。下一步，先朝哪一头走去，由你决定。"
     },
     {
       "scene": 13,
@@ -1341,7 +1341,7 @@
       "page": 3,
       "lang": "en",
       "file": "narration/scene-13-page-03-en.ogg",
-      "text": "Sena watches the elephant while Nara holds the giraffe's far side. Their scents cross on the hot wind, and grass moves beneath their feet. You lower your body between the divided tracks, deciding which one to approach."
+      "text": "The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide."
     },
     {
       "scene": 14,

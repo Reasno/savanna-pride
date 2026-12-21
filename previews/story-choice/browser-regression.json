@@ -1,0 +1,1118 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "mode": "standalone gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B alone starts a grounded back dodge",
+          "pass": true
+        },
+        {
+          "name": "back + B stays a grounded dodge",
+          "pass": true
+        },
+        {
+          "name": "forward + B starts dedicated jump preparation",
+          "pass": true
+        },
+        {
+          "name": "jump does not grant dodge protection",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "startled opening gazelle caught without sprinting",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "collecting does not skip the opening",
+          "pass": true
+        },
+        {
+          "name": "eating uses the same reserve",
+          "pass": true
+        },
+        {
+          "name": "controller reaches waypoint",
+          "pass": true
+        },
+        {
+          "name": "returning opens the completed opening scene",
+          "pass": true
+        },
+        {
+          "name": "skipping scene returns to the next task",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "sandboxed gamepad",
+      "checks": [
+        {
+          "name": "fresh game begins with the playable hunt",
+          "pass": true
+        },
+        {
+          "name": "left stick right",
+          "pass": true
+        },
+        {
+          "name": "left stick left",
+          "pass": true
+        },
+        {
+          "name": "left stick forward",
+          "pass": true
+        },
+        {
+          "name": "left stick back",
+          "pass": true
+        },
+        {
+          "name": "half deflection gives half movement speed",
+          "pass": true
+        },
+        {
+          "name": "deadzone keeps the lion still",
+          "pass": true
+        },
+        {
+          "name": "right stick turns right",
+          "pass": true
+        },
+        {
+          "name": "right stick turns left",
+          "pass": true
+        },
+        {
+          "name": "right stick looks up",
+          "pass": true
+        },
+        {
+          "name": "right stick looks down",
+          "pass": true
+        },
+        {
+          "name": "L2 stalks",
+          "pass": true
+        },
+        {
+          "name": "R2 sprints",
+          "pass": true
+        },
+        {
+          "name": "B alone starts a grounded back dodge",
+          "pass": true
+        },
+        {
+          "name": "back + B stays a grounded dodge",
+          "pass": true
+        },
+        {
+          "name": "forward + B starts dedicated jump preparation",
+          "pass": true
+        },
+        {
+          "name": "jump does not grant dodge protection",
+          "pass": true
+        },
+        {
+          "name": "jump lands",
+          "pass": true
+        },
+        {
+          "name": "Y roars",
+          "pass": true
+        },
+        {
+          "name": "Start pauses the world",
+          "pass": true
+        },
+        {
+          "name": "Start resumes with the same view",
+          "pass": true
+        },
+        {
+          "name": "journal opens",
+          "pass": true
+        },
+        {
+          "name": "journal closes with the same view",
+          "pass": true
+        },
+        {
+          "name": "no runtime errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "15 screenplay scenes",
+      "checks": [
+        "artwork view: hold, freeze and release (zh)",
+        "scene 1: four pages, freeze and save (zh)",
+        "scene 2: four pages, freeze and save (zh)",
+        "scene 3: four pages, freeze and save (zh)",
+        "scene 4: four pages, freeze and save (zh)",
+        "scene 5: four pages, freeze and save (zh)",
+        "scene 6: four pages, freeze and save (zh)",
+        "scene 7: four pages, freeze and save (zh)",
+        "scene 8: four pages, freeze and save (zh)",
+        "scene 9: four pages, freeze and save (zh)",
+        "scene 10: four pages, freeze and save (zh)",
+        "scene 11: four pages, freeze and save (zh)",
+        "scene 12: four pages, freeze and save (zh)",
+        "scene 13: four pages, freeze and save (zh)",
+        "scene 14: four pages, freeze and save (zh)",
+        "scene 15: four pages, freeze and save (zh)",
+        "artwork view: hold, freeze and release (en)",
+        "scene 1: four pages, freeze and save (en)",
+        "scene 2: four pages, freeze and save (en)",
+        "scene 3: four pages, freeze and save (en)",
+        "scene 4: four pages, freeze and save (en)",
+        "scene 5: four pages, freeze and save (en)",
+        "scene 6: four pages, freeze and save (en)",
+        "scene 7: four pages, freeze and save (en)",
+        "scene 8: four pages, freeze and save (en)",
+        "scene 9: four pages, freeze and save (en)",
+        "scene 10: four pages, freeze and save (en)",
+        "scene 11: four pages, freeze and save (en)",
+        "scene 12: four pages, freeze and save (en)",
+        "scene 13: four pages, freeze and save (en)",
+        "scene 14: four pages, freeze and save (en)",
+        "scene 15: four pages, freeze and save (en)",
+        "unread cub node plays only its own four pages and returns to gameplay",
+        "premature future read flags are cleared on load without replaying future art"
+      ]
+    },
+    {
+      "mode": "companion hunting",
+      "checks": [
+        {
+          "name": "roster opens",
+          "pass": true,
+          "detail": {
+            "page": 3
+          }
+        },
+        {
+          "name": "member 1 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 1 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 2 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 2 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "member 3 can choose cooperative hunting",
+          "pass": true
+        },
+        {
+          "name": "member 3 hunting assignment is saved",
+          "pass": true
+        },
+        {
+          "name": "all three additional companions attack in gameplay",
+          "pass": true,
+          "detail": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "name": "group hunting deals real damage",
+          "pass": true,
+          "detail": {
+            "initialHealth": 180,
+            "currentHealth": 145.89999389648438
+          }
+        },
+        {
+          "name": "empty food roster remains available in Chinese",
+          "pass": true
+        },
+        {
+          "name": "empty food roster remains available in English",
+          "pass": true
+        },
+        {
+          "name": "camp guard attacks without movement at player 0",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              0,
+              2
+            ],
+            "raider": {
+              "alert": 8,
+              "ambush_returning": false,
+              "ambush_spent": false,
+              "charge": 0,
+              "charge_hit": false,
+              "combo": 0,
+              "cooldown": 1.215399980545044,
+              "corpse": 0,
+              "drinking": {
+                "bank": {
+                  "x": 0,
+                  "z": 0
+                },
+                "cooldown": 45,
+                "elapsed": 0,
+                "facing": 0,
+                "phase": "Grazing"
+              },
+              "final_departure": false,
+              "food": 0,
+              "fright": 0,
+              "fright_heading": 0,
+              "fright_spent": false,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -12
+              },
+              "id": 300,
+              "knock": {
+                "x": 0.15306761860847473,
+                "z": -2.277337074279785
+              },
+              "max_health": 0,
+              "phase": 2.7931463718414307,
+              "pos": {
+                "x": 1.8804035186767578,
+                "z": -10.469169616699219
+              },
+              "rage": 0,
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 2.493499994277954,
+              "story_fleeing": false,
+              "story_returning": false,
+              "stun": 0.2134999930858612,
+              "windup": 0,
+              "yaw": 0.3217505216598511
+            },
+            "guard": {
+              "cooldown": 1.093500018119812,
+              "health": 132,
+              "pos": {
+                "x": 1.4343960285186768,
+                "z": -9.087952613830566
+              },
+              "yaw": -3.173957347869873
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 0",
+          "pass": true
+        },
+        {
+          "name": "guard resumes the camp patrol after combat",
+          "pass": true,
+          "detail": {
+            "cooldown": 0.44909992814064026,
+            "health": 85.05839538574219,
+            "pos": {
+              "x": 0.6993735432624817,
+              "z": -7.468677520751953
+            },
+            "yaw": -0.16729044914245605
+          }
+        },
+        {
+          "name": "camp guard attacks without movement at player 48",
+          "pass": true,
+          "detail": {
+            "page": 1,
+            "player": [
+              48,
+              40
+            ],
+            "raider": {
+              "alert": 8,
+              "ambush_returning": false,
+              "ambush_spent": false,
+              "charge": 0,
+              "charge_hit": false,
+              "combo": 0,
+              "cooldown": 1.2915000915527344,
+              "corpse": 0,
+              "drinking": {
+                "bank": {
+                  "x": 0,
+                  "z": 0
+                },
+                "cooldown": 45,
+                "elapsed": 0,
+                "facing": 0,
+                "phase": "Grazing"
+              },
+              "final_departure": false,
+              "food": 0,
+              "fright": 0,
+              "fright_heading": 0,
+              "fright_spent": false,
+              "health": 63,
+              "home": {
+                "x": 0,
+                "z": -12
+              },
+              "id": 300,
+              "knock": {
+                "x": -0.33146196603775024,
+                "z": -3.417384624481201
+              },
+              "max_health": 0,
+              "phase": 2.3724586963653564,
+              "pos": {
+                "x": 1.228922724723816,
+                "z": -10.975166320800781
+              },
+              "rage": 0,
+              "respawn": 0,
+              "rush": false,
+              "sena_hit": true,
+              "species": "Nomad",
+              "speed": 0,
+              "stagger_resist": 2.561300039291382,
+              "story_fleeing": false,
+              "story_returning": false,
+              "stun": 0.28129997849464417,
+              "windup": 0,
+              "yaw": 0.321750283241272
+            },
+            "guard": {
+              "cooldown": 1.1613000631332397,
+              "health": 132,
+              "pos": {
+                "x": 1.140217900276184,
+                "z": -9.402837753295898
+              },
+              "yaw": -2.958059072494507
+            },
+            "duty": "Guard",
+            "food": 24
+          }
+        },
+        {
+          "name": "guard resumes and repels raid at player 48",
+          "pass": true
+        },
+        {
+          "name": "browser stays error free",
+          "pass": true,
+          "detail": []
+        }
+      ]
+    },
+    {
+      "mode": "screenplay dialogue",
+      "checks": [
+        "camp narration begins at the camp",
+        "resuming explains the chapter before field dialogue",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved",
+        "camp narration begins at the camp",
+        "resuming explains the chapter before field dialogue",
+        "subtitle names its speaker",
+        "subtitle uses the selected language",
+        "camp X opens current dialogue",
+        "dialogue freezes time, food and hunger",
+        "confirm advances one line",
+        "back preserves chapter and view",
+        "memory and completed line are saved"
+      ]
+    },
+    {
+      "mode": "landscape",
+      "checks": [
+        "jade dry: landscape follows saved chapter (0, [0,0])",
+        "jade dry: all regions remain traversable",
+        "jade dry: only chapter-appropriate actors are staged",
+        "jade dry: scene renders without WebGL errors",
+        "jade drought: landscape follows saved chapter (19, [0,1])",
+        "jade drought: all regions remain traversable",
+        "jade drought: only chapter-appropriate actors are staged",
+        "jade: recovery preserves the same camera",
+        "jade drought: scene renders without WebGL errors",
+        "jade restored: landscape follows saved chapter (24, [1,1])",
+        "jade restored: all regions remain traversable",
+        "jade restored: only chapter-appropriate actors are staged",
+        "jade: recovery preserves the same camera",
+        "jade restored: scene renders without WebGL errors",
+        "spring dry: landscape follows saved chapter (0, [0,0])",
+        "spring dry: all regions remain traversable",
+        "spring dry: only chapter-appropriate actors are staged",
+        "spring dry: scene renders without WebGL errors",
+        "spring drought: landscape follows saved chapter (19, [0,1])",
+        "spring drought: all regions remain traversable",
+        "spring drought: only chapter-appropriate actors are staged",
+        "spring: recovery preserves the same camera",
+        "spring drought: scene renders without WebGL errors",
+        "spring restored: landscape follows saved chapter (24, [1,1])",
+        "spring restored: all regions remain traversable",
+        "spring restored: only chapter-appropriate actors are staged",
+        "spring: recovery preserves the same camera",
+        "spring restored: scene renders without WebGL errors",
+        "spring retreat releases the herd and keeps the ambush chapter active",
+        "both spring visitors are living gazelles entering or approaching the bank",
+        "both gazelles reach the bank after reloading without changing the chapter",
+        "early spring: the shore offers drinking",
+        "early spring: drinking restores stamina and records its source",
+        "early jade: the shore offers drinking",
+        "early jade: drinking restores stamina and records its source",
+        "the former basin offers neither a drinking prompt nor a drink",
+        "Chinese atlas shows the whole map at the start",
+        "English atlas shows the whole map at the start",
+        "landscape scenes have no browser or shader errors"
+      ]
+    },
+    {
+      "mode": "music",
+      "checks": [
+        "all four Ogg streams load without a story track",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}},\"actual\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}}})",
+        "camp gameplay plays the exploration cue",
+        "music produces nonzero PCM at the Web Audio output",
+        "pause lowers music and preserves its scene",
+        "camp conversation opens",
+        "ordinary dialogue keeps music audible",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":-28,\"z\":8}},\"actual\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":-27.859222412109375,\"z\":8.287368774414062}}})",
+        "leaving camp plays the exploration cue",
+        "loss of focus stops every music stream",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":2,\"stores\":0,\"pos\":{\"x\":-28,\"z\":8}},\"actual\":{\"chapter\":2,\"stores\":0,\"pos\":{\"x\":-27.859222412109375,\"z\":8.287368774414062}}})",
+        "journal opens an ordinary story",
+        "ordinary story keeps the exploration cue audible",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":-28,\"z\":8}},\"actual\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":-27.859222412109375,\"z\":8.287368774414062}}})",
+        "retreat keeps music playing at sample 1",
+        "retreat keeps music playing at sample 2",
+        "retreat keeps music playing at sample 3",
+        "retreat keeps music playing at sample 4",
+        "retreat keeps music playing at sample 5",
+        "retreat keeps music playing at sample 6",
+        "returning to camp keeps the exploration cue",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":22,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}},\"actual\":{\"chapter\":22,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}}})",
+        "first finale chapter plays the exclusive victory cue",
+        "summit finale scene keeps the victory cue",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":24,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}},\"actual\":{\"chapter\":24,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}}})",
+        "resuming the unread ending plays victory music",
+        "completed-story exploration returns to wild music",
+        "journal replay selects victory music for the ending",
+        "main menu plays its cue even with a saved chapter",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":1,\"stores\":0,\"pos\":{\"x\":-28,\"z\":8}},\"actual\":{\"chapter\":1,\"stores\":0,\"pos\":{\"x\":-28,\"z\":8}}})",
+        "ordinary unread story resumed from the menu plays gameplay music",
+        "threat plays combat music below exploration volume",
+        "saved scene enters the expected page",
+        "saved music fixture is restored ({\"expected\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}},\"actual\":{\"chapter\":0,\"stores\":0,\"pos\":{\"x\":0,\"z\":8}}})",
+        "disabled music stops every stream",
+        "disabled music produces silent PCM",
+        "no browser runtime errors"
+      ]
+    },
+    {
+      "mode": "screenplay field actors",
+      "checks": [
+        "staged chapter 1 enters gameplay (page 1)",
+        "staged chapter 1 restores the requested save",
+        "chapter 1: no separate water family",
+        "chapter 1: Sena respects story entry",
+        "chapter 1: Nara respects story entry",
+        "chapter 1: sisters respect recruitment without duplicate field actors",
+        "chapter 1: cubs respect both rescue chapters",
+        "chapter 1: reload keeps recruitment and staging",
+        "staged chapter 2 enters gameplay (page 1)",
+        "staged chapter 2 restores the requested save",
+        "chapter 2: no separate water family",
+        "chapter 2: Sena respects story entry",
+        "chapter 2: Nara respects story entry",
+        "chapter 2: sisters respect recruitment without duplicate field actors",
+        "chapter 2: cubs respect both rescue chapters",
+        "chapter 2: reload keeps recruitment and staging",
+        "staged chapter 3 enters gameplay (page 1)",
+        "staged chapter 3 restores the requested save",
+        "chapter 3: no separate water family",
+        "chapter 3: Sena respects story entry",
+        "chapter 3: Nara respects story entry",
+        "chapter 3: sisters respect recruitment without duplicate field actors",
+        "chapter 3: cubs respect both rescue chapters",
+        "chapter 3: reload keeps recruitment and staging",
+        "staged chapter 4 enters gameplay (page 1)",
+        "staged chapter 4 restores the requested save",
+        "chapter 4: no separate water family",
+        "chapter 4: Sena respects story entry",
+        "chapter 4: Nara respects story entry",
+        "chapter 4: sisters respect recruitment without duplicate field actors",
+        "chapter 4: cubs respect both rescue chapters",
+        "chapter 4: reload keeps recruitment and staging",
+        "staged chapter 6 enters gameplay (page 1)",
+        "staged chapter 6 restores the requested save",
+        "chapter 6: no separate water family",
+        "chapter 6: Sena respects story entry",
+        "chapter 6: Nara respects story entry",
+        "chapter 6: sisters respect recruitment without duplicate field actors",
+        "chapter 6: cubs respect both rescue chapters",
+        "chapter 6: reload keeps recruitment and staging",
+        "staged chapter 7 enters gameplay (page 1)",
+        "staged chapter 7 restores the requested save",
+        "chapter 7: no separate water family",
+        "chapter 7: Sena respects story entry",
+        "chapter 7: Nara respects story entry",
+        "chapter 7: sisters respect recruitment without duplicate field actors",
+        "chapter 7: cubs respect both rescue chapters",
+        "chapter 7: reload keeps recruitment and staging",
+        "staged chapter 11 enters gameplay (page 1)",
+        "staged chapter 11 restores the requested save",
+        "chapter 11: no separate water family",
+        "chapter 11: Sena respects story entry",
+        "chapter 11: Nara respects story entry",
+        "chapter 11: sisters respect recruitment without duplicate field actors",
+        "chapter 11: cubs respect both rescue chapters",
+        "chapter 11: reload keeps recruitment and staging",
+        "staged chapter 12 enters gameplay (page 1)",
+        "staged chapter 12 restores the requested save",
+        "chapter 12: no separate water family",
+        "chapter 12: Sena respects story entry",
+        "chapter 12: Nara respects story entry",
+        "chapter 12: sisters respect recruitment without duplicate field actors",
+        "chapter 12: cubs respect both rescue chapters",
+        "chapter 12: reload keeps recruitment and staging",
+        "staged chapter 14 enters gameplay (page 1)",
+        "staged chapter 14 restores the requested save",
+        "chapter 14: no separate water family",
+        "chapter 14: Sena respects story entry",
+        "chapter 14: Nara respects story entry",
+        "chapter 14: sisters respect recruitment without duplicate field actors",
+        "chapter 14: cubs respect both rescue chapters",
+        "chapter 14: reload keeps recruitment and staging",
+        "staged chapter 15 enters gameplay (page 1)",
+        "staged chapter 15 restores the requested save",
+        "chapter 15: no separate water family",
+        "chapter 15: Sena respects story entry",
+        "chapter 15: Nara respects story entry",
+        "chapter 15: sisters respect recruitment without duplicate field actors",
+        "chapter 15: cubs respect both rescue chapters",
+        "chapter 15: reload keeps recruitment and staging",
+        "staged chapter 3 enters gameplay (page 1)",
+        "staged chapter 3 restores the requested save",
+        "chapter 3: Sena exists",
+        "chapter 3: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter 4 enters gameplay (page 1)",
+        "staged chapter 4 restores the requested save",
+        "chapter 4: Sena exists",
+        "chapter 4: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter 7 enters gameplay (page 1)",
+        "staged chapter 7 restores the requested save",
+        "chapter 7: Nara exists",
+        "chapter 7: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter 8 enters gameplay (page 1)",
+        "staged chapter 8 restores the requested save",
+        "chapter 8: Nara exists",
+        "chapter 8: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter 16 enters gameplay (page 1)",
+        "staged chapter 16 restores the requested save",
+        "spring guards remain active during the battle",
+        "joined sisters remain available for the spring battle",
+        "spring battle does not stage drinking actors",
+        "staged chapter 16 enters gameplay (page 1)",
+        "staged chapter 16 restores the requested save",
+        "spring cleared state survives reload",
+        "chapter 16: Imani exists",
+        "joined sisters are both staged at the spring",
+        "chapter 16: cub count",
+        "performers are separate from damageable animals",
+        "field geometry renders",
+        "staged chapter 25 enters gameplay (page 1)",
+        "staged chapter 25 restores the requested save",
+        "saved camp cub moves beside Nara's resting site",
+        "camp cub stays closer to Nara than Sena",
+        "staged chapter 14 enters gameplay (page 1)",
+        "staged chapter 14 restores the requested save",
+        "Shared: Nara waits for distant player",
+        "staged chapter 14 enters gameplay (page 1)",
+        "staged chapter 14 restores the requested save",
+        "Shared: Nara guides on physical terrain",
+        "Shared: guide and objective remain visible",
+        "staged chapter 14 enters gameplay (page 1)",
+        "staged chapter 14 restores the requested save",
+        "Separate: Nara waits for distant player",
+        "staged chapter 14 enters gameplay (page 1)",
+        "staged chapter 14 restores the requested save",
+        "Separate: Nara guides on physical terrain",
+        "Separate: guide and objective remain visible",
+        "no runtime errors"
+      ]
+    },
+    {
+      "mode": "narrative clarity",
+      "checks": [
+        "chapter 1 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (zh): resumed purpose, HUD, map, journal and reading time",
+        "chapter 1 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 3 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 9 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 15 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 16 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 17 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 19 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 21 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 23 (en): resumed purpose, HUD, map, journal and reading time",
+        "chapter 24 (en): resumed purpose, HUD, map, journal and reading time"
+      ]
+    },
+    {
+      "mode": "pride food missions",
+      "checks": [
+        "5 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (zh): 5 existing completes without spending",
+        "5 portions (zh): 7 existing completes without spending",
+        "10 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (zh): 10 existing completes without spending",
+        "10 portions (zh): 12 existing completes without spending",
+        "reunion illustration hands off to the reserve goal (zh)",
+        "20 portions (zh): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (zh): 20 existing completes without spending",
+        "20 portions (zh): 22 existing completes without spending",
+        "5 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "5 portions (en): 5 existing completes without spending",
+        "5 portions (en): 7 existing completes without spending",
+        "10 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "10 portions (en): 10 existing completes without spending",
+        "10 portions (en): 12 existing completes without spending",
+        "reunion illustration hands off to the reserve goal (en)",
+        "20 portions (en): trigger, HUD, map, journal, reload, controller collection and completion",
+        "20 portions (en): 20 existing completes without spending",
+        "20 portions (en): 22 existing completes without spending"
+      ]
+    },
+    {
+      "mode": "common prey drinking",
+      "checks": [
+        "Gazelle: walk, lower head, drink, raise head, return",
+        "Gazelle: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Gazelle: controller bite and food collection at bank",
+        "Zebra: walk, lower head, drink, raise head, return",
+        "Zebra: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Zebra: controller bite and food collection at bank",
+        "Warthog: walk, lower head, drink, raise head, return",
+        "Warthog: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Warthog: controller bite and food collection at bank",
+        "Buffalo: walk, lower head, drink, raise head, return",
+        "Buffalo: saved drink resumes; controller stealth approach triggers escape inside detection range",
+        "Buffalo: controller bite and food collection at bank"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "water relationships",
+      "checks": [
+        "drought: the approach from the painted stones leads toward Splitrock",
+        "drought: controller reaches the new bank approach along the terrain",
+        "chapter three: Sena alone (true)",
+        "chapter three: not recruited (true)",
+        "chapter three: context describes the unfamiliar lioness (true)",
+        "chapter three: scent precedes the drinking performance (true)",
+        "chapter three: marked bank explains Sena's drinking (true)",
+        "chapter three: Y leaves scent and opens the meeting (true)",
+        "chapter three: no retreat is needed (true)",
+        "Sena illustrated scene selected (true)",
+        "Sena page 1 has no cub parentage (true)",
+        "Sena page 2 has no cub parentage (true)",
+        "Sena page 3 has no cub parentage (true)",
+        "Sena page 4 has no cub parentage (true)",
+        "drought: four adult lionesses (true,true)",
+        "drought: exact existing cub count (true,true)",
+        "drought: X is collective drinking (true,true)",
+        "drought: discovered spring context guides the whole pride (true,true)",
+        "drought: companions walk continuously (true,true)",
+        "drought: X starts drinking (true,true)",
+        "drought: drinking context describes approaching companions (true,true)",
+        "drought: all arrive before completion (true,true)",
+        "drought: collective drink opens withdrawal (true,true)",
+        "drought illustrated scene selected (true,true)",
+        "drought story expresses group survival (true,true)",
+        "drought: four adult lionesses (false,true)",
+        "drought: exact existing cub count (false,true)",
+        "drought: X is collective drinking (false,true)",
+        "drought: discovered spring context guides the whole pride (false,true)",
+        "drought: companions walk continuously (false,true)",
+        "drought: X starts drinking (false,true)",
+        "drought: drinking context describes approaching companions (false,true)",
+        "drought: all arrive before completion (false,true)",
+        "drought: collective drink opens withdrawal (false,true)",
+        "drought illustrated scene selected (false,true)",
+        "drought story expresses group survival (false,true)",
+        "chapter three: Sena alone (false)",
+        "chapter three: not recruited (false)",
+        "chapter three: context describes the unfamiliar lioness (false)",
+        "chapter three: scent precedes the drinking performance (false)",
+        "chapter three: marked bank explains Sena's drinking (false)",
+        "chapter three: Y leaves scent and opens the meeting (false)",
+        "chapter three: no retreat is needed (false)",
+        "Sena illustrated scene selected (false)",
+        "Sena page 1 has no cub parentage (false)",
+        "Sena page 2 has no cub parentage (false)",
+        "Sena page 3 has no cub parentage (false)",
+        "Sena page 4 has no cub parentage (false)",
+        "drought: four adult lionesses (true,false)",
+        "drought: exact existing cub count (true,false)",
+        "drought: X is collective drinking (true,false)",
+        "drought: discovered spring context guides the whole pride (true,false)",
+        "drought: companions walk continuously (true,false)",
+        "drought: X starts drinking (true,false)",
+        "drought: drinking context describes approaching companions (true,false)",
+        "drought: all arrive before completion (true,false)",
+        "drought: collective drink opens withdrawal (true,false)",
+        "drought illustrated scene selected (true,false)",
+        "drought story expresses group survival (true,false)",
+        "drought: four adult lionesses (false,false)",
+        "drought: exact existing cub count (false,false)",
+        "drought: X is collective drinking (false,false)",
+        "drought: discovered spring context guides the whole pride (false,false)",
+        "drought: companions walk continuously (false,false)",
+        "drought: X starts drinking (false,false)",
+        "drought: drinking context describes approaching companions (false,false)",
+        "drought: all arrive before completion (false,false)",
+        "drought: collective drink opens withdrawal (false,false)",
+        "drought illustrated scene selected (false,false)",
+        "drought story expresses group survival (false,false)",
+        "no browser errors"
+      ]
+    },
+    {
+      "mode": "prey camp avoidance",
+      "checks": [
+        "Gazelle: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+        "Zebra: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+        "Warthog: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+        "Buffalo: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+        "Giraffe: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside",
+        "Elephant: saved prey walks out, cancels camp drinking, ignores inward impulse and stays outside"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "third-act Thorn retreat",
+      "checks": [
+        "three guards staged (chapter 15, zh)",
+        "actual final blow causes living retreat (chapter 15, zh)",
+        "defeat does not count as a hunt (chapter 15, zh)",
+        "defeated lioness runs away (chapter 15, zh)",
+        "retreat survives reload (chapter 15, zh)",
+        "roar sends all three fleeing alive (chapter 15, zh)",
+        "victory records all three defeats (chapter 15, zh)",
+        "reload preserves victory and reward (chapter 15, zh)",
+        "three guards staged (chapter 18, zh)",
+        "actual final blow causes living retreat (chapter 18, zh)",
+        "defeat does not count as a hunt (chapter 18, zh)",
+        "defeated lioness runs away (chapter 18, zh)",
+        "retreat survives reload (chapter 18, zh)",
+        "roar sends all three fleeing alive (chapter 18, zh)",
+        "victory records all three defeats (chapter 18, zh)",
+        "eight portions paid once (chapter 18, zh)",
+        "reload preserves victory and reward (chapter 18, zh)",
+        "three guards staged (chapter 15, en)",
+        "actual final blow causes living retreat (chapter 15, en)",
+        "defeat does not count as a hunt (chapter 15, en)",
+        "defeated lioness runs away (chapter 15, en)",
+        "retreat survives reload (chapter 15, en)",
+        "roar sends all three fleeing alive (chapter 15, en)",
+        "victory records all three defeats (chapter 15, en)",
+        "reload preserves victory and reward (chapter 15, en)",
+        "three guards staged (chapter 18, en)",
+        "actual final blow causes living retreat (chapter 18, en)",
+        "defeat does not count as a hunt (chapter 18, en)",
+        "defeated lioness runs away (chapter 18, en)",
+        "retreat survives reload (chapter 18, en)",
+        "roar sends all three fleeing alive (chapter 18, en)",
+        "victory records all three defeats (chapter 18, en)",
+        "eight portions paid once (chapter 18, en)",
+        "reload preserves victory and reward (chapter 18, en)"
+      ]
+    },
+    {
+      "mode": "standalone lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -3.331313371658325,
+              0.11999999731779099
+            ],
+            "after": [
+              -3.331313371658325,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "page exit saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.122679767732651,
+            "after": [
+              0.4003048539161682,
+              -0.08459238708019257
+            ],
+            "position": [
+              0.4003048539161682,
+              -0.08459238708019257
+            ]
+          }
+        },
+        {
+          "name": "held stick cannot move the pause selection until centered",
+          "pass": true,
+          "detail": {
+            "held": [
+              2,
+              0
+            ],
+            "afterCentering": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        },
+        {
+          "name": "leaving a scene preview does not touch the journey save",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "hosted lifecycle",
+      "checks": [
+        {
+          "name": "reload restores the exact camera heading and pitch",
+          "pass": true,
+          "detail": {
+            "before": [
+              -3.3087027072906494,
+              0.11999999731779099
+            ],
+            "after": [
+              -3.3087027072906494,
+              0.11999999731779099
+            ]
+          }
+        },
+        {
+          "name": "saving after backup recovery keeps the valid backup",
+          "pass": true,
+          "detail": {
+            "primary": 2,
+            "backup": 2
+          }
+        },
+        {
+          "name": "host deactivation saves even with rendering suspended",
+          "pass": true,
+          "detail": {
+            "movement": 2.1638401639488594,
+            "saved": {
+              "x": 0.3599188,
+              "z": -0.13369696
+            },
+            "position": [
+              0.3599188029766083,
+              -0.13369695842266083
+            ]
+          }
+        },
+        {
+          "name": "an interruption in Settings keeps the latest choice on reload",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification"
+      ]
+    },
+    {
+      "mode": "sandboxed player",
+      "checks": [
+        "start",
+        "movement",
+        "pause",
+        "journal",
+        "reload persistence",
+        "corrupt save backup recovery",
+        "injected background notification",
+        "opaque origin",
+        "custom key mapping"
+      ]
+    },
+    {
+      "mode": "rendering",
+      "checks": [
+        "seven 1024×768 scenes",
+        "Chinese story, combat cues, encounters and den pages at 640×480",
+        "wide 1280×720"
+      ]
+    }
+  ]
+}

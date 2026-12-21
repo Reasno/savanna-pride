@@ -1138,17 +1138,33 @@ impl Ui {
                 .enumerate()
             {
                 let x = x + i as f32 * (box_w + 12.);
-                let tone = if a.choice == i { UMBER } else { TEAL };
-                fill(x, top, box_w, (433. - top).max(60.), tone, 225);
-                if a.choice == i {
-                    fill(x, top, 3., (433. - top).max(60.), GOLD, 255);
+                let selected = a.choice == i;
+                let box_h = (433. - top).max(60.);
+                fill(
+                    x,
+                    top,
+                    box_w,
+                    box_h,
+                    if selected { GOLD } else { TEAL },
+                    if selected { 255 } else { 225 },
+                );
+                if selected {
+                    unsafe {
+                        r::DrawRectangleLinesEx(rect(x, top, box_w, box_h), 2., rgb(INK));
+                        r::DrawTriangle(
+                            point(x + 13., top + 10.),
+                            point(x + 13., top + 24.),
+                            point(x + 22., top + 17.),
+                            rgb(PAPER_INK),
+                        );
+                    }
                 }
                 self.text(
                     label,
-                    x + 12.,
+                    x + 30.,
                     top + 7.,
                     17.,
-                    if a.choice == i { GOLD } else { INK },
+                    if selected { PAPER_INK } else { INK },
                 );
                 self.wrap(
                     effect.get(self.zh),
@@ -1156,7 +1172,7 @@ impl Ui {
                     top + 28.,
                     14.,
                     box_w - 24.,
-                    if a.choice == i { INK } else { SOFT },
+                    if selected { PAPER_INK } else { SOFT },
                 );
             }
             self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);

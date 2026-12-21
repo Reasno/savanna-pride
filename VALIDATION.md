@@ -1,5 +1,25 @@
 # 旷野狮群验证
 
+## 剧情分支选择
+
+第七、十二、十八章的分支页面用实心金色底、深色文字、浅色边框和标题前的指针
+标出当前选项；另一选项使用深青色底。方向键或摇杆左右切换时，标记同步移动。
+标题与说明字号保持一致，按 A 确认当前选项。
+
+12 组浏览器检查全部通过，覆盖三处剧情分支、两种语言和两个选项，
+以及逐页阅读、跳到抉择、方向键与摇杆切换、长按边缘、确认和存档恢复。
+39 项原生应用测试通过，19 组、542 项完整浏览器回归全部通过。640×480 的中英文截图完成复核，长英文标题与说明完整可见。
+掌机 ARM64 与浏览器 WASM 包分别通过 100、104 个文件的清单、逐文件校验和、
+可执行格式、素材引用及凭据与本机路径审计。R36S 实机显示待复核。
+
+见[选择检查](previews/story-choice/checks.json)、
+[左侧选中](previews/story-choice/choice-6-0-zh.png)、
+[右侧选中](previews/story-choice/choice-6-1-zh.png)与
+[英文选项](previews/story-choice/choice-17-1-en.png)。
+三处选择的全部状态见[中文画面](previews/story-choice/choices-zh.png)与
+[英文画面](previews/story-choice/choices-en.png)；见[双端包审计](previews/story-choice/package-audit.json)与
+[完整浏览器回归](previews/story-choice/browser-regression.json)。
+
 ## 狮子跳跃肢体动作
 
 主角与赤岩之王使用蓄力、腾空、落地三段骨骼动作。蓄力结束时后爪支撑地面，

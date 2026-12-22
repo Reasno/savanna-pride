@@ -82,11 +82,7 @@ mod tests {
         g.discoveries[4] = true;
         assert!(g.chapter_brief().1.1.contains("位置已经知道"));
         assert!(g.dialogue_words(13, 4).1.contains("你发现的"));
-        assert!(g
-            .exploration_story(12, 3)
-            .unwrap()
-            .1
-            .contains("北上裂石泉"));
+        assert!(g.exploration_story(12, 3).unwrap().1.contains("北上裂石泉"));
         let save = SaveData {
             game: Some(g),
             ..Default::default()

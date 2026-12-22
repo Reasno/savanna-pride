@@ -249,7 +249,7 @@ jobs:
     needs: release
     if: always() && needs.release.result == 'success' && needs.release.outputs.channel == 'dev'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
     env:

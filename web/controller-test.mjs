@@ -99,13 +99,24 @@ export async function testControllers(browser, url, output, {probe=false}={}) {
       check("B alone starts a grounded back dodge",sample.during.game.player.dodge_remaining>0
         && sample.during.game.player.jump===0 && sample.during.game.player.jump_prepare===0);
       await frames(50);
+      // B is classified against the lion head direction, so first align the
+      // head with the camera forward axis using the forward stick.
+      const headingDelta=s=>Math.atan2(
+        Math.sin(s.game.player.yaw-s.camera.yaw),
+        Math.cos(s.game.player.yaw-s.camera.yaw));
+      for(let i=0;i<40 && Math.abs(headingDelta(await inspect()))>0.12;i++){
+        await input([0,-1,0,0]); await frames(4);
+      }
+      await input(); await frames(4);
       sample=await hold([0,1,0,0],[0],3);
-      check("back + B stays a grounded dodge",sample.during.game.player.dodge_remaining>0
-        && sample.during.game.player.jump===0);
-      await frames(30);
+      check("camera-back + B stays a grounded dodge with the head facing forward",
+        sample.during.game.player.dodge_remaining>0 && sample.during.game.player.jump===0,
+        {headingDelta:headingDelta(sample.during)});
+      await frames(40);
       sample=await hold([0,-1,0,0],[0],3);
       check("forward + B starts dedicated jump preparation",
-        sample.during.game.player.jump_prepare>0 || sample.during.game.player.jump>0);
+        sample.during.game.player.jump_prepare>0 || sample.during.game.player.jump>0,
+        {headingDelta:headingDelta(sample.during)});
       check("jump does not grant dodge protection",sample.during.game.player.evade===0);
       await frames(70);
       check("jump lands",(await inspect()).game.player.jump===0);

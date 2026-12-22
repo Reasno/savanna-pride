@@ -7,7 +7,8 @@ import { resolve } from "node:path";
 const output = resolve(process.env.SAVANNA_TEST_OUTPUT || "/tmp/savanna-pride-build/jump");
 await mkdir(output, { recursive: true });
 const server = await serve(), url = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ headless: true,
+  executablePath: process.env.SAVANNA_BROWSER_EXECUTABLE, args: ["--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 640, height: 480 } });
 await context.addInitScript(() => {
   window.testPad = { buttons: [], axes: [0, 0, 0, 0] };
@@ -91,13 +92,13 @@ try {
       get: () => inspection,
       set: value => { inspection = value; sample(value); },
     });
-    testPad.axes = [0,-1,0,0];
+    testPad.axes = [0.95,-0.31,0,0];
     testPad.buttons = [0];
   });
   await page.waitForFunction(() => jumpSamples.some(s => s.height > 0.75));
   const apex = await page.evaluate(() => jumpSamples.reduce(
     (highest, sample) => sample.height > highest.height ? sample : highest));
-  check("forward + B has clearly visible height", apex.height > 0.75,
+  check("shallow forward diagonal + B has clearly visible height", apex.height > 0.75,
     { height: apex.height, elapsed: apex.elapsed });
   await page.waitForFunction(() => jumpAirImage && jumpLandingImage
     && savannaInspection.game.player.jump === 0);
@@ -106,10 +107,16 @@ try {
   await writeFile(resolve(output, "jump-airborne.png"), Buffer.from(images.air.split(",")[1], "base64"));
   await writeFile(resolve(output, "jump-landing.png"), Buffer.from(images.land.split(",")[1], "base64"));
   const distance = Math.hypot(landing.x - start.x, landing.z - start.z);
+  const heading = start.camera.yaw;
+  const dx = landing.x - start.x, dz = landing.z - start.z;
+  const forwardTravel = dx * Math.sin(heading) + dz * Math.cos(heading);
+  const lateralTravel = -dx * Math.cos(heading) + dz * Math.sin(heading);
+  check("diagonal jump follows the input even when lateral travel dominates",
+    lateralTravel > forwardTravel && forwardTravel > 0, { lateralTravel, forwardTravel });
   check("jump keeps controlled 2.4m travel", Math.abs(distance - 2.4) < 0.02, { distance });
   check("landing returns to the ground", landing.game.player.jump === 0
     && landing.game.player.jump_v === 0 && !landing.game.player.ledge_jump);
-  check("one forward + B press produces one jump", landing.game.stats.jumps - start.game.stats.jumps === 1);
+  check("one diagonal + B press produces one jump", landing.game.stats.jumps - start.game.stats.jumps === 1);
   check("jump does not count as a dodge", landing.game.stats.dodges === start.game.stats.dodges);
   await page.waitForFunction(() => savannaInspection.jump_landing === 0);
   await page.evaluate(() => { sampleJump = false; });

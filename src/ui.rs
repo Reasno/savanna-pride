@@ -2594,8 +2594,8 @@ impl Ui {
             (
                 Text("02  Make your move", "02  把握时机"),
                 Text(
-                    "A bites. Forward + B jumps; back + B or B alone dodges back, left/right + B sidesteps. Flank hits do extra damage, even to you.",
-                    "A扑咬。向前+B跳跃；单按B或向后+B后撤，左右+B侧闪。侧翼受击更疼，主角也要护住侧翼。",
+                    "A bites. Move anywhere ahead of the lion and press B to jump. B dodges sideways or back; with no movement it dodges back. Flank hits deal extra damage.",
+                    "A扑咬。朝狮头前方任意方向移动时按B跳跃。朝侧面或后方按B闪避，单按B后撤。侧翼受击更疼。",
                 ),
             ),
             (

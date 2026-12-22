@@ -8,6 +8,6 @@ Play as a wandering male lion in a third-person adventure across the Golden Wild
 
 **Who gets the water?** When a wounded rival pride reaches the spring, go alone to mark the border. Leave them a stretch of bank and share the water, or drive off the guards and claim the hunting ground. That decision changes who stands beside you later.
 
-**First steps:** Hold L2 to stalk and press A to pounce. Forward + B jumps; B alone or back + B dodges backward, and left/right + B sidesteps. When a charge is coming, watch the ground marks, sidestep and counter. X drinks, collects or eats as prompted; Y roars. Select opens the map and journal, and Start pauses the game. Progress saves automatically. Difficulty and camera sensitivity are adjustable.
+**First steps:** Hold L2 to stalk and press A to pounce. Move anywhere ahead of the lion, including diagonally, and press B to jump. B dodges sideways or backward; press B without moving to dodge back. When a charge is coming, watch the ground marks, sidestep and counter. X drinks, collects or eats as prompted; Y roars. Select opens the map and journal, and Start pauses the game. Progress saves automatically. Difficulty and camera sensitivity are adjustable.
 
 Play on handheld or in the browser, in English or Simplified Chinese. The cover and story illustrations use AI-generated artwork. The lion’s calls are edited excerpts from [eardeer’s field recording](https://freesound.org/people/eardeer/sounds/458903/) (CC BY 4.0).

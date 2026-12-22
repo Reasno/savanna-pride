@@ -71,8 +71,17 @@ impl Controls {
     pub fn down(&self, b: B) -> bool {
         (self.held | self.pressed) & b.bit() != 0
     }
-    pub fn forward_jump(&self) -> bool {
-        self.hit(B::B) && self.movement.z < -0.2 && -self.movement.z >= self.movement.x.abs()
+    fn movement_and_jump(&self, camera_yaw: f32, facing: f32) -> (V2, bool) {
+        let forward = V2::from_angle(camera_yaw);
+        // The view looks along +forward with +Y up: screen-right is forward × up.
+        let right = V2::new(-forward.z, forward.x);
+        let movement = right * self.movement.x + forward * (-self.movement.z);
+        let strength = movement.len();
+        let jump = self.hit(B::B)
+            && strength > 0.05
+            // Keep exactly sideways input in the dodge half despite float roundoff.
+            && movement.dot(V2::from_angle(facing)) > strength * 1e-6;
+        (movement, jump)
     }
     pub fn navigate(&mut self, dt: f32, horizontal: bool) -> i32 {
         let axis = if horizontal {
@@ -390,9 +399,7 @@ impl App {
                     self.camera.story_distance = None;
                 }
             }
-            let f = V2::from_angle(self.camera.yaw);
-            // The view looks along +f with +Y up: screen-right is f × up.
-            let right = V2::new(-f.z, f.x);
+            let (movement, jump) = c.movement_and_jump(self.camera.yaw, self.game.player.yaw);
             let reaching_grass = self.game.chapter == 16 && self.game.campaign.steps & 1 == 0;
             let raid_checked = self.game.wild.raid_checked;
             self.refresh_briefing();
@@ -403,10 +410,10 @@ impl App {
             self.game.update(
                 dt,
                 Control {
-                    movement: right * c.movement.x + f * (-c.movement.z),
+                    movement,
                     attack: attack_down && !self.menu_held_attack,
-                    jump: c.forward_jump(),
-                    dodge: c.hit(B::B) && !c.forward_jump(),
+                    jump,
+                    dodge: c.hit(B::B) && !jump,
                     interact: c.hit(B::X),
                     roar: c.hit(B::Y),
                     sprint: c.down(B::R2),
@@ -1023,26 +1030,34 @@ impl App {
 mod tests {
     use super::*;
     #[test]
-    fn b_uses_forward_jump_and_neutral_back_or_side_dodges_without_remapping() {
-        for (movement, jump) in [
-            (V2::new(0., -1.), true),
-            (V2::new(0., -0.3), true),
-            (V2::new(0.4, -0.8), true),
-            (V2::new(0., 1.), false),
-            (V2::new(-1., 0.), false),
-            (V2::new(1., 0.), false),
-            (V2::new(0.8, -0.3), false),
-            (V2::default(), false),
+    fn b_jumps_into_the_lions_forward_half_regardless_of_camera_heading() {
+        let quarter_turn = std::f32::consts::FRAC_PI_2;
+        for (stick, camera, facing, jump) in [
+            (V2::new(0., -1.), 0., 0., true),
+            (V2::new(0., -0.1), 0., 0., true),
+            (V2::new(0.95, -0.31), 0., 0., true),
+            (V2::new(-0.95, -0.31), 0., 0., true),
+            (V2::new(1., 0.), quarter_turn, 0., true),
+            (V2::new(0., -1.), quarter_turn, 0., false),
+            (V2::new(0., -1.), 0., std::f32::consts::PI, false),
+            (V2::new(0.8, 0.3), 0., 0., false),
+            (V2::new(1., 0.), 0., 0., false),
+            (V2::new(0., -0.04), 0., 0., false),
+            (V2::default(), 0., 0., false),
         ] {
             let mut controls = Controls {
                 pressed: B::B.bit(),
-                movement,
+                movement: stick,
                 ..Default::default()
             };
-            assert_eq!(controls.forward_jump(), jump, "{movement:?}");
+            assert_eq!(
+                controls.movement_and_jump(camera, facing).1,
+                jump,
+                "stick={stick:?} camera={camera} facing={facing}"
+            );
             controls.pressed = 0;
             assert!(
-                !controls.forward_jump(),
+                !controls.movement_and_jump(camera, facing).1,
                 "holding movement alone cannot launch"
             );
         }

@@ -35,8 +35,8 @@ actions = { zh-CN = "攻击 / 确认" }
 
 [[controls]]
 button = "b"
-action = "Forward: jump; neutral/back/sides: dodge; menus: back"
-actions = { zh-CN = "向前+B跳跃；单按、向后或左右+B闪避；菜单返回" }
+action = "Move ahead of the lion, including diagonally, to jump; sideways/back or no input: dodge; menus: back"
+actions = { zh-CN = "朝狮头前方移动（含斜前方）按B跳跃；侧后方或单按B闪避；菜单返回" }
 
 [[controls]]
 button = "x"

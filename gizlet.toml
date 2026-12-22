@@ -1,6 +1,6 @@
 id = "com.reasno.savanna-pride"
 name = "Savanna Pride"
-version = "1.3.11"
+version = "1.3.12"
 kind = "app"
 category = "game"
 subcategories = ["adventure", "simulation", "action"]
@@ -35,7 +35,7 @@ actions = { zh-CN = "攻击 / 确认" }
 
 [[controls]]
 button = "b"
-action = "Move ahead of the lion, including diagonally, to jump; sideways/back or no input: dodge; menus: back"
+action = "Jump forward or diagonally; dodge side/back; back"
 actions = { zh-CN = "朝狮头前方移动（含斜前方）按B跳跃；侧后方或单按B闪避；菜单返回" }
 
 [[controls]]

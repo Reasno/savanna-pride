@@ -58,8 +58,8 @@ impl Game {
         }
         Some(match (chapter, page) {
             (12, 3) => Text(
-                "You leave your scent beside the kill. There is no reply. Four companions pant behind you. You have seen Splitrock's water; before facing the intruder, find a safe way for the whole pride to reach it. Nara follows hoofprints around the bloodied grass.",
-                "你在尸体旁留下自己的气味，没有听见回应。四头同伴仍在身后喘息。你已经见过裂石泉的水；面对入侵者之前，先找到让全群安全往返的路。纳拉沿绕开染血草地的蹄印向北走去。",
+                "Four companions pant behind you. There is no time to turn on the trespassing male now. Lead the pride north to Splitrock and claim its bank and the grass around it as your new hunting ground. Nara lowers her muzzle to the hoofprints skirting the bloodied grass and heads north.",
+                "身后四头同伴仍在喘息。眼下顾不上回头追这头越界雄狮，先带全群北上裂石泉，把泉岸和周边草地立成新的猎场。纳拉低头跟上绕开染血草地的蹄印，向北走去。",
             ),
             _ => return None,
         })
@@ -82,7 +82,11 @@ mod tests {
         g.discoveries[4] = true;
         assert!(g.chapter_brief().1.1.contains("位置已经知道"));
         assert!(g.dialogue_words(13, 4).1.contains("你发现的"));
-        assert!(g.exploration_story(12, 3).unwrap().1.contains("见过"));
+        assert!(g
+            .exploration_story(12, 3)
+            .unwrap()
+            .1
+            .contains("北上裂石泉"));
         let save = SaveData {
             game: Some(g),
             ..Default::default()

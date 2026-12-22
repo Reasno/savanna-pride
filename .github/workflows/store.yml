@@ -113,7 +113,8 @@ jobs:
             target: aarch64-apple-darwin
             python: python3
           - name: macOS x64
-            os: macos-15
+            # Native Intel pool keeps this leg off the contended macos-15 arm64 pool.
+            os: macos-15-intel
             target: x86_64-apple-darwin
             python: python3
     runs-on: ${{ matrix.os }}

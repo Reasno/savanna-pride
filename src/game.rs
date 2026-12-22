@@ -313,6 +313,60 @@ mod roar_tests {
     }
 
     #[test]
+    fn opening_gazelle_barely_notices_a_stalking_player() {
+        let world = World::with_solids(vec![]);
+        let mut g = Game::default();
+        g.animals = vec![Animal::new(0, Species::Gazelle, V2::new(-10., -12.), 0.)];
+        let prey = g.animals[0].pos;
+        let detection =
+            |offset, skill| g.animals[0].stalk_detection_for(prey + offset, skill, true);
+        assert!((detection(V2::new(0., 4.), 0) - 0.7).abs() < 0.001);
+        assert!((detection(V2::new(4., 0.), 0) - 0.3).abs() < 0.001);
+        assert!((detection(V2::new(0., -4.), 0) - 0.18).abs() < 0.001);
+        assert!((detection(V2::new(0., 4.), 5) - 0.56).abs() < 0.001);
+        for distance in [1., 2.5, 4.9] {
+            let mut g = Game::default();
+            g.animals.retain(|a| a.id == 0);
+            g.animals[0].pos = V2::new(-10., -12.);
+            g.animals[0].home = g.animals[0].pos;
+            g.animals[0].yaw = 0.;
+            g.player.pos = g.animals[0].pos + V2::new(0., distance);
+            g.player.yaw = std::f32::consts::PI;
+            for _ in 0..12 {
+                g.update(
+                    1. / 60.,
+                    Control {
+                        stalk: true,
+                        ..Default::default()
+                    },
+                    &world,
+                );
+            }
+            assert_eq!(g.animals[0].alert, 0., "distance {distance}");
+        }
+        let mut regular = Game::default();
+        regular.chapter = 1;
+        regular.animals.retain(|a| a.id == 0);
+        regular.animals[0].pos = V2::new(-10., -12.);
+        regular.animals[0].home = regular.animals[0].pos;
+        regular.animals[0].yaw = 0.;
+        for distance in [1., 2.5, 4.9] {
+            regular.animals[0].alert = 0.;
+            regular.player.pos = regular.animals[0].pos + V2::new(0., distance);
+            regular.player.yaw = std::f32::consts::PI;
+            regular.update(
+                1. / 60.,
+                Control {
+                    stalk: true,
+                    ..Default::default()
+                },
+                &world,
+            );
+            assert_eq!(regular.animals[0].alert, 6., "distance {distance}");
+        }
+    }
+
+    #[test]
     fn player_front_flank_and_rear_adjust_attack_damage_but_not_dodges() {
         for (source, expected) in [
             (V2::new(0., 1.), 66.),
@@ -745,6 +799,14 @@ impl Animal {
         };
         (7. - 4. * smooth(35., 65.) - 1.2 * smooth(115., 145.)) * (1. - 0.04 * skill.min(5) as f32)
     }
+    fn stalk_detection_for(&self, player: V2, skill: u32, opening_gazelle: bool) -> f32 {
+        self.stalk_detection(player, skill)
+            * if opening_gazelle {
+                OPENING_GAZELLE_STALK_SCALE
+            } else {
+                1.
+            }
+    }
 
     pub(crate) fn reset_opportunities(&mut self) {
         self.fright = 0.;
@@ -1115,6 +1177,7 @@ pub const BITE_CYCLE: f32 = 0.52;
 pub const BITE_CONTACT: f32 = 0.18;
 const BITE_LANDED: f32 = 0.46;
 pub const BITE_DISTANCE: f32 = 1.65;
+const OPENING_GAZELLE_STALK_SCALE: f32 = 0.1;
 
 /// Forward travel and height above the ground for the attack's two bounds.
 pub fn bite_arc(remaining: f32) -> (f32, f32) {
@@ -1788,9 +1851,10 @@ impl Game {
         self.player.hunger >= 99.
     }
 
-    /// Show Full when another meal from the available stores would be refused.
+    /// Show Full during meal recovery, including after the last stored portion.
     pub fn full_label(&self) -> bool {
-        self.pride.stores > 0 && self.meal_block_reason().is_some()
+        (self.wild.meal_cooldown > 0. || self.pride.stores > 0)
+            && self.meal_block_reason().is_some()
     }
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
         if self.wild.meal_cooldown > 0. {
@@ -2145,7 +2209,12 @@ impl Game {
             {
                 if !a.ambush_spent
                     && a.alert == 0.
-                    && a.pos.dist(p) >= a.stalk_detection(p, self.player.skills[1])
+                    && a.pos.dist(p)
+                        >= a.stalk_detection_for(
+                            p,
+                            self.player.skills[1],
+                            self.chapter == 0 && a.id == 0 && a.species == Species::Gazelle,
+                        )
                 {
                     a.ambush_spent = true;
                     self.player.ambush_target = Some(a.id);
@@ -3204,7 +3273,7 @@ impl Game {
             let detection = if defender.is_some() {
                 38.
             } else if self.player.stalking && !a.species.predator() {
-                a.stalk_detection(human, self.player.skills[1])
+                a.stalk_detection_for(human, self.player.skills[1], opening_gazelle)
             } else if self.player.stalking {
                 3.1 - self.player.skills[1] as f32 * 0.25
             } else if self.player.speed > 6. {
@@ -6912,6 +6981,23 @@ mod tests {
         assert!(!g.full_label());
     }
     #[test]
+    fn last_stored_meal_keeps_full_label_until_cooldown_ends() {
+        let world = World::new();
+        let mut g = Game::default();
+        g.pride.stores = 1;
+        g.player.hunger = 36.;
+        assert!(g.eat());
+        assert_eq!(g.pride.stores, 0);
+        assert!(g.full_label());
+        assert!(!g.eat());
+        for _ in 0..130 {
+            g.update(0.05, Control::default(), &world);
+            assert_eq!(g.full_label(), g.wild.meal_cooldown > 0.);
+        }
+        assert_eq!(g.wild.meal_cooldown, 0.);
+        assert!(!g.full_label());
+    }
+    #[test]
     fn full_label_matches_meal_refusal_with_available_food() {
         for hunger in [0., 24.9, 36., 98.9, 99., 100.] {
             for cooldown in [0., 0.001, 6.] {
@@ -6924,7 +7010,7 @@ mod tests {
                         g.wild.meal_cooldown = cooldown;
                         let label = g.full_label();
                         let ate = g.eat();
-                        assert_eq!(label, stores > 0 && !ate);
+                        assert_eq!(label, (cooldown > 0. || stores > 0) && !ate);
                         assert_eq!(g.pride.stores, stores - u32::from(ate));
                     }
                 }

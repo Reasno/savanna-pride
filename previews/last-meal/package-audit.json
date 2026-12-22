@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "packages": [
+    {
+      "file": "com.reasno.savanna-pride-1.3.6-aarch64-unknown-linux-gnu-lite.gzl",
+      "files": 100,
+      "sha256": "8977367ede7db3d3aeddd88b85ccd8ce1034819db22f15b171c5b9be9f444796"
+    },
+    {
+      "file": "com.reasno.savanna-pride-1.3.6-wasm32-unknown-emscripten-full.gzl",
+      "files": 104,
+      "sha256": "7275dfac580b193c0e9d0d3cb5e38d3289afa117022a4805b4f06d93cc9118e0"
+    }
+  ],
+  "shared_assets": {
+    "name": "game",
+    "mount": "assets",
+    "size": 47416989,
+    "sha256": "d2f98cfde2d67c1650163285916e2be9109a3338c62836da59d82781599097f5"
+  }
+}

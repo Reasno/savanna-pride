@@ -62,8 +62,31 @@ RUN = {
     "elephant": ((0,.50,.18,.68),.57,.081,.025),
 }
 
+def clear_elephant_trunk(skull, jaw, jaw_root, samples):
+    """Swing the weighted lower trunk forward when the head dips."""
+    pivot = jaw @ jaw_root
+    points = [(skull @ p, (jaw @ p)-pivot, w) for p,w in samples]
+
+    def lowest(angle):
+        sine, cosine = math.sin(angle), math.cos(angle)
+        return min(a.z*(1-w) + (pivot.z+b.z*cosine-b.y*sine)*w for a,b,w in points)
+
+    clearance = .045
+    if lowest(0.) >= clearance:
+        return jaw
+    lo, hi = 0., 1.15
+    for _ in range(16):
+        mid = (lo+hi)*.5
+        if lowest(mid) < clearance:
+            lo = mid
+        else:
+            hi = mid
+    swing = Matrix.Translation(pivot) @ Matrix.Rotation(-hi,4,"X") @ Matrix.Translation(-pivot)
+    return swing @ jaw
+
+
 def animate(name,rig,legs,spec,gait,only=None,*,drink_fit=None,plant_feet=False,tail_clearance=False,
-            hind_profile=None):
+            hind_profile=None,trunk_samples=()):
     import lion_motion
     sh,cr,fr,rr,_,_,_,_,_,_,fam=spec
     walk,run,_,_=gait
@@ -220,6 +243,9 @@ def animate(name,rig,legs,spec,gait,only=None,*,drink_fit=None,plant_feet=False,
                     drop=max(drop,hip.y-target.y-budget)
                 for skin in skins.values():
                     skin.translation+=xyz((0,-drop,0))
+            if trunk_samples:
+                skins["jaw"] = clear_elephant_trunk(skins["skull"],skins["jaw"],
+                                                    rest["jaw"].translation,trunk_samples)
             if tail_clearance:
                 # The hanging tail follows the pelvis but clears the ground
                 # during the deepest chest and hip compression.

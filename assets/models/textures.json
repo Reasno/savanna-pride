@@ -7,7 +7,7 @@
   "texture": "assets/models/materials.png",
   "sandstone_source": "assets/art/golden-stone.jpg",
   "sandstone_sha256": "bae523ae55db97e7d5394338e6770880bc340aac58cbc065dfb7750d9f4addbc",
-  "texture_sha256": "8f3e4fcca9fdc3312fec09d7862e43cc06ea7afa64a1403d1aaaea6d90c550ba",
+  "texture_sha256": "f71e121fcc35efb9348cbeefaed83c2134e23211c0727b3c70845460925caebf",
   "animal_palette": {
     "script": "scripts/animal_palette.py",
     "sha256": "d0a9c460992e49efa0b00ff03a375da4f02ad3d041527c92d4daa0074acf0706",
@@ -166,13 +166,16 @@
     },
     {
       "source": "assets/models/prey/elephant.png",
-      "sha256": "03aa932ca44152a97f0888039e0ab93cc9db903d194706381b4ca37d2edefeae",
+      "sha256": "7d6424a24ce8cd773cd190c4a7b1a1a5290675de9f45a2cd83d593500144d4f5",
       "rect": [
         696,
         1552,
         308,
         480
-      ]
+      ],
+      "hide_source": "assets/art/elephant-hide-generated.jpg",
+      "hide_source_sha256": "ff39fb0920a2bd2dc746fe570ebc20940e3754b4e9df86c5322fb16248f0209c",
+      "production": "GenerateImage elephant hide; filtered and projected by body region onto the authored UV map"
     }
   ],
   "prey_swatch_source": "assets/art/prey-coat-swatches.jpg",

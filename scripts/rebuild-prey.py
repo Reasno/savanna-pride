@@ -20,7 +20,7 @@ from mathutils.geometry import barycentric_transform
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"scripts"))
-from prey_forms import EARS, EYES, FORMS, LEGS, RADII, TAILS
+from prey_forms import EARS, ELEPHANT_TRUNK, EYES, FORMS, LEGS, RADII, TAILS
 from quadrupeds import SPEC, skeleton, xyz
 from quadruped_motion import animate, smooth
 
@@ -256,11 +256,11 @@ class Figure:
                       [(17,13),(24,15),(21,12),(14,8)],skull,0x87765e,
                       sides=16,planar=True)
         if name=="elephant":
-            self.tube([(0,1241,147),(0,1237,165),(0,1232,186),(0,1231,209),
-                       (0,1228,230),(0,1229,243),(1,1234,247),(1,1239,238)],
-                      [(13,10),(12,9),(10,8),(8,7),(6,6),(5.5,5.8),(5,5),(4.4,4.8)],
+            self.tube([row[:3] for row in ELEPHANT_TRUNK],
+                      [row[3:] for row in ELEPHANT_TRUNK],
                       [skull,skull,skull,skin(skull,{"jaw":1},.32),skin(skull,{"jaw":1},.65),
                        {"jaw":1},{"jaw":1},{"jaw":1}],self.coat,sides=14,coat=True)
+            self.trunk = self.details[-1]
         if name in ("zebra","warthog","giraffe"):
             mane = {
                 "zebra": [(379,113,4),(385,100,11),(392,89,14),(401,77,16),
@@ -388,8 +388,11 @@ def generate(name):
         colors.append(rgba(hue))
     nskin = len(faces)
     face_coats = [True]*nskin
+    trunk_vertices = range(0)
     for part in fig.details:
         offset = len(vertices)
+        if part is getattr(fig,"trunk",None):
+            trunk_vertices = range(offset,offset+len(part.vertices))
         vertices.extend(tuple(xyz(p)) for p in part.vertices)
         faces.extend(tuple(i+offset for i in f) for f in part.faces)
         colors.extend([rgba(part.color)]*len(part.vertices))
@@ -406,7 +409,8 @@ def generate(name):
     # Keep the large planes legible while smoothing remesh triangles on
     # rounded cheeks, knees and barrel. Clamp shade breaks to structural edges.
     edit_mesh(mesh,lambda bm: [setattr(e,"smooth",False) for e in bm.edges
-                               if e.is_manifold and e.calc_face_angle()>.51])
+                               if e.is_manifold and e.calc_face_angle()>.51
+                               and not all(v.index in trunk_vertices for v in e.verts)])
     for label in ("Coat","Detail"):
         mat = bpy.data.materials.get(label) or bpy.data.materials.new(label)
         mesh.materials.append(mat)
@@ -554,8 +558,11 @@ def bind(source, destination):
         drink = ((mouth.y,mouth.z),spec[0]*.18,fig.mouth.z+spec[0]*.43)
         rig["drink_fit"] = (*drink[0],drink[1],drink[2])
         rig["tail_clearance"] = name in ("zebra","buffalo")
+        trunk = getattr(fig,"trunk",None)
+        trunk_samples = [(xyz(p),w.get("jaw",0.))
+                         for p,w in zip(trunk.vertices,trunk.weights)] if trunk else ()
         animate(name,rig,legs,spec,gaits[name],plant_feet=True,tail_clearance=rig["tail_clearance"],
-                drink_fit=drink)
+                drink_fit=drink,trunk_samples=trunk_samples)
         assert previous == {a["clip"]:(a["frames"],a["loop"]) for a in bpy.data.actions
                             if a.name.startswith(rig.name+" / ")}, name
         print("BOUND",name,len(bone_names),flush=True)

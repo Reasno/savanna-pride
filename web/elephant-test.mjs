@@ -209,18 +209,27 @@ try {
   await page.locator("canvas").screenshot({path:resolve(output,"chapter12-elephant-combat.png")});
   const warning=structuredClone(fight),heavy=warning.animals.find(a=>a.id===118);
   warning.player.pos={x:heavy.pos.x,z:heavy.pos.z+5.1};warning.player.yaw=Math.PI;
-  heavy.health-=1;heavy.yaw=0;heavy.windup=0.5;heavy.alert=6;heavy.cooldown=0;
+  heavy.health-=1;heavy.yaw=0;heavy.windup=0.8;heavy.alert=6;heavy.cooldown=0;
   heavy.strike_path=null;heavy.stun=0;
   warning.player.invulnerable=0;warning.player.attack=0;warning.player.bite_origin=null;
   warning.pride.health=0;warning.campaign.nara_joined=false;
   async function finishHeavyStrike() {
-    const end=(await inspect()).time+0.65;
-    await page.waitForFunction(t=>savannaState.time>=t,end,{timeout:60000});
+    await page.waitForFunction(()=>{
+      const target=savannaInspection.game.animals.find(a=>a.id===118);
+      return target?.windup===0 && target.cooldown>0;
+    },null,{timeout:60000});
   }
   await load(warning);await finishHeavyStrike();
   const standing=(await inspect()).game.player.health;
   await load(warning);
-  await input([0],[1,0,0,0]);await frames(2);
+  // Press within the actual telegraph; page startup and canvas timing vary.
+  await page.waitForFunction(()=>{
+    const target=savannaInspection.game.animals.find(a=>a.id===118);
+    if (!(target?.windup>0 && target.windup<=0.18)) return false;
+    testPad.buttons=[0];testPad.axes=[1,0,0,0];
+    return true;
+  },null,{timeout:60000});
+  await frames(2);
   check("controller B starts a directional dodge",(await inspect()).game.player.dodge_remaining>0);
   await input();await finishHeavyStrike();
   const dodged=(await inspect()).game.player.health;

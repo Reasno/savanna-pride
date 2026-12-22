@@ -2,6 +2,9 @@
 
 Run in Blender: blender -b input.blend --python-exit-code 1 \
   -P scripts/bake-prey-coats.py -- sheet.jpg project output.blend
+To update an authored elephant UV map:
+  blender -b assets/blender/savanna.blend --python-exit-code 1 \
+    -P scripts/bake-prey-coats.py -- --elephant assets/art/elephant-hide-generated.jpg . assets/blender/savanna.blend
 """
 import sys
 from pathlib import Path
@@ -18,7 +21,7 @@ from quadrupeds import SPEC
 SWATCHES = {
     "gazelle": (16, 16, 824, 688), "zebra": (884, 16, 1672, 690),
     "warthog": (1732, 16, 2544, 690), "buffalo": (16, 752, 824, 1424),
-    "giraffe": (884, 752, 1672, 1424), "elephant": (1732, 752, 2544, 1424),
+    "giraffe": (884, 752, 1672, 1424),
 }
 PALETTES = {
     "gazelle": [189, 141, 81], "zebra": [214, 199, 171],
@@ -88,7 +91,7 @@ def coat(name, source, mean, xyz, normals, original):
     nx,ny,nz = np.abs(normals.T)
     volume = np.power(np.stack((nx,ny,nz),1),3)
     volume /= np.maximum(volume.sum(1,keepdims=True),1e-8)
-    freq = .64 if name=="elephant" else 1.05
+    freq = 1.05
     if name=="zebra":
         # Bands sweep over shoulder and flank; on legs turn the same
         # source stripes into cross-bands instead of projecting down the limb.
@@ -138,7 +141,7 @@ def coat(name, source, mean, xyz, normals, original):
         gold = mix(gold,[208,170,111],face*.50)
         return mix(gold,[125,87,51],eye_bar*.64)
 
-    strength = {"warthog":.55,"buffalo":.58,"elephant":.43}[name]
+    strength = {"warthog":.55,"buffalo":.58}[name]
     projected = (
         sample(source,reflect(y*freq+.27),reflect(z*freq+.13))*volume[:,0,None]
         + sample(source,reflect(x*freq+.54),reflect(z*freq+.32))*volume[:,1,None]
@@ -148,8 +151,6 @@ def coat(name, source, mean, xyz, normals, original):
     color = mix(original,PALETTES[name],.53) + np.clip(delta,-59,59)*strength
     if name=="buffalo":
         color = mix(color,[119,102,81],smooth(.48,.76,forward)*smooth(.66,.46,body)*.47)
-    elif name=="elephant":
-        color = mix(color,[152,123,112],smooth(.43,.68,np.abs(x))*smooth(.56,.77,body)*.43)
     return color
 
 
@@ -183,28 +184,47 @@ def texture_material(name,path):
     return material
 
 
-def bake(name, source, project):
-    obj=bpy.data.objects[name]
-    mesh=obj.data
-    assert not obj.get("prey_coat_baked"),name
-    assert obj.get("form_sha") and obj.get("rig"),name
+def elephant_hide(source, mean, xyz, normals, original):
+    x,y,z = xyz.T
+    ear = smooth(.53,.77,np.abs(x)) * smooth(1.33,1.81,z) * smooth(-.48,-.84,y)
+    trunk = smooth(-1.20,-1.42,y) * smooth(.50,.29,np.abs(x)) * smooth(1.62,1.35,z)
+    leg = smooth(1.36,.92,z) * (1-trunk)
+    weights = np.abs(normals)**4
+    weights /= np.maximum(weights.sum(1,keepdims=True),1e-8)
+
+    # Across the flank the creases bend around the shoulder; on the trunk and
+    # limbs they run across the length of the skin as it compresses.
+    def pigment(u,v):
+        return luma(sample(source,reflect(u),reflect(v))-mean)
+
+    flank_v = .16 + .83*z + .11*y*y + .09*np.sin(2.1*y)
+    side = pigment(.71*y + .35, flank_v)
+    front = pigment(.85*x + .62, .89*z + .27)
+    back = pigment(.91*x + .31, .86*y + .48)
+    skin = side*weights[:,0] + front*weights[:,1] + back*weights[:,2]
+    limb_v = .32 + 1.53*z + .19*y + .33*x*x
+    limb = pigment(.41 + .81*y,limb_v)*weights[:,0] + pigment(.26 + .9*x,limb_v)*(1-weights[:,0])
+    trunk_v = .29 + 1.91*z + .66*y + .73*x*x
+    nose = pigment(.20 + .73*y,trunk_v)*weights[:,0] + pigment(.36 + .97*x,trunk_v)*(1-weights[:,0])
+    ear_detail = pigment(.34 + .80*x + .53*y, .38 + 1.17*z + .24*y)
+    skin = skin*(1-leg) + limb*leg
+    skin = skin*(1-trunk) + nose*trunk
+    # Keep the ear membrane softer than joints and trunk, and grade all
+    # projected luminance around a consistent, lightly dusted grey base.
+    variation = np.clip(skin,-42,42)*(.36 + .12*trunk)*(1-ear)
+    variation += np.clip(ear_detail,-36,36)*.17*ear
+    dust = smooth(1.53,2.43,z)*smooth(-1.27,-.64,y)
+    base = mix(original,[132,128,120],.78)
+    base += dust[:,None]*[11,8,5]
+    base = mix(base,[133,123,115],ear*.79)
+    return base + variation[:,None]
+
+
+def bake_pixels(name, mesh, source, faces, project, brush):
     colors=mesh.color_attributes["Color"]
     assert colors.domain=="POINT"
     painted=np.array([p.color_srgb[:3] for p in colors.data])*255
     positions=np.array([v.co[:] for v in mesh.vertices])
-    assert [mat.name.split(".")[0] for mat in mesh.materials]==["Coat","Detail"],name
-    faces = {p.index for p in mesh.polygons if p.material_index==0}
-    bpy.ops.object.select_all(action="DESELECT")
-    obj.hide_set(False); obj.select_set(True)
-    bpy.context.view_layer.objects.active=obj
-    bpy.context.scene.tool_settings.mesh_select_mode=(False,False,True)
-    for v in mesh.vertices:v.select=False
-    for e in mesh.edges:e.select=False
-    for face in mesh.polygons:
-        face.select=face.index in faces
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.uv.smart_project(angle_limit=1.27,island_margin=.018,area_weight=.19)
-    bpy.ops.object.mode_set(mode="OBJECT")
     uv=mesh.uv_layers.active.data
     mesh.calc_loop_triangles()
     normals=np.array([n.vector[:] for n in mesh.corner_normals])
@@ -235,8 +255,7 @@ def bake(name, source, project):
         yy,xx=row[valid],col[valid]
         weights=np.stack((v0[valid],v1[valid],v2[valid]),axis=1)
         original=weights@C
-        brush=coat(name,source,mean,weights@P,weights@N,original)
-        raster[yy,xx]=brush
+        raster[yy,xx]=brush(source,mean,weights@P,weights@N,original)
         covered[yy,xx]=True
 
     assert covered.mean()>.12,(name,covered.mean())
@@ -254,6 +273,31 @@ def bake(name, source, project):
     path=project/"assets/models/prey"/f"{name}.png"
     path.parent.mkdir(parents=True,exist_ok=True)
     write_png(path,np.round(np.clip(raster,0,255)))
+    print("BAKED",name,len(faces),f"{w}x{h}",flush=True)
+    return path, painted
+
+
+def bake(name, source, project):
+    obj=bpy.data.objects[name]
+    mesh=obj.data
+    assert not obj.get("prey_coat_baked"),name
+    assert obj.get("form_sha") and obj.get("rig"),name
+    assert [mat.name.split(".")[0] for mat in mesh.materials]==["Coat","Detail"],name
+    faces = {p.index for p in mesh.polygons if p.material_index==0}
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.hide_set(False); obj.select_set(True)
+    bpy.context.view_layer.objects.active=obj
+    bpy.context.scene.tool_settings.mesh_select_mode=(False,False,True)
+    for v in mesh.vertices:v.select=False
+    for e in mesh.edges:e.select=False
+    for face in mesh.polygons:
+        face.select=face.index in faces
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.uv.smart_project(angle_limit=1.27,island_margin=.018,area_weight=.19)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    brush = elephant_hide if name=="elephant" else lambda *args: coat(name,*args)
+    path, painted = bake_pixels(name,mesh,source,faces,project,brush)
+    uv=mesh.uv_layers.active.data
 
     material=texture_material(name,path)
     mesh.materials[0] = material
@@ -275,17 +319,50 @@ def bake(name, source, project):
                 vi=mesh.loops[li].vertex_index
                 paint.data[li].color_srgb=(*tuple(painted[vi]/255),1.)
     obj["prey_coat_baked"]=True
-    print("BAKED",name,len(faces),f"{w}x{h}",flush=True)
+
+
+def hide_pixels(source):
+    assert min(source.size)>=1024
+    # Filter the generated scan before sampling the small runtime UV tile,
+    # so pores do not turn into high contrast speckles.
+    return box_average(image_pixels(source)*255,9)
+
+
+def rebake_elephant(source, project):
+    obj=bpy.data.objects["elephant"]
+    assert obj.get("prey_coat_baked")
+    mesh=obj.data
+    slot=next(i for i, mat in enumerate(mesh.materials) if mat.get("atlas_tile")=="elephant")
+    faces={p.index for p in mesh.polygons if p.material_index==slot}
+    path,_=bake_pixels("elephant",mesh,hide_pixels(source),faces,project,elephant_hide)
+    node=next(n for n in mesh.materials[slot].node_tree.nodes if n.type=="TEX_IMAGE")
+    old_image=node.image
+    image=bpy.data.images.load(str(path))
+    image.pack()
+    image.filepath="//../models/prey/elephant.png"
+    for packed in image.packed_files:
+        packed.filepath=image.filepath
+    node.image=image
+    if old_image.users==0:
+        bpy.data.images.remove(old_image)
 
 
 if __name__=="__main__":
-    sheet,project,destination=map(Path,sys.argv[sys.argv.index("--")+1:])
+    args=sys.argv[sys.argv.index("--")+1:]
+    elephant=args[0]=="--elephant"
+    sheet,project,destination=(Path(a).resolve() for a in args[int(elephant):])
     source=bpy.data.images.load(str(sheet))
-    swatches=swatch_pixels(source)
-    visibility=[(c,c.hide_viewport) for c in bpy.data.collections]
-    for c,_ in visibility:c.hide_viewport=False
-    for name in PREY:bake(name,swatches[name],project)
-    for c,value in visibility:c.hide_viewport=value
+    if elephant:
+        rebake_elephant(source,project)
+    else:
+        swatches=swatch_pixels(source)
+        hide=bpy.data.images.load(str(project/"assets/art/elephant-hide-generated.jpg"))
+        swatches["elephant"]=hide_pixels(hide)
+        bpy.data.images.remove(hide)
+        visibility=[(c,c.hide_viewport) for c in bpy.data.collections]
+        for c,_ in visibility:c.hide_viewport=False
+        for name in PREY:bake(name,swatches[name],project)
+        for c,value in visibility:c.hide_viewport=value
     bpy.data.images.remove(source)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(destination),compress=True,relative_remap=False)

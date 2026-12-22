@@ -68,6 +68,19 @@ FORMS = {
     ),
 }
 
+# Elephant trunk: lateral offset, side x/y, and cross section half-width/depth.
+# The buried root follows the forehead; the lower arc finishes forward and up.
+ELEPHANT_TRUNK = (
+    (0, 1249, 143, 12.2, 6.7),
+    (0, 1239, 160, 12.0, 6.7),
+    (0, 1232, 180, 9.8, 7.2),
+    (0, 1231, 204, 7.8, 6.4),
+    (0, 1233, 225, 6.1, 5.2),
+    (0, 1232, 239, 5.3, 4.7),
+    (1.0, 1227.5, 244.5, 4.4, 3.9),
+    (2.6, 1222.5, 239.7, 2.7, 2.7),
+)
+
 # Limb landmarks: lateral offset, side x, side y, from shoulder/hip to
 # elbow/stifle to wrist/hock to heel. The final row is the distal bone tip.
 LEGS = {

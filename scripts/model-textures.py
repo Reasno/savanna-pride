@@ -170,6 +170,13 @@ for name, (x, y, width, height) in PREY.items():
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "rect": [x, y, width, height],
     })
+    if name == "elephant":
+        hide = root/"assets/art/elephant-hide-generated.jpg"
+        prey_sources[-1].update({
+            "hide_source": str(hide.relative_to(root)),
+            "hide_source_sha256": hashlib.sha256(hide.read_bytes()).hexdigest(),
+            "production": "GenerateImage elephant hide; filtered and projected by body region onto the authored UV map",
+        })
 atlas.save(out,optimize=True)
 record = {
     "source":"assets/art/blender-material-atlas.jpg",

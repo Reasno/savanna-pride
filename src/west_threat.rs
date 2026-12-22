@@ -1,6 +1,6 @@
 //! Physical evidence of the male intruding into the western hunting ground.
 use crate::{
-    campaign::{HuntTarget, WaterPact},
+    campaign::HuntTarget,
     content::*,
     game::{Animal, Game, Species},
     math::V2,
@@ -38,22 +38,7 @@ impl Game {
 
     pub fn west_threat_story(&self, chapter: usize, page: usize) -> Option<Text> {
         if (chapter, page) == (21, 2) {
-            let separate = self.campaign.pact == WaterPact::Separate;
-            let elephant = self.intruder_kill_species() == Species::Elephant;
-            if separate {
-                return Some(if elephant {
-                    Text(
-                        "You did not yield the hunting ground at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
-                        "泉边你没有让出猎场。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
-                    )
-                } else {
-                    Text(
-                        "You did not yield the hunting ground at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that giraffe on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
-                        "泉边你没有让出猎场。再退，身后只有翻遍的空猎场。西坡那头长颈鹿，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
-                    )
-                });
-            }
-            if elephant {
+            if self.story_narration_variant(chapter, page) == 1 {
                 return Some(Text(
                     "You yielded once at the spring. Fall back again and all you have behind you are hunting grounds you've already searched bare. He crossed your boundary and killed that elephant on the west slope. Now he's blocking the pass, driving you back again. Two hungry lions face each other over the last gazelle. Neither moves a paw.",
                     "泉边你已经让过一次。再退，身后只有翻遍的空猎场。西坡那头大象，是他越界闯进你的猎场杀的；如今他又堵死谷口，要把你一路赶出去。两头饿狮隔着最后一只瞪羚，谁也没有挪开前爪。",
@@ -82,7 +67,7 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{save::SaveData, world::World};
+    use crate::{campaign::WaterPact, save::SaveData, world::World};
 
     #[test]
     fn intruder_kill_matches_the_other_hunt_and_survives_inspection_reload() {
@@ -147,19 +132,40 @@ mod tests {
     }
 
     #[test]
-    fn claimed_ground_battle_recalls_holding_the_spring() {
+    fn ridge_battle_third_page_matches_the_recorded_narration_on_both_routes() {
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../assets/audio/narration/manifest.json")).unwrap();
+        let page = 2;
+        let scene = STORY_SCENES
+            .iter()
+            .position(|scene| scene.chapter == 21)
+            .unwrap();
         let mut g = Game::new(1);
-        g.chapter = 21;
-        g.campaign.pact = WaterPact::Separate;
-        for (hunt, name) in [
-            (HuntTarget::Elephant, "长颈鹿"),
-            (HuntTarget::Giraffe, "大象"),
-        ] {
-            g.campaign.hunt_target = hunt;
-            let line = g.west_threat_story(21, 2).unwrap();
-            assert!(line.1.contains("泉边你没有让出猎场"));
-            assert!(line.1.contains(&format!("西坡那头{name}")));
-            assert!(line.0.contains("did not yield the hunting ground"));
+        for pact in [WaterPact::Shared, WaterPact::Separate] {
+            g.campaign.pact = pact;
+            for (hunt, variant) in [(HuntTarget::Elephant, 0), (HuntTarget::Giraffe, 1)] {
+                g.campaign.hunt_target = hunt;
+                assert_eq!(g.story_narration_variant(21, page), variant);
+                let line = g
+                    .west_threat_story(21, page)
+                    .unwrap_or(STORY_SCENES[scene].lines[page]);
+                let recorded = if variant == 0 {
+                    &manifest["scenes"][scene]["lines"][page]
+                } else {
+                    &manifest["branches"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|branch| {
+                            branch["scene"] == scene
+                                && branch["page"] == page
+                                && branch["variant"] == variant
+                        })
+                        .unwrap()["lines"]
+                };
+                assert_eq!(line.0, recorded[0]);
+                assert_eq!(line.1, recorded[1]);
+            }
         }
     }
 }

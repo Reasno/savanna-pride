@@ -730,21 +730,6 @@ impl Ui {
                 );
             }
         }
-        if let Some(i) = g.danger_den() {
-            if let Some(DenState::Guarded(guards)) = g.den_state(i) {
-                self.txt(
-                    &format!(
-                        "{} · {} {guards}",
-                        RIVAL_DENS[i].name.get(self.zh),
-                        Text("guards:", "守卫").get(self.zh)
-                    ),
-                    18.,
-                    113.,
-                    14.,
-                    0xf1a18a,
-                );
-            }
-        }
         if let Some(e) = &g.wild.encounter {
             let s = e.seconds.ceil() as u32;
             let top = mission_bottom + 5.;

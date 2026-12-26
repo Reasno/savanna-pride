@@ -31,6 +31,7 @@ mod tests {
         game.pride.cub = true;
         assert_eq!(game.collect_food(3), 3);
         game.add_food(FoodIn::Gift, 5);
+        game.player.health = game.player.max_health() - 12.;
         assert!(game.eat());
         game.spend_food(FoodOut::Pride, 1);
         game.spend_food(FoodOut::Loss, 2);

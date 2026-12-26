@@ -446,6 +446,16 @@ mod roar_tests {
     }
 }
 
+/// Single tag shown in the status area, selected by priority:
+/// combat > stalking > hungry > full.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatusTag {
+    Combat,
+    Stalking,
+    Hungry,
+    Full,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Species {
     Gazelle,
@@ -929,6 +939,11 @@ const CHARGE_RADIUS: f32 = 1.05;
 const RIVAL_COUNTER_UNTIL: f32 = 0.85;
 const RIVAL_CHASE_LIMIT: f32 = 18.;
 const RIVAL_ESCAPE_LIMIT: f32 = 24.;
+const COMBAT_RANGE: f32 = 12.;
+pub(crate) const MEAL_HEALTH: f32 = 12.;
+/// Hunger below this value counts as hungry and permits eating even at full
+/// health. The same threshold drives the HUD tag.
+pub const HUNGRY_THRESHOLD: f32 = 25.;
 const WALK_SPEED: f32 = 4.9;
 const EXHAUSTED_WALK_SPEED: f32 = 3.8;
 const SPRINT_SPEED: f32 = 8.2;
@@ -1848,20 +1863,56 @@ impl Game {
     pub fn at_den(&self) -> bool {
         self.player.pos.dist(CAMP) < 6.
     }
-    /// Another meal is refused when satiety is near the cap. Health does not
-    /// gate this fullness state.
+    /// Health is capped. A capped lion can still eat while hungry; the meal
+    /// lock additionally requires hunger at or above HUNGRY_THRESHOLD.
     pub fn is_full(&self) -> bool {
-        self.player.hunger >= 99.
+        self.player.health >= self.player.max_health()
     }
 
-    /// Show Full during meal recovery, including after the last stored portion.
+    /// The status area shows Full once health is capped and hunger is not
+    /// low; a hungry lion keeps eating even at full health.
     pub fn full_label(&self) -> bool {
-        (self.wild.meal_cooldown > 0. || self.pride.stores > 0)
-            && self.meal_block_reason().is_some()
+        self.is_full() && self.player.hunger >= HUNGRY_THRESHOLD
     }
+
+    /// Single status tag chosen by priority:
+    /// combat > stalking > hungry > full.
+    pub fn status_tag(&self) -> Option<StatusTag> {
+        if self.in_combat() {
+            Some(StatusTag::Combat)
+        } else if self.player.stalking {
+            Some(StatusTag::Stalking)
+        } else if self.player.hunger < HUNGRY_THRESHOLD {
+            Some(StatusTag::Hungry)
+        } else if self.is_full() {
+            Some(StatusTag::Full)
+        } else {
+            None
+        }
+    }
+
+    /// A dangerous, alerted animal close enough to engage means the current
+    /// context is combat. The range matches the combat music state, and the
+    /// predicate drives both the status tag and the manual eating lock.
+    pub fn in_combat(&self) -> bool {
+        if self.retreat.is_some() {
+            return false;
+        }
+        let access = self.access();
+        self.animals.iter().any(|a| {
+            a.alive()
+                && a.active()
+                && a.species.dangerous()
+                && a.alert > 0.
+                && access.contains(a.pos)
+                && a.pos.dist(self.player.pos) < COMBAT_RANGE
+                && (a.species != Species::Rival || self.chapter >= BOSS_CHAPTER && !self.boss_dead)
+        })
+    }
+
     pub(crate) fn meal_block_reason(&self) -> Option<Text> {
-        if self.wild.meal_cooldown > 0. {
-            return Some(Text("Just ate. Wait a moment.", "刚吃过，稍等再进食。"));
+        if self.in_combat() {
+            return Some(Text("You cannot eat while fighting.", "战斗中无法进食。"));
         }
         if self.pride.stores == 0 {
             return Some(Text(
@@ -1869,8 +1920,11 @@ impl Game {
                 "食物已用完，先去狩猎。",
             ));
         }
-        if self.is_full() {
-            return Some(Text("You are already full and healthy.", "你已经吃饱了。"));
+        if self.is_full() && self.player.hunger >= HUNGRY_THRESHOLD {
+            return Some(Text(
+                "You are already healthy and full.",
+                "生命已满，无需进食。",
+            ));
         }
         None
     }
@@ -1882,17 +1936,29 @@ impl Game {
         self.consume_meal();
         true
     }
-    fn consume_meal(&mut self) {
+    pub(crate) fn consume_meal(&mut self) {
         self.spend_food(FoodOut::Player, 1);
-        self.wild.meal_cooldown = 6.;
         self.player.hunger = (self.player.hunger + 36.).min(100.);
-        self.player.health = (self.player.health + 12.).min(self.player.max_health());
+        self.player.health = (self.player.health + MEAL_HEALTH).min(self.player.max_health());
         self.campaign.meals = self.campaign.meals.saturating_add(1);
         if self.chapter == 19 && self.food_mission().is_none() {
             self.mark_mainline(2);
         }
         self.emit(Event::Feed, self.player.pos);
         self.save_due = true;
+    }
+
+    /// Saves created before continuous healing meals existed could finish the
+    /// opening meal step at full health, where the new rule refuses to eat.
+    /// Make the tutorial meal heal a real gap so the step cannot soft-lock.
+    pub fn repair_opening_meal(&mut self) {
+        let pending_first_meal = self.chapter == 0 && self.campaign.steps & 2 == 0;
+        if pending_first_meal
+            && self.pride.stores > 0
+            && self.player.health >= self.player.max_health()
+        {
+            self.player.health = self.player.max_health() - MEAL_HEALTH;
+        }
     }
     fn resolve_empty_stomach(&mut self) -> bool {
         if self.player.hunger > 0. {
@@ -7051,85 +7117,176 @@ mod tests {
     }
     #[test]
     fn full_status_matches_the_reason_for_refusing_another_meal() {
-        for (hunger, health_gap, full) in [
-            (100., 0., true),
-            (99., 1., true),
-            (98.9, 0., false),
-            (100., 1.1, true),
-            (90., 0., false),
-        ] {
+        for (health_gap, full) in [(0., true), (1., false), (12., false), (25., false)] {
             let mut g = Game::default();
-            g.player.hunger = hunger;
             g.player.health = g.player.max_health() - health_gap;
             g.pride.stores = 3;
-            g.wild.meal_cooldown = 0.;
             assert_eq!(g.is_full(), full);
+            assert_eq!(g.full_label(), full);
             assert_eq!(g.eat(), !full);
             assert_eq!(g.pride.stores, if full { 3 } else { 2 });
         }
     }
 
     #[test]
-    fn full_state_does_not_depend_on_health() {
-        for (hunger, health_gap, full) in [
-            (100., 1.1, true),
-            (99., 1., true),
-            (98.9, 0., false),
-            (90., 0., false),
-        ] {
-            let mut g = Game::default();
-            g.player.hunger = hunger;
-            g.player.health = g.player.max_health() - health_gap;
-            assert_eq!(g.is_full(), full);
+    fn full_state_requires_capped_health_and_not_hungry() {
+        for hunger in [0., 24.9, 25., 36., 99., 100.] {
+            for health_gap in [0., 1., 25.] {
+                let mut g = Game::default();
+                g.player.hunger = hunger;
+                g.player.health = g.player.max_health() - health_gap;
+                assert_eq!(g.is_full(), health_gap == 0.);
+                assert_eq!(
+                    g.full_label(),
+                    health_gap == 0. && hunger >= HUNGRY_THRESHOLD
+                );
+            }
         }
     }
 
     #[test]
-    fn full_label_shows_during_the_post_meal_cooldown() {
+    fn full_label_tracks_health_cap_regardless_of_stores() {
         let mut g = Game::default();
         g.pride.stores = 2;
-        g.wild.meal_cooldown = 6.;
-        g.player.hunger = 36.;
-        g.player.health = 80.;
+        g.player.health = g.player.max_health() - 12.;
+        assert!(!g.full_label());
+        assert!(g.eat());
+        assert!(g.is_full());
         assert!(g.full_label());
 
-        g.wild.meal_cooldown = 0.;
         g.pride.stores = 0;
-        assert!(!g.full_label());
-    }
-    #[test]
-    fn last_stored_meal_keeps_full_label_until_cooldown_ends() {
-        let world = World::new();
-        let mut g = Game::default();
-        g.pride.stores = 1;
-        g.player.hunger = 36.;
-        assert!(g.eat());
-        assert_eq!(g.pride.stores, 0);
         assert!(g.full_label());
         assert!(!g.eat());
-        for _ in 0..130 {
-            g.update(0.05, Control::default(), &world);
-            assert_eq!(g.full_label(), g.wild.meal_cooldown > 0.);
-        }
-        assert_eq!(g.wild.meal_cooldown, 0.);
-        assert!(!g.full_label());
     }
+
     #[test]
-    fn full_label_matches_meal_refusal_with_available_food() {
+    fn meals_can_be_eaten_continuously_until_health_is_full() {
+        let mut g = Game::default();
+        g.pride.stores = 3;
+        g.player.health = g.player.max_health() - 24.;
+        assert!(!g.is_full());
+        assert!(g.eat());
+        assert_eq!(g.player.health, g.player.max_health() - 12.);
+        assert!(g.eat());
+        assert_eq!(g.player.health, g.player.max_health());
+        assert!(g.is_full());
+        assert_eq!(g.pride.stores, 1);
+        // A third portion is refused even though food remains.
+        assert!(!g.eat());
+        assert_eq!(g.pride.stores, 1);
+    }
+
+    #[test]
+    fn eating_is_blocked_while_an_enemy_threatens_the_player() {
+        let mut g = Game::default();
+        g.chapter = 24;
+        g.animals.clear();
+        g.pride.stores = 2;
+        g.player.health = g.player.max_health() - 20.;
+        let mut enemy = Animal::new(1, Species::Hyena, g.player.pos + V2::new(0., 6.), 0.);
+        enemy.alert = 1.;
+        g.animals.push(enemy);
+        assert!(g.in_combat());
+        assert_eq!(g.meal_block_reason().unwrap().1, "战斗中无法进食。");
+        assert!(!g.eat());
+        assert_eq!(g.pride.stores, 2);
+        assert_eq!(g.player.health, g.player.max_health() - 20.);
+    }
+
+    #[test]
+    fn alerted_animal_beyond_the_combat_radius_does_not_block_a_meal() {
+        let mut g = Game::default();
+        g.animals.clear();
+        g.pride.stores = 2;
+        g.player.health = g.player.max_health() - 20.;
+        let mut enemy = Animal::new(10, Species::Buffalo, g.player.pos + V2::new(0., 16.), 0.);
+        enemy.alert = 4.;
+        g.animals.push(enemy);
+        assert!(!g.in_combat());
+        assert!(g.eat());
+        assert_eq!(g.pride.stores, 1);
+    }
+
+    #[test]
+    fn status_tag_follows_combat_stalking_hungry_full_priority() {
+        let mut g = Game::default();
+        g.chapter = 24;
+        g.animals.clear();
+        g.pride.stores = 2;
+        let gap_health = |g: &mut Game| g.player.health = g.player.max_health() - 20.;
+        let full_health = |g: &mut Game| g.player.health = g.player.max_health();
+
+        // Nothing active: no tag.
+        gap_health(&mut g);
+        g.player.hunger = 50.;
+        g.player.stalking = false;
+        assert_eq!(g.status_tag(), None);
+
+        // Low hunger only.
+        g.player.hunger = 10.;
+        assert_eq!(g.status_tag(), Some(StatusTag::Hungry));
+
+        // Full health wins over a high hunger value.
+        full_health(&mut g);
+        g.player.hunger = 90.;
+        assert_eq!(g.status_tag(), Some(StatusTag::Full));
+
+        // Hunger still shows at full health and a meal can be taken.
+        g.player.hunger = 10.;
+        assert_eq!(g.status_tag(), Some(StatusTag::Hungry));
+
+        // Stalking beats hunger and full.
+        gap_health(&mut g);
+        g.player.hunger = 10.;
+        g.player.stalking = true;
+        assert_eq!(g.status_tag(), Some(StatusTag::Stalking));
+        full_health(&mut g);
+        assert_eq!(g.status_tag(), Some(StatusTag::Stalking));
+
+        // Combat beats stalking, hunger and full.
+        let mut enemy = Animal::new(11, Species::Hyena, g.player.pos + V2::new(0., 6.), 0.);
+        enemy.alert = 1.;
+        g.animals.push(enemy);
+        assert_eq!(g.status_tag(), Some(StatusTag::Combat));
+        g.player.stalking = false;
+        assert_eq!(g.status_tag(), Some(StatusTag::Combat));
+    }
+
+    #[test]
+    fn hungry_lion_eats_at_full_health_until_hunger_is_restored() {
+        let mut g = Game::default();
+        g.pride.stores = 2;
+        g.player.health = g.player.max_health();
+        g.player.hunger = 10.;
+        assert!(g.is_full());
+        assert_eq!(g.status_tag(), Some(StatusTag::Hungry));
+
+        assert!(g.eat());
+        assert_eq!(g.player.health, g.player.max_health());
+        assert!(g.player.hunger >= HUNGRY_THRESHOLD);
+        assert_eq!(g.pride.stores, 1);
+        assert_eq!(g.status_tag(), Some(StatusTag::Full));
+
+        // Health is full and hunger is no longer low: the next meal is refused.
+        assert!(!g.eat());
+        assert_eq!(g.pride.stores, 1);
+    }
+
+    #[test]
+    fn meal_refusal_matches_health_and_stores_without_a_cooldown() {
         for hunger in [0., 24.9, 36., 98.9, 99., 100.] {
-            for cooldown in [0., 0.001, 6.] {
-                for stores in [0, 1, 3] {
-                    for health_gap in [0., 25.] {
-                        let mut g = Game::default();
-                        g.player.hunger = hunger;
-                        g.player.health = g.player.max_health() - health_gap;
-                        g.pride.stores = stores;
-                        g.wild.meal_cooldown = cooldown;
-                        let label = g.full_label();
-                        let ate = g.eat();
-                        assert_eq!(label, (cooldown > 0. || stores > 0) && !ate);
-                        assert_eq!(g.pride.stores, stores - u32::from(ate));
-                    }
+            for stores in [0, 1, 3] {
+                for health_gap in [0., 25.] {
+                    let mut g = Game::default();
+                    g.player.hunger = hunger;
+                    g.player.health = g.player.max_health() - health_gap;
+                    g.pride.stores = stores;
+                    let label = g.full_label();
+                    let ate = g.eat();
+                    let needs_meal = health_gap > 0. || hunger < HUNGRY_THRESHOLD;
+                    assert_eq!(label, health_gap == 0. && hunger >= HUNGRY_THRESHOLD);
+                    assert_eq!(ate, stores > 0 && needs_meal);
+                    assert_eq!(g.pride.stores, stores - u32::from(ate));
                 }
             }
         }

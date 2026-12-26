@@ -138,7 +138,6 @@ pub struct Wild {
     pub completed: u32,
     pub failed: u32,
     pub upkeep: f32,
-    pub meal_cooldown: f32,
     pub raid_checked: bool,
     #[serde(default = "first_raid_delay")]
     pub raid_timer: f32,
@@ -158,7 +157,6 @@ impl Default for Wild {
             completed: 0,
             failed: 0,
             upkeep: 0.,
-            meal_cooldown: 0.,
             raid_checked: false,
             raid_timer: first_raid_delay(),
         }
@@ -175,8 +173,6 @@ impl Wild {
             && (0.0..=600.0).contains(&self.next_event)
             && self.upkeep.is_finite()
             && (0.0..=240.0).contains(&self.upkeep)
-            && self.meal_cooldown.is_finite()
-            && (0.0..=6.0).contains(&self.meal_cooldown)
             && self.raid_timer.is_finite()
             && (0.0..=RAID_TIMER_SAVE_MAX).contains(&self.raid_timer)
             && self.encounter.as_ref().is_none_or(|e| {
@@ -662,7 +658,6 @@ impl Game {
         {
             self.wild.rescue_lioness = None;
         }
-        self.wild.meal_cooldown = (self.wild.meal_cooldown - dt).max(0.);
         for (i, den) in RIVAL_DENS.iter().enumerate() {
             if i == 0 && self.chapter == 17 && self.campaign.pact == WaterPact::Separate {
                 let leaving: Vec<_> = self
@@ -1508,6 +1503,7 @@ mod tests {
         g.gain_xp(200);
         assert_eq!(g.player.health, 20.);
         g.pride.stores = 4;
+        g.player.health = g.player.max_health() - 12.;
         assert!(g.eat());
         assert!(!g.eat());
         assert_eq!(g.pride.stores, 3);

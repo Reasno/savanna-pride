@@ -189,7 +189,8 @@ impl App {
         let failed = result.is_err();
         let data = result.unwrap_or_default();
         let has_save = data.game.is_some();
-        let game = data.game.unwrap_or_else(Game::default);
+        let mut game = data.game.unwrap_or_else(Game::default);
+        game.repair_opening_meal();
         let mut camera = Camera::new(game.player.pos);
         camera.y += game.player.jump;
         camera.yaw = game.player.yaw;
@@ -1006,6 +1007,9 @@ impl App {
     }
     fn new_game(&mut self) {
         self.game = Game::new(self.settings.difficulty);
+        // The opening meal is the tutorial for healing with shared food, so
+        // start with a real wound rather than a full health bar.
+        self.game.player.health = self.game.player.max_health() - 28.;
         self.briefing = None;
         self.camera = Camera::new(self.game.player.pos);
         let direction = self.game.objective_pos() - self.game.player.pos;

@@ -392,7 +392,7 @@ fn northern_journey(world: &World, pact: WaterPact, start_time: f64, stalk: bool
         let pos = game.player.pos;
         let to = game.objective_pos() - pos;
         let ready = game.story_interaction_ready();
-        if chapter == 21 && game.player.health < 53. && game.wild.meal_cooldown == 0. {
+        if chapter == 21 && game.player.health < 53. && !game.in_combat() {
             game.eat();
         }
         let mut control = Control {

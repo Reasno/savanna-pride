@@ -75,6 +75,8 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "food_book_open": app.food_book_open,
                 "interaction": app.game.context_in(&app.world).get(app.settings.zh),
                 "combat_prompt": combat.map(|hint| hint.cue.prompt(app.game.player.stamina).get(app.settings.zh)),
+                "in_combat": app.game.in_combat(),
+                "stalking": app.game.player.stalking,
                 "combat_bearing": combat.map(|hint| hint.bearing(app.game.player.pos, app.camera.yaw).get(app.settings.zh)),
                 "duty_menu": app.duty_menu,
                 "duty_forecast": app.duty_menu.and_then(|i| app.game.duty_choices(app.choice).nth(i))

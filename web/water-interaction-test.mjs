@@ -96,11 +96,80 @@ try {
     s = await inspect();
     check("distant bank X does not drink", s.game.stats.drinks === drinks, s.game.stats.drinks);
   }
-  let s = await load(stage({x: 28, z: -12}, 100));
+  let eatStage = stage({x: 28, z: -12}, 100);
+  eatStage.player.health = 70;
+  let s = await load(eatStage);
   check("away from shore X offers eating", s.interaction === "X  进食", s.interaction);
   await tap(3);
   s = await inspect();
   check("away from shore X consumes one meal", s.game.pride.stores === 3 && s.game.player.hunger > 60, s.interaction);
+
+  // Eating repeats without a cooldown until health is full; the full-health
+  // prompt then blocks further consumption.
+  const chain = stage({x: 28, z: -12}, 100);
+  chain.player.health = 1;
+  chain.pride.stores = 30;
+  s = await load(chain);
+  let chainMeals = 0;
+  while (s.interaction === "X  进食" && chainMeals < 30) {
+    const before = s.game.player.health;
+    const storesBefore = s.game.pride.stores;
+    await tap(3);
+    s = await inspect();
+    chainMeals++;
+    check(`consecutive meal ${chainMeals} heals and spends one portion`,
+      s.game.player.health > before && s.game.pride.stores === storesBefore - 1,
+      [before, s.game.player.health, storesBefore, s.game.pride.stores]);
+  }
+  check("meals stop exactly at full health", s.interaction === "生命已满，无需进食。", s.interaction);
+  const fullStores = s.game.pride.stores;
+  await tap(3);
+  s = await inspect();
+  check("extra X at full health spends nothing", s.game.pride.stores === fullStores, s.game.pride.stores);
+
+  // A hungry lion can eat at full health to restore hunger; health does not
+  // move, and the next portion is refused once hunger is no longer low.
+  // Chapter 10 keeps the double-spring automatic meal path inactive.
+  const hungryFull = stage({x: 28, z: -12}, 100, 10);
+  const maxHealth = 100 + (hungryFull.player.skills?.[2] ?? 0) * 22;
+  hungryFull.player.health = maxHealth;
+  hungryFull.player.hunger = 10;
+  s = await load(hungryFull);
+  check("full health but hungry still offers eating", s.interaction === "X  进食",
+    {prompt: s.interaction, hp: s.game.player.health, hunger: s.game.player.hunger,
+      skills: s.game.player.skills, combat: s.in_combat, stores: s.game.pride.stores,
+      pos: s.game.player.pos});
+  const hungryStores = s.game.pride.stores;
+  await tap(3);
+  s = await inspect();
+  check("meal at full health spends food and restores hunger",
+    s.game.player.health === maxHealth && s.game.pride.stores === hungryStores - 1
+      && s.game.player.hunger >= 25,
+    {hp: s.game.player.health, hunger: s.game.player.hunger, stores: s.game.pride.stores});
+  check("full and no longer hungry blocks eating", s.interaction === "生命已满，无需进食。", s.interaction);
+  await tap(3);
+  s = await inspect();
+  check("blocked meal spends nothing", s.game.pride.stores === hungryStores - 1, s.game.pride.stores);
+
+  // An alerted dangerous animal within 12 m puts the player in combat, where
+  // X only shows the block hint and never spends food.
+  const fight = stage({x: 28, z: -12}, 100);
+  fight.player.health = 70;
+  const foeTemplate = seed.animals.find(a => ["Buffalo", "Hyena", "Rival", "Nomad", "Warthog"].includes(a.species))
+    ?? seed.animals[0];
+  const foe = structuredClone(foeTemplate);
+  Object.assign(foe, {id: 901, species: "Buffalo", health: 100, alert: 5, windup: 0, cooldown: 0,
+    pos: {x: 28, z: -8}, home: {x: 28, z: -8}, departure: null, arrival: null});
+  fight.animals = [foe];
+  s = await load(fight);
+  check("near alerted animal flags combat", s.in_combat === true, String(s.in_combat));
+  check("combat replaces the eat prompt", s.interaction === "战斗中无法进食。", s.interaction);
+  const combatStores = s.game.pride.stores;
+  const combatMeals = s.game.campaign.meals;
+  await tap(3);
+  s = await inspect();
+  check("combat X never eats", s.game.pride.stores === combatStores && s.game.campaign.meals === combatMeals,
+    [s.game.pride.stores, s.game.campaign.meals]);
 
   const pickup = stage({x: 44, z: -12}, 100);
   const prey = structuredClone(seed.animals.find(a => a.species === "Gazelle"));

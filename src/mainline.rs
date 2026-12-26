@@ -1667,6 +1667,7 @@ mod tests {
                 g.pride.stores = 2;
                 g.player.pos = center + offset;
                 g.player.hunger = 50.;
+                g.player.health = g.player.max_health() - 12.;
                 let saved = SaveData {
                     game: Some(g),
                     ..Default::default()
@@ -3110,6 +3111,9 @@ mod tests {
                     // Combat is verified separately; here damage resolves actual
                     // mission actors while interactions drive the chapter state.
                     g.player.invulnerable = 600.;
+                    // The opening tutorial meal must heal a real gap now that
+                    // eating stops at full health.
+                    g.player.health = g.player.max_health() - crate::game::MEAL_HEALTH;
                     let prey = g.animals[0].pos;
                     defeat(&mut g, &[0]);
                     act(&mut g, &world, prey, true, false);
@@ -3309,7 +3313,7 @@ mod tests {
                     defeat(&mut g, &[150, 151]);
                     act(&mut g, &world, CAMP, false, false);
                     g.player.hunger = 50.;
-                    g.wild.meal_cooldown = 0.;
+                    g.player.health = g.player.max_health() - 12.;
                     act(&mut g, &world, CAMP, true, false);
                     checkpoint(&mut g, 20);
                     assert_eq!(g.pride.stores, 0);

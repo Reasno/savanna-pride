@@ -410,24 +410,13 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   let attackedLastFrame = false;
   let dodges = 0;
   let presses = 0;
-  let combatMeal = false;
+  let combatSeen = false;
   for (let i = 0; i < 570 && s.page === 1 && reedGuard(s).length; i++) {
-    if (!combatMeal && s.game.player.health <= 29 && s.game.pride.stores >= 2
-      && s.game.wild.meal_cooldown === 0) {
-      const before = s;
-      await input();
-      await tap(9);
-      await tap(13);
-      await tap(13);
-      await tap(1);
-      const recovered = await inspect();
-      check("a shared meal restores health without giving up Sena’s help",
-        recovered.game.player.health >= before.game.player.health + 10
-          && recovered.game.pride.stores === before.game.pride.stores - 1,
-        { before: before.game.player.health, after: recovered.game.player.health });
-      await tap(9);
-      s = await inspect();
-      combatMeal = true;
+    if (!combatSeen && s.in_combat) {
+      check("the ford guards mark the player as in combat and block eating",
+        s.interaction !== "X  进食" && s.interaction !== "X  Eat",
+        {prompt:s.interaction, food:s.game.pride.stores});
+      combatSeen = true;
     }
     const enemies = reedGuard(s).sort((a, b) => distance(s, a.pos) - distance(s, b.pos));
     const enemy = enemies[0];
@@ -460,7 +449,7 @@ export async function testExpedition({ frame, output, inspect, frames, input, ho
   check("the crossing can be won with directional dodges and pounces on the same save",
     s.page === 1 && reedGuard(s).length === 0 && presses > 0 && dodges > 0 && !s.game.stats.defeats,
     { seconds: s.time - fightStart.time, startHp: fightStart.game.player.health, hp: s.game.player.health,
-      stamina: s.game.player.stamina, presses, dodges, combatMeal, defeats: s.game.stats.defeats,
+      stamina: s.game.player.stamina, presses, dodges, defeats: s.game.stats.defeats,
       position: [s.x, s.z], remaining: reedGuard(s).map(a => [a.id, a.health]) });
   if (s.chapter === 10) {
     await walkTo(s.objective, 4.5);

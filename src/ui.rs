@@ -22,6 +22,7 @@ const EVENT_LILAC: u32 = 0xd9b5ff;
 const TEAL: u32 = 0x213a36;
 const EDGE: u32 = 0x807b5b;
 const GREEN: u32 = 0xb4ce98;
+const DANGER: u32 = 0xe08a6a;
 const MISSION_WIDTH: f32 = 214.;
 const PAPER: u32 = 0xf2e2b9;
 const PAPER_INK: u32 = 0x352b1e;
@@ -668,26 +669,21 @@ impl Ui {
         let level = format!("LV. {}", p.level);
         let row_y = top + 45.;
         self.outlined(&level, 18., row_y, 18., GOLD, UMBER);
-        let food_x = 26. + self.width(&level, 18.);
-        icon(2, food_x, row_y + 3.);
+        let mut cursor = 26. + self.width(&level, 18.);
+        icon(2, cursor, row_y + 3.);
         let stock = format!("{}/{}", g.pride.stores, g.food_capacity());
-        self.outlined(&stock, food_x + 20., row_y, 18., GOLD, UMBER);
-        let hunger = if g.full_label() {
-            Some((Text("Full", "饱腹"), GOLD))
-        } else if p.hunger < 25. {
-            Some((Text("Hungry", "饥饿"), 0xffbd97))
-        } else {
-            None
-        };
-        if let Some((label, color)) = hunger {
-            self.outlined(
-                label.get(self.zh),
-                food_x + 28. + self.width(&stock, 18.),
-                row_y,
-                18.,
-                color,
-                UMBER,
-            );
+        let stock_x = cursor + 20.;
+        self.outlined(&stock, stock_x, row_y, 18., GOLD, UMBER);
+        cursor = stock_x + self.width(&stock, 18.) + 12.;
+        // One status tag by priority: combat > stalking > hungry > full.
+        let tag = g.status_tag().map(|tag| match tag {
+            StatusTag::Combat => (Text("Combat", "战斗"), DANGER),
+            StatusTag::Stalking => (Text("Stalking", "潜行"), GREEN),
+            StatusTag::Hungry => (Text("Hungry", "饥饿"), 0xffbd97),
+            StatusTag::Full => (Text("Full", "饱腹"), GOLD),
+        });
+        if let Some((label, color)) = tag {
+            self.outlined(label.get(self.zh), cursor, row_y, 18., color, UMBER);
         }
     }
     fn hud(&self, a: &App) {

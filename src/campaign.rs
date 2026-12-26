@@ -1822,13 +1822,9 @@ impl Game {
             }
             self.save_due = true;
         }
-        if self.waters() == 2
-            && !self.at_den()
-            && self.player.hunger < 36.
-            && self.pride.stores > 0
-            && self.wild.meal_cooldown == 0.
+        if self.waters() == 2 && !self.at_den() && self.player.hunger < 36. && self.pride.stores > 0
         {
-            self.eat();
+            self.consume_meal();
         }
     }
 }
@@ -2189,6 +2185,7 @@ mod tests {
         let mut g = Game::new(1);
         g.player.pos = V2::new(0., -15.);
         g.player.hunger = 20.;
+        g.player.health = g.player.max_health() - 12.;
         g.pride.stores = 2;
         g.update_supplies(0.05);
         assert_eq!(g.pride.stores, 2); // No early automatic meal.
@@ -2197,7 +2194,6 @@ mod tests {
 
         g.chapter = 24;
         g.pride.cub = true;
-        g.wild.meal_cooldown = 0.;
         g.player.hunger = 20.;
         g.player.pos = CAMP;
         g.update_supplies(0.05);
@@ -2237,7 +2233,6 @@ mod tests {
             let opening = g.pride.stores;
             let mut eaten = 0;
             for _ in 0..7200 {
-                g.wild.meal_cooldown = (g.wild.meal_cooldown - 0.1).max(0.);
                 g.player.hunger -= 0.015;
                 let before = g.campaign.meals;
                 g.update_supplies(0.1);

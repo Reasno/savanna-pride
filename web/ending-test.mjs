@@ -59,8 +59,6 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   let s = await inspect();
   async function eat() {
     await input();
-    await frame.waitForFunction(() => savannaInspection.game.wild.meal_cooldown === 0,
-      null, {timeout:20000});
     const before = await inspect();
     await tap(9);
     await tap(13);
@@ -138,11 +136,12 @@ export async function testEnding({ frame, output, inspect, frames, input, tap, b
   for (let i = 0; i < 1080 && s.chapter === 21 && s.page === 1; i++) {
     const a = king(s);
     const d = distance(s, a.pos);
-    if (s.game.player.health <= 54 && s.game.wild.meal_cooldown === 0 && s.game.pride.stores > 2) {
-      s = await eat();
-      meals++;
-      pressedB = false;
-      continue;
+    // Meals cannot be eaten during the Ridge King fight; healing is done
+    // before entering the chapter.
+    if (s.in_combat && s.game.player.health <= 54) {
+      check("eating is unavailable while the king is attacking",
+        s.interaction !== "X  进食" && s.interaction !== "X  Eat" && s.game.pride.stores > 2,
+        {prompt:s.interaction, food:s.game.pride.stores});
     }
     if (a.charge > 0 && !inCharge) charges++;
     inCharge = a.charge > 0;

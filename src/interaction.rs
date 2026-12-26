@@ -271,7 +271,6 @@ impl Game {
         let action = self.field_action_in(Some(world));
         let prompt = action.prompt();
         match action {
-            FieldAction::Eat if self.player.hunger >= 45. && self.chapter != 0 => None,
             FieldAction::Hint(_)
                 if !self.needs_dodge_practice()
                     && !["X ", "Y "].iter().any(|key| prompt.0.starts_with(key)) =>
@@ -478,6 +477,7 @@ mod tests {
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 3));
             assert_eq!(g.context().1, "X  饮水");
             g.player.pos = center + inland;
+            g.player.health = g.player.max_health() - 12.;
             assert_eq!(g.context().1, "X  进食");
             g.interact();
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 2));

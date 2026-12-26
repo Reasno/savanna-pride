@@ -1488,6 +1488,8 @@ pub struct Game {
     #[serde(skip)]
     dodge_buffer: Option<(f32, V2)>,
     #[serde(skip)]
+    player_recovery: MovementRecovery,
+    #[serde(skip)]
     pub(crate) hunt_plan: Option<crate::hunting::HuntPlan>,
 }
 
@@ -1596,6 +1598,7 @@ impl Game {
             chapter_flash: 0.,
             save_due: true,
             dodge_buffer: None,
+            player_recovery: MovementRecovery::default(),
             hunt_plan: None,
         };
         game.place_patrols();
@@ -2363,6 +2366,7 @@ impl Game {
             return;
         }
         let dt = dt.min(0.05);
+        let mut player_recovery = std::mem::take(&mut self.player_recovery);
         self.sync_story();
         self.normalize_final_hunt();
         let return_staging = self.return_staging();
@@ -2661,7 +2665,68 @@ impl Game {
         } else {
             (p.pos + travel, facing)
         };
-        let (next, yaw) = if p.ledge_jump && airborne {
+        let ledge_floor = p.ledge_jump
+            && airborne
+            && p.jump_v < 0.
+            && (player_recovery.active()
+                || (!camp_support_clear(p.pos, p.yaw, Body::LION)
+                    && feet_y <= body_floor(p.pos, p.yaw, Body::LION) + 0.025));
+        let mut ledge_recovering = false;
+        let recovery = if ledge_floor {
+            let next = world.recover_ledge_landing(
+                access,
+                &mut player_recovery,
+                p.pos,
+                p.yaw,
+                feet_y,
+                travel.len(),
+                dt,
+            );
+            ledge_recovering = next.is_some();
+            self.player_recovery = player_recovery;
+            next
+        } else if moving
+            && !preparing
+            && !airborne
+            && !evading
+            && !input.attack
+            && !input.interact
+            && !input.roar
+            && !drinking_at_spring
+            && p.attack == 0.
+            && p.bite_origin.is_none()
+        {
+            player_recovery.steer(travel.unit());
+            let allowed = |q: V2| {
+                self.animals
+                    .iter()
+                    .filter(|a| a.active() && a.pos.dist(p.pos) < 9.)
+                    .all(|a| {
+                        let other = (a.pos, a.yaw, a.species.body());
+                        let start_overlap = body_contact((p.pos, p.yaw, Body::LION), other).1;
+                        let overlap = body_contact((q, p.yaw, Body::LION), other).1;
+                        overlap <= start_overlap.max(0.) + 0.005
+                    })
+            };
+            let next = world.recover_movement(
+                access,
+                &mut player_recovery,
+                p.pos,
+                p.yaw,
+                Body::LION,
+                travel,
+                travel.len(),
+                dt,
+                &allowed,
+            );
+            self.player_recovery = player_recovery;
+            next
+        } else {
+            None
+        };
+        let (next, yaw) = if let Some(next) = recovery {
+            (next, p.yaw)
+        } else if p.ledge_jump && airborne {
             (
                 world.move_body_air(p.pos, p.yaw, destination, feet_y, access),
                 p.yaw,
@@ -2699,13 +2764,21 @@ impl Game {
             p.hunger = (p.hunger - dt * 0.18).max(0.);
         }
         if airborne {
+            if ledge_recovering {
+                // Time spent resting against the cliff does not build falling speed.
+                p.jump_v = p.jump_v.max(-3.);
+            }
             let supported = camp_support_clear(p.pos, p.yaw, Body::LION);
             let floor = if p.ledge_jump && !supported {
                 body_floor(p.pos, p.yaw, Body::LION)
             } else {
                 height(p.pos)
             };
-            let next_y = if p.ledge_jump {
+            let next_y = if ledge_recovering && !supported {
+                // Keep the clearance of the selected path until the footprint
+                // clears the overhang, even if the terrain dips along the way.
+                feet_y
+            } else if p.ledge_jump {
                 feet_y + p.jump_v * motion_dt - 0.5 * gravity * motion_dt * motion_dt
             } else {
                 height(p.pos) + p.jump + p.jump_v * motion_dt
@@ -2721,6 +2794,7 @@ impl Game {
                 p.landing = JUMP_LAND_TIME;
                 p.jump_direction = None;
                 p.jump_speed = 0.;
+                self.player_recovery = MovementRecovery::default();
             }
         }
         if p.dodge_remaining == 0. {
@@ -5834,6 +5908,49 @@ mod tests {
     }
 
     #[test]
+    fn blocked_camp_ledge_landing_recovers_without_another_jump() {
+        let world = World::new();
+        let mut g = Game::default();
+        g.animals.clear();
+        g.chapter = OPEN_SLOPE;
+        g.story.chapter = OPEN_SLOPE;
+        let dt = 1. / 60.;
+        let pos = CAMP + V2::new(-1., 6.);
+        let yaw = 0.;
+        let floor = body_floor(pos, yaw, Body::LION);
+        assert!(!camp_support_clear(pos, yaw, Body::LION));
+        assert!(world.body_gap(pos, yaw, Body::LION) > 0.);
+        g.player.pos = pos;
+        g.player.yaw = yaw;
+        g.player.jump = floor - height(pos);
+        g.player.jump_v = -4.;
+        g.player.jump_speed = DODGE_SPEED;
+        g.player.jump_direction = Some(V2::from_angle(yaw));
+        g.player.ledge_jump = true;
+        for frame in 0..180 {
+            let before = g.player.pos;
+            let before_y = height(before) + g.player.jump;
+            g.update(dt, Control::default(), &world);
+            if frame < 45 {
+                assert!(g.player.ledge_jump && g.player.pos.dist(pos) < 0.001);
+            }
+            assert!(before.dist(g.player.pos) <= DODGE_SPEED * dt + 0.021);
+            assert!((height(g.player.pos) + g.player.jump - before_y).abs() < dt * 21.);
+            if !g.player.ledge_jump {
+                break;
+            }
+        }
+        assert!(
+            !g.player.ledge_jump,
+            "still suspended from {pos:?} at {:?}, yaw {yaw}, recovery {:?}",
+            g.player.pos, g.player_recovery
+        );
+        assert!(g.player.pos.dist(pos) > 0.1);
+        assert!(world.body_clear(g.player.pos, g.player.yaw, Body::LION));
+        assert_eq!(g.stats.jumps, 0);
+    }
+
+    #[test]
     fn ledge_flight_cannot_relaunch_or_cross_a_wall_or_locked_region() {
         let world = World::with_solids(vec![]);
         let mut g = Game::default();
@@ -7115,6 +7232,45 @@ mod tests {
             assert_eq!(g.player.jump, 0.);
             assert!(g.player.jump_direction.is_none());
         }
+    }
+
+    #[test]
+    fn sustained_walk_into_a_rock_steps_clear_and_releasing_stops_recovery() {
+        let world = World::with_solids(vec![Solid {
+            pos: V2::new(0., -38.),
+            radius: 0.9,
+            top: 2.,
+        }]);
+        let mut game = Game::default();
+        game.animals.clear();
+        game.player.yaw = 0.;
+        game.player.pos = world.resolve_body(V2::new(0., -40.), 0., Body::LION);
+        let start = game.player.pos;
+        let dt = 1. / 60.;
+        let mut released = false;
+        for _ in 0..120 {
+            let before = game.player.pos;
+            game.update(
+                dt,
+                Control {
+                    movement: V2::new(0., 1.),
+                    ..Default::default()
+                },
+                &world,
+            );
+            assert!(world.body_clear(game.player.pos, game.player.yaw, Body::LION));
+            if (game.player.pos.x - start.x).abs() > 0.09 {
+                assert!(game.player.pos.dist(before) <= 0.041);
+                released = true;
+                break;
+            }
+        }
+        assert!(released, "lion stayed pinned against the rock");
+        let released_pos = game.player.pos;
+        for _ in 0..60 {
+            game.update(dt, Control::default(), &world);
+        }
+        assert!(game.player.pos.dist(released_pos) < 0.001);
     }
 
     #[test]

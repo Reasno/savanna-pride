@@ -930,6 +930,46 @@ pub struct Navigation {
     probe_goal: V2,
     probe_gap: f32,
     probe_time: f32,
+    recovery: MovementRecovery,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct MovementRecovery {
+    anchor: V2,
+    time: f32,
+    requested: f32,
+    heading: V2,
+    destination: Option<V2>,
+}
+
+impl MovementRecovery {
+    /// Ignore small oscillations and only react to sustained movement intent.
+    fn stalled(&mut self, from: V2, travel: f32, dt: f32) -> bool {
+        if self.time == 0. || from.dist(self.anchor) >= 0.28 {
+            self.anchor = from;
+            self.time = 0.;
+            self.requested = 0.;
+        }
+        self.time += dt;
+        self.requested += travel;
+        if self.time >= 0.85 && self.requested >= 0.65 {
+            self.time = 0.;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(crate) fn steer(&mut self, heading: V2) {
+        if self.heading.dot(heading) < 0.65 {
+            *self = Self::default();
+        }
+        self.heading = heading;
+    }
+
+    pub(crate) fn active(&self) -> bool {
+        self.destination.is_some()
+    }
 }
 
 impl Default for World {
@@ -1300,6 +1340,121 @@ impl World {
         self.navigation_budget.set(1);
     }
 
+    /// Try a short sidestep or backstep, retaining the chosen direction across
+    /// frames. Keep the body's orientation until it has room to turn again.
+    pub(crate) fn recover_movement(
+        &self,
+        access: crate::campaign::Access,
+        recovery: &mut MovementRecovery,
+        from: V2,
+        yaw: f32,
+        body: Body,
+        wanted: V2,
+        travel: f32,
+        dt: f32,
+        allowed: &impl Fn(V2) -> bool,
+    ) -> Option<V2> {
+        let clear = |p| self.body_clear(p, yaw, body) && access.body_clear(p, yaw, body);
+        if recovery.destination.is_none() && recovery.stalled(from, travel, dt) {
+            if clear(from) {
+                'search: for radius in [1.6, 0.8] {
+                    for turn in [1.05, -1.05, 1.57, -1.57, 2.35, -2.35, std::f32::consts::PI] {
+                        let end = from + V2::from_angle(wanted.angle() + turn) * radius;
+                        let mut previous = from;
+                        let valid = (1..=16).all(|i| {
+                            let p = from + (end - from) * (i as f32 / 16.);
+                            let ok = clear(p)
+                                && allowed(p)
+                                && (!(near_camp_rock(p) || near_camp_rock(previous))
+                                    || (height(p) - height(previous)).abs()
+                                        <= p.dist(previous) * 0.8 + 0.025);
+                            previous = p;
+                            ok
+                        });
+                        if valid {
+                            recovery.destination = Some(end);
+                            break 'search;
+                        }
+                    }
+                }
+            } else {
+                // An overlapping body already uses this collision correction
+                // direction. Only follow it toward a nearby, legal exit.
+                let end = self.resolve_body_with_limits(from, yaw, body, access.east, access.north);
+                if end.dist(from) <= 3. && clear(end) && allowed(end) {
+                    recovery.destination = Some(end);
+                }
+            }
+        }
+        let end = recovery.destination?;
+        let gap = end.dist(from);
+        // A story transition or a large external correction can invalidate the escape.
+        if gap <= 0.01 || gap > 3.1 {
+            recovery.destination = None;
+            return None;
+        }
+        let next = from + (end - from).unit() * gap.min(2.4 * dt).min(travel);
+        let (p, _) = access.move_body(self, from, yaw, next, yaw, body);
+        if p.dist(next) > 0.005 || !allowed(p) || (clear(from) && !clear(p)) {
+            recovery.destination = None;
+            return None;
+        }
+        if p.dist(end) <= 0.01 {
+            recovery.destination = None;
+        }
+        Some(p)
+    }
+
+    /// A descending leap can rest on an overhanging part of the body while
+    /// its original heading is blocked. Find a nearby landing at or below
+    /// the current foot height, then follow it using the airborne sweep.
+    pub(crate) fn recover_ledge_landing(
+        &self,
+        access: crate::campaign::Access,
+        recovery: &mut MovementRecovery,
+        from: V2,
+        yaw: f32,
+        feet_y: f32,
+        travel: f32,
+        dt: f32,
+    ) -> Option<V2> {
+        if recovery.destination.is_none() && recovery.stalled(from, travel, dt) {
+            'search: for ring in 1..=6 {
+                for i in 0..16 {
+                    let offset = V2::from_angle(yaw + i as f32 * std::f32::consts::TAU / 16.)
+                        * (ring as f32 * 0.5);
+                    let end = from + offset;
+                    if !camp_support_clear(end, yaw, Body::LION) {
+                        continue;
+                    }
+                    let steps = ring * 5;
+                    if (1..=steps).all(|step| {
+                        let p = from + offset * (step as f32 / steps as f32);
+                        access.body_clear(p, yaw, Body::LION)
+                            && self.body_clear_air(p, yaw, Body::LION)
+                            && body_floor(p, yaw, Body::LION) <= feet_y + 0.02
+                    }) {
+                        recovery.destination = Some(end);
+                        break 'search;
+                    }
+                }
+            }
+        }
+        let end = recovery.destination?;
+        let gap = from.dist(end);
+        if gap <= 0.01 {
+            // Stay at the chosen landing point until the vertical motion ends.
+            return Some(from);
+        }
+        let to = from + (end - from).unit() * gap.min(2.4 * dt);
+        let next = self.move_body_air(from, yaw, to, feet_y, access);
+        if next.dist(to) > 0.005 {
+            recovery.destination = None;
+            return None;
+        }
+        Some(next)
+    }
+
     /// Plan within a local grid only when steering meets an obstruction.
     /// Every edge checks the full body and the caller's territorial limits.
     fn navigation_route(
@@ -1412,7 +1567,24 @@ impl World {
         allowed: impl Fn(V2) -> bool,
     ) -> (V2, f32) {
         if travel <= 0.0001 || from.dist(target) < 0.05 {
+            nav.recovery = MovementRecovery::default();
             return (from, yaw);
+        }
+        if let Some(p) = self.recover_movement(
+            access,
+            &mut nav.recovery,
+            from,
+            yaw,
+            body,
+            target - from,
+            travel,
+            dt,
+            &allowed,
+        ) {
+            nav.route.clear();
+            nav.retry = 0.;
+            nav.probe_time = 0.;
+            return (p, yaw);
         }
         nav.retry = (nav.retry - dt).max(0.);
         if nav.target.dist(target) > 4. {
@@ -1691,6 +1863,37 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stalled_navigation_backs_out_through_the_only_legal_exit() {
+        let world = World::with_solids(vec![]);
+        let start = V2::new(0., -40.);
+        let target = start + V2::new(0., 10.);
+        let mut from = start;
+        let mut nav = Navigation::default();
+        let dt = 1. / 30.;
+        for frame in 0..45 {
+            world.begin_navigation_frame();
+            let (p, _) = world.navigate(
+                crate::campaign::Access::FULL,
+                &mut nav,
+                from,
+                0.,
+                target,
+                3. * dt,
+                Body::LION,
+                dt,
+                |p| p.x.abs() < 0.001 && p.z <= start.z,
+            );
+            if frame < 24 {
+                assert_eq!(p, start, "brief obstruction triggered recovery");
+            }
+            assert!(p.z <= start.z && p.dist(from) <= 0.081);
+            from = p;
+        }
+        assert!(from.z < start.z - 1.);
+    }
+
     #[test]
     fn spring_passage_has_a_gentle_grade_and_a_view_at_the_bank() {
         let blocked = |from: V2, target: V2, eye: f32| {

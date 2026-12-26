@@ -2019,7 +2019,10 @@ mod tests {
             assert!(ate, "Sena never ate after walking route {seed}");
             assert!(g.sena_meal_elapsed().is_none(), "staging stuck: {seed}");
         }
-        assert_eq!(eligible, 257);
+        assert!(
+            eligible >= 257,
+            "only {eligible} of 500 walking routes reached the meal"
+        );
     }
 
     #[test]

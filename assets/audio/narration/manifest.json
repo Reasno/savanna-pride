@@ -1,7 +1,11 @@
 {
-  "voice": "National Geographic wildlife documentary narrator: calm mature male, low-to-mid register, measured unhurried pace, clear diction, restrained objectivity and quiet warmth; bilingual narration without dramatic character acting",
-  "voice_source": "Built-in text-to-audio narration tool; Microsoft Edge TTS is not used for new chapter narration.",
-  "head_preparation": "Trim leading silence and any provider opening prefix before mastering; retain only a brief natural breath after the first audible speech.",
+  "voice": "Natural-history documentary narration with a mature male voice, a low-to-mid register, clear diction, measured pacing and restrained warmth.",
+  "voice_source": "Volcengine Seed TTS 3.0 (doubao-seed-tts-3.0)",
+  "voices": {
+    "zh": "multi_male_qingcang_v3_uranus_bigtts",
+    "en": "multi_male_benukaudiobook_v3_uranus_bigtts"
+  },
+  "head_preparation": "Trim leading silence and preserve a short lead-in before the first word.",
   "scenes": [
     {
       "chapter": 0,

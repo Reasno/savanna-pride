@@ -16,7 +16,8 @@ pub(crate) const SENA_MEAL_HOLD: f32 = 2.9;
 pub(crate) const SENA_MEAL_ID: u32 = 104;
 pub(crate) const SENA_MEAL_SITE: V2 = V2::new(LOOKOUT.x + 2., LOOKOUT.z);
 const SENA_CARRION: Text = Text("Follow the scent of carrion", "循着腐肉的气味走");
-pub(crate) const SENA_LEFTOVERS: Text = Text("@x@  Collect the remaining meat", "@x@  收起剩下的肉");
+pub(crate) const SENA_LEFTOVERS: Text =
+    Text("@x@  Collect the remaining meat", "@x@  收起剩下的肉");
 const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
@@ -1219,7 +1220,10 @@ impl Game {
                     };
                     at(
                         water + away * (reach + 3.),
-                        Text("Leave the bank · Then eat with @x@", "离开水边，再按 @x@ 进食"),
+                        Text(
+                            "Leave the bank · Then eat with @x@",
+                            "离开水边，再按 @x@ 进食",
+                        ),
                     )
                 } else {
                     at(p, Text("Eat · @x@", "@x@ 进食，让身体撑住"))
@@ -1235,7 +1239,10 @@ impl Game {
             1 if self.needs_dodge_practice() => None,
             1 if steps & 7 == 7 => at(
                 WATER + V2::new(-9., 0.),
-                Text("Go to the bank · @y@ leave your scent", "到河边 · @y@ 留下气味"),
+                Text(
+                    "Go to the bank · @y@ leave your scent",
+                    "到河边 · @y@ 留下气味",
+                ),
             ),
             1 => fight(&[105], WATER + V2::new(-18., 8.))
                 .map(|(pos, _)| (pos, Text("@a@ · Strike the hyena", "@a@ 反击，击伤鬣狗"))),
@@ -1298,7 +1305,10 @@ impl Game {
                 (
                     pos,
                     if p.dist(pos) <= 12. {
-                        Text("@y@ · Roar the wounded scout away", "@y@ 吼退重伤的探路鬣狗")
+                        Text(
+                            "@y@ · Roar the wounded scout away",
+                            "@y@ 吼退重伤的探路鬣狗",
+                        )
                     } else {
                         Text("Get closer to the wounded scout", "靠近重伤的探路鬣狗")
                     },
@@ -1379,9 +1389,15 @@ impl Game {
                         .any(|a| a.id == crate::campaign::HERD_ID && a.alive())
                     {
                         if self.hunt_species() == Species::Giraffe {
-                            Text("@b@ · Evade kicks / @a@ · Flank", "@b@ 避开踢击 · @a@ 攻击侧身")
+                            Text(
+                                "@b@ · Evade kicks / @a@ · Flank",
+                                "@b@ 避开踢击 · @a@ 攻击侧身",
+                            )
                         } else {
-                            Text("@b@ · Evade stomp / @a@ · Flank", "@b@ 避开重踏 · @a@ 攻击侧身")
+                            Text(
+                                "@b@ · Evade stomp / @a@ · Flank",
+                                "@b@ 避开重踏 · @a@ 攻击侧身",
+                            )
                         }
                     } else {
                         prompt

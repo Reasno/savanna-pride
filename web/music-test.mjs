@@ -58,12 +58,12 @@ export async function testMusic(browser, url) {
       throw error;
     });
   }
-  async function load(game, music=true, expectedPage=1) {
+  async function load(game, music=true, expectedPage=1, audio={}) {
     // Capture pages do not checkpoint on departure, so they can stage a save.
     await page.goto(`${url}/?scene=pride&playtest=1`);
     await ready();
-    await page.evaluate(({game,music}) => gizletInput.storage.setItem("savanna.journey",
-      JSON.stringify({schema:2,game,settings:{music,sound:false}})), {game,music});
+    await page.evaluate(({game,settings}) => gizletInput.storage.setItem("savanna.journey",
+      JSON.stringify({schema:2,game,settings})), {game,settings:{music,sound:false,...audio}});
     await page.goto(`${url}/?playtest=1`);
     await ready(); await page.locator("canvas").click();
     if (music) {
@@ -207,6 +207,22 @@ export async function testMusic(browser, url) {
     check("disabled music stops every stream", (await inspect()).music.tracks.every(t => !t.playing && t.volume === 0));
     await page.waitForFunction(() => globalThis.musicPCM?.rms < 0.0001, null, {timeout:10000});
     check("disabled music produces silent PCM", await page.evaluate(() => musicPCM.rms < 0.0001));
+    for (const zh of [true,false]) {
+      const language = zh ? "Mandarin" : "English";
+      await load(openingStory, false, 7, {sound:true,zh});
+      for (let line = 0; line < 2; line++) {
+        assert.deepEqual((await inspect()).story, [0,line]);
+        await frames(36);
+        await page.waitForFunction(() => globalThis.musicPCM?.rms > 0.003, null, {timeout:10000});
+        check(`${language} story page ${line + 1} produces narration PCM`,
+          (await inspect()).music.tracks.every(t => !t.playing && t.volume === 0));
+        if (line === 0) await tap("Enter");
+      }
+      await tap("KeyJ");
+      await frames(36);
+      await page.waitForFunction(() => globalThis.musicPCM?.rms < 0.0001, null, {timeout:10000});
+      check(`${language} narration stops when leaving the story`, (await inspect()).page !== 7);
+    }
     check("no browser runtime errors", errors.length === 0);
     return {mode:"music",checks};
   } finally { await context.close(); }

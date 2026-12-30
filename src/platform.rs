@@ -170,18 +170,12 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
             data["water_offset"] =
                 serde_json::json!([app.game.water_offset(0), app.game.water_offset(1)]);
             data["water_levels"] = serde_json::json!(app.game.water_levels());
-            data["instinct_performance_text"] = serde_json::json!(
-                app.game
-                    .instinct_performance_text()
-                    .map(logical)
-            );
+            data["instinct_performance_text"] =
+                serde_json::json!(app.game.instinct_performance_text().map(logical));
             data["chapter_goal"] = app.game.chapter_brief().0.get(app.settings.zh).into();
             data["chapter_context"] = logical(app.game.chapter_brief().1).into();
             data["objective_hint"] = logical(app.game.objective_hint()).into();
-            data["briefing"] = app
-                .current_briefing()
-                .map(logical)
-                .into();
+            data["briefing"] = app.current_briefing().map(logical).into();
             data["briefing_remaining"] = app.briefing_remaining.into();
             let json = std::ffi::CString::new(data.to_string()).unwrap();
             savanna_inspect(json.as_ptr());

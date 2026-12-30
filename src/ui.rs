@@ -747,7 +747,9 @@ impl Ui {
             let title_lines = self.wrapped_lines(title, 22., MISSION_WIDTH - 23.);
             let action = g.wild_context().unwrap_or(match e.kind {
                 EncounterKind::Rescue if ready => Text("Approach the lioness", "靠近受困雌狮"),
-                EncounterKind::Rescue => Text("Sneak in · @l2@  or  fight", "@l2@ 潜入，或击退鬣狗"),
+                EncounterKind::Rescue => {
+                    Text("Sneak in · @l2@  or  fight", "@l2@ 潜入，或击退鬣狗")
+                }
                 EncounterKind::Carcass if ready => {
                     Text("Approach the carcass", "靠近猎物 · 最多三份")
                 }
@@ -1447,7 +1449,12 @@ impl Ui {
             self.paper_back("@b@", Text("Back", "返回"));
             return;
         } else if a.tab == 2 && g.player.points > 0 && g.player.skills[a.choice] < 5 {
-            self.paper_chip("@a@", Text("Upgrade · 1 point", "提升能力 · 1 点"), 24., 450.);
+            self.paper_chip(
+                "@a@",
+                Text("Upgrade · 1 point", "提升能力 · 1 点"),
+                24.,
+                450.,
+            );
         } else if a.tab == 3 {
             let mut x = 24.;
             if !g.final_hunt_active() && g.hunter_available(a.choice) {

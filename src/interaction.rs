@@ -30,9 +30,10 @@ impl FieldAction {
             }
             Self::Collect(_) => Text("@x@  Collect food", "@x@  收集食物"),
             Self::CollectLeftovers(_) => crate::mainline::SENA_LEFTOVERS,
-            Self::ConfirmCatch(_) => {
-                Text("@x@  Confirm catch · stores full", "@x@ 确认猎获 · 库存已满")
-            }
+            Self::ConfirmCatch(_) => Text(
+                "@x@  Confirm catch · stores full",
+                "@x@ 确认猎获 · 库存已满",
+            ),
             Self::FeedCub => Text("@x@  Feed the cub", "@x@  喂养幼狮"),
             Self::RescueCub => CubRescue::Ready.prompt(),
             Self::Drink => Text("@x@  Drink", "@x@  饮水"),

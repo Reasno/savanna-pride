@@ -6,7 +6,7 @@ Read README.md for the game, controls and build commands.
   simulation, art and input behavior.
 - Gameplay is deterministic and rendering-independent in the library.
   Use `scripts/dev.sh test` for meaningful progression and save checks.
-- Read controllers and keyboards through gizlet-device-input v2.3.0.
+- Read controllers and keyboards through gizlet-device-input.
 - All saves belong under GIZLET_SAVE_DIR, or the browser guest storage.
 - Keep binaries, caches, temporary captures and test saves outside the
   project; final packages belong in dist/.

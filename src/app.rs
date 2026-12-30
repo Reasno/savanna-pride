@@ -1033,6 +1033,38 @@ impl App {
 #[cfg(all(test, not(target_os = "emscripten")))]
 mod tests {
     use super::*;
+    use std::fs;
+
+    #[test]
+    fn virtual_gamepad_preserves_logical_pulses_and_stick_values() {
+        use gizlet_device_input::{Input, InputConfig, virtual_input::VirtualPadWriter};
+
+        let path =
+            std::env::temp_dir().join(format!("savanna-virtual-{}.gzvi", std::process::id()));
+        let mut writer = VirtualPadWriter::create(&path).unwrap();
+        let config = InputConfig {
+            deadzone: [0.9, 0.9],
+            ..Default::default()
+        };
+        let mut input = Input::with_virtual_input(config, Some(path.clone()));
+        let mut controls = Controls::default();
+        controls.read(&input.read(0.));
+        writer
+            .publish(0, B::X.bit(), [(0.5, -0.25), (-0.5, 0.25)], [0.; 2], 0)
+            .unwrap();
+        let frame = input.read(0.016);
+        controls.read(&frame);
+        assert!(input.is_virtual() && !frame.keyboard_is_gamepad);
+        assert!(controls.hit(B::X) && !controls.down(B::Y));
+        assert_eq!(controls.movement, V2::new(0.5, -0.25));
+        assert_eq!(controls.camera, V2::new(-0.5, 0.25));
+        controls.read(&input.read(0.032));
+        assert!(!controls.hit(B::X));
+        drop(input);
+        drop(writer);
+        fs::remove_file(path).unwrap();
+    }
+
     #[test]
     fn b_jumps_into_the_lions_forward_half_regardless_of_camera_heading() {
         let quarter_turn = std::f32::consts::FRAC_PI_2;
@@ -1066,7 +1098,6 @@ mod tests {
             );
         }
     }
-    use std::fs;
     #[test]
     fn opening_freezes_action_and_faces_the_first_objective_at_handoff() {
         let mut app = App::load();

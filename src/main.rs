@@ -98,6 +98,7 @@ struct Runtime {
     audio: audio::Audio,
     input: Input,
     controls: Controls,
+    background: bool,
     armed: bool,
     suspended: bool,
     frames: u32,
@@ -121,8 +122,12 @@ impl Runtime {
         } else {
             unsafe { r::GetFrameTime() }.clamp(0.001, 0.05)
         };
-        let active = platform::active() || self.capture.is_some() || self.profile.is_some();
-        if active {
+        let can_read = platform::active()
+            || self.input.is_virtual()
+            || self.capture.is_some()
+            || self.profile.is_some();
+        let active = can_read || self.background;
+        if can_read {
             self.suspended = false;
             let f = self.input.read(unsafe { r::GetTime() });
             self.ui.hints.keyboard_active = f.keyboard_is_gamepad;
@@ -137,6 +142,11 @@ impl Runtime {
                 self.controls.read(&f);
                 self.app.update(dt, &mut self.controls);
             }
+        } else if self.background {
+            self.suspended = false;
+            self.armed = false;
+            self.controls = Controls::default();
+            self.app.update(dt, &mut self.controls);
         } else {
             self.suspend();
         }
@@ -259,6 +269,12 @@ impl Runtime {
 }
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    let input = Input::default();
+    let background = !cfg!(any(feature = "gizlet-os", target_os = "emscripten"))
+        && (input.is_virtual()
+            || std::env::var_os("GIZLET_BACKGROUND_MODE").is_some_and(|value| value == "1"));
+    #[cfg(all(target_os = "macos", not(feature = "gizlet-os")))]
+    let _activity = background.then(platform::macos_background::Activity::begin);
     unsafe {
         r::SetTraceLogLevel(r::TraceLogLevel::LOG_WARNING as i32);
         if cfg!(feature = "gizlet-os") {
@@ -274,6 +290,12 @@ fn main() {
                         r::ConfigFlags::FLAG_WINDOW_HIGHDPI as u32
                     } else {
                         0
+                    }
+                    | if background {
+                        r::ConfigFlags::FLAG_WINDOW_UNFOCUSED as u32
+                            | r::ConfigFlags::FLAG_WINDOW_ALWAYS_RUN as u32
+                    } else {
+                        0
                     },
             );
             let (width, height) = if args.iter().any(|a| a == "--small") {
@@ -287,6 +309,10 @@ fn main() {
         if !r::IsWindowReady() {
             eprintln!("Cannot initialize graphics");
             std::process::exit(1);
+        }
+        #[cfg(all(target_os = "macos", not(feature = "gizlet-os")))]
+        if background {
+            platform::macos_background::order_window_back();
         }
         r::SetExitKey(0);
         r::rlSetClipPlanes(0.2, 240.);
@@ -502,7 +528,6 @@ fn main() {
     let model_view = model_view
         .as_deref()
         .map(|name| model_view::prepare(name, scene.model_texture()));
-    let input = Input::default();
     let runtime = Runtime {
         app,
         scene,
@@ -510,6 +535,7 @@ fn main() {
         audio: audio::Audio::new(),
         input,
         controls: Controls::default(),
+        background,
         armed: false,
         suspended: false,
         frames: 0,

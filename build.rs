@@ -2,6 +2,17 @@ fn main() {
     println!("cargo:rerun-if-changed=web/assets.js");
     screenplay();
     font_glyphs();
+    #[cfg(feature = "graphics")]
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
+        && !cfg!(feature = "gizlet-os")
+    {
+        let source = "src/macos_background.m";
+        println!("cargo:rerun-if-changed={source}");
+        cc::Build::new()
+            .file(source)
+            .flag("-fobjc-arc")
+            .compile("savanna_macos_background");
+    }
     println!("cargo:rerun-if-env-changed=GIZLET_RAYLIB_LIB");
     if std::env::var_os("CARGO_FEATURE_GIZLET_OS").is_some() {
         let path = std::env::var("GIZLET_RAYLIB_LIB")

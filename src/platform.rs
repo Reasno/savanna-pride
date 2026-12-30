@@ -196,6 +196,10 @@ pub fn resize() {
         }
     }
 }
+#[cfg(all(target_os = "macos", not(feature = "gizlet-os")))]
+#[path = "macos_background.rs"]
+pub mod macos_background;
+
 pub fn active() -> bool {
     #[cfg(target_os = "emscripten")]
     {

@@ -241,6 +241,7 @@ fn bar(x: f32, y: f32, w: f32, h: f32, p: f32, c: u32) {
     fill(x + 1., y + 1., (w - 2.) * p.clamp(0., 1.), h - 2., c, 255);
 }
 pub struct Ui {
+    pub hints: crate::input_hints::InputHints,
     latin: r::Font,
     han: r::Font,
     cover: r::Texture2D,
@@ -251,7 +252,7 @@ pub struct Ui {
     pub zh: bool,
 }
 impl Ui {
-    pub fn new() -> Self {
+    pub fn new(config: &gizlet_device_input::InputConfig) -> Self {
         let mut chars: Vec<i32> = include!(concat!(env!("OUT_DIR"), "/font_glyphs.rs")).to_vec();
         let system = std::env::var_os("GIZLET_FONT_DIR")
             .map(PathBuf::from)
@@ -280,6 +281,7 @@ impl Ui {
             texture
         };
         Self {
+            hints: crate::input_hints::InputHints::new(config),
             latin,
             han,
             cover,
@@ -298,10 +300,11 @@ impl Ui {
         }
     }
     pub fn txt(&self, s: &str, x: f32, y: f32, size: f32, c: u32) {
-        if let Ok(s0) = CString::new(s) {
+        let s = self.hints.render(s);
+        if let Ok(s0) = CString::new(s.as_ref()) {
             unsafe {
                 r::DrawTextEx(
-                    self.font(s),
+                    self.font(&s),
                     s0.as_ptr(),
                     point(x, y),
                     size + TEXT_SIZE_INCREASE,
@@ -315,9 +318,10 @@ impl Ui {
         self.txt(t.get(self.zh), x, y, size, c);
     }
     fn width(&self, s: &str, size: f32) -> f32 {
-        CString::new(s)
+        let s = self.hints.render(s);
+        CString::new(s.as_ref())
             .map(|z| unsafe {
-                r::MeasureTextEx(self.font(s), z.as_ptr(), size + TEXT_SIZE_INCREASE, 0.35).x
+                r::MeasureTextEx(self.font(&s), z.as_ptr(), size + TEXT_SIZE_INCREASE, 0.35).x
             })
             .unwrap_or(0.)
     }
@@ -348,8 +352,9 @@ impl Ui {
         );
     }
     fn wrapped_lines<'a>(&self, s: &'a str, size: f32, w: f32) -> Vec<std::borrow::Cow<'a, str>> {
-        if self.width(s, size) <= w {
-            return vec![std::borrow::Cow::Borrowed(s)];
+        let s = self.hints.render(s);
+        if self.width(&s, size) <= w {
+            return vec![s];
         }
         let mut lines = Vec::new();
         let mut row = String::new();
@@ -625,7 +630,7 @@ impl Ui {
         for (i, s) in choices.iter().enumerate() {
             self.option(*s, None, 31., 241. + i as f32 * 35., 238., a.choice == i);
         }
-        self.chip("A", Text("Choose", "确认"), 36., 446.);
+        self.chip("@a@", Text("Choose", "确认"), 36., 446.);
         self.right(
             concat!("v", env!("CARGO_PKG_VERSION")),
             w - 22.,
@@ -742,7 +747,7 @@ impl Ui {
             let title_lines = self.wrapped_lines(title, 22., MISSION_WIDTH - 23.);
             let action = g.wild_context().unwrap_or(match e.kind {
                 EncounterKind::Rescue if ready => Text("Approach the lioness", "靠近受困雌狮"),
-                EncounterKind::Rescue => Text("Sneak in · L2  or  fight", "L2 潜入，或击退鬣狗"),
+                EncounterKind::Rescue => Text("Sneak in · @l2@  or  fight", "@l2@ 潜入，或击退鬣狗"),
                 EncounterKind::Carcass if ready => {
                     Text("Approach the carcass", "靠近猎物 · 最多三份")
                 }
@@ -803,7 +808,7 @@ impl Ui {
                 ),
                 _ => format!(
                     "{} · {:.0}m",
-                    Text("Y · Secure outpost", "Y · 宣示据点").get(self.zh),
+                    Text("@y@ · Secure outpost", "@y@ · 宣示据点").get(self.zh),
                     p.pos.dist(g.den_pos(index))
                 ),
             };
@@ -877,12 +882,12 @@ impl Ui {
             fill(0., 447., w, 33., UMBER, 215);
             let mut x = 14.;
             for (key, text) in [
-                ("A", Text("Attack", "攻击")),
-                ("B", Text("Dodge", "闪避")),
-                ("Y", Text("Roar", "吼叫")),
-                ("R2", Text("Sprint", "冲刺")),
-                ("SEL", Text("Journal", "日志")),
-                ("START", Text("Menu", "菜单")),
+                ("@a@", Text("Attack", "攻击")),
+                ("@b@", Text("Dodge", "闪避")),
+                ("@y@", Text("Roar", "吼叫")),
+                ("@r2@", Text("Sprint", "冲刺")),
+                ("@select@", Text("Journal", "日志")),
+                ("@start@", Text("Menu", "菜单")),
             ] {
                 x += self.chip(key, text, x, 453.) + 8.;
             }
@@ -1156,15 +1161,15 @@ impl Ui {
                     if selected { PAPER_INK } else { SOFT },
                 );
             }
-            self.chip("A", Text("Confirm choice", "确认选择"), x, 451.);
+            self.chip("@a@", Text("Confirm choice", "确认选择"), x, 451.);
             self.right(
-                Text("Left / Right · Choose", "左右 · 选择").get(self.zh),
+                Text("@left@ / @right@ · Choose", "@left@ / @right@ · 选择").get(self.zh),
                 w - x,
                 455.,
                 14.,
                 SOFT,
             );
-            self.chip("L2", Text("View art", "看插画"), w * 0.5 - 40., 451.);
+            self.chip("@l2@", Text("View art", "看插画"), w * 0.5 - 40., 451.);
             return;
         }
         if a.story_line + 1 == scene.lines.len() && text_end < 411. {
@@ -1185,7 +1190,7 @@ impl Ui {
             }
         }
         self.chip(
-            "A",
+            "@a@",
             if a.story_line + 1 == scene.lines.len() {
                 Text("Continue", "继续")
             } else {
@@ -1194,14 +1199,14 @@ impl Ui {
             x,
             451.,
         );
-        self.chip("L2", Text("View art", "看插画"), w * 0.5 - 40., 451.);
+        self.chip("@l2@", Text("View art", "看插画"), w * 0.5 - 40., 451.);
         let back = if a.story_replaying() {
             Text("Back to journey", "返回旅程")
         } else {
             Text("Skip", "跳过")
         };
         self.chip(
-            "B",
+            "@b@",
             back,
             w - x - self.width(back.get(self.zh), 14.) - 35.,
             451.,
@@ -1309,8 +1314,8 @@ impl Ui {
             }
             self.text(*o, 47., y + 7., 20., if a.choice == i { GOLD } else { INK });
         }
-        self.chip("A", Text("Confirm", "确认"), 32., 444.);
-        self.chip("START", Text("Resume", "继续"), 124., 444.);
+        self.chip("@a@", Text("Confirm", "确认"), 32., 444.);
+        self.chip("@start@", Text("Resume", "继续"), 124., 444.);
     }
     fn shell(&self, title: Text, sub: Text) {
         fill(0., 0., self.width, 480., 0x223630, 255);
@@ -1349,7 +1354,8 @@ impl Ui {
         }
     }
     fn paper_chip(&self, key: &str, label: Text, x: f32, y: f32) -> f32 {
-        let w = (self.width(key, 14.) + 9.).max(21.);
+        let key = self.hints.render(key);
+        let w = (self.width(&key, 14.) + 9.).max(21.);
         unsafe {
             if key.len() == 1 {
                 r::DrawCircleLinesV(point(x + w * 0.5, y + 10.), 10., rgb(RUST));
@@ -1357,7 +1363,7 @@ impl Ui {
                 r::DrawRectangleLinesEx(rect(x, y, w, 20.), 1., rgb(RUST));
             }
         }
-        self.center(key, x + w * 0.5, y + 2., 14., RUST);
+        self.center(&key, x + w * 0.5, y + 2., 14., RUST);
         self.text(label, x + w + 6., y + 2., 15., PAPER_INK);
         w + 6. + self.width(label.get(self.zh), 15.)
     }
@@ -1381,8 +1387,8 @@ impl Ui {
             Text("Deeds", "成就"),
         ];
         let tw = (w - 128.) / 5.;
-        self.paper_chip("L1", Text("", ""), 24., 57.);
-        self.paper_chip("R1", Text("", ""), w - 49., 57.);
+        self.paper_chip("@l1@", Text("", ""), 24., 57.);
+        self.paper_chip("@r1@", Text("", ""), w - 49., 57.);
         for (i, t) in tabs.iter().enumerate() {
             let x = 64. + i as f32 * tw;
             if a.tab == i {
@@ -1407,50 +1413,50 @@ impl Ui {
         }
         self.paper_footer();
         if a.tab == 3 && a.food_book_open {
-            self.paper_back("B", Text("Back to companions", "返回同伴"));
+            self.paper_back("@b@", Text("Back to companions", "返回同伴"));
             return;
         }
         if a.tab == 3 && a.duty_menu.is_some() {
-            self.paper_chip("A", Text("Confirm", "确认"), 24., 450.);
-            self.paper_back("B", Text("Cancel", "取消"));
+            self.paper_chip("@a@", Text("Confirm", "确认"), 24., 450.);
+            self.paper_back("@b@", Text("Cancel", "取消"));
             return;
         }
         if a.tab == 1 {
             if a.replays_open {
                 if !a.story_journal_indices().is_empty() {
-                    self.paper_chip("A", Text("Read", "阅读"), 24., 450.);
+                    self.paper_chip("@a@", Text("Read", "阅读"), 24., 450.);
                 }
-                self.paper_back("B", Text("Back to journey", "返回旅程"));
+                self.paper_back("@b@", Text("Back to journey", "返回旅程"));
                 return;
             }
             if a.memories_open {
                 if g.memory_dialogue(a.choice).is_some() {
-                    self.paper_chip("A", Text("Read", "阅读"), 24., 450.);
+                    self.paper_chip("@a@", Text("Read", "阅读"), 24., 450.);
                 }
-                self.paper_back("B", Text("Back to journey", "返回旅程"));
+                self.paper_back("@b@", Text("Back to journey", "返回旅程"));
                 return;
             }
             let mut x = 24.;
             for (key, label) in [
-                ("A", Text("Map", "地图")),
-                ("X", Text("Stories", "故事回看")),
-                ("Y", Text("Memories", "见闻")),
+                ("@a@", Text("Map", "地图")),
+                ("@x@", Text("Stories", "故事回看")),
+                ("@y@", Text("Memories", "见闻")),
             ] {
                 x += self.paper_chip(key, label, x, 450.) + 18.;
             }
-            self.paper_back("B", Text("Back", "返回"));
+            self.paper_back("@b@", Text("Back", "返回"));
             return;
         } else if a.tab == 2 && g.player.points > 0 && g.player.skills[a.choice] < 5 {
-            self.paper_chip("A", Text("Upgrade · 1 point", "提升能力 · 1 点"), 24., 450.);
+            self.paper_chip("@a@", Text("Upgrade · 1 point", "提升能力 · 1 点"), 24., 450.);
         } else if a.tab == 3 {
             let mut x = 24.;
             if !g.final_hunt_active() && g.hunter_available(a.choice) {
-                x += self.paper_chip("A", Text("Choose action", "选择行动"), x, 450.) + 18.;
+                x += self.paper_chip("@a@", Text("Choose action", "选择行动"), x, 450.) + 18.;
             }
-            self.paper_chip("X", Text("Food ledger", "食物账本"), x, 450.);
+            self.paper_chip("@x@", Text("Food ledger", "食物账本"), x, 450.);
         }
         self.paper_back(
-            "B",
+            "@b@",
             if a.tab == 0 && a.journal_map_return.is_some() {
                 Text("Back to journey", "返回旅程")
             } else {
@@ -1839,8 +1845,8 @@ impl Ui {
                 .any(|i| matches!(g.den_state(i), Some(DenState::Guarded(_) | DenState::Clear)))
         {
             Text(
-                "Clear the guards. Mark the outpost with Y.",
-                "击退守卫，在据点按 Y 守住通道。",
+                "Clear the guards. Mark the outpost with @y@.",
+                "击退守卫，在据点按 @y@ 守住通道。",
             )
         } else {
             g.objective_hint()
@@ -2068,8 +2074,8 @@ impl Ui {
             self.width - 80.,
             INK,
         );
-        self.chip("A / X", Text("Continue", "继续"), 40., 424.);
-        self.chip("B", Text("Close", "关闭"), self.width - 161., 424.);
+        self.chip("@a@ / @x@", Text("Continue", "继续"), 40., 424.);
+        self.chip("@b@", Text("Close", "关闭"), self.width - 161., 424.);
     }
     fn growth(&self, a: &App) {
         let g = &a.game;
@@ -2553,8 +2559,8 @@ impl Ui {
             PAPER_MUTED,
         );
         self.paper_footer();
-        self.paper_chip("A", Text("Change", "切换"), 24., 450.);
-        self.paper_back("B", Text("Save & return", "保存并返回"));
+        self.paper_chip("@a@", Text("Change", "切换"), 24., 450.);
+        self.paper_back("@b@", Text("Save & return", "保存并返回"));
     }
     fn guide(&self) {
         self.shell(
@@ -2567,30 +2573,37 @@ impl Ui {
         let rows = [
             (
                 Text("01  Read the grass", "01  读懂草原"),
-                Text(
-                    "Left stick moves; right stick or L1/R1 turns the camera. L3 centers it. Hold L2 to stalk from the side or rear. Biting unaware prey deals a critical hit.",
-                    "左摇杆移动，右摇杆或L1/R1转镜头，L3回正。按住L2从侧后方潜行，趁猎物未察觉时扑咬可造成暴击。",
-                ),
+                if self.hints.keyboard_active {
+                    Text(
+                        "Move with @up@/@down@/@left@/@right@ and turn the camera with @l1@/@r1@. Hold @l2@ to stalk from the side or rear. Biting unaware prey deals a critical hit.",
+                        "用 @up@/@down@/@left@/@right@ 移动，@l1@/@r1@ 转镜头。按住 @l2@ 从侧后方潜行，趁猎物未察觉时扑咬可造成暴击。",
+                    )
+                } else {
+                    Text(
+                        "Left stick moves; right stick or @l1@/@r1@ turns the camera. @l3@ centers it. Hold @l2@ to stalk from the side or rear. Biting unaware prey deals a critical hit.",
+                        "左摇杆移动，右摇杆或@l1@/@r1@转镜头，@l3@回正。按住@l2@从侧后方潜行，趁猎物未察觉时扑咬可造成暴击。",
+                    )
+                },
             ),
             (
                 Text("02  Make your move", "02  把握时机"),
                 Text(
-                    "A bites. Move anywhere ahead of the lion and press B to jump. B dodges sideways or back; with no movement it dodges back. Flank hits deal extra damage.",
-                    "A扑咬。朝狮头前方任意方向移动时按B跳跃。朝侧面或后方按B闪避，单按B后撤。侧翼受击更疼。",
+                    "@a@ bites. Move anywhere ahead of the lion and press @b@ to jump. @b@ dodges sideways or back; with no movement it dodges back. Flank hits deal extra damage.",
+                    "@a@扑咬。朝狮头前方任意方向移动时按@b@跳跃。朝侧面或后方按@b@闪避，单按@b@后撤。侧翼受击更疼。",
                 ),
             ),
             (
                 Text("03  Bring it home", "03  带回家园"),
                 Text(
-                    "X collects, drinks or eats as prompted. Choose companion actions in the Pride journal.",
-                    "X 收集、饮水或进食，以现场提示为准。在狮群页选择同伴的行动。",
+                    "@x@ collects, drinks or eats as prompted. Choose companion actions in the Pride journal.",
+                    "@x@ 收集、饮水或进食，以现场提示为准。在狮群页选择同伴的行动。",
                 ),
             ),
             (
                 Text("04  Leave your mark", "04  留下足迹"),
                 Text(
-                    "Y scares nearby badly wounded animals. Predators that flee count as defeated. The Ridge King is immune. Y also calls hunters and claims territory.",
-                    "Y吼退附近无遮挡的重伤动物。食肉敌人退走即算击溃，赤岩之王免疫。Y也可召集猎手或宣示领地。",
+                    "@y@ scares nearby badly wounded animals. Predators that flee count as defeated. The Ridge King is immune. @y@ also calls hunters and claims territory.",
+                    "@y@吼退附近无遮挡的重伤动物。食肉敌人退走即算击溃，赤岩之王免疫。@y@也可召集猎手或宣示领地。",
                 ),
             ),
         ];
@@ -2600,7 +2613,7 @@ impl Ui {
             self.wrap(body.get(self.zh), 34., y + 31., 16., self.width - 68., INK);
             y += 85.;
         }
-        self.chip("B", Text("Return", "返回"), 34., 451.);
+        self.chip("@b@", Text("Return", "返回"), 34., 451.);
     }
 }
 fn load_font(bytes: &[u8], chars: &[i32], size: i32) -> r::Font {

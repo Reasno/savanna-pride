@@ -913,8 +913,8 @@ impl App {
             self.game.objective_hint()
         } else {
             Text(
-                "Story replay · B returns to journal",
-                "故事回看 · B 返回旅程日志",
+                "Story replay · @b@ returns to journal",
+                "故事回看 · @b@ 返回旅程日志",
             )
         }
     }

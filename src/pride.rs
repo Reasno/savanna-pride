@@ -61,7 +61,7 @@ impl Game {
         if self.work_paused() {
             self.notice(Text(
                 "No food: collect a catch. Stored assignments resume when food arrives.",
-                "食物储备为零：一起狩猎，按 X 收集食物；补回食物后，独猎与守卫恢复。",
+                "食物储备为零：一起狩猎，按 @x@ 收集食物；补回食物后，独猎与守卫恢复。",
             ));
         }
     }

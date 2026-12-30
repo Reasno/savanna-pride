@@ -16,7 +16,7 @@ pub(crate) const SENA_MEAL_HOLD: f32 = 2.9;
 pub(crate) const SENA_MEAL_ID: u32 = 104;
 pub(crate) const SENA_MEAL_SITE: V2 = V2::new(LOOKOUT.x + 2., LOOKOUT.z);
 const SENA_CARRION: Text = Text("Follow the scent of carrion", "循着腐肉的气味走");
-pub(crate) const SENA_LEFTOVERS: Text = Text("X  Collect the remaining meat", "X  收起剩下的肉");
+pub(crate) const SENA_LEFTOVERS: Text = Text("@x@  Collect the remaining meat", "@x@  收起剩下的肉");
 const SENA_DRINK_DURATION: f32 = 3.;
 const SPRING_ROAR_REPLY: u32 = 32;
 const SPRING_ROAR_BEAT: f32 = 1.2;
@@ -466,7 +466,7 @@ impl Game {
         if self.chapter == 23 {
             return (
                 if self.at_camp_summit() {
-                    Text("Roar from the summit", "在岩顶按 Y 狮吼")
+                    Text("Roar from the summit", "在岩顶按 @y@ 狮吼")
                 } else {
                     Text("Stand on the camp rock summit", "登上营地石块顶端")
                 },
@@ -1179,13 +1179,13 @@ impl Game {
                         a.pos,
                         if a.alive() && self.chapter == 0 {
                             Text(
-                                "L2 · Stalk from the side or rear / A · Pounce",
-                                "L2 从侧后潜行 · A 扑击",
+                                "@l2@ · Stalk from the side or rear / @a@ · Pounce",
+                                "@l2@ 从侧后潜行 · @a@ 扑击",
                             )
                         } else if a.alive() {
-                            Text("L2 approach · A pounce", "L2 伏低接近 · A 扑击")
+                            Text("@l2@ approach · @a@ pounce", "@l2@ 伏低接近 · @a@ 扑击")
                         } else {
-                            Text("Collect · X", "X 收集猎获")
+                            Text("Collect · @x@", "@x@ 收集猎获")
                         },
                     )
                 })
@@ -1199,8 +1199,8 @@ impl Game {
                     (
                         a.pos,
                         Text(
-                            "Dodge · B / Counter · A / Wounded · Y",
-                            "B 侧闪 · A 反击 · Y 吼退重伤目标",
+                            "Dodge · @b@ / Counter · @a@ / Wounded · @y@",
+                            "@b@ 侧闪 · @a@ 反击 · @y@ 吼退重伤目标",
                         ),
                     )
                 })
@@ -1219,10 +1219,10 @@ impl Game {
                     };
                     at(
                         water + away * (reach + 3.),
-                        Text("Leave the bank · Then eat with X", "离开水边，再按 X 进食"),
+                        Text("Leave the bank · Then eat with @x@", "离开水边，再按 @x@ 进食"),
                     )
                 } else {
-                    at(p, Text("Eat · X", "X 进食，让身体撑住"))
+                    at(p, Text("Eat · @x@", "@x@ 进食，让身体撑住"))
                 }
             }
             0 | 3 if self.chapter == 0 || steps & 4 != 0 => {
@@ -1235,11 +1235,11 @@ impl Game {
             1 if self.needs_dodge_practice() => None,
             1 if steps & 7 == 7 => at(
                 WATER + V2::new(-9., 0.),
-                Text("Go to the bank · Y leave your scent", "到河边 · Y 留下气味"),
+                Text("Go to the bank · @y@ leave your scent", "到河边 · @y@ 留下气味"),
             ),
             1 => fight(&[105], WATER + V2::new(-18., 8.))
-                .map(|(pos, _)| (pos, Text("A · Strike the hyena", "A 反击，击伤鬣狗"))),
-            2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · Y", "Y 留下气味")),
+                .map(|(pos, _)| (pos, Text("@a@ · Strike the hyena", "@a@ 反击，击伤鬣狗"))),
+            2 if steps & 1 == 0 => at(WATER + V2::new(-9., 0.), Text("Mark · @y@", "@y@ 留下气味")),
             2 if !self.beside_sena() => at(
                 self.pride.pos,
                 Text("Return to Sena at the bank", "回到岸边的塞娜身边"),
@@ -1251,7 +1251,7 @@ impl Game {
             3 if !self.pride.recruited => at(
                 self.sena_meal_pos(),
                 if self.sena_yield_ready() {
-                    Text("X · Let Sena eat first", "X 让塞娜先吃")
+                    Text("@x@ · Let Sena eat first", "@x@ 让塞娜先吃")
                 } else if p.dist(LOOKOUT) < 6. {
                     Text("Wait for Sena by the tree", "在树下等塞娜走近")
                 } else {
@@ -1264,7 +1264,7 @@ impl Game {
                 if a.active() {
                     at(a.pos, Text("Hunt the marked zebra", "猎取标记的斑马"))
                 } else if a.corpse > 0. && a.food > 0 {
-                    at(a.pos, Text("X · Collect the zebra", "X 收取斑马"))
+                    at(a.pos, Text("@x@ · Collect the zebra", "@x@ 收取斑马"))
                 } else {
                     at(
                         crate::campaign::SPRING_ZEBRA,
@@ -1284,8 +1284,8 @@ impl Game {
                             a.pos + V2::new(0., -6.)
                         },
                         Text(
-                            "L2 approach the marker · Y call Sena",
-                            "L2 沿标记接近 · Y 叫塞娜合围",
+                            "@l2@ approach the marker · @y@ call Sena",
+                            "@l2@ 沿标记接近 · @y@ 叫塞娜合围",
                         ),
                     )
                 })
@@ -1298,7 +1298,7 @@ impl Game {
                 (
                     pos,
                     if p.dist(pos) <= 12. {
-                        Text("Y · Roar the wounded scout away", "Y 吼退重伤的探路鬣狗")
+                        Text("@y@ · Roar the wounded scout away", "@y@ 吼退重伤的探路鬣狗")
                     } else {
                         Text("Get closer to the wounded scout", "靠近重伤的探路鬣狗")
                     },
@@ -1333,24 +1333,24 @@ impl Game {
             }
             7 => at(
                 PAINTED_STONES,
-                Text("X · Share at the painted stones", "彩绘岩 X 共享猎物"),
+                Text("@x@ · Share at the painted stones", "彩绘岩 @x@ 共享猎物"),
             ),
             8 => at(
                 NARA_SHADE,
                 if steps & 2 == 0 {
-                    Text("L2 · Lower your posture", "L2 收低身体")
+                    Text("@l2@ · Lower your posture", "@l2@ 收低身体")
                 } else if steps & 4 == 0 {
-                    Text("Y · Call to Nara", "Y 向纳拉轻吼")
+                    Text("@y@ · Call to Nara", "@y@ 向纳拉轻吼")
                 } else {
-                    Text("X · Share a meal", "X 留出进食的位置")
+                    Text("@x@ · Share a meal", "@x@ 留出进食的位置")
                 },
             ),
             9 => at(
                 WEST_BOUNDARY,
                 if steps & 1 == 0 {
-                    Text("Y · Mark the stone", "Y 在领地石留下气味")
+                    Text("@y@ · Mark the stone", "@y@ 在领地石留下气味")
                 } else {
-                    Text("X · Inspect the stone", "X 查看领地石")
+                    Text("@x@ · Inspect the stone", "@x@ 查看领地石")
                 },
             ),
             10 => at(
@@ -1359,16 +1359,16 @@ impl Game {
                     Text("Go to the shallows for water", "去浅滩饮水")
                 } else if !self.campaign.sisters_joined {
                     Text(
-                        "Lionesses block the bank · B dodge or Y call",
-                        "雌狮挡住岸边 · B 闪开或 Y 低吼",
+                        "Lionesses block the bank · @b@ dodge or @y@ call",
+                        "雌狮挡住岸边 · @b@ 闪开或 @y@ 低吼",
                     )
                 } else {
-                    Text("X · Inspect the dry shallows", "X 查看干涸浅滩")
+                    Text("@x@ · Inspect the dry shallows", "@x@ 查看干涸浅滩")
                 },
             ),
             11 if steps & 1 != 0 && !self.territories[1] => at(
                 STONES[1],
-                Text("Y · Claim the second territory", "Y 宣示第二块领地"),
+                Text("@y@ · Claim the second territory", "@y@ 宣示第二块领地"),
             ),
             11 => hunt(Some(crate::campaign::HERD_ID)).map(|(pos, prompt)| {
                 (
@@ -1379,9 +1379,9 @@ impl Game {
                         .any(|a| a.id == crate::campaign::HERD_ID && a.alive())
                     {
                         if self.hunt_species() == Species::Giraffe {
-                            Text("B · Evade kicks / A · Flank", "B 避开踢击 · A 攻击侧身")
+                            Text("@b@ · Evade kicks / @a@ · Flank", "@b@ 避开踢击 · @a@ 攻击侧身")
                         } else {
-                            Text("B · Evade stomp / A · Flank", "B 避开重踏 · A 攻击侧身")
+                            Text("@b@ · Evade stomp / @a@ · Flank", "@b@ 避开重踏 · @a@ 攻击侧身")
                         }
                     } else {
                         prompt
@@ -1392,11 +1392,11 @@ impl Game {
                 crate::west_threat::WEST_THREAT,
                 if steps & 2 == 0 {
                     Text(
-                        "Follow blood and male scent · X Inspect",
-                        "循血腥与雄狮气味 · X 查看尸体",
+                        "Follow blood and male scent · @x@ Inspect",
+                        "循血腥与雄狮气味 · @x@ 查看尸体",
                     )
                 } else {
-                    Text("Y · Mark your hunting ground", "Y 留下气味，守住猎场")
+                    Text("@y@ · Mark your hunting ground", "@y@ 留下气味，守住猎场")
                 },
             ),
             23 if self.campaign.flagged => {
@@ -1417,7 +1417,7 @@ impl Game {
                         if self.campaign.steps & 1 != 0 {
                             Text("Your roar carries over home", "狮吼响彻家园")
                         } else {
-                            Text("Y · Roar from the summit", "Y 在岩顶狮吼")
+                            Text("@y@ · Roar from the summit", "@y@ 在岩顶狮吼")
                         }
                     } else {
                         Text(
@@ -1432,8 +1432,8 @@ impl Game {
                 (
                     pos,
                     Text(
-                        "B Dodge / A Counter / Y Roar at wounded guards",
-                        "B 闪避 · A 反击 · Y 吼退重伤守卫",
+                        "@b@ Dodge / @a@ Counter / @y@ Roar at wounded guards",
+                        "@b@ 闪避 · @a@ 反击 · @y@ 吼退重伤守卫",
                     ),
                 )
             }),
@@ -1457,9 +1457,9 @@ impl Game {
                     (
                         a.pos,
                         if a.active() {
-                            Text("L2 · Stalk / A · Pounce", "L2 潜行靠近 / A 扑击")
+                            Text("@l2@ · Stalk / @a@ · Pounce", "@l2@ 潜行靠近 / @a@ 扑击")
                         } else {
-                            Text("X · Collect the catch", "X 收取伏击猎物")
+                            Text("@x@ · Collect the catch", "@x@ 收取伏击猎物")
                         },
                     )
                 })
@@ -1502,7 +1502,7 @@ impl Game {
             }
             17 => self
                 .border_claim_site()
-                .and_then(|site| at(site, Text("Y · Mark the border", "Y 划界"))),
+                .and_then(|site| at(site, Text("@y@ · Mark the border", "@y@ 划界"))),
             19 if steps & SPRING_ROAR_REPLY != 0 && steps & 1 == 0 => at(
                 SPRING_BANK,
                 Text("Your roar carries across the spring", "你的吼声越过泉水"),
@@ -1513,7 +1513,7 @@ impl Game {
             {
                 at(
                     SPRING_BANK,
-                    Text("Y · Answer his roar from the bank", "在近岸按 Y 回吼"),
+                    Text("@y@ · Answer his roar from the bank", "在近岸按 @y@ 回吼"),
                 )
             }
             19 if steps & 1 == 0 => at(
@@ -1544,7 +1544,7 @@ impl Game {
             15 => at(
                 self.spring_drink_site(),
                 if steps & 2 == 0 {
-                    Text("X · Drink together", "X 一起饮水")
+                    Text("@x@ · Drink together", "@x@ 一起饮水")
                 } else if steps & 4 == 0 {
                     if self.at_spring_drink_site() {
                         self.spring_arrival_hint().unwrap_or(Text(
@@ -1615,7 +1615,7 @@ impl Game {
                     .copied()
                     .unwrap_or(CAMP),
                 if self.chapter == 23 && self.campaign.site >= 3 {
-                    Text("X · Reunite at camp", "X 在营地相聚")
+                    Text("@x@ · Reunite at camp", "@x@ 在营地相聚")
                 } else {
                     Text(
                         "Read the trail · Find your own way",
@@ -1626,10 +1626,10 @@ impl Game {
         }
         let (from, to) = self.story_guide()?;
         if self.chapter == 13 && !self.campaign.flagged {
-            return Some((HERD_TRACKS[0], Text("Inspect · X", "X 查看新鲜蹄印")));
+            return Some((HERD_TRACKS[0], Text("Inspect · @x@", "@x@ 查看新鲜蹄印")));
         }
         if self.chapter == 23 && from.dist(CAMP) < 9. {
-            return Some((CAMP, Text("Reunite · X", "X 在营地相聚")));
+            return Some((CAMP, Text("Reunite · @x@", "@x@ 在营地相聚")));
         }
         let gap = from.dist(self.player.pos);
         if self.guide_catching_up() {
@@ -1679,14 +1679,14 @@ mod tests {
                 let (_, reach) = g.drinking_water().unwrap();
                 let target = g.objective_pos();
                 assert!(target.dist(center) > reach);
-                assert_eq!(g.objective_hint().1, "离开水边，再按 X 进食");
-                assert_eq!(g.context().1, "X  饮水");
+                assert_eq!(g.objective_hint().1, "离开水边，再按 @x@ 进食");
+                assert_eq!(g.context().1, "@x@  饮水");
                 g.interact();
                 assert_eq!((g.campaign.meals, g.pride.stores), (0, 2));
                 g.player.pos = target;
                 assert!(g.drinking_water().is_none());
-                assert_eq!(g.context().1, "X  进食");
-                assert_eq!(g.objective_hint().1, "X 进食，让身体撑住");
+                assert_eq!(g.context().1, "@x@  进食");
+                assert_eq!(g.objective_hint().1, "@x@ 进食，让身体撑住");
                 g.interact();
                 g.track_mainline(0.05);
                 assert_eq!((g.campaign.meals, g.pride.stores), (1, 1));
@@ -2149,7 +2149,7 @@ mod tests {
             let stock = g.pride.stores;
             let hunted = g.food_today().hunted;
             assert!(
-                g.context().1.starts_with("X"),
+                g.context().1.starts_with("@x@"),
                 "chapter {}: {:?}",
                 chapter + 1,
                 g.context()
@@ -2685,7 +2685,7 @@ mod tests {
         checkpoint(&mut g, 2);
         assert!(g.player.pos.dist(WATER + V2::new(-18., 8.)) < 12.);
         assert_eq!(g.objective_pos(), WATER + V2::new(-9., 0.));
-        assert!(g.objective_hint().1.contains("Y"));
+        assert!(g.objective_hint().1.contains("@y@"));
     }
     #[test]
     fn chapter_two_practises_the_dodge_before_the_hyena_may_strike() {
@@ -2710,7 +2710,7 @@ mod tests {
             g.objective().is_none(),
             "the lesson happens where you stand"
         );
-        assert_eq!(g.context().1, "原地侧推摇杆 + B，完成闪避");
+        assert_eq!(g.context().1, "原地侧推摇杆 + @b@，完成闪避");
         g.update(
             1. / 60.,
             Control {
@@ -2744,7 +2744,7 @@ mod tests {
         checkpoint(&mut g, 1);
         g.sync_story();
         assert_eq!(g.animals.iter().filter(|a| a.id == 105).count(), 1);
-        assert!(g.objective_hint().1.starts_with("A"));
+        assert!(g.objective_hint().1.starts_with("@a@"));
         g.campaign.steps = 7;
         g.animals.retain(|a| a.id != 105);
         assert!(!g.animals.iter().any(|a| a.id == 105));
@@ -3514,7 +3514,7 @@ mod tests {
         assert_eq!(g.objective_hint().1, "靠近重伤的探路鬣狗");
         // One roar sends it off; the pack takes over.
         g.player.pos = g.animals.iter().find(|a| a.id == 152).unwrap().pos + V2::new(3., 0.);
-        assert_eq!(g.objective_hint().1, "Y 吼退重伤的探路鬣狗");
+        assert_eq!(g.objective_hint().1, "@y@ 吼退重伤的探路鬣狗");
         g.player.stamina = g.player.max_stamina();
         g.mainline_roar_in(&world);
         assert!(!g.raid_lesson_pending());
@@ -3689,7 +3689,7 @@ mod tests {
         assert!(!g.handle_spring_roar());
         let scene = STORY_SCENES.iter().find(|s| s.chapter == 19).unwrap();
         assert!(!g.story_due(scene) && !g.campaign.raid_started);
-        assert!(g.objective_hint().1.contains('Y'));
+        assert!(g.objective_hint().1.contains("@y@"));
         g.player.pos = SPRING_BANK + V2::new(0., 8.);
         assert!(!g.handle_spring_roar());
         g.player.pos = SPRING_BANK;
@@ -3922,7 +3922,7 @@ mod tests {
                 && a.drinking.phase == crate::drinking::DrinkPhase::Drinking
                 && a.drinking.elapsed >= 1.5
         }));
-        assert_eq!(g.objective_hint().1, "L2 潜行靠近 / A 扑击");
+        assert_eq!(g.objective_hint().1, "@l2@ 潜行靠近 / @a@ 扑击");
         g.mainline_collect(1, 1);
         assert_eq!(g.progress(), (1, 2), "another catch is not the ambush");
         g.mainline_collect(96, 1);

@@ -5,6 +5,7 @@ mod app;
 mod audio;
 mod combat_sound;
 mod geometry;
+mod input_hints;
 mod lion;
 mod model_render;
 mod model_view;
@@ -124,6 +125,7 @@ impl Runtime {
         if active {
             self.suspended = false;
             let f = self.input.read(unsafe { r::GetTime() });
+            self.ui.hints.keyboard_active = f.keyboard_is_gamepad;
             if !self.armed
                 && f.mapped.bits() == 0
                 && f.presses.iter().all(|b| !*b)
@@ -500,12 +502,13 @@ fn main() {
     let model_view = model_view
         .as_deref()
         .map(|name| model_view::prepare(name, scene.model_texture()));
+    let input = Input::default();
     let runtime = Runtime {
         app,
         scene,
-        ui: ui::Ui::new(),
+        ui: ui::Ui::new(&input.config),
         audio: audio::Audio::new(),
-        input: Input::default(),
+        input,
         controls: Controls::default(),
         armed: false,
         suspended: false,

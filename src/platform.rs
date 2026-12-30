@@ -31,6 +31,14 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
         );
         // Read-only diagnostics for browser control and expedition tests.
         if savanna_inspection_enabled() != 0 {
+            // The inspection API describes logical controls for deterministic tests.
+            static LOGICAL_HINTS: std::sync::LazyLock<crate::input_hints::InputHints> =
+                std::sync::LazyLock::new(|| {
+                    crate::input_hints::InputHints::new(&gizlet_device_input::InputConfig::default())
+                });
+            let logical = |t: savanna_pride::content::Text| {
+                LOGICAL_HINTS.render(t.get(app.settings.zh)).into_owned()
+            };
             let camera = app.camera.raylib();
             let (solid_pos, solid_radius, solid_gap) = app.world.nearest_gap(app.game.player.pos);
             let body = savanna_pride::world::Body::LION;
@@ -43,7 +51,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                         "title": chapter.title.get(app.settings.zh),
                         "goal": chapter.goal.get(app.settings.zh),
                         "context": chapter.description.get(app.settings.zh),
-                        "hint": chapter.hint.get(app.settings.zh),
+                        "hint": logical(chapter.hint),
                     })
                 })
                 .collect();
@@ -73,8 +81,8 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "mission_progress": app.game.progress(),
                 "food_today": app.game.food_today(),
                 "food_book_open": app.food_book_open,
-                "interaction": app.game.context_in(&app.world).get(app.settings.zh),
-                "combat_prompt": combat.map(|hint| hint.cue.prompt(app.game.player.stamina).get(app.settings.zh)),
+                "interaction": logical(app.game.context_in(&app.world)),
+                "combat_prompt": combat.map(|hint| logical(hint.cue.prompt(app.game.player.stamina))),
                 "in_combat": app.game.in_combat(),
                 "stalking": app.game.player.stalking,
                 "combat_bearing": combat.map(|hint| hint.bearing(app.game.player.pos, app.camera.yaw).get(app.settings.zh)),
@@ -94,7 +102,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                 "body_gap": app.world.body_gap(app.game.player.pos, app.game.player.yaw, body),
                 "body_extents": [[extents.0.x, extents.0.z], [extents.1.x, extents.1.z]],
                 "camera_clear": app.game.access().camera_clear(&app.world, savanna_pride::math::V2::new(camera.position.x, camera.position.z), camera.position.y),
-                "objective": app.game.objective().map(|o| serde_json::json!({"x":o.0.x,"z":o.0.z,"label":o.1.get(app.settings.zh)})),
+                "objective": app.game.objective().map(|o| serde_json::json!({"x":o.0.x,"z":o.0.z,"label":logical(o.1)})),
                 "choice": app.choice,
                 "tab": app.tab,
                 "story": [app.story_scene, app.story_line],
@@ -103,13 +111,13 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
                     Some(serde_json::json!({
                         "title": savanna_pride::content::STORY_SCENES[app.story_scene].title.get(app.settings.zh),
                         "words": app.story_words().get(app.settings.zh),
-                        "next": app.story_next().get(app.settings.zh),
+                        "next": logical(app.story_next()),
                     }))
                 } else { None },
                 "dialogue": [app.dialogue_id, app.dialogue_line],
                 "memories_open": app.memories_open,
                 "subtitle": app.game.narrative.subtitle.as_ref().filter(|_| app.field_subtitle_visible()).map(|s| {
-                    serde_json::json!({"speaker":if app.settings.zh { "旁白" } else { "Narrator" }, "text":app.game.dialogue_words(s.dialogue, s.line).get(app.settings.zh)})
+                    serde_json::json!({"speaker":if app.settings.zh { "旁白" } else { "Narrator" }, "text":logical(app.game.dialogue_words(s.dialogue, s.line))})
                 }),
                 "retreat_darkness": app.retreat_darkness(),
                 "invert_y": app.settings.invert_y,
@@ -121,7 +129,7 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
             data["replays_open"] = serde_json::json!(app.replays_open);
             data["journey_art_scene"] = serde_json::json!(app.journey_art_index());
             data["camera"]["distance"] = serde_json::json!(app.camera.distance);
-            data["field_prompt"] = app.game.context_in(&app.world).get(app.settings.zh).into();
+            data["field_prompt"] = logical(app.game.context_in(&app.world)).into();
             data["notices"] = serde_json::json!(
                 app.game
                     .notices
@@ -165,14 +173,14 @@ pub fn observe(app: &crate::app::App, frame: u32, audio: &crate::audio::Audio) {
             data["instinct_performance_text"] = serde_json::json!(
                 app.game
                     .instinct_performance_text()
-                    .map(|t| t.get(app.settings.zh))
+                    .map(logical)
             );
             data["chapter_goal"] = app.game.chapter_brief().0.get(app.settings.zh).into();
-            data["chapter_context"] = app.game.chapter_brief().1.get(app.settings.zh).into();
-            data["objective_hint"] = app.game.objective_hint().get(app.settings.zh).into();
+            data["chapter_context"] = logical(app.game.chapter_brief().1).into();
+            data["objective_hint"] = logical(app.game.objective_hint()).into();
             data["briefing"] = app
                 .current_briefing()
-                .map(|text| text.get(app.settings.zh))
+                .map(logical)
                 .into();
             data["briefing_remaining"] = app.briefing_remaining.into();
             let json = std::ffi::CString::new(data.to_string()).unwrap();

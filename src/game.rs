@@ -1071,8 +1071,8 @@ impl CombatHint {
 impl CombatCue {
     pub fn hud_prompt(self, stamina: f32) -> Text {
         match self {
-            Self::Dodge | Self::Sidestep if stamina >= DODGE_STAMINA => Text("B  Dodge", "B  闪避"),
-            Self::Counter if stamina >= 6. => Text("A  Counter", "A  反击"),
+            Self::Dodge | Self::Sidestep if stamina >= DODGE_STAMINA => Text("@b@  Dodge", "@b@  闪避"),
+            Self::Counter if stamina >= 6. => Text("@a@  Counter", "@a@  反击"),
             _ => self.prompt(stamina),
         }
     }
@@ -1082,14 +1082,14 @@ impl CombatCue {
             Self::Sidestep if stamina < DODGE_STAMINA => {
                 Text("Move sideways · low stamina", "横向避开 · 体力不足")
             }
-            Self::Sidestep => Text("Left/right + B · Sidestep", "左右 + B · 侧闪冲锋"),
+            Self::Sidestep => Text("Left/right + @b@ · Sidestep", "左右 + @b@ · 侧闪冲锋"),
             Self::Dodge if stamina < DODGE_STAMINA => {
                 Text("Back away · low stamina", "后撤避开 · 体力不足")
             }
-            Self::Dodge => Text("Side/back + B · Dodge", "左右/后 + B · 闪避"),
+            Self::Dodge => Text("Side/back + @b@ · Dodge", "左右/后 + @b@ · 闪避"),
             Self::WaitClear => Text("Stay clear until the charge ends", "避开冲锋路线，等他停下"),
             Self::Counter if stamina < 6. => Text("Recover stamina", "恢复体力"),
-            Self::Counter => Text("A · Counter while open", "A · 趁收招反击"),
+            Self::Counter => Text("@a@ · Counter while open", "@a@ · 趁收招反击"),
         }
     }
 }
@@ -6698,7 +6698,7 @@ mod tests {
                 a
             })
             .collect();
-        assert!(g.objective_hint().0.contains("Y"));
+        assert!(g.objective_hint().0.contains("@y@"));
         let xp = g.player.xp;
         g.roar();
         assert_eq!(g.player.stamina, 80.);
@@ -7815,7 +7815,7 @@ mod tests {
             }
             g.player.pos = g.ambush_zebra().unwrap().1.pos;
             assert!(
-                g.context().1.starts_with("X"),
+                g.context().1.starts_with("@x@"),
                 "{:?}, player {:?}, zebra {:?}",
                 g.context(),
                 g.player.pos,

@@ -157,7 +157,7 @@ fn reed_crossing(world: &World, tactical: bool) {
         let threat = enemies()
             .find(|a| a.windup > 0. && a.windup < 0.22 && a.pos.dist(game.player.pos) < 5.5);
         let roar = tactical
-            && game.objective_hint().0.starts_with("Y")
+            && game.objective_hint().0.starts_with("@y@")
             && game.player.stamina >= 20.
             && game.player.roar == 0.;
         let evade = !roar

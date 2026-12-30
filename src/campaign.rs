@@ -67,12 +67,12 @@ impl CubRescue {
     pub(crate) fn prompt(self) -> Text {
         match self {
             Self::Approach => Text("Follow the pawprints", "沿小爪印前进"),
-            Self::Stalk => Text("L2 · Stalk toward the cub", "按住 L2 潜行靠近幼狮"),
+            Self::Stalk => Text("@l2@ · Stalk toward the cub", "按住 @l2@ 潜行靠近幼狮"),
             Self::Spotted => Text(
                 "Spotted · Fall back or fight",
                 "被发现 · 退回水边或击退追兵",
             ),
-            Self::Ready => Text("X  Rescue the cub", "X  救援幼狮"),
+            Self::Ready => Text("@x@  Rescue the cub", "@x@  救援幼狮"),
         }
     }
 }
@@ -1764,8 +1764,8 @@ impl Game {
         }
         if self.needs_dodge_practice() {
             return Text(
-                "Side stick + B · Practice a dodge here",
-                "原地侧推摇杆 + B，完成闪避",
+                "Side stick + @b@ · Practice a dodge here",
+                "原地侧推摇杆 + @b@，完成闪避",
             );
         }
         self.objective().map(|o| o.1).unwrap_or_else(|| {

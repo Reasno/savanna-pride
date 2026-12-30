@@ -28,16 +28,16 @@ impl FieldAction {
             Self::Story(text) | Self::Encounter(text) | Self::Blocked(text) | Self::Hint(text) => {
                 text
             }
-            Self::Collect(_) => Text("X  Collect food", "X  收集食物"),
+            Self::Collect(_) => Text("@x@  Collect food", "@x@  收集食物"),
             Self::CollectLeftovers(_) => crate::mainline::SENA_LEFTOVERS,
             Self::ConfirmCatch(_) => {
-                Text("X  Confirm catch · stores full", "X 确认猎获 · 库存已满")
+                Text("@x@  Confirm catch · stores full", "@x@ 确认猎获 · 库存已满")
             }
-            Self::FeedCub => Text("X  Feed the cub", "X  喂养幼狮"),
+            Self::FeedCub => Text("@x@  Feed the cub", "@x@  喂养幼狮"),
             Self::RescueCub => CubRescue::Ready.prompt(),
-            Self::Drink => Text("X  Drink", "X  饮水"),
-            Self::Eat => Text("X  Eat", "X  进食"),
-            Self::Talk(_) => Text("X  View camp", "X  查看营地"),
+            Self::Drink => Text("@x@  Drink", "@x@  饮水"),
+            Self::Eat => Text("@x@  Eat", "@x@  进食"),
+            Self::Talk(_) => Text("@x@  View camp", "@x@  查看营地"),
             Self::ReturnTalk(_, text) => text,
         }
     }
@@ -91,9 +91,9 @@ impl Game {
             return FieldAction::Hint(if self.campaign.steps & 1 != 0 {
                 Text("Your roar carries over home", "狮吼响彻家园")
             } else if self.player.roar > 0. || self.player.stamina < 20. {
-                Text("Let your roar recover · Y", "等吼叫恢复 · Y 狮吼")
+                Text("Let your roar recover · @y@", "等吼叫恢复 · @y@ 狮吼")
             } else {
-                Text("Y  Roar from the summit", "Y  在岩顶狮吼")
+                Text("@y@  Roar from the summit", "@y@  在岩顶狮吼")
             });
         }
         if self.story_choice_pending(self.chapter) {
@@ -114,22 +114,22 @@ impl Game {
             } else if self.player.roar > 0. || self.player.stamina < 20. {
                 Text("Let your roar recover before marking", "等吼叫恢复后再划界")
             } else {
-                Text("Y  Mark the border", "Y  划界")
+                Text("@y@  Mark the border", "@y@  划界")
             });
         }
         if self.story_interaction_ready() {
             return FieldAction::Story(match self.chapter {
-                3 => Text("X  Let Sena eat first", "X  让塞娜先吃"),
-                7 => Text("X  Share the prey", "X  留出进食的位置"),
-                8 => Text("X  Share a meal", "X  留出进食的位置"),
-                9 => Text("X  Inspect the stone", "X  查看领地石"),
-                10 => Text("X  Inspect dry bed", "X  查看干河床"),
-                12 => Text("X  Inspect carcass", "X  查看尸体"),
-                13 => Text("X  Inspect tracks", "X  查看蹄印"),
-                14 => Text("X  Recognize scent", "X  确认同群气味"),
-                15 => Text("X  Drink together", "X  一起饮水"),
-                23 => Text("X  Reunite at home", "X  营地相聚"),
-                _ => Text("X  Continue story", "X  推进主线"),
+                3 => Text("@x@  Let Sena eat first", "@x@  让塞娜先吃"),
+                7 => Text("@x@  Share the prey", "@x@  留出进食的位置"),
+                8 => Text("@x@  Share a meal", "@x@  留出进食的位置"),
+                9 => Text("@x@  Inspect the stone", "@x@  查看领地石"),
+                10 => Text("@x@  Inspect dry bed", "@x@  查看干河床"),
+                12 => Text("@x@  Inspect carcass", "@x@  查看尸体"),
+                13 => Text("@x@  Inspect tracks", "@x@  查看蹄印"),
+                14 => Text("@x@  Recognize scent", "@x@  确认同群气味"),
+                15 => Text("@x@  Drink together", "@x@  一起饮水"),
+                23 => Text("@x@  Reunite at home", "@x@  营地相聚"),
+                _ => Text("@x@  Continue story", "@x@  推进主线"),
             });
         }
         let p = self.player.pos;
@@ -211,7 +211,7 @@ impl Game {
             } else if self.player.stamina < 20. || self.player.roar > 0. {
                 Text("Wait until you can roar", "等吼叫恢复后再宣示")
             } else {
-                Text("Y  Roar to claim territory", "Y  吼叫宣示领地")
+                Text("@y@  Roar to claim territory", "@y@  吼叫宣示领地")
             });
         }
         if self
@@ -221,11 +221,11 @@ impl Game {
             return FieldAction::Hint(if self.player.stamina < 20. || self.player.roar > 0. {
                 Text("Let your roar recover", "等吼叫恢复后再宣示")
             } else {
-                Text("Y  Secure the outpost", "Y  宣示据点")
+                Text("@y@  Secure the outpost", "@y@  宣示据点")
             });
         }
         if world.is_some_and(|world| self.can_frighten_animals(world)) {
-            return FieldAction::Hint(Text("Y  Frighten wounded animals", "Y  吼退重伤动物"));
+            return FieldAction::Hint(Text("@y@  Frighten wounded animals", "@y@  吼退重伤动物"));
         }
         if let Some(hint) = self.wild_blocked_hint() {
             return FieldAction::Blocked(hint);
@@ -253,7 +253,7 @@ impl Game {
             self.meal_block_reason()
                 .map_or(FieldAction::Eat, FieldAction::Hint)
         } else {
-            FieldAction::Hint(Text("L2  Stalk · A  Hunt", "L2 潜行 · A 狩猎"))
+            FieldAction::Hint(Text("@l2@  Stalk · @a@  Hunt", "@l2@ 潜行 · @a@ 狩猎"))
         }
     }
 
@@ -273,7 +273,7 @@ impl Game {
         match action {
             FieldAction::Hint(_)
                 if !self.needs_dodge_practice()
-                    && !["X ", "Y "].iter().any(|key| prompt.0.starts_with(key)) =>
+                    && !["@x@ ", "@y@ "].iter().any(|key| prompt.0.starts_with(key)) =>
             {
                 None
             }
@@ -396,15 +396,15 @@ mod tests {
             .enumerate()
         {
             g.player.stamina = stamina;
-            assert_eq!(g.context().1, "X  饮水");
+            assert_eq!(g.context().1, "@x@  饮水");
             g.interact();
             assert_eq!(g.stats.drinks, i as u32 + 1);
             assert_eq!((g.pride.stores, g.player.hunger), (2, hunger));
             assert_eq!(g.player.stamina, g.player.max_stamina());
-            assert_eq!(g.context().1, "X  饮水");
+            assert_eq!(g.context().1, "@x@  饮水");
         }
         g.pride.stores = 0;
-        assert_eq!(g.context().1, "X  饮水");
+        assert_eq!(g.context().1, "@x@  饮水");
     }
 
     #[test]
@@ -452,7 +452,7 @@ mod tests {
             g.animals.clear();
             let mut restored: Game =
                 serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
-            assert_eq!(restored.context().1, "X  饮水");
+            assert_eq!(restored.context().1, "@x@  饮水");
             restored.interact();
             assert_eq!(
                 (
@@ -462,7 +462,7 @@ mod tests {
                 ),
                 (1, restored.player.max_stamina(), 2)
             );
-            assert_eq!(restored.context().1, "X  饮水");
+            assert_eq!(restored.context().1, "@x@  饮水");
             restored.interact();
             assert_eq!((restored.stats.drinks, restored.pride.stores), (2, 2));
             assert_eq!(restored.player.hunger, 40.);
@@ -472,13 +472,13 @@ mod tests {
             prey.food = 1;
             prey.corpse = 30.;
             g.animals.push(prey);
-            assert_eq!(g.context().1, "X  收集食物");
+            assert_eq!(g.context().1, "@x@  收集食物");
             g.interact();
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 3));
-            assert_eq!(g.context().1, "X  饮水");
+            assert_eq!(g.context().1, "@x@  饮水");
             g.player.pos = center + inland;
             g.player.health = g.player.max_health() - 12.;
-            assert_eq!(g.context().1, "X  进食");
+            assert_eq!(g.context().1, "@x@  进食");
             g.interact();
             assert_eq!((g.stats.drinks, g.pride.stores), (0, 2));
         }
@@ -501,14 +501,14 @@ mod tests {
                         .expect("water must have a dry bank");
                     g.player.pos = center + outward * (shore + 0.9);
                     assert!(g.drinking_water().is_some(), "{center:?} angle {i}");
-                    assert_eq!(g.context().1, "X  饮水");
+                    assert_eq!(g.context().1, "@x@  饮水");
                     g.player.stamina = 50.;
                     let drinks = g.stats.drinks;
                     g.interact();
                     assert_eq!(g.stats.drinks, drinks + 1);
                     g.player.pos = center + outward * (shore + 1.4);
                     assert!(g.drinking_water().is_none(), "{center:?} angle {i}");
-                    assert_ne!(g.context().1, "X  饮水");
+                    assert_ne!(g.context().1, "@x@  饮水");
                     g.interact();
                     assert_eq!(g.stats.drinks, drinks + 1);
                 }

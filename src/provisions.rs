@@ -18,8 +18,8 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         target: 5,
         title: Text("Food for two", "为两头狮准备食物"),
         context: Text(
-            "Sena now shares your home. Build a reserve of 5 food portions for you both: hunt, then collect with X. Food already stored counts; reaching the target completes this task without spending it.",
-            "塞娜已与你共同生活。为你们备好 5 份食物：狩猎后按 X 收集。现有的也算在内，凑够数目便了结，食物不会被收走。",
+            "Sena now shares your home. Build a reserve of 5 food portions for you both: hunt, then collect with @x@. Food already stored counts; reaching the target completes this task without spending it.",
+            "塞娜已与你共同生活。为你们备好 5 份食物：狩猎后按 @x@ 收集。现有的也算在内，凑够数目便了结，食物不会被收走。",
         ),
     },
     FoodMission {
@@ -27,8 +27,8 @@ pub const FOOD_MISSIONS: [FoodMission; 3] = [
         target: 10,
         title: Text("Food for the family", "为母子准备食物"),
         context: Text(
-            "Nara and her cub have joined you. Build a reserve of 10 food portions before seeking more territory. Hunt together and collect with X. Existing food counts and is kept.",
-            "纳拉带着幼崽加入，狮群又多了需要照料的成员。先备好 10 份食物，再去扩张领地。一起狩猎后按 X 收集；现有的也算在内，不会被收走。",
+            "Nara and her cub have joined you. Build a reserve of 10 food portions before seeking more territory. Hunt together and collect with @x@. Existing food counts and is kept.",
+            "纳拉带着幼崽加入，狮群又多了需要照料的成员。先备好 10 份食物，再去扩张领地。一起狩猎后按 @x@ 收集；现有的也算在内，不会被收走。",
         ),
     },
     FoodMission {
@@ -119,9 +119,9 @@ impl Game {
             (
                 a.pos,
                 if a.alive() {
-                    Text("A Hunt · X Collect food", "A 狩猎 · X 收集食物")
+                    Text("@a@ Hunt · @x@ Collect food", "@a@ 狩猎 · @x@ 收集食物")
                 } else {
-                    Text("X Collect food", "X 收集食物")
+                    Text("@x@ Collect food", "@x@ 收集食物")
                 },
             )
         } else {
@@ -289,7 +289,7 @@ mod tests {
             g.animals = vec![catch];
             g.player.pos = g.animals[0].pos;
             assert_eq!(g.objective_pos(), g.player.pos);
-            assert!(g.objective_hint().1.starts_with("X"));
+            assert!(g.objective_hint().1.starts_with("@x@"));
             g.update(
                 0.01,
                 Control {
@@ -345,7 +345,7 @@ mod tests {
         }
         assert!(g.animals[0].alive());
         assert_eq!(g.objective_pos(), g.animals[0].pos);
-        assert!(g.objective_hint().1.contains("A"));
+        assert!(g.objective_hint().1.contains("@a@"));
     }
 
     #[test]

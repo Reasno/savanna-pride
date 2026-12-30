@@ -82,10 +82,10 @@ impl Game {
                 ),
             ),
             23 => (
-                Text("Climb the great rock and roar", "登上巨岩，按 Y 狮吼"),
+                Text("Climb the great rock and roar", "登上巨岩，按 @y@ 狮吼"),
                 Text(
-                    "The last greeting with Sena is complete. Climb the camp rock, stand on the summit and press Y to roar.",
-                    "与塞娜的最后一次蹭颊已经结束。登上巨岩，站稳后按 Y 狮吼。",
+                    "The last greeting with Sena is complete. Climb the camp rock, stand on the summit and press @y@ to roar.",
+                    "与塞娜的最后一次蹭颊已经结束。登上巨岩，站稳后按 @y@ 狮吼。",
                 ),
             ),
             _ => return None,

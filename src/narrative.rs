@@ -767,8 +767,8 @@ impl Game {
                 }
                 5 => {
                     return Text(
-                        "It is about to kick. Press B to evade.",
-                        "它要踢击了。按 B 闪开。",
+                        "It is about to kick. Press @b@ to evade.",
+                        "它要踢击了。按 @b@ 闪开。",
                     );
                 }
                 7 => {

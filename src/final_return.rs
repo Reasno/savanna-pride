@@ -177,10 +177,10 @@ impl Game {
 
     pub(crate) fn return_talk_prompt(&self, member: usize) -> Text {
         [
-            Text("X  Greet Sena · Head rub", "X  与塞娜蹭颊"),
-            Text("X  Greet Nara · Head rub", "X  与纳拉蹭颊"),
-            Text("X  Greet Imani · Head rub", "X  与伊玛妮蹭颊"),
-            Text("X  Greet Kora · Head rub", "X  与科拉蹭颊"),
+            Text("@x@  Greet Sena · Head rub", "@x@  与塞娜蹭颊"),
+            Text("@x@  Greet Nara · Head rub", "@x@  与纳拉蹭颊"),
+            Text("@x@  Greet Imani · Head rub", "@x@  与伊玛妮蹭颊"),
+            Text("@x@  Greet Kora · Head rub", "@x@  与科拉蹭颊"),
         ][member]
     }
 
@@ -616,13 +616,13 @@ mod tests {
         prey.corpse = 30.;
         prey.food = 1;
         g.animals.push(prey);
-        assert_eq!(g.context().1, "X  收集食物");
+        assert_eq!(g.context().1, "@x@  收集食物");
         g.interact();
         assert_eq!(g.campaign.return_talks, 0);
-        assert_eq!(g.context().1, "X  与科拉蹭颊");
+        assert_eq!(g.context().1, "@x@  与科拉蹭颊");
         g.player.pos = SPRING;
         g.pride.pos = SPRING + V2::new(2., 0.);
-        assert_eq!(g.context().1, "X  饮水");
+        assert_eq!(g.context().1, "@x@  饮水");
     }
 
     #[test]

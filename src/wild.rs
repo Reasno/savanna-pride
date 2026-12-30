@@ -491,11 +491,11 @@ impl Game {
                 .all(|a| a.alert == 0. && a.pos.dist(self.player.pos) > ENCOUNTER_STEALTH_GAP);
         if quiet_rescue || self.encounter_alive() == 0 {
             Some(match e.kind {
-                EncounterKind::Rescue => Text("X  Rescue the lioness", "X  救援雌狮"),
+                EncounterKind::Rescue => Text("@x@  Rescue the lioness", "@x@  救援雌狮"),
                 EncounterKind::Carcass if self.food_space() == 0 => {
-                    Text("X  Claim XP · Food full", "X  获得经验 · 食物已满")
+                    Text("@x@  Claim XP · Food full", "@x@  获得经验 · 食物已满")
                 }
-                EncounterKind::Carcass => Text("X  Collect the carcass", "X  收集猎物"),
+                EncounterKind::Carcass => Text("@x@  Collect the carcass", "@x@  收集猎物"),
                 EncounterKind::Raid | EncounterKind::LionRaid => unreachable!(),
             })
         } else {
@@ -511,8 +511,8 @@ impl Game {
         }
         match e.kind {
             EncounterKind::Rescue => Some(Text(
-                "L2  Stay unseen, or drive off the hyenas",
-                "L2 保持隐蔽，或击退鬣狗",
+                "@l2@  Stay unseen, or drive off the hyenas",
+                "@l2@ 保持隐蔽，或击退鬣狗",
             )),
             EncounterKind::Carcass => {
                 Some(Text("Drive off the scavengers first", "先击退猎物旁的鬣狗"))
@@ -1208,7 +1208,7 @@ mod tests {
         assert_eq!(left_unmarked.raid_chance(None), 40);
 
         g.player.roar = 0.;
-        assert_eq!(g.context().0, "Y  Secure the outpost");
+        assert_eq!(g.context().0, "@y@  Secure the outpost");
         g.update(
             0.05,
             Control {

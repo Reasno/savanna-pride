@@ -109,7 +109,8 @@ jobs:
             python: python
             cache: D:/a/_temp/savanna-build
           - name: macOS arm64
-            os: macos-15
+            # Xcode and the Rust target support cross-compiling arm64 on Intel.
+            os: macos-15-intel
             target: aarch64-apple-darwin
             python: python3
           - name: macOS x64

@@ -1828,6 +1828,7 @@ impl Game {
             self.player.xp -= self.player.next_xp();
             self.player.level += 1;
             self.player.points += 1;
+            self.campaign.growth_hint = true;
             self.emit(Event::Level, self.player.pos);
             self.notice(Text(
                 "Level up! Spend a point in Growth.",

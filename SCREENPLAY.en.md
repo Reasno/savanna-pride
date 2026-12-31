@@ -56,7 +56,7 @@ Hint: Y leave your scent at the bank
 [Field narration]
 Narrator: Press Y to leave your scent here.
 Narrator: Do not walk toward her. Leave the near half of the bank open.
-Narrator [Sena]: Sena holds her ground. Leave half the bank clear and let her come closer.
+Narrator (Sena present): Sena holds her ground, waiting for you to leave half the bank clear.
 Narrator: You keep to your side. She steps closer, then lowers her head.
 Narrator: You stand back from the bank. The soft sound of drinking rises from the water.
 [Pages]
@@ -77,7 +77,7 @@ Hint: Follow the scent of carrion · X let Sena eat first · X collect the remai
 You find a gazelle carcass under the acacia. Press X to step back. Sena approaches and lowers her head for a bite. When she looks up, collect the remaining meat and return to camp with her.
 [Field narration]
 Narrator: The scent of carrion comes from beneath the acacia.
-Narrator [Sena]: Sena stands across the carcass, watching your forepaws.
+Narrator (Sena present): Sena stands across the carcass, watching your forepaws.
 Narrator: Press X to step back and let Sena eat first.
 Narrator: Sena lowers her head for a bite.
 Narrator: She lifts her head and looks at you.
@@ -102,7 +102,7 @@ Hint: L2 approach the marker · Y call Sena to flank · A pounce · X collect
 [Field narration]
 Narrator: Sena waits beside the trail, ready to hunt together. She watches the zebra.
 Narrator: You keep low and approach behind the zebra; she waits in the grass on the far side for your call.
-Narrator [Sena]: Follow the marker. At the sound of your roar, Sena will come in from the other side.
+Narrator (Sena present): Sena waits in the grass on the far side, ready to spring when you roar.
 Narrator: Walk behind the zebra first.
 Narrator: Once close, press Y to call Sena in.
 Narrator: You approach from opposite sides.
@@ -117,7 +117,7 @@ Context: Hyena calls close in on the camp at night. The wounded hyena from the s
 Hint: Return to camp · Y roar the wounded scout away · B dodge · A counter · Y drive off wounded hyenas
 [Field narration]
 Narrator: At night, hyenas follow the scent of meat back to camp. The scout in front is the wounded hyena from the shallows.
-Narrator [Sena]: The hyena is still wounded. Sena holds her place by the meat and shows how a roar can drive it off.
+Narrator (Sena present): The hyena's wound has not healed. Sena holds her place by the meat and lowers her muzzle toward it.
 Narrator: Close in and press Y.
 Narrator: The low roar rolls far along the dry river. In open country it carries eight kilometers; the hyenas in the grass take it for a whole pride.
 Narrator: It backs off. More footsteps sound in the grass.
@@ -137,19 +137,19 @@ Hint: Follow pawprints with L2 · X approach Nara · Choose your instinct
 Narrator: Follow the pawprints. Hold L2.
 Narrator: Get out of the hyenas' sight first.
 Narrator: Safe now. Press X to approach.
-Narrator [Nara]: Nara shields the cub beneath her and holds her ground.
+Narrator (Nara present): Nara shields the cub beneath her and holds her ground.
 Narrator: You retract your claws and lower your nose.
 Narrator: Nara still shields the cub.
-Narrator [Sena]: Sena remains between you. Give the mother and cub room.
+Narrator (Sena present): Sena remains between you, keeping that distance for the mother and cub.
 Narrator: You step back without striking.
 Narrator: You lower your shoulders and pounce toward the cub behind Nara.
-Narrator [Nara]: Nara growls sharply and stands over the cub.
+Narrator (Nara present): Nara growls sharply and stands over the cub.
 Narrator: Sena turns and leaps, too late to stop you.
 Narrator: A brief cry ends beneath the rocks.
 Narrator: The cub is dead.
 Narrator: Nara gathers it beneath her belly and licks it again and again.
 Narrator: The small body does not move.
-Narrator [Sena]: Sena stands between you and Nara. Step back.
+Narrator (Sena present): Sena stands between you and Nara, waiting for you to step back.
 Narrator: You withdraw. Nara does not look at you.
 Narrator: Her muzzle stays against the cub until the ravine wind cools.
 [Pages]
@@ -171,10 +171,10 @@ Narrator: The trailing hyenas still smell blood.
 Narrator: Once one is badly wounded, get close and press Y to drive it off.
 Narrator: The painted rock blocks one approach.
 Narrator: Nara moves toward your flank.
-Narrator [Nara]: You keep your claws in. Nara watches without backing away.
+Narrator (Nara present): You keep your claws in. Nara watches without backing away.
 Narrator: She still keeps the cub behind her.
 Narrator: Nara stops beside Sena.
-Narrator [Nara]: Nara keeps her eyes on you. Give her room.
+Narrator (Nara present): Nara keeps her eyes on you, waiting for you to step back.
 Narrator: You step back and leave room beside the prey.
 Narrator: Press X to make room for her to eat.
 Narrator: After eating, Nara approaches again.
@@ -198,8 +198,8 @@ Hint: L2 lower your posture · Y call to Nara · X make room to eat
 [Field narration]
 Narrator: Nara still watches you. Sena stays on your flank.
 Narrator: Nara pauses beneath the tree and turns to scent you.
-Narrator [Sena]: Sena stays beside Nara. Crouch and give Nara room.
-Narrator [Nara]: Nara is still wary. Leave her a clear path back to the cub.
+Narrator (Sena present): Sena stays beside Nara, waiting for you to crouch and give Nara room.
+Narrator (Nara present): Nara is still wary, waiting for you to clear her path back to the cub.
 Narrator: You crouch and call softly. Nara turns and answers with a low sound.
 Narrator: Press X to give her room to eat.
 Narrator: Nara feels safe approaching the food. She chooses to stay and joins the pride.
@@ -213,8 +213,8 @@ Hint: Y mark the slope · X inspect the border
 Narrator: Press Y to leave your scent.
 Narrator: Your claw marks cover older ones.
 Narrator: Long patrols weigh on your shoulders.
-Narrator [Nara]: The north wind carries an unfamiliar male's scent. Nara lifts her head.
-Narrator [Sena]: Sena stays nearby. You can lie down and rest here.
+Narrator (Nara present): The north wind carries an unfamiliar male's scent. Nara lifts her head.
+Narrator (Sena present): Sena stays nearby, waiting for you to lie down and rest.
 Narrator: Once the border is checked, you can rest together in the shade.
 [Pages]
 Page 1:
@@ -233,10 +233,10 @@ Hint: Go to Pearl Shallows for water
 [Field narration]
 Narrator: Two lionesses at the shallows fix their eyes on your mane and lunge.
 Narrator: Press B to dodge or Y to call. Hold your claws.
-Narrator [Sena]: Sena recognizes Imani and Kora and moves closer.
+Narrator (Sena present): Sena recognizes Imani and Kora and moves closer.
 Narrator: The sisters relax their shoulders and join Sena and Nara.
 Narrator: The pride is together. Store 20 food portions before inspecting the shallows.
-Narrator [Sena]: The mud holds no moisture; the shallows are dry, and the herds have moved away.
+Narrator (Sena present): Sena sniffs the riverbed mud. It holds no moisture; the shallows are dry, and the herds have moved away.
 [Pages]
 Page 1:
 Two lionesses fixed on your mane and lunged. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.
@@ -256,7 +256,7 @@ Hint: Choose prey · B evade · A flank · X collect · Y claim second territory
 Narrator: Hoofbeats fade as prey leave the grassland.
 Narrator: An elephant blocks the trail, dust rising beneath its feet.
 Narrator: Sena approaches its flank first.
-Narrator [Sena]: Follow Sena around the elephant's flank, away from its feet.
+Narrator (Sena present): Sena circles toward the elephant's flank; you follow her, clear of its feet.
 Narrator: Nara holds the other side, leaving the front open.
 Narrator: It is about to stomp. Press B to evade.
 Narrator: It is recovering. Press A to pounce.
@@ -280,10 +280,10 @@ Context: Blood and a strange male's scent drift across the west slope, beyond yo
 Hint: Follow blood and male scent on the west slope · X inspect the kill · Y leave your scent
 [Field narration]
 Narrator: A strange male's scent mingles with the blood, beyond your boundary marks.
-Narrator [Nara]: Nara examines the giraffe. The male's scent is on its wounds, too.
+Narrator (Nara present): Nara examines the giraffe. The male's scent is on its wounds, too.
 Narrator: Press Y to leave your scent beside the kill.
 Narrator: Only one male's pawprints cross the grass, sunk deep in the earth where the giant struggled.
-Narrator [Sena]: Camp lies just beyond the slope.
+Narrator (Sena present): Sena looks toward the far side of the slope. Camp lies just beyond it.
 Narrator: First let the whole pride drink. Follow Nara along fresh hoofprints around the kill, before facing the intruder.
 [Pages]
 Page 1:
@@ -301,9 +301,9 @@ Context: The northern trail still smells strongly of a male. Nara lowers her muz
 Hint: Follow Nara · X inspect hoofprints · Reach the lookout
 [Field narration]
 Narrator: Hoofprints avoid the male's urine marks. Nara stops among the stones.
-Narrator [Nara]: Nara picks out wildebeest and zebra tracks. The herds still use this trail.
+Narrator (Nara present): Nara picks out wildebeest and zebra tracks. The herds still use this trail.
 Narrator: Fresh hoofprints overlap older tracks. The herd still uses the same trail.
-Narrator [Nara]: Nara follows the damp air. Stay close.
+Narrator (Nara present): Nara follows the damp air onward; you and the others keep close behind her.
 Narrator: Damp air reaches the lookout. The herd still travels downhill. Water may remain behind the ridge.
 Narrator: Follow the hoofprints past the painted stones to find a spring for the whole pride.
 
@@ -318,8 +318,8 @@ Narrator: Three Thorn lionesses block the painted stones.
 Narrator: One recovers before the next attacks.
 Narrator: Press B to dodge, A to counter and Y near a badly wounded opponent.
 Narrator: The wounded Thorn pride retreats, leaving the trail clear.
-Narrator [Sena]: Sena does not give chase. The pride needs water.
-Narrator [Nara]: Nara catches the scent of damp earth. Splitrock Spring lies ahead.
+Narrator (Sena present): Sena does not give chase. The pride needs water.
+Narrator (Nara present): Nara catches the scent of damp earth. Splitrock Spring lies ahead.
 Narrator: Beneath the blood scent lies the sourness of an empty belly.
 Narrator: The whole pride follows the tracks toward Splitrock.
 
@@ -329,7 +329,7 @@ Context: Hot wind passes over cracked mud. Tracks cross the grassland, and a tra
 Hint: Reach Splitrock together · Drive off hyenas · X drink together
 [Field narration]
 Narrator: The mud on the springbank has cracked.
-Narrator [Sena]: Sena reaches the bank. There is still moisture between the rocks.
+Narrator (Sena present): Sena reaches the bank. There is still moisture between the rocks.
 Narrator: Four lionesses follow the trail. The whole pride needs water.
 Narrator: Hyenas block the spring pool. Drive them off first.
 Narrator: The bank is safe. Press X to drink together.
@@ -358,11 +358,11 @@ With full stores, X still confirms the catch and advances the objective; only av
 Narrator: Your pride has drunk enough, but the distant herd keeps its ears raised.
 Narrator: You leave the bank. Four companions crouch with you in the grass.
 Narrator: A path to the water opens. The gazelles try a few steps forward.
-Narrator [Sena]: Sena crouches at the grass edge. Wait for the herd to lower their heads to drink.
+Narrator (Sena present): Sena crouches at the grass edge, waiting for the herd to lower their heads to drink.
 Narrator: You hold your forepaws and stay in the grass.
 Narrator: The gazelles approach. Soft hooves sound beside the water.
 Narrator: Their heads are down. The empty bank now offers a catch.
-Narrator [Sena]: The grass still offers cover. Use it to approach this animal.
+Narrator (Sena present): The grass still offers cover as you approach this animal.
 Narrator: The food is yours. You left a path to the water and waited for your next meal.
 
 ### Chapter 18: Lines of the Hunting Ground
@@ -409,8 +409,8 @@ Hint: Hunt the marked zebra · X collect
 [Field narration]
 Narrator: Imani stalks on the flank; the other three companions crouch in the grass on either side to meet the zebra.
 Narrator: You leave a path to the water. A zebra approaches the bank.
-Narrator [Sena]: Sena stays low and waits.
-Narrator [Nara]: Hoofbeats draw closer. Nara holds her place beside the water.
+Narrator (Sena present): Sena stays low and waits.
+Narrator (Nara present): Hoofbeats draw closer. Nara holds her place beside the water.
 Narrator: The marker points to the zebra.
 Narrator: Chase it down, or stalk close and press Y to call the hunters in.
 Narrator: Your companions can bring it down too.
@@ -434,7 +434,7 @@ Context: The spring hunt has just ended when a growl comes from the northern tra
 Hint: Watch from a distance · Y to answer from the near bank
 [Field narration]
 Narrator: The hunting ground has barely gone quiet when a growl rolls down the northern trail.
-Narrator [Ridge King]: The Ridge King lowers his head on the far bank and growls at you.
+Narrator (Ridge King present): The Ridge King lowers his head on the far bank and growls at you.
 Narrator: He stops on the far bank. Press Y to answer; you meet his gaze across the shallows.
 Narrator: The gazelles flee. Only his echo remains on the empty bank.
 Narrator: Hunting time is over. You turn toward the path home.
@@ -462,10 +462,10 @@ Hint: Search the Sungrass hunting ground for fresh tracks
 Narrator: The familiar trails are empty. Every hoofprint leads away. You scent the wind again and again: only dry grass. Your belly cramps once more. There is no meal to be found in Sungrass.
 Narrator: No prey in the east, either. The old tracks have hardened; even the herd's scent is gone. Both territories are empty. How much farther can you go without eating? Try the spring. Something may remain there.
 Narrator: Only one gazelle remains by the spring. As you approach, it races toward Ember Ridge. After all this searching, something alive at last. You cannot lose this meal too.
-Narrator [Sena]: Sena follows the gazelle, the only one the pride has found along the way.
-Narrator [Nara]: The gazelle runs into the narrow valley. The male's scent drifts out from within.
-Narrator [Imani]: The gazelle is fast. Imani follows on the flank.
-Narrator [Kora]: Kora stays at the rear and watches the trail behind.
+Narrator (Sena present): Sena follows the gazelle, the only one the pride has found along the way.
+Narrator (Nara present): The gazelle runs into the narrow valley. The male's scent drifts out from within.
+Narrator (Imani present): The gazelle is fast. Imani follows on the flank.
+Narrator (Kora present): Kora stays at the rear and watches the trail behind.
 Narrator: The Ridge King springs from the rock wall and slams the gazelle down. Its hooves fall silent. He does not bend to eat. He lifts his bloodied muzzle and fixes his eyes on you.
 
 ### Chapter 22: The Ridge King
@@ -473,7 +473,7 @@ Goal: Defeat the Ridge King
 Context: The gazelle lies beneath the rock wall. The Ridge King turns, blocking the narrow valley, his eyes fixed on you.
 Hint: B evade the charge · A counter · Keep room to dodge
 [Field narration]
-Narrator [Ridge King]: The Ridge King blocks the pass, his growl growing deeper.
+Narrator (Ridge King present): The Ridge King blocks the pass, his growl growing deeper.
 Narrator: Sena closes from the side, growling without pause.
 Narrator: Bites come from the flank; the charge comes head-on.
 Narrator: The arrows close in. Push sideways and press B.
@@ -507,10 +507,10 @@ Narrator: The Thorn scent does not press toward the trail.
 Narrator: You lead along the eastern trail.
 Narrator: The Thorn scent stays on the other side.
 Narrator: Dry river grass returns to the wind. Stop beside each companion and press X to rub cheeks.
-Narrator [Sena]: Sena brushes your mane as she did after you shared a meal under the acacia. You follow the dry river home together.
-Narrator [Nara]: Nara presses her cheek to your neck. The cub saved in the ravine is on its way home too.
-Narrator [Imani]: Imani meets your cheek, then turns toward the trail to camp.
-Narrator [Kora]: Kora brushes your neck and turns to watch the trail behind.
+Narrator (Sena present): Sena brushes your mane as she did after you shared a meal under the acacia. You follow the dry river home together.
+Narrator (Nara present): Nara presses her cheek to your neck. The cub saved in the ravine is on its way home too.
+Narrator (Imani present): Imani meets your cheek, then turns toward the trail to camp.
+Narrator (Kora present): Kora brushes your neck and turns to watch the trail behind.
 
 ### Chapter 24: Home
 Goal: Climb the great rock and roar
@@ -519,9 +519,9 @@ Hint: Climb the side slope · Y roar on the summit
 [Field narration]
 Narrator: The grass scent is here. Camp is just ahead.
 Narrator: Walk up the great rock's side slope. Stand on the summit and press Y to roar.
-Narrator [Sena]: Sena catches a familiar scent and comes closer.
-Narrator [Imani]: There is still shade beneath the tree. Imani heads toward the resting ground.
-Narrator [Kora]: The pride's scent still marks the edge of camp.
+Narrator (Sena present): Sena catches a familiar scent and comes closer.
+Narrator (Imani present): There is still shade beneath the tree. Imani heads toward the resting ground.
+Narrator (Kora present): Kora scents the pride's marks along the edge of camp.
 Narrator: Sena lies in familiar shade.
 Narrator: Nara stays beside you.
 Narrator: Both prides keep their distance at the spring.

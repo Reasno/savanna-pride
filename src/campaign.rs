@@ -161,6 +161,8 @@ pub struct Campaign {
     pub return_talks: u8,
     pub return_speaker: Option<u8>,
     pub return_talk_clock: f32,
+    pub growth_hint: bool,
+    pub pride_hint: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1470,6 +1472,29 @@ impl Game {
             && (self.campaign.pact == WaterPact::Shared
                 || self.campaign.steps & 256 != 0 && self.mainline_enemies_clear(&THORN_GUARDS))
     }
+    /// Context prompt for the Growth or Pride page after a level-up or new member.
+    pub fn journal_hint(&self) -> Option<(usize, Text)> {
+        if self.campaign.growth_hint {
+            Some((2, Text("@select@  Open Growth", "@select@  进入成长")))
+        } else if self.campaign.pride_hint {
+            Some((3, Text("@select@  Open Pride", "@select@  进入狮群")))
+        } else {
+            None
+        }
+    }
+    pub fn clear_journal_hint(&mut self, tab: usize) -> bool {
+        let pending = match tab {
+            2 => &mut self.campaign.growth_hint,
+            3 => &mut self.campaign.pride_hint,
+            _ => return false,
+        };
+        if !*pending {
+            return false;
+        }
+        *pending = false;
+        self.save_due = true;
+        true
+    }
     pub(crate) fn story_interact(&mut self) -> bool {
         if !self.story_interaction_ready() {
             return false;
@@ -1477,6 +1502,7 @@ impl Game {
         match self.chapter {
             3 => {
                 self.pride.recruited = true;
+                self.campaign.pride_hint = true;
                 self.pride.command = crate::pride::Duty::Hunt;
                 self.campaign.mainline_hold = SENA_MEAL_HOLD;
                 self.restore_mainline_catch();
@@ -1484,6 +1510,7 @@ impl Game {
             8 => {
                 self.mark_mainline(8);
                 self.campaign.nara_joined = true;
+                self.campaign.pride_hint = true;
                 self.pride.home_duties[0] = crate::pride::Duty::Hunt;
                 self.arrange_story_hunters();
                 self.notice(Text(

@@ -250,6 +250,9 @@ impl Game {
                 Text("Follow the gazelle's gold marker", "沿金色感叹号追随瞪羚")
             });
         }
+        if let Some((_, prompt)) = self.journal_hint() {
+            return FieldAction::Hint(prompt);
+        }
         if self.pride.stores > 0 {
             self.meal_block_reason()
                 .map_or(FieldAction::Eat, FieldAction::Hint)
@@ -274,7 +277,9 @@ impl Game {
         match action {
             FieldAction::Hint(_)
                 if !self.needs_dodge_practice()
-                    && !["@x@ ", "@y@ "].iter().any(|key| prompt.0.starts_with(key)) =>
+                    && !["@x@ ", "@y@ ", "@select@ "]
+                        .iter()
+                        .any(|key| prompt.0.starts_with(key)) =>
             {
                 None
             }
@@ -363,6 +368,38 @@ mod tests {
         game::{Animal, Species},
         math::V2,
     };
+
+    #[test]
+    fn level_up_and_pride_growth_prompts_open_their_journal_tabs() {
+        let mut g = Game::new(1);
+        g.animals.clear();
+        g.pride.stores = 2;
+        g.player.health = g.player.max_health() - 10.;
+        let world = crate::world::World::new();
+        g.gain_xp(g.player.next_xp());
+        assert_eq!(g.journal_hint().unwrap().0, 2);
+        assert!(g.context().0.starts_with("@select@"));
+        assert!(
+            g.field_hud_prompt(&world)
+                .unwrap()
+                .0
+                .starts_with("@select@")
+        );
+        assert!(g.clear_journal_hint(2));
+        assert!(g.journal_hint().is_none());
+        assert_eq!(g.context().1, "@x@  进食");
+
+        g.campaign.pride_hint = true;
+        assert_eq!(g.journal_hint().unwrap().0, 3);
+        assert!(
+            g.field_hud_prompt(&world)
+                .unwrap()
+                .0
+                .starts_with("@select@")
+        );
+        assert!(g.clear_journal_hint(3));
+        assert!(g.journal_hint().is_none());
+    }
 
     #[test]
     fn eastern_water_drinking_follows_drought_and_rains_after_reload() {

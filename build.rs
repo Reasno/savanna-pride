@@ -187,8 +187,8 @@ fn screenplay() {
                     } else {
                         Some(
                             anchor
-                                .strip_prefix(" [")
-                                .and_then(|s| s.strip_suffix(']'))
+                                .strip_prefix('（')
+                                .and_then(|s| s.strip_suffix("在场）"))
                                 .expect("Narration presence cue"),
                         )
                     };
@@ -226,11 +226,11 @@ fn screenplay() {
             .map(|((anchor, words, gate), (en_label, en_words))| {
                 let expected = match anchor {
                     None => "Narrator",
-                    Some("塞娜") => "Narrator [Sena]",
-                    Some("纳拉") => "Narrator [Nara]",
-                    Some("伊玛妮") => "Narrator [Imani]",
-                    Some("科拉") => "Narrator [Kora]",
-                    Some("赤岩之王") => "Narrator [Ridge King]",
+                    Some("塞娜") => "Narrator (Sena present)",
+                    Some("纳拉") => "Narrator (Nara present)",
+                    Some("伊玛妮") => "Narrator (Imani present)",
+                    Some("科拉") => "Narrator (Kora present)",
+                    Some("赤岩之王") => "Narrator (Ridge King present)",
                     _ => panic!("Unknown narration presence cue: {anchor:?}"),
                 };
                 assert_eq!(

@@ -334,7 +334,8 @@ impl App {
                 return;
             }
             if c.hit(B::Select) {
-                self.open_journal();
+                let tab = self.game.journal_hint().map_or(1, |(tab, _)| tab);
+                self.open_journal_to(tab);
                 self.save();
                 return;
             }
@@ -666,6 +667,9 @@ impl App {
                     self.replays_open = false;
                     self.journal_map_return = None;
                     self.menu_sound = true;
+                    if self.game.clear_journal_hint(self.tab) {
+                        self.save();
+                    }
                 }
                 if c.hit(B::R1) || c.hit(B::Right) {
                     self.tab = (self.tab + 1) % 5;
@@ -674,6 +678,9 @@ impl App {
                     self.replays_open = false;
                     self.journal_map_return = None;
                     self.menu_sound = true;
+                    if self.game.clear_journal_hint(self.tab) {
+                        self.save();
+                    }
                 }
                 if ok {
                     match self.tab {
@@ -858,14 +865,18 @@ impl App {
         self.game.narrative.subtitle = None;
     }
     fn open_journal(&mut self) {
+        self.open_journal_to(1);
+    }
+    fn open_journal_to(&mut self, tab: usize) {
         self.page = Page::Journal;
-        self.tab = 1;
+        self.tab = tab;
         self.choice = 0;
         self.memories_open = false;
         self.replays_open = false;
         self.duty_menu = None;
         self.food_book_open = false;
         self.journal_map_return = None;
+        self.game.clear_journal_hint(tab);
     }
     pub fn resume(&mut self) {
         if self.game.retreat.is_some() {

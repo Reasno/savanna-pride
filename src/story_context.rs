@@ -36,7 +36,10 @@ impl Game {
             return None;
         }
         Some(match (chapter, line) {
-            (12, 4) => Text("Camp lies just beyond the slope.", "坡的另一侧就是营地。"),
+            (12, 4) => Text(
+                "Sena looks toward the far side of the slope. Camp lies just beyond it.",
+                "塞娜望向坡的另一侧。营地就在那里。",
+            ),
             (12, 5) => Text(
                 "You know the spring. Follow Nara along the hoofprints around the kill.",
                 "泉水你已经见过。跟纳拉查看绕开尸体的蹄印。",

@@ -160,6 +160,7 @@ impl Game {
         self.animals
             .retain(|a| !crate::campaign::REUNION_SISTERS.contains(&a.id));
         self.campaign.sisters_joined = true;
+        self.campaign.pride_hint = true;
         self.pride.home_duties[1] = crate::pride::Duty::Hunt;
         self.pride.home_duties[2] = crate::pride::Duty::Hunt;
         self.campaign.mainline_hold = REUNION_HOLD;

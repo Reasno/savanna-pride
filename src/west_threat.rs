@@ -106,8 +106,7 @@ mod tests {
             assert_eq!(g.pride.stores, food);
             let kill_page = g.west_threat_story(12, 1).unwrap();
             assert!(
-                !kill_page.get(false).trim().is_empty()
-                    && !kill_page.get(true).trim().is_empty()
+                !kill_page.get(false).trim().is_empty() && !kill_page.get(true).trim().is_empty()
             );
             assert_eq!(
                 g.west_threat_story(21, 2).is_some(),

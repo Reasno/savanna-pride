@@ -50,7 +50,7 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
     let mut world = [pos.x, height(pos) + 0.7, pos.z];
     if let Some(animal) = animal.filter(|animal| animal.alive()) {
         world = crate::model_render::head_anchor(
-            &crate::animals::Pose::animal(animal, 2),
+            &crate::animals::Pose::animal(animal, 2, a.clock),
             animal.species.model_name(),
         );
     } else if let Some(actor) = g
@@ -96,12 +96,8 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
         world = crate::model_render::head_anchor(&pose, "lioness");
     } else if g.pride.recruited && g.pride.pos.dist(pos) < 0.001 {
         let mut pose = crate::animals::Pose::still(pos, g.pride.yaw, 0.86);
-        pose.phase = g.pride.stride_phase
-            + if g.pride.speed < 0.2 {
-                a.clock * 0.5
-            } else {
-                0.
-            };
+        pose.phase = g.pride.stride_phase;
+        pose.idle_cycle = a.clock * 0.085;
         pose.speed = g.pride.speed;
         pose.attack = g.pride.strike_timer();
         pose.stalk = g.sneaking_to_cub();
@@ -114,12 +110,8 @@ pub(crate) fn objective_marker(a: &App, width: f32) -> Option<ObjectiveMarker> {
         .find(|(i, companion)| g.hunter_available(i + 1) && companion.pos.dist(pos) < 0.001)
     {
         let mut pose = crate::animals::Pose::still(pos, companion.yaw, Companion::scale(i + 1));
-        pose.phase = companion.stride_phase
-            + if companion.speed < 0.2 {
-                a.clock * 0.5
-            } else {
-                0.
-            };
+        pose.phase = companion.stride_phase;
+        pose.idle_cycle = a.clock * 0.085;
         pose.speed = companion.speed;
         pose.attack = companion.strike_timer();
         pose.stalk = g.sneaking_to_cub();

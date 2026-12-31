@@ -3745,14 +3745,10 @@ impl Game {
                     - a.pos;
                 speed = if returning && direction.len() > 1. {
                     4.
-                } else if a.species == Species::Giraffe {
-                    // A moving grazing target needs continuous arrival speed;
-                    // a binary one-metre stop repeatedly restarts the long stride.
-                    ((direction.len() - 0.8) * 2.).clamp(0., 0.85)
-                } else if direction.len() > 1. {
-                    0.85
                 } else {
-                    0.
+                    // A moving grazing target needs continuous arrival speed;
+                    // a binary stop makes animals restart their stride every few frames.
+                    ((direction.len() - 0.8) * 2.).clamp(0., 0.85)
                 };
             }
             let body = a.species.body();
@@ -5821,42 +5817,48 @@ mod tests {
         assert!(at_wall.player.pos.x <= PLAY_X - Body::LION.radius + 0.001);
     }
     #[test]
-    fn giraffe_grazing_arrives_without_repeated_stride_restarts() {
+    fn grazing_animals_arrive_without_repeated_stride_restarts() {
         let world = World::with_solids(vec![]);
-        for hz in [20, 30, 60] {
-            let mut g = Game::default();
-            g.chapter = 24;
-            g.story.chapter = 24;
-            g.player.pos = V2::new(-5., -48.);
-            g.player.hunger = 100.;
-            let home = V2::new(0., -35.);
-            let mut giraffe = Animal::new(
-                80,
-                Species::Giraffe,
-                home + V2::new((80_f32 * 1.7).sin() * 6. - 0.98, 80_f32.cos() * 6.),
-                0.,
-            );
-            giraffe.home = home;
-            let start = giraffe.pos;
-            g.animals = vec![giraffe];
-            let mut previous_speed: Option<f32> = None;
-            let mut restarts = 0;
-            for _ in 0..hz * 10 {
-                g.update(1. / hz as f32, Control::default(), &world);
-                let speed = g.animals[0].speed;
-                if let Some(previous) = previous_speed {
-                    assert!(
-                        (speed - previous).abs() < 0.12,
-                        "{hz}Hz: abrupt gait speed {previous} -> {speed}"
-                    );
-                    restarts += usize::from((speed > 0.2) != (previous > 0.2));
+        for species in [
+            Species::Giraffe,
+            Species::Zebra,
+            Species::Hyena,
+            Species::Gazelle,
+            Species::Buffalo,
+            Species::Elephant,
+            Species::Warthog,
+        ] {
+            for hz in [20, 32, 60] {
+                let mut g = Game::default();
+                g.chapter = 24;
+                g.story.chapter = 24;
+                g.player.pos = V2::new(-12., -48.);
+                g.player.hunger = 100.;
+                let home = V2::new(0., -35.);
+                let start = home + V2::new((80_f32 * 1.7).sin() * 6. - 0.98, 80_f32.cos() * 6.);
+                let mut animal = Animal::new(80, species, start, 0.);
+                animal.home = home;
+                g.animals = vec![animal];
+                let mut previous_speed: Option<f32> = None;
+                let mut restarts = 0;
+                let mut largest_change: f32 = 0.;
+                for _ in 0..hz * 10 {
+                    g.update(1. / hz as f32, Control::default(), &world);
+                    let speed = g.animals[0].speed;
+                    if let Some(previous) = previous_speed {
+                        largest_change = largest_change.max((speed - previous).abs());
+                        restarts += usize::from((speed > 0.2) != (previous > 0.2));
+                    }
+                    previous_speed = Some(speed);
                 }
-                previous_speed = Some(speed);
+                assert!(
+                    largest_change < 0.12 && restarts <= 2,
+                    "{species:?} at {hz}Hz: largest speed change {largest_change}, {restarts} stride restarts"
+                );
+                assert!(g.animals[0].pos.dist(start) > 2.);
+                assert_eq!(g.animals[0].health, species.health());
+                assert!(g.validate());
             }
-            assert!(restarts <= 2, "{hz}Hz: {restarts} stride restarts");
-            assert!(g.animals[0].pos.dist(start) > 2.);
-            assert!(g.animals[0].health == Species::Giraffe.health());
-            assert!(g.validate());
         }
     }
 

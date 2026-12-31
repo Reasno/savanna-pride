@@ -15,6 +15,7 @@ pub struct Pose {
     pub yaw: f32,
     pub scale: f32,
     pub phase: f32,
+    pub idle_cycle: f32,
     pub speed: f32,
     pub drinking: f32,
     pub drink_phase: f32,
@@ -30,7 +31,7 @@ pub struct Pose {
     pub detail: u8,
 }
 impl Pose {
-    pub(crate) fn animal(a: &savanna_pride::game::Animal, detail: u8) -> Self {
+    pub(crate) fn animal(a: &savanna_pride::game::Animal, detail: u8, clock: f32) -> Self {
         Self {
             pos: a.pos,
             yaw: a.yaw,
@@ -42,6 +43,7 @@ impl Pose {
                 1.
             },
             phase: a.phase,
+            idle_cycle: clock * 0.085 + a.id as f32 * 0.173,
             speed: a.speed,
             drinking: if a.alive() && a.alert == 0. && a.stun == 0. {
                 a.drinking.weight()
@@ -71,6 +73,7 @@ impl Pose {
             yaw,
             scale,
             phase: 0.,
+            idle_cycle: 0.,
             speed: 0.,
             drinking: 0.,
             drink_phase: 0.,

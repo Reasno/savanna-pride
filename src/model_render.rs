@@ -195,16 +195,22 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
     let model = models::get(name);
     let mut matrices = [IDENTITY; MAX_BONES];
     let phase = p.phase / TAU;
-    let movement = if name == "giraffe" {
-        // Even a slow long-legged walk uses the planted-foot trajectory.
-        // Fade only while coming to rest instead of shortening every stride.
+    let movement = if p.dead {
+        0.
+    } else {
+        // Preserve the walking trajectory at grazing speed. Fade only near rest.
         let t = ((p.speed - 0.05) / 0.25).clamp(0., 1.);
         t * t * (3. - 2. * t)
-    } else {
-        ((p.speed - 0.2) / 0.6).clamp(0., 1.)
     };
-    model.sample("idle", p.phase * 0.17, &mut matrices);
-    if movement > 0. && !p.dead {
+    if movement < 1. {
+        // The distance-driven stride wraps independently of the idle loop.
+        if p.stalk {
+            model.sample("stalk", 0., &mut matrices);
+        } else {
+            model.sample("idle", p.idle_cycle, &mut matrices);
+        }
+    }
+    if movement > 0. {
         let mut moving = [IDENTITY; MAX_BONES];
         model.sample(if p.stalk { "stalk" } else { "walk" }, phase, &mut moving);
         let gait = if name == "lion_king" { "lion" } else { name };
@@ -214,7 +220,11 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
             model.sample("run", phase, &mut running);
             mix_palette(&mut moving, &running, run);
         }
-        mix_palette(&mut matrices, &moving, movement);
+        if movement == 1. {
+            matrices = moving;
+        } else {
+            mix_palette(&mut matrices, &moving, movement);
+        }
     }
     match p.jump_pose {
         JumpPose::Preparing(t) => model.sample("prepare", t, &mut matrices),
@@ -252,8 +262,6 @@ fn palette(p: &Pose, name: &str) -> [Matrix; MAX_BONES] {
         mix_palette(&mut matrices, &strike, (elapsed / 0.065).clamp(0., 1.));
     } else if p.roar && !moving_action {
         model.sample("roar", p.roar_phase, &mut matrices);
-    } else if p.stalk && movement == 0. && !moving_action {
-        model.sample("stalk", 0., &mut matrices);
     }
     if p.head_rub != 0. {
         // Mane controllers share the neck's affectionate turn.
@@ -434,6 +442,25 @@ fn append(
 mod tests {
     use super::*;
     use savanna_pride::math::V2;
+
+    #[test]
+    fn slow_walk_stays_continuous_across_the_stride_boundary() {
+        for name in ["zebra", "giraffe", "elephant", "lioness", "lion"] {
+            let mut pose = Pose::still(V2::default(), 0., 1.);
+            pose.speed = 0.24;
+            pose.phase = TAU - 0.001;
+            let before = palette(&pose, name);
+            pose.phase = 0.001;
+            let after = palette(&pose, name);
+            let max_change = before
+                .iter()
+                .flatten()
+                .zip(after.iter().flatten())
+                .map(|(a, b)| (a - b).abs())
+                .fold(0., f32::max);
+            assert!(max_change < 0.01, "{name}: pose jump of {max_change}");
+        }
+    }
     #[test]
     fn committed_jump_and_dodge_are_not_replaced_by_other_action_layers() {
         for jump in [

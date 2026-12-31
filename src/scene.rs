@@ -1428,7 +1428,7 @@ impl Scene {
             } else {
                 2
             };
-            let mut p = Pose::animal(a, detail);
+            let mut p = Pose::animal(a, detail, clock);
             if a.id == 40 && game.final_kill_scene() {
                 let t = ((game.campaign.final_kill_clock - 0.95) / 0.7).clamp(0., 1.);
                 p.attack = if (0.95..1.65).contains(&game.campaign.final_kill_clock) {
@@ -1498,7 +1498,6 @@ impl Scene {
             {
                 let mut p = Pose::still(e.pos, 0.6, 0.84);
                 p.detail = u8::from(distance < 22.);
-                p.phase = clock * 0.8;
                 animals::shadow(shadows, &p, distance);
                 match e.kind {
                     EncounterKind::Rescue => {}
@@ -1514,7 +1513,8 @@ impl Scene {
             pos: lion.pos,
             yaw: lion.yaw,
             scale: 1.,
-            phase: lion.phase + if lion.speed < 0.2 { clock * 0.4 } else { 0. },
+            phase: lion.phase,
+            idle_cycle: clock * 0.068,
             speed: lion.speed,
             jump: lion.jump
                 + lion
@@ -1573,7 +1573,8 @@ impl Scene {
             && !field_actors.iter().any(|a| a.role == FieldRole::Sena)
         {
             let mut p = Pose::still(pride.pos, pride.yaw, 0.86);
-            p.phase = pride.stride_phase + if pride.speed < 0.2 { clock * 0.5 } else { 0. };
+            p.phase = pride.stride_phase;
+            p.idle_cycle = clock * 0.085;
             p.speed = pride.speed;
             p.attack = pride.strike_timer();
             p.head_rub = game.return_head_rub(0);
@@ -1724,12 +1725,8 @@ impl Scene {
                         && view.contains_sphere(companion.pos, height(companion.pos) + 1.2, 3.5)
                     {
                         let mut p = Pose::still(companion.pos, companion.yaw, Companion::scale(i));
-                        p.phase = companion.stride_phase
-                            + if companion.speed < 0.2 {
-                                clock * 0.5
-                            } else {
-                                0.
-                            };
+                        p.phase = companion.stride_phase;
+                        p.idle_cycle = clock * 0.085;
                         p.speed = companion.speed;
                         p.attack = companion.strike_timer();
                         p.head_rub = game.return_head_rub(i);

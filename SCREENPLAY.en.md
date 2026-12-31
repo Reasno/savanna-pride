@@ -283,7 +283,7 @@ Narrator: A strange male's scent mingles with the blood, beyond your boundary ma
 Narrator [Nara]: Nara examines the giraffe. The male's scent is on its wounds, too.
 Narrator: Press Y to leave your scent beside the kill.
 Narrator: Only one male's pawprints cross the grass, sunk deep in the earth where the giant struggled.
-Narrator [Sena]: The male crossed the scent marks. Camp lies just beyond the slope.
+Narrator [Sena]: Camp lies just beyond the slope.
 Narrator: First let the whole pride drink. Follow Nara along fresh hoofprints around the kill, before facing the intruder.
 [Pages]
 Page 1:
@@ -328,10 +328,10 @@ Goal: Bring the pride to Splitrock to drink
 Context: Hot wind passes over cracked mud. Tracks cross the grassland, and a trace of moisture remains in the air.
 Hint: Reach Splitrock together · Drive off hyenas · X drink together
 [Field narration]
-Narrator: Hot wind passes over the cracked mud of the shallows.
+Narrator: The mud on the springbank has cracked.
 Narrator [Sena]: Sena reaches the bank. There is still moisture between the rocks.
 Narrator: Four lionesses follow the trail. The whole pride needs water.
-Narrator: Hyenas block the shallows. Drive them off first.
+Narrator: Hyenas block the spring pool. Drive them off first.
 Narrator: The bank is safe. Press X to drink together.
 Narrator: The pride lowers its heads. Ripples spread across the shallow water.
 Narrator: The pride has drunk. The hurried breathing eases.
@@ -407,7 +407,7 @@ Goal: Hunt the zebra by the spring
 Context: The hunting-ground border is settled. A zebra is approaching the bank, enough for the whole pride to eat.
 Hint: Hunt the marked zebra · X collect
 [Field narration]
-Narrator: Imani hunts your flank; the four companions crouch in the grass on either side to meet the zebra.
+Narrator: Imani stalks on the flank; the other three companions crouch in the grass on either side to meet the zebra.
 Narrator: You leave a path to the water. A zebra approaches the bank.
 Narrator [Sena]: Sena stays low and waits.
 Narrator [Nara]: Hoofbeats draw closer. Nara holds her place beside the water.

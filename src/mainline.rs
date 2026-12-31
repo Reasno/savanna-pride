@@ -517,6 +517,33 @@ impl Game {
                 },
             );
         }
+        if self.chapter == 12 && self.campaign.steps & 2 != 0 {
+            if self.campaign.steps & 1 == 0 {
+                return (
+                    Text("Hold the west slope", "守住西坡猎场"),
+                    Text(
+                        "The kill is not yours; a strange male's scent clings to it. Press @y@ beside the body to leave your own scent.",
+                        "这具尸体不属于你们，上面留着陌生雄狮的气味。在尸体旁按 @y@ 留下自己的气味。",
+                    ),
+                );
+            }
+            return (
+                Text("The west slope is marked", "西坡已经留下气味"),
+                Text(
+                    "Your scent lies beside the kill. The herd's fresh tracks lead north toward water.",
+                    "尸体旁已经留下你的气味。兽群的新鲜蹄印朝北面的水源延伸。",
+                ),
+            );
+        }
+        if self.chapter == 21 && self.boss_dead {
+            return (
+                Text("The valley is quiet", "窄谷安静下来"),
+                Text(
+                    "The Ridge King lies still at the rock wall. The valley is quiet.",
+                    "赤岩之王倒在窄谷岩壁下。山谷安静下来。",
+                ),
+            );
+        }
         if let Some(brief) = self.instinct_brief() {
             return brief;
         }
@@ -625,17 +652,25 @@ impl Game {
                     "独自前往泉岸的标记处划界，把对岸留给荆棘狮群。",
                 ),
             ),
-            17 if self.campaign.pact == WaterPact::Separate => (
+            17 if self.campaign.pact == WaterPact::Separate => {
                 if steps & 256 != 0 {
-                    Text("Mark the hunting ground", "宣示猎场")
+                    (
+                        Text("Mark the hunting ground", "宣示猎场"),
+                        Text(
+                            "The Thorn guards have withdrawn. Mark the boundary beside the territory stone.",
+                            "荆棘守卫已经退走。在领地石旁划界，守住这一侧猎场。",
+                        ),
+                    )
                 } else {
-                    Text("Secure the Thorn hunting ground", "守住荆棘猎场")
-                },
-                Text(
-                    "Take the southern trail alone. Drive the Thorn guards away, then mark the territory stone.",
-                    "独自沿南侧兽道前进。击退荆棘三狮后，在领地石旁划界。",
-                ),
-            ),
+                    (
+                        Text("Secure the Thorn hunting ground", "守住荆棘猎场"),
+                        Text(
+                            "Take the southern trail alone. Drive the Thorn guards away, then mark the territory stone.",
+                            "独自沿南侧兽道前进。击退荆棘三狮后，在领地石旁划界。",
+                        ),
+                    )
+                }
+            }
             18 if self.campaign.pact == WaterPact::Shared => (
                 Text("Hunt the spring zebra", "猎取泉边斑马"),
                 Text(
@@ -653,8 +688,8 @@ impl Game {
             19 if steps & 1 != 0 && !self.campaign.raid_done && self.campaign.raid_started => (
                 Text("Drive the hyenas from camp", "击退袭击营地的鬣狗"),
                 Text(
-                    "Near camp, hyena calls break the quiet. Drive them away and protect the pride's food.",
-                    "快到营地时，鬣狗的叫声打破了寂静。赶走袭击者，守住大家的食物。",
+                    "Hyenas are closing in along the edge of camp. Drive them off and protect the pride's food.",
+                    "营地外缘响起鬣狗的叫声。赶走袭击者，守住大家的食物。",
                 ),
             ),
             19 if steps & 1 != 0 && !self.campaign.raid_done => (
@@ -1024,9 +1059,7 @@ impl Game {
         if self.spring_standoff_active()
             && (self.campaign.steps & SPRING_ROAR_REPLY != 0
                 || self.campaign.spring_standoff_clock > 0.
-                || self.watching_spring_standoff()
-                    && self.spring_king_in_place()
-                    && self.spring_herd_ready_for_roar())
+                || self.watching_spring_standoff() && self.spring_king_in_place())
         {
             if self.campaign.spring_standoff_clock == 0.
                 && dt > 0.

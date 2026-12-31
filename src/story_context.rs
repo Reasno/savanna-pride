@@ -8,8 +8,8 @@ impl Game {
         }
         Some(match self.chapter {
             12 => Text(
-                "Splitrock has water, but blood and a strange male's scent drift across your west slope. Follow them and inspect the kill.",
-                "裂石泉有水，西坡却飘来血腥与陌生雄狮的气味。循气味查看猎场里的尸体。",
+                "Blood and a strange male's scent drift across your west slope, past your boundary marks. Follow them and inspect the kill.",
+                "西坡飘来血腥与陌生雄狮的气味，已经越过你留下的界痕。循气味查看猎场里的尸体。",
             ),
             13 if self.campaign.flagged => Text(
                 "Nara has inspected fresh hoofprints. She pauses above the painted stones, facing the spring you found.",
@@ -36,10 +36,7 @@ impl Game {
             return None;
         }
         Some(match (chapter, line) {
-            (12, 4) => Text(
-                "The male crossed the scent marks. Camp lies just beyond the slope.",
-                "陌生雄狮越过了界痕。坡的另一侧就是营地。",
-            ),
+            (12, 4) => Text("Camp lies just beyond the slope.", "坡的另一侧就是营地。"),
             (12, 5) => Text(
                 "You know the spring. Follow Nara along the hoofprints around the kill.",
                 "泉水你已经见过。跟纳拉查看绕开尸体的蹄印。",

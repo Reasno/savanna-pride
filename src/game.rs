@@ -2103,10 +2103,12 @@ impl Game {
             if self.campaign.steps & 1 == 0
                 && !self.animals.iter().any(|a| a.id == HERD_ID && !a.alive())
             {
-                self.notice(Text(
-                    "Defeat the elephant first.",
-                    "先战胜大象，再宣示领地。",
-                ));
+                let prey = if self.hunt_species() == Species::Giraffe {
+                    Text("Defeat the giraffe first.", "先战胜长颈鹿，再宣示领地。")
+                } else {
+                    Text("Defeat the elephant first.", "先战胜大象，再宣示领地。")
+                };
+                self.notice(prey);
             } else if self.animals.iter().any(|a| self.blocks_claim(a, 1)) {
                 self.notice(Text(
                     "Predators still contest this territory.",

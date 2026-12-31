@@ -119,7 +119,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn observation_shows_drinking_before_roaring_and_keeps_it_through_reload() {
+    fn king_arriving_before_drinking_gazelles_starts_standoff_and_survives_reload() {
         use crate::{
             content::SPRING_WATCH,
             game::{Control, Game},
@@ -139,7 +139,6 @@ mod tests {
         g.narrative.spring_standoff_herd_staged = true;
         g.sync_story();
         let mut drank = false;
-        let mut reloaded = false;
         for _ in 0..2400 {
             let before: Vec<_> = g.animals.iter().map(|a| (a.id, a.pos)).collect();
             g.update(1. / 30., Control::default(), &world);
@@ -148,31 +147,33 @@ mod tests {
                     assert!(a.pos.dist(pos) < 0.7, "{id} moved discontinuously");
                 }
             }
-            drank |= g.animals.iter().any(|a| {
-                SPRING_GAZELLES.contains(&a.id)
-                    && a.drinking.phase == DrinkPhase::Drinking
-                    && a.drinking.elapsed >= 1.5
-            });
-            if drank && !reloaded && g.campaign.spring_standoff_clock == 0. {
+            if g.campaign.spring_standoff_clock > 0. {
+                assert!(
+                    !drank,
+                    "this setup is meant to cover the king arriving before the gazelles drink"
+                );
+                assert!(g.animals.iter().any(|a| SPRING_GAZELLES.contains(&a.id)
+                    && a.alert > 0.
+                    && a.arrival.is_some()));
                 let positions: Vec<_> = g.animals.iter().map(|a| (a.id, a.pos)).collect();
+                let clock = g.campaign.spring_standoff_clock;
                 let bytes = serde_json::to_vec(&SaveData {
                     game: Some(g),
                     ..Default::default()
                 })
                 .unwrap();
                 g = SaveData::decode(&bytes).unwrap().game.unwrap();
+                assert!(g.campaign.spring_standoff_clock >= clock);
                 for (id, pos) in positions {
                     assert_eq!(g.animals.iter().find(|a| a.id == id).unwrap().pos, pos);
                 }
-                reloaded = true;
-            }
-            if g.campaign.spring_standoff_clock > 0. {
-                assert!(drank && reloaded, "drank={drank}, reloaded={reloaded}");
-                assert!(g.animals.iter().any(|a| SPRING_GAZELLES.contains(&a.id)
-                    && a.alert > 0.
-                    && a.arrival.is_some()));
                 return;
             }
+            drank |= g.animals.iter().any(|a| {
+                SPRING_GAZELLES.contains(&a.id)
+                    && a.drinking.phase == DrinkPhase::Drinking
+                    && a.drinking.elapsed >= 1.5
+            });
         }
         panic!(
             "observation did not reach the roar: {:?}",

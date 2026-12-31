@@ -764,6 +764,12 @@ impl Game {
                         "塞娜先逼近长颈鹿侧面。",
                     );
                 }
+                3 => {
+                    return Text(
+                        "Follow Sena around the giraffe's flank, clear of its hind legs.",
+                        "跟着塞娜绕到长颈鹿侧面，离它的后腿远些。",
+                    );
+                }
                 5 => {
                     return Text(
                         "It is about to kick. Press @b@ to evade.",

@@ -181,17 +181,13 @@ impl Game {
                 "Next, secure the west slope for the pride.",
                 "下一步，要替狮群守住西坡的边界。",
             ),
-            (13, 3) => Text(
-                "The herd still uses this trail. Sena follows the hoofprints.",
-                "兽群还在走这条路。塞娜沿着蹄印往前走。",
-            ),
             (20, 1) => Text(
                 "The eastern hunting ground is empty too. Search the spring ground while the four lionesses guard camp.",
                 "东岸猎场也空了。再去泉边猎场，四头雌狮留守营地。",
             ),
             (20, 2) => Text(
-                "The spring ground is empty too. With all three territories searched, you seek food at Ember Ridge alone.",
-                "泉边猎场也没有猎物。三处都找过了，你独自去赤岩寻找食物。",
+                "Only one gazelle remains by the spring. It bolts toward Ember Ridge as you approach.",
+                "泉边只剩一只瞪羚。你刚靠近，它便朝赤岩疾奔。",
             ),
             (20, 3) => Text(
                 "The valley wind carries his scent.",

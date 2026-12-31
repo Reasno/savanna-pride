@@ -196,8 +196,8 @@
           "堵岸的鬣狗退开后，近水的浅洼露了出来。你与四头雌狮靠在岸边，先后放低鼻端。水纹一圈圈散开，赶路时急促的呼吸渐渐平稳。"
         ],
         [
-          "After drinking, Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal.",
-          "饮过水，塞娜先抬起头。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。"
+          "The whole pride had drunk. Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal.",
+          "全群饮过水，塞娜先抬起头。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。"
         ],
         [
           "The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sena looked at them, then at the grass behind you.",
@@ -958,7 +958,7 @@
       "page": 2,
       "lang": "zh",
       "file": "narration/scene-08-page-02-zh.ogg",
-      "text": "饮过水，塞娜先抬起头。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。"
+      "text": "全群饮过水，塞娜先抬起头。裂石泉能让你们歇一歇；要在这里留下，还得找到下一餐。"
     },
     {
       "scene": 8,
@@ -967,7 +967,7 @@
       "page": 2,
       "lang": "en",
       "file": "narration/scene-08-page-02-en.ogg",
-      "text": "After drinking, Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal."
+      "text": "The whole pride had drunk. Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal."
     },
     {
       "scene": 8,

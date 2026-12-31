@@ -58,8 +58,8 @@ impl Game {
         }
         Some(match (chapter, page) {
             (12, 3) => Text(
-                "Four companions pant behind you. There is no time to turn on the trespassing male now. Lead the pride north to Splitrock and claim its bank and the grass around it as your new hunting ground. Nara lowers her muzzle to the hoofprints skirting the bloodied grass and heads north.",
-                "身后四头同伴仍在喘息。眼下顾不上回头追这头越界雄狮，先带全群北上裂石泉，把泉岸和周边草地立成新的猎场。纳拉低头跟上绕开染血草地的蹄印，向北走去。",
+                "Four companions pant behind you. The trespassing male can wait; lead the pride north to Splitrock and claim its bank and the surrounding grass as a new hunting ground. Nara lowers her muzzle to the hoofprints skirting the bloodied grass.",
+                "身后四头同伴仍在喘息。越界的雄狮暂且顾不上，先带全群北上裂石泉，把泉岸和周围的草地划成新猎场。纳拉低头跟上绕开血草的蹄印。",
             ),
             _ => return None,
         })

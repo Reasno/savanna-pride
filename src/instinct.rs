@@ -124,7 +124,7 @@ impl Game {
             ),
             (7, 2) => Text(
                 "Sena brushed Nara's muzzle with her cheek. Nara closed her eyes briefly and leaned into the familiar scent. When Sena returned to you, Nara remained by the rocks.",
-                "塞娜用脸颊擦过纳拉的鼻端。纳拉闭了一下眼，靠住这股熟悉的气味。等塞娜退向你时，她留在岩壁旁，没有跟过来。",
+                "塞娜用脸颊擦过纳拉的鼻端。纳拉闭了一下眼，往熟悉的气味里靠了靠。等塞娜退向你时，她留在岩壁旁，没有跟过来。",
             ),
             (7, 3) => Text(
                 "Night fell; hyenas still called in the distance. Nara lay beside Sena, keeping space from you. The rocks sheltered a third adult lion. Whenever you moved, she raised her head.",

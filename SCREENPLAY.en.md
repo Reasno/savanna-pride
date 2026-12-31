@@ -30,9 +30,9 @@ Narrator: Moisture in the meat eases your thirst.
 Page 1:
 The dry season had just bent the grass when you left your birth pride. A grown male's roar followed you. You did not turn back. Along the dry river, you reached this empty resting place.
 Page 2:
-Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, no other body blocked the prey's escape. That day, the emptiness in your belly kept tightening.
+Old tracks remained in the soil, but your nose found only dry grass. No familiar lioness waited here, and no one stood ready to cut off the prey's escape. That day, hunger tightened its grip.
 Page 3:
-Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the moisture in its blood held your thirst at bay.
+Later, the wind brought a gazelle's scent. You crouched, waited for its ears to turn away, and pounced. The fresh meat and the blood in it eased your throat.
 Page 4:
 Now warmth rests in your belly. You leave a faint scent at the camp's edge; it is hardly a territory yet. In the dusk, only your tracks lead to the resting ground.
 
@@ -65,7 +65,7 @@ You followed the sound of water to the bank, meaning to leave your scent there. 
 Page 2:
 You saw the same hesitation in her: with a strange male standing over the only water, she did not dare lower her muzzle to drink. You drew back along the bank and left the near half open, staying where she could still see you from the side.
 Page 3:
-You left your scent on your own side, then stopped without walking toward her. Sena waited a while before stepping slowly forward and lowering her head to drink. The water that had blocked her was still there. The stretch of bank you had left finally began to stir.
+You left your scent on your own side, then stopped without walking toward her. Sena waited a while before stepping slowly forward and lowering her head to drink. The water was still there. The stretch of bank you had opened finally stirred.
 Page 4:
 Wind crossed the water and carried Sena's scent toward the trail ahead. You remembered her, and the way she had finally lowered her head.
 
@@ -89,9 +89,9 @@ Narrator: Tonight, a second adult rests at camp.
 Page 1:
 After leaving the shallows, you followed the scent of carrion to the acacia. A gazelle lay dead in the grass, with a few mouthfuls of meat still on it. Sena followed the scent too. Across the carcass, she watched you and gave a low growl.
 Page 2:
-You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground, and she did not take the morsel and run.
+You stepped back and held your forepaws still, letting Sena eat first. She watched you for a moment, then came closer and lowered her head for a bite. You held your ground; she lowered her head and ate, without taking the meat and leaving.
 Page 3:
-She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. The unfamiliar scent came closer; you could still smell her caution, but her body no longer tightened against you.
+She finished without leaving at once, only crouching a few paces away. She sniffed your muzzle, then brushed her cheek against your mane. Her scent drew closer. Her guard stayed up, but her body no longer tensed.
 Page 4:
 As dusk fell, you walked toward the dry river. Sena followed, then paused to scent the wind. At camp, she lay in another patch of shade. You no longer listened to the wind alone, and began watching for the moment she crouched.
 
@@ -156,9 +156,9 @@ Narrator: Her muzzle stays against the cub until the ravine wind cools.
 Page 1:
 Milk and blood mingled in the ravine wind. Nara crouched beside the rocks, pressing the newborn cub beneath her belly; its ears were still folded. Two hyenas guarded her escape route, one testing her front, the other circling behind.
 Page 2:
-Nara held the cub beneath her, her growl kept low in her throat. Killing cubs that are not his own is a male lion's inborn instinct.
+She crouched very low, a growl held in her chest. Killing a cub that is not your own is a male lion's inborn instinct.
 Page 3:
-When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Claws and teeth moved before your feet did.
+When the hyenas withdrew, you smelled the unfamiliar cub. It was not yours. Your jaw tightened first; a sound rose unbidden from deep in your throat. Teeth moved before your feet did.
 Page 4:
 Sena sniffed Nara's muzzle, then stood between you. Nara knew her scent but still did not step aside. The cub stirred beneath her belly, small enough to fit inside your mouth. You could retract your claws, or pounce toward that unfamiliar scent.
 
@@ -183,9 +183,9 @@ Narrator: Nara rests beneath the rocks. You stay on the outside.
 Narrator: You return along the same trail.
 [Pages]
 Page 1:
-Beneath the painted rock, Nara stopped beside you. The memory of your held claws lingered at her nose. She watched you without crouching all the way down.
+Beneath the painted rock, Nara stopped beside you. She still remembered how you had held your claws. She watched you without crouching all the way down.
 Page 2:
-You made room beside the meat. Nara sniffed it before eating. You stayed still rather than following her body.
+You made room beside the meat. Nara sniffed it before eating. You stayed where you were and did not press closer.
 Page 3:
 Sena approached Nara and exchanged familiar scents. When she returned to your flank, Nara stayed beside the rocks. You remained across from the food and left her a way out.
 Page 4:
@@ -220,9 +220,9 @@ Narrator: Once the border is checked, you can rest together in the shade.
 Page 1:
 Old urine had dried pale on the west slope stone. You moved beside it and left a fresh scent. Sena and Nara stood in the wind, looking across the open ground behind it.
 Page 2:
-Claw marks, urine and growls overlapped. You paced the boundary, and your shoulders grew heavy before the scent was laid. A border costs more than a single roar.
+Claw marks and urine lay over the old traces, with growl after growl. You paced the boundary, and your shoulders grew heavy before the scent was laid. A border costs more than a single roar.
 Page 3:
-Ember Ridge sent a heavier male scent on the wind. It stopped beyond your mark. You did not cross the outer rock wall; you held your place on the trail.
+Ember Ridge sent a heavier male scent on the wind. It stopped beyond your mark. You stayed inside the rock wall and held the trail.
 Page 4:
 You withdrew from the stone and crouched in shade. Sena stayed beside the path while Nara scented the north wind. When you closed your eyes, neither went far. Your body needed recovery, and the hunting ground needed quiet without a charge.
 
@@ -239,13 +239,13 @@ Narrator: The pride is together. Store 20 food portions before inspecting the sh
 Narrator [Sena]: The mud holds no moisture; the shallows are dry, and the herds have moved away.
 [Pages]
 Page 1:
-Two lionesses lunged toward your mane. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.
+Two lionesses fixed on your mane and lunged. You dodged and held your claws. Sena and Nara approached; familiar low calls stopped the sisters beside the shallows.
 Page 2:
 Imani sniffed Sena's muzzle while Kora leaned toward Nara. They had fled from the north along the same herd trail and become separated. Four familiar cheeks touched again, and their shoulders relaxed.
 Page 3:
-You stepped aside to leave room for the reunion. Sena returned to you, and Imani ventured close enough to scent your mane. The sisters followed. The pride now had five adults.
+You stepped aside to leave room for the reunion. Sena returned to you, and Imani tentatively sniffed your mane. The sisters followed. The pride now had five adults.
 Page 4:
-Reunion cannot fill their bellies. Prepare twenty portions for the whole pride, then inspect the shallows for water. Cracks stretch across the riverbed. You will take the next trail together.
+Reunion cannot fill their bellies. Prepare twenty portions for the whole pride, then inspect the shallows for water. Cracks stretch across the riverbed.
 
 
 ### Chapter 12: Hunt on the Plains
@@ -265,13 +265,13 @@ Narrator: Go to the stone and press Y to claim the second territory. Blood scent
 Narrator: A male growls in the distance.
 [Pages]
 Page 1:
-Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either will be a risk.
+Twenty portions will sustain the pride for a little while. Hot wind sweeps across the grassland. Most of the herds have moved on. Two great beasts remain. Either would feed the pride for days, and neither will be easy to take.
 Page 2:
 The elephant can provide eight portions. Its footsteps raise dust. Each stomp makes the grass tremble. Move to its flank, wait for its feet to settle, then strike with your companions.
 Page 3:
-Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Stay beyond the reach of its kicks. Wait for an opening as it turns.
+Beneath the acacia, the giraffe can provide six portions. Its long legs can stop a pounce. Avoid its kicks and wait for an opening as it turns.
 Page 4:
-The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you approach first is yours to decide.
+The hot wind carries both scents towards you. Grass stirs at your feet. You lower your body where the tracks divide. Which beast you go after first is yours to decide.
 
 
 ### Chapter 13: Ember Shadows
@@ -293,7 +293,7 @@ A giraffe lies in the flattened grass, its long neck still. You remember the ele
 Page 3:
 Nara smells the wounds, then the broad pawprints. The same male's scent clings to both. He has crossed the territory boundary and brought down a giant in your hunting ground.
 Page 4:
-Hot dry wind sweeps across the lions' muzzles and carries away the last prey. The pride cannot spare attention for the trespassing male; it must find new water quickly. The best course is to follow the animals' migration trail.
+Hot dry wind sweeps across your muzzle; the prey have already moved on. The trespassing male can wait. The pride must find water first. Follow the migration tracks.
 
 ### Chapter 14: Fresh Northern Tracks
 Goal: Trace the herds toward water
@@ -342,7 +342,7 @@ The growls at the painted stones faded, but hot wind still swept the cracked mud
 Page 2:
 After the hyenas retreated, a shallow pool showed beside the bank. You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another. Ripples spread in widening circles as hurried breathing eased.
 Page 3:
-The whole pride had drunk. Sena raised her head first. Four companions stood beside the shallow water, still tired from the journey. Splitrock offered a place to rest; staying here would also mean finding the next meal. You scented the grass on the wind and looked beyond the bank.
+After drinking, Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal.
 Page 4:
 The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sena looked at them, then at the grass behind you.
 
@@ -395,7 +395,7 @@ Narrator: The guard retreats. Food from its hunting ground is yours to collect.
 Page 1:
 The catch still lay at your paws when grass parted across the water and three lionesses stepped out: the same opponents you had faced at the painted stones. Their shoulder wounds had not closed, and dry mud clung to their coats; they stopped several paces from the bank.
 Page 2:
-Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost swallowed, her cracked muzzle twitching; her growl was short and thin, and her forelegs trembled.
+Their bellies were hollow, ribs showing through their coats. At the sight of prey, the foremost lioness's cracked muzzle twitched; her growl was short and thin, and her forelegs trembled.
 Page 3:
 They knew they could not stand against a male lion, yet they held their place at the spring. Their gaze moved from the prey to the water and back to this hunting ground at their paws.
 Page 4:
@@ -418,13 +418,13 @@ Narrator: Collect the food, then withdraw and leave the drinking approach clear.
 Narrator: One ambush has become a hunting ground the whole pride can hold together.
 [Pages]
 Page 1:
-After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. The pride, after days of hunger, gets a brief respite.
+After the springbank border was settled, you no longer occupied the whole grassy bank. You leave the herd a drinking path and wait for prey to approach the water; the pride then moves into familiar positions. After so many hungry days, the pride finally drew an easier breath.
 Page 2:
 Four companions hold the flanks and the water's edge without a call. Who circles to the rear, who reads the hoofbeats, and who covers the retreat has long become second nature; the pride waits only until the prey is within reach.
 Page 3:
-Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water. Leaving the source open, then hunting from that arrangement, has become a reliable way to feed the pride.
+Once the catch is secured, the food is shared among the pride. You withdraw from the bank and return the drinking path to the animals coming to water.
 Page 4:
-The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance. You look toward the rock ridge: a new threat has appeared to the north.
+The immediate hunger eases, and the bank grows quiet again. The wind from the northern ridge carries an unfamiliar male's scent, and a low roar sounds in the distance.
 
 ### Chapter 20: An Overstretched Border
 
@@ -445,9 +445,9 @@ Narrator: Your empty belly cramps. The pride has yet to eat, and there is nothin
 Narrator: You cannot stay here hungry. Search the familiar trails in Sungrass. You must bring food back soon.
 [Pages]
 Page 1:
-The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only two males' echoes.
+The Ridge King's roar scattered the drinking gazelles. You had answered and watched him across the shallows. A bank alive with hooves a moment ago now held only the echo of two roars.
 Page 2:
-He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet, but the drinking gazelles had fled. His roar had emptied the ambush ground your pride had just secured.
+He pressed his forepaws into the wet mud, his eyes fixed on your mane. Water remained at his feet.
 Page 3:
 Sena stirred behind you, and you finally looked away from him. Once you had turned away, he backed away.
 Page 4:
@@ -536,6 +536,6 @@ Your roar crossed the dry river and settled over the familiar resting ground. No
 Page 2:
 Below, Sena lay in the shade. Nara, Imani and Kora settled in their own places. Four familiar scents remained in camp, and you could see your companions at rest.
 Page 3:
-Splitrock joined the distant hunting grounds, and patrols moved along camp's edge. Sena's flank, Nara's trail and the sisters' positions reached beyond your scent. You did not need every place beneath your paws to know they would return.
+Splitrock joined the distant hunting grounds, and patrols moved along camp's edge. Sena guards the flank, Nara knows the trail, the sisters watch the hunting ground—none of it needs you standing over it. You did not need every place beneath your paws to know they would return.
 Page 4:
 Over the following nights, rain reached the valley and the shallows filled. Splitrock had carried you through the drought. Now you had a home to return to. The drought and the wandering were over.

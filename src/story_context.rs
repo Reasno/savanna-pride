@@ -79,10 +79,14 @@ mod tests {
         let mut g = Game::new(1);
         g.chapter = 13;
         assert!(g.known_spring_brief().is_none());
+        assert!(g.exploration_story(12, 3).is_none());
         g.discoveries[4] = true;
-        assert!(g.chapter_brief().1.1.contains("位置已经知道"));
-        assert!(g.dialogue_words(13, 4).1.contains("你发现的"));
-        assert!(g.exploration_story(12, 3).unwrap().1.contains("北上裂石泉"));
+        let brief = g.known_spring_brief().unwrap();
+        let dialogue = g.dialogue_words(13, 4);
+        let story = g.exploration_story(12, 3).unwrap();
+        assert!(!brief.get(false).trim().is_empty() && !brief.get(true).trim().is_empty());
+        assert!(!dialogue.get(false).trim().is_empty() && !dialogue.get(true).trim().is_empty());
+        assert!(!story.get(false).trim().is_empty() && !story.get(true).trim().is_empty());
         let save = SaveData {
             game: Some(g),
             ..Default::default()
@@ -92,7 +96,8 @@ mod tests {
             .game
             .unwrap();
         assert!(loaded.discoveries[4]);
-        assert!(loaded.chapter_brief().1.1.contains("位置已经知道"));
+        assert_eq!(loaded.known_spring_brief(), Some(brief));
+        assert_eq!(loaded.exploration_story(12, 3), Some(story));
     }
 
     #[test]

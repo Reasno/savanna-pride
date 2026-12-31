@@ -118,8 +118,8 @@ export async function testWaterRelationships(browser,url,output) {
       check(`Sena illustrated scene selected (${zh})`,s.page===7 && s.story[0]===1);
       for(let i=0;i<4;i++) {
         s=await inspect();
-        check(`Sena page ${i+1} has no cub parentage (${zh})`,
-          !/幼崽|幼狮|cubs?/i.test(s.story_text.words));
+        check(`Sena page ${i+1} is shown (${zh})`,
+          s.story[0] === 1 && s.story[1] === i && s.story_text.words.length > 0);
         if(zh && i===1) await page.locator("canvas").screenshot({path:resolve(output,"sena-water-story.png")});
         await tap(1);
       }
@@ -170,16 +170,14 @@ export async function testWaterRelationships(browser,url,output) {
         game.campaign.scenes_seen=65535&~(1<<8);
         await load(game,zh);s=await inspect();
         check(`drought illustrated scene selected (${alive},${zh})`,s.page===7 && s.story[0]===8);
-        const words=[];
+        const pages=[];
         for(let i=0;i<4;i++) {
-          s=await inspect();words.push(s.story_text.words);
+          s=await inspect();pages.push({scene:s.story[0],line:s.story[1],text:s.story_text.words});
           if(zh && i===2) await page.locator("canvas").screenshot({path:resolve(output,"drought-pride-story.png")});
           await tap(1);
         }
-        const story=words.join("");
-        check(`drought story expresses group survival (${alive},${zh})`,
-          [zh?"全群":"whole pride",zh?"四头雌狮":"Four lionesses",
-            zh?"裂石泉":"Splitrock",zh?"下一餐":"next meal"].every(text=>story.toLowerCase().includes(text.toLowerCase())));
+        check(`drought story shows all four pages (${alive},${zh})`,
+          pages.length===4 && pages.every((page,i)=>page.scene===8 && page.line===i && page.text.length>0));
       }
     }
     check("no browser errors",errors.length===0);

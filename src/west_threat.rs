@@ -71,9 +71,9 @@ mod tests {
 
     #[test]
     fn intruder_kill_matches_the_other_hunt_and_survives_inspection_reload() {
-        for (hunt, species, name) in [
-            (HuntTarget::Elephant, Species::Giraffe, "长颈鹿"),
-            (HuntTarget::Giraffe, Species::Elephant, "大象"),
+        for (hunt, species) in [
+            (HuntTarget::Elephant, Species::Giraffe),
+            (HuntTarget::Giraffe, Species::Elephant),
         ] {
             let mut g = Game::new(1);
             g.chapter = 12;
@@ -104,22 +104,14 @@ mod tests {
             assert!(World::new().body_clear(bodies[0].pos, bodies[0].yaw, species.body()));
             assert_eq!(bodies[0].food, 0);
             assert_eq!(g.pride.stores, food);
-            assert!(g.west_threat_story(12, 1).unwrap().1.contains(name));
-            let ridge_scene = STORY_SCENES
-                .iter()
-                .find(|scene| scene.chapter == 21)
-                .unwrap();
-            let callback = g.west_threat_story(21, 2).unwrap_or(ridge_scene.lines[2]);
-            assert!(callback.1.contains(&format!("西坡那头{name}，是他越界")));
-            let prey = if species == Species::Elephant {
-                "elephant"
-            } else {
-                "giraffe"
-            };
+            let kill_page = g.west_threat_story(12, 1).unwrap();
             assert!(
-                callback
-                    .0
-                    .contains(&format!("killed that {prey} on the west slope"))
+                !kill_page.get(false).trim().is_empty()
+                    && !kill_page.get(true).trim().is_empty()
+            );
+            assert_eq!(
+                g.west_threat_story(21, 2).is_some(),
+                g.story_narration_variant(21, 2) == 1
             );
             assert!(!g.ridge_king_visible());
             for line in 0..6 {

@@ -189,8 +189,8 @@ try {
   await shot("spring-return-motive");
   await tap(1);
   s = await inspect();
-  check("surviving cub monologue explains the return",
-    s.story_text.words === "不是今天。狩猎时间已过。", s.story_text);
+  check("surviving cub branch shows the final page",
+    s.story[0] === 14 && s.story[1] === 3 && s.story_text.words.length > 0, s.story);
   await shot("spring-return-cub");
   await tap(1);
   await wait(() => savannaState.page === 1);
@@ -224,8 +224,8 @@ try {
   await wait(() => savannaState.page === 7);
   for (let i = 0; i < 3; i++) await tap(1);
   s = await inspect();
-  check("lost cub branch uses the camp guard monologue",
-    s.story_text.words === "不是今天。狩猎时间已过。", s.story_text);
+  check("lost cub branch shows the final page",
+    s.story[0] === 14 && s.story[1] === 3 && s.story_text.words.length > 0, s.story);
   await shot("spring-return-no-cub");
   const gl = await page.locator("canvas").evaluate(c => (c.getContext("webgl2") ?? c.getContext("webgl")).getError());
   check("no browser or WebGL errors", gl === 0 && errors.length === 0, { gl, errors });

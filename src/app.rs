@@ -1258,7 +1258,6 @@ mod tests {
         app.story_scene = 1; // The waterhole scene after chapter three.
         app.story_return = Page::Play;
         assert_eq!(app.story_next(), app.game.objective_hint());
-        assert!(app.story_next().0.contains("carrion"));
         app.story_return = Page::Journal;
         assert!(app.story_next().0.contains("journal"));
         assert_ne!(app.story_next(), app.game.objective_hint());

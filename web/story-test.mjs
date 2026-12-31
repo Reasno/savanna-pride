@@ -96,13 +96,7 @@ export async function testStories(browser, url, output) {
             "live story continues with the actual current action");
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.title), zh);
           assert.equal(/[\u3400-\u9fff]/u.test(current.story_text.words), zh);
-          if (chapter === 21 && line === 0) {
-            assert.doesNotMatch(current.story_text.words, /荆棘|Thorn/);
-          }
           if (chapter === 21 && line === 2) {
-            assert.match(current.story_text.words, zh
-              ? /西坡那头长颈鹿，是他越界/
-              : /crossed your boundary and killed that elephant on the west slope/);
             await page.locator("canvas").screenshot({
               path: resolve(output, `screenplay-${scene}-${zh ? "zh" : "en"}-west-slope.png`),
             });

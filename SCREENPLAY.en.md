@@ -342,7 +342,7 @@ The growls at the painted stones faded, but hot wind still swept the cracked mud
 Page 2:
 After the hyenas retreated, a shallow pool showed beside the bank. You and the four lionesses gathered at the water's edge and lowered your muzzles, one after another. Ripples spread in widening circles as hurried breathing eased.
 Page 3:
-The whole pride had drunk. Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal.
+After drinking, Sena raised her head first. Splitrock offered a place to rest; staying here would also mean finding the next meal.
 Page 4:
 The distant gazelles kept watching, unwilling to come closer to the bank your pride now held. Sena looked at them, then at the grass behind you.
 
